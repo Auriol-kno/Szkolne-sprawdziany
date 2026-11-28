@@ -37,6 +37,7 @@ ${css}
   </nav>
 </div></header>
 <main id="main"></main>
+<footer class="made">Made by Tomasz Kmiecik</footer>
 <script type="text/plain" id="math-src">${math}</script>
 <script type="module">
 ${js}

@@ -287,6 +287,7 @@ p{margin:0}
 .hrow .d{color:var(--muted);font-variant-numeric:tabular-nums}
 .hrow .s{font-variant-numeric:tabular-nums;font-weight:800}
 .hrow .g{font-family:var(--hand);color:var(--red);font-size:1.4rem;line-height:1;min-width:1.4em;text-align:center}
+.v2-set{display:none}
 .name-in{border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);width:12em;max-width:100%}
 a.primary,a.ghost{display:inline-block;text-decoration:none}
 .sum-box{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--fg);resize:vertical}
@@ -2113,7 +2114,8 @@ function vProgress(){
   </div></section>`}).join('')}
   <p class="note">Kropki pokazują poziom automatyczny danego tematu: podstawowy, rozszerzony albo zaawansowany.</p>
   ${S.sessions.length?`<section class="stack"><h2>Historia</h2><div class="card hist">${S.sessions.slice(-15).reverse().map(histRow).join('')}</div></section>`:''}
-  <section class="card stack"><h2>Ustawienia</h2>
+  <section class="card stack v2-set"><h2>Ustawienia</h2><p class="note">Imię, wysyłanie wyników rodzicowi i kopia zapasowa są w ustawieniach aplikacji.</p><div><button class="primary" data-act="parent-settings">⚙️ Otwórz Ustawienia</button></div></section>
+  <section class="card stack set-p"><h2>Ustawienia</h2>
     <label class="row" for="name-in"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24"></label>
     <p class="note">Wyniki zapisują się w tej przeglądarce na tym urządzeniu.</p>
     ${CONFIRM_RESET?`<div class="confirm"><p>Usunąć wszystkie wyniki i poziomy? Tego nie da się cofnąć.</p><button class="primary danger" data-act="resetok">Tak, usuń</button><button class="ghost" data-act="resetno">Anuluj</button></div>`:'<div><button class="soft" data-act="reset">Wyczyść postępy</button></div>'}
@@ -2168,7 +2170,7 @@ function contactOk(kind){
 function smsHref(){const t=telDigits();return`sms:${t.startsWith('+')?t:'+48'+t}?&body=${encodeURIComponent(smsText())}`}
 function mailHref(){return`mailto:${CONTACT.mail.trim()}?subject=${encodeURIComponent('Wyniki z matematyki: '+S.name)}&body=${encodeURIComponent(summaryText())}`}
 function sendPanel(){
-  return`<section class="card stack"><h2>Wyślij zestawienie wyników</h2>
+  return`<section class="card stack send-p"><h2>Wyślij zestawienie wyników</h2>
     <p class="note">Wpisz, dokąd wysłać zestawienie (zapamiętamy to na tym urządzeniu). Zestawienie uzupełnia się samo z Twoich wyników.</p>
     <label class="fld wide"><span>Adres e-mail</span><input class="sf txt" data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="np. imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
     <label class="fld wide"><span>Numer telefonu (SMS)</span><input class="sf txt" data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="np. 600 100 200" value="${esc(CONTACT.tel)}"></label>
@@ -2248,6 +2250,7 @@ function act(a,el){
     case'copy':{const txt=summaryText();const done=ok=>{SEND.copied=ok;SEND.show=!ok;render();
         if(!ok){const b=$('#sum-box');if(b){b.focus();b.select()}}else setTimeout(()=>{SEND.copied=false;if(VIEW==='progress'||VIEW==='result')render()},2500)};
       try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(e){done(false)}break}
+    case'parent-settings':try{parent.postMessage({type:'open-settings'},'*')}catch(e){}break;
     case'reset':CONFIRM_RESET=true;render();break;
     case'resetno':CONFIRM_RESET=false;render();break;
     case'resetok':S=blank();save();CONFIRM_RESET=false;WARM=null;render();break;

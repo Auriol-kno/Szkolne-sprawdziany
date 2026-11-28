@@ -5,7 +5,7 @@
 export const APP_ID = 'szkolne-sprawdziany';
 export const FORMAT = 1;
 /** klucze starej wersji (moduł matematyki i stare przedmioty) – też trafiają do kopii */
-const LEGACY_KEYS = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2'];
+const LEGACY_KEYS = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2', 'kontakt-v1'];
 const PREFIX = 'sprawdziany-';
 const PREV = 'sprawdziany-backup-prev';
 

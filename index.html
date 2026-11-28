@@ -439,6 +439,12 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .pe-hours summary{cursor:pointer;padding:6px 0}
 .pe-h{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
 .pe-h label{display:flex;align-items:center;gap:6px;font-weight:800}
+/* dane ucznia w Ustawieniach + podpis */
+.fld-s{display:flex;flex-direction:column;gap:4px}
+.fld-s input{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;width:100%}
+.fld-s input:focus{outline:none;border-color:var(--ink)}
+.made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
+.reset-box{margin-top:6px}
 
 </style>
 </head>
@@ -453,6 +459,7 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
   </nav>
 </div></header>
 <main id="main"></main>
+<footer class="made">Made by Tomasz Kmiecik</footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -742,6 +749,7 @@ p{margin:0}
 .hrow .d{color:var(--muted);font-variant-numeric:tabular-nums}
 .hrow .s{font-variant-numeric:tabular-nums;font-weight:800}
 .hrow .g{font-family:var(--hand);color:var(--red);font-size:1.4rem;line-height:1;min-width:1.4em;text-align:center}
+.v2-set{display:none}
 .name-in{border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);width:12em;max-width:100%}
 a.primary,a.ghost{display:inline-block;text-decoration:none}
 .sum-box{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--fg);resize:vertical}
@@ -2568,7 +2576,8 @@ function vProgress(){
   </div></section>`}).join('')}
   <p class="note">Kropki pokazują poziom automatyczny danego tematu: podstawowy, rozszerzony albo zaawansowany.</p>
   ${S.sessions.length?`<section class="stack"><h2>Historia</h2><div class="card hist">${S.sessions.slice(-15).reverse().map(histRow).join('')}</div></section>`:''}
-  <section class="card stack"><h2>Ustawienia</h2>
+  <section class="card stack v2-set"><h2>Ustawienia</h2><p class="note">Imię, wysyłanie wyników rodzicowi i kopia zapasowa są w ustawieniach aplikacji.</p><div><button class="primary" data-act="parent-settings">⚙️ Otwórz Ustawienia</button></div></section>
+  <section class="card stack set-p"><h2>Ustawienia</h2>
     <label class="row" for="name-in"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24"></label>
     <p class="note">Wyniki zapisują się w tej przeglądarce na tym urządzeniu.</p>
     ${CONFIRM_RESET?`<div class="confirm"><p>Usunąć wszystkie wyniki i poziomy? Tego nie da się cofnąć.</p><button class="primary danger" data-act="resetok">Tak, usuń</button><button class="ghost" data-act="resetno">Anuluj</button></div>`:'<div><button class="soft" data-act="reset">Wyczyść postępy</button></div>'}
@@ -2623,7 +2632,7 @@ function contactOk(kind){
 function smsHref(){const t=telDigits();return`sms:${t.startsWith('+')?t:'+48'+t}?&body=${encodeURIComponent(smsText())}`}
 function mailHref(){return`mailto:${CONTACT.mail.trim()}?subject=${encodeURIComponent('Wyniki z matematyki: '+S.name)}&body=${encodeURIComponent(summaryText())}`}
 function sendPanel(){
-  return`<section class="card stack"><h2>Wyślij zestawienie wyników</h2>
+  return`<section class="card stack send-p"><h2>Wyślij zestawienie wyników</h2>
     <p class="note">Wpisz, dokąd wysłać zestawienie (zapamiętamy to na tym urządzeniu). Zestawienie uzupełnia się samo z Twoich wyników.</p>
     <label class="fld wide"><span>Adres e-mail</span><input class="sf txt" data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="np. imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
     <label class="fld wide"><span>Numer telefonu (SMS)</span><input class="sf txt" data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="np. 600 100 200" value="${esc(CONTACT.tel)}"></label>
@@ -2703,6 +2712,7 @@ function act(a,el){
     case'copy':{const txt=summaryText();const done=ok=>{SEND.copied=ok;SEND.show=!ok;render();
         if(!ok){const b=$('#sum-box');if(b){b.focus();b.select()}}else setTimeout(()=>{SEND.copied=false;if(VIEW==='progress'||VIEW==='result')render()},2500)};
       try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(e){done(false)}break}
+    case'parent-settings':try{parent.postMessage({type:'open-settings'},'*')}catch(e){}break;
     case'reset':CONFIRM_RESET=true;render();break;
     case'resetno':CONFIRM_RESET=false;render();break;
     case'resetok':S=blank();save();CONFIRM_RESET=false;WARM=null;render();break;
@@ -5367,6 +5377,108 @@ var LOOKS = [
       h1{font-weight:800;letter-spacing:-.02em;font-size:2.7rem} .mode b,.dz-b b,.subj b{font-weight:800}
       button{transition:transform .35s cubic-bezier(.34,1.56,.64,1)} button:active:not(:disabled){transform:scale(.94)}
       .subj .big-ic,.dz-n{border-radius:42% 58% 55% 45%/52% 44% 56% 48%} .subj::before{height:0}`
+  },
+  {
+    id: "sakura",
+    name: "Sakura",
+    desc: "Japonia: kwiat wiśni, różowe płatki i ciepły papier washi",
+    light: {
+      vars: { "--paper": "#FBF6EE", "--grid": "#F6E3E7", "--card": "#FFFFFF", "--fg": "#3A2E2A", "--muted": "#76625C", "--line": "#F0D9DF", "--bar": "#F2C4CE", "--bar-fg": "#5B2333", "--bar-line": "rgba(91,35,51,.3)", "--bar-on": "#5B2333", "--bar-on-fg": "#FFFFFF", "--hl": "#FFE9A8", "--on-ink": "#FFFFFF" },
+      hub: ["#A83557", "#FBE4EA"],
+      subj: { math: ["#8E3B8F", "#F6E4F4"], english: ["#2F5DA8", "#E3ECF8"], hist: ["#9E4C26", "#F8E6DA"], przyroda: ["#3B7A4A", "#E2F1E5"] }
+    },
+    dark: {
+      vars: { "--paper": "#1F1A1C", "--grid": "#2B2226", "--card": "#2A2326", "--fg": "#F5E9EC", "--muted": "#C7B3BA", "--line": "#43363B", "--bar": "#4A2A35", "--bar-fg": "#F8D7E0", "--bar-line": "rgba(248,215,224,.3)", "--bar-on": "#F8D7E0", "--bar-on-fg": "#3A1E28", "--hl": "#5A4A2A", "--on-ink": "#1F1A1C" },
+      hub: ["#F2A5BC", "#4A2A35"],
+      subj: { math: ["#E3AEE4", "#3E2A40"], english: ["#9FC0F2", "#22304A"], hist: ["#F0B48E", "#45302A"], przyroda: ["#9ED6AA", "#22392A"] }
+    },
+    css: `body{background-color:var(--paper);background-image:radial-gradient(ellipse 5px 3px at 30px 40px,var(--grid) 60%,transparent 62%),radial-gradient(ellipse 4px 3px at 140px 120px,var(--grid) 60%,transparent 62%),radial-gradient(ellipse 5px 3px at 90px 190px,var(--grid) 60%,transparent 62%);background-size:220px 230px}
+      ${CARDS}{border-radius:20px;border:2px solid var(--line);box-shadow:0 4px 14px rgba(168,53,87,.08)}
+      .primary,.ghost,.soft,.chip,.nav button,.back,.days button,.seg{border-radius:999px}
+      .brand,.brand small{color:var(--bar-fg)} .subj::before{height:0}
+      h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Zen Maru Gothic',var(--display);font-weight:700}`
+  },
+  {
+    id: "sumie",
+    name: "Sumi-e",
+    desc: "Japonia: czarny tusz, pędzel i czerwona pieczątka hanko",
+    light: {
+      vars: { "--paper": "#F7F4EC", "--grid": "#F7F4EC", "--card": "#FFFFFF", "--fg": "#1C1A17", "--muted": "#5F594F", "--line": "#D8D1C2", "--bar": "#1C1A17", "--bar-fg": "#F7F4EC", "--bar-line": "rgba(247,244,236,.3)", "--bar-on": "#B32A24", "--bar-on-fg": "#FFFFFF", "--hl": "#F3E3A0", "--on-ink": "#FFFFFF" },
+      hub: ["#B32A24", "#F8E3DF"],
+      subj: { math: ["#4B3F8F", "#E8E5F3"], english: ["#1F4E79", "#E1EAF2"], hist: ["#8A4B1F", "#F2E5D8"], przyroda: ["#2E5E3A", "#E0ECE2"] }
+    },
+    dark: {
+      vars: { "--paper": "#141311", "--grid": "#141311", "--card": "#1F1D1A", "--fg": "#EFEADF", "--muted": "#B5AD9E", "--line": "#3A362F", "--bar": "#0B0A09", "--bar-fg": "#EFEADF", "--bar-line": "rgba(239,234,223,.25)", "--bar-on": "#F08A80", "--bar-on-fg": "#141311", "--hl": "#4E4420", "--on-ink": "#141311" },
+      hub: ["#F08A80", "#3D201D"],
+      subj: { math: ["#B3A8F0", "#2B2740"], english: ["#8DB8E3", "#1C2A38"], hist: ["#E0A878", "#3A2A1C"], przyroda: ["#8CC79A", "#1E3022"] }
+    },
+    css: `body{background:var(--paper)}
+      ${CARDS}{border-radius:3px;border:1px solid var(--line);border-left:6px solid var(--fg);box-shadow:none}
+      .opt,.les{border-left-width:6px} .primary,.ghost,.soft,.chip,.days button{border-radius:3px}
+      .top{border-bottom:4px solid var(--bar-on)} .subj::before{height:0}
+      h1,h2,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Shippori Mincho',Georgia,serif;font-weight:700}
+      .brand{font-family:'Yuji Syuku','Shippori Mincho',serif;font-weight:400;font-size:1.5rem}`
+  },
+  {
+    id: "metro",
+    name: "Tokyo Metro",
+    desc: "Japonia: lekcje jak stacje metra, każdy przedmiot ma swoją linię",
+    light: {
+      vars: { "--paper": "#F4F5F7", "--grid": "#F4F5F7", "--card": "#FFFFFF", "--fg": "#1A1D23", "--muted": "#545B66", "--line": "#D5D8DE", "--bar": "#FFFFFF", "--bar-fg": "#1A1D23", "--bar-line": "rgba(26,29,35,.2)", "--bar-on": "#006BAD", "--bar-on-fg": "#FFFFFF", "--hl": "#FFE98A", "--on-ink": "#FFFFFF" },
+      hub: ["#006BAD", "#E0EFFA"],
+      subj: { math: ["#8F2F9E", "#F3E3F6"], english: ["#1E64C8", "#E2ECFA"], hist: ["#C2410C", "#FCE7DC"], przyroda: ["#00784F", "#DDF3EA"] }
+    },
+    dark: {
+      vars: { "--paper": "#111418", "--grid": "#111418", "--card": "#1C2026", "--fg": "#E9EDF2", "--muted": "#A6AFBB", "--line": "#30363F", "--bar": "#1C2026", "--bar-fg": "#E9EDF2", "--bar-line": "rgba(233,237,242,.22)", "--bar-on": "#4FB3F0", "--bar-on-fg": "#111418", "--hl": "#4E4420", "--on-ink": "#111418" },
+      hub: ["#4FB3F0", "#18314A"],
+      subj: { math: ["#D79BE3", "#3A2540"], english: ["#86AEF5", "#1D2D4A"], hist: ["#FFA97A", "#40281C"], przyroda: ["#5FD3A2", "#173A2E"] }
+    },
+    css: `body{background:var(--paper)}
+      ${CARDS}{border-radius:8px;border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
+      .top{border-bottom:5px solid var(--ink)} .brand,.brand small{color:var(--bar-fg)}
+      .les-ic{border-radius:50%;border:4px solid var(--line);background:var(--card)} .les.on .les-ic{background:var(--card);color:var(--c);border-color:var(--c)}
+      .primary,.ghost,.soft,.chip,.days button{border-radius:6px} .subj::before{height:10px}
+      h1,.brand{font-family:'Dela Gothic One',var(--display);font-weight:400;letter-spacing:.01em}`
+  },
+  {
+    id: "bento",
+    name: "Bento",
+    desc: "Japonia: kawaii, plan w kolorowych przegródkach jak pudełko bento",
+    light: {
+      vars: { "--paper": "#FFF8E7", "--grid": "#FFF8E7", "--card": "#FFFFFF", "--fg": "#3B2F2F", "--muted": "#6E5F5A", "--line": "#F1DCCB", "--bar": "#C8462A", "--bar-fg": "#FFFFFF", "--bar-line": "rgba(255,255,255,.4)", "--bar-on": "#FFF1C9", "--bar-on-fg": "#3B2F2F", "--hl": "#FFE08A", "--on-ink": "#FFFFFF" },
+      hub: ["#C0412A", "#FFE3D6"],
+      subj: { math: ["#7A4FC2", "#EEE4FB"], english: ["#2F5DB8", "#DDE9FF"], hist: ["#B04F18", "#FCE6D6"], przyroda: ["#2F7F4F", "#D9F2E2"] }
+    },
+    dark: {
+      vars: { "--paper": "#1E1917", "--grid": "#1E1917", "--card": "#2A2320", "--fg": "#F6EDE6", "--muted": "#C4B4AA", "--line": "#45382F", "--bar": "#5A2A1E", "--bar-fg": "#FFE3D6", "--bar-line": "rgba(255,227,214,.3)", "--bar-on": "#FFE3D6", "--bar-on-fg": "#3A1D14", "--hl": "#5A4A1E", "--on-ink": "#1E1917" },
+      hub: ["#FF9C80", "#4A2A20"],
+      subj: { math: ["#C7A8F5", "#382A4E"], english: ["#9DBDFA", "#1F2E4E"], hist: ["#F5B07F", "#47301F"], przyroda: ["#8FD8AA", "#1D3A28"] }
+    },
+    css: `body{background:var(--paper)}
+      ${CARDS}{border-radius:24px;border:3px solid var(--line);box-shadow:none}
+      .les-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+      .primary,.ghost,.soft,.chip,.nav button,.back,.days button{border-radius:16px} .les-ic{border-radius:50%} .subj::before{height:0}
+      h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b,.primary{font-family:'Zen Maru Gothic',var(--display);font-weight:700}`
+  },
+  {
+    id: "fale",
+    name: "Fale (Seigaiha)",
+    desc: "Japonia: wzór fal, granat indygo i czerwień bramy torii",
+    light: {
+      vars: { "--paper": "#EEF2F8", "--grid": "#DCE3F0", "--card": "#FFFFFF", "--fg": "#14234A", "--muted": "#4A5B85", "--line": "#C9D3E8", "--bar": "#1F3A73", "--bar-fg": "#F3E9D2", "--bar-line": "rgba(243,233,210,.35)", "--bar-on": "#F3E9D2", "--bar-on-fg": "#1F3A73", "--hl": "#FFE9A8", "--on-ink": "#FFFFFF", "--torii": "#C73A24" },
+      hub: ["#B8341F", "#FBE3DE"],
+      subj: { math: ["#5B3F9E", "#EAE4F6"], english: ["#1F3A73", "#E0E7F4"], hist: ["#A84A1C", "#F8E4D8"], przyroda: ["#2C6B4F", "#DDEEE5"] }
+    },
+    dark: {
+      vars: { "--paper": "#0E1628", "--grid": "#17223A", "--card": "#17213A", "--fg": "#EAF0FB", "--muted": "#A9B7D6", "--line": "#2A3A5E", "--bar": "#0A1222", "--bar-fg": "#F3E9D2", "--bar-line": "rgba(243,233,210,.25)", "--bar-on": "#F3E9D2", "--bar-on-fg": "#0E1628", "--hl": "#4E4420", "--on-ink": "#0E1628", "--torii": "#FF8A70" },
+      hub: ["#FF9A85", "#3F2220"],
+      subj: { math: ["#BFA8F2", "#2E2650"], english: ["#9DB8F2", "#1D2D52"], hist: ["#F5AE85", "#3E2A20"], przyroda: ["#8ED4B0", "#183A2E"] }
+    },
+    css: `body{background-color:var(--paper);background-image:radial-gradient(circle at 50% 100%,transparent 14px,var(--grid) 15px,var(--grid) 17px,transparent 18px,transparent 22px,var(--grid) 23px,var(--grid) 25px,transparent 26px);background-size:56px 28px}
+      ${CARDS}{border-radius:6px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+      .top{border-bottom:5px solid var(--torii)} .subj::before{height:10px}
+      .primary,.ghost,.soft,.chip,.days button{border-radius:4px}
+      h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Shippori Mincho',Georgia,serif;font-weight:700}`
   }
 ];
 var hex = (c) => {
@@ -5503,12 +5615,12 @@ mq?.addEventListener?.("change", () => {
   if (getMode() === "system")
     applyAll();
 });
-var FONTS = "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&display=swap";
+var FONTS = "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap";
 
 // src/core/backup.ts
 var APP_ID = "szkolne-sprawdziany";
 var FORMAT = 1;
-var LEGACY_KEYS = ["lid4-v1", "hist4-v1", "prz4-v1", "ang4-v1", "school-tests-v1", "subj-order-v1", "subj-order-v2"];
+var LEGACY_KEYS = ["lid4-v1", "hist4-v1", "prz4-v1", "ang4-v1", "school-tests-v1", "subj-order-v1", "subj-order-v2", "kontakt-v1"];
 var PREFIX = "sprawdziany-";
 var PREV = "sprawdziany-backup-prev";
 function ourKeys() {
@@ -5872,13 +5984,12 @@ function gradeSchoolNow() {
 function vProgress() {
   const MODE = { train: "Trening", test: "Sprawdzian", school: "Sprawdzian z klasy", quiz: "Kartkówka" };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-    <label class="row">Imię: <input id="name-in" class="name-in" value="${esc(S.name)}"></label></section>
+    <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
   ${SUBJECTS.map((s) => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter((d) => !d.legacy || d.schoolTests?.length).map((d) => {
     const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map((t) => VARIANTS.map((k) => S.school[`${t.id}/${k}`]).filter((x) => x != null).length + " podejść do sprawdzianu").join("") : m.pct == null ? "jeszcze nie ćwiczone" : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>`;
   }).join("")}</section>`).join("")}
-  <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map((x) => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join("") : '<p class="note">Jeszcze nic.</p>'}</section>
-  <section class="row">${CONFIRM ? `<span class="warn">Na pewno wyczyścić wszystkie wyniki?</span><button class="danger primary" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="resetno">Nie</button>` : '<button class="soft" data-act="reset">Wyczyść wyniki</button>'}</section>`;
+  <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map((x) => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join("") : '<p class="note">Jeszcze nic.</p>'}</section>`;
 }
 function vMath() {
   return '<div id="embed-wrap"></div>';
@@ -5893,6 +6004,7 @@ function mountMath() {
   fr.id = "math-frame";
   fr.title = "Matematyka";
   fr.srcdoc = src.replace("</head>", `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}
+.set-p,.send-p{display:none!important}.v2-set{display:block!important}
 ${looksCSS()}</style></head>`);
   fr.addEventListener("load", () => {
     if (fr.contentDocument)
@@ -6028,12 +6140,132 @@ function planField(el, rerender) {
   if (rerender)
     render();
 }
+var CONTACT = (() => {
+  try {
+    return Object.assign({ mail: "", tel: "" }, JSON.parse(localStorage.getItem("kontakt-v1") || "{}"));
+  } catch {
+    return { mail: "", tel: "" };
+  }
+})();
+var saveContact = () => {
+  try {
+    localStorage.setItem("kontakt-v1", JSON.stringify(CONTACT));
+  } catch {}
+};
+var SEND = { msg: "", copied: false, show: false };
+var RCONF = false;
+var ymdL = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function mathInfo() {
+  try {
+    const m = JSON.parse(localStorage.getItem("lid4-v1") || "null");
+    if (!m)
+      return null;
+    const all = Object.values(m.topics || {}).flatMap((t) => t.recent || []);
+    return { count: m.count || 0, today: (m.daily || {})[ymdL(new Date)] || 0, pct: all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length * 100) : null };
+  } catch {
+    return null;
+  }
+}
+function summaryText() {
+  const td = ymdL(new Date), tds = S.sessions.filter((x) => ymdL(new Date(x.d)) === td), mi = mathInfo();
+  let t = `Wyniki: ${S.name} · Szkolne sprawdziany kl. 4
+Stan na: ${new Date().toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
+
+`;
+  t += `DZISIAJ: ${tds.length} ${plural(tds.length, "sesja", "sesje", "sesji")}${mi?.today ? ` + ${mi.today} zadań z matematyki` : ""}
+`;
+  t += tds.map((x) => `- ${SUBJECTS.find((q) => q.id === x.subj)?.name || x.subj}: ${x.label} · ${spts(x.pts)}/${x.max} p. (${x.pct}%)`).join(`
+`) + (tds.length ? `
+` : "");
+  t += `
+Dni nauki z rzędu: ${streakDays()}
+
+PRZEDMIOTY
+`;
+  for (const s of SUBJECTS) {
+    if (s.id === "math") {
+      t += `- Matematyka: ${mi ? `${mi.count} zadań, skuteczność ${mi.pct == null ? "—" : mi.pct + "%"}` : "jeszcze nie ćwiczona"}
+`;
+      continue;
+    }
+    const sk = s.dzialy.flatMap(skillsOf), m = mastery(s.id, sk);
+    const weak = sk.filter((k) => {
+      const a = acc(s.id, k.id);
+      return a != null && a < 0.5;
+    }).map((k) => k.name);
+    t += `- ${s.name}: ${m.pct == null ? "jeszcze nie ćwiczony" : `${m.pct}% · ${m.top}/${m.n} umiejętności opanowanych`}${weak.length ? `
+  do poprawy: ${weak.join(", ")}` : ""}
+`;
+  }
+  const last = S.sessions.slice(0, 8);
+  if (last.length)
+    t += `
+OSTATNIE SESJE
+` + last.map((x) => `- ${new Date(x.d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} ${SUBJECTS.find((q) => q.id === x.subj)?.name || ""}: ${x.label} · ${x.pct}%`).join(`
+`);
+  return t;
+}
+function smsText() {
+  const td = ymdL(new Date), tds = S.sessions.filter((x) => ymdL(new Date(x.d)) === td), mi = mathInfo();
+  const p = tds.reduce((a, x) => a + x.pts, 0), m = tds.reduce((a, x) => a + x.max, 0);
+  return `${S.name}: dziś ${tds.length} ${plural(tds.length, "sesja", "sesje", "sesji")}${m ? `, ${spts(p)}/${m} p. (${Math.round(p / m * 100)}%)` : ""}${mi?.today ? `, matematyka ${mi.today} zadań` : ""}. Seria: ${streakDays()} ${plural(streakDays(), "dzień", "dni", "dni")}.`;
+}
+var telDigits = () => CONTACT.tel.replace(/[^\d+]/g, "");
+function sendTo(kind) {
+  if (kind === "mail" && !/^\S+@\S+\.\S+$/.test(CONTACT.mail.trim())) {
+    SEND.msg = "Wpisz poprawny adres e-mail.";
+    renderSettings();
+    return;
+  }
+  if (kind === "sms" && telDigits().replace("+", "").length < 9) {
+    SEND.msg = "Wpisz numer telefonu (9 cyfr).";
+    renderSettings();
+    return;
+  }
+  SEND.msg = "";
+  const t = telDigits();
+  window.open(kind === "mail" ? `mailto:${CONTACT.mail.trim()}?subject=${encodeURIComponent("Wyniki: " + S.name)}&body=${encodeURIComponent(summaryText())}` : `sms:${t.startsWith("+") ? t : "+48" + t}?&body=${encodeURIComponent(smsText())}`, "_blank");
+}
+function setName(v) {
+  S.name = v.trim() || "Franek";
+  save();
+  try {
+    const m = JSON.parse(localStorage.getItem("lid4-v1") || "null");
+    if (m) {
+      m.name = S.name;
+      localStorage.setItem("lid4-v1", JSON.stringify(m));
+    }
+  } catch {}
+}
+function vStudent() {
+  return `<section class="stack"><h2>Uczeń</h2>
+      <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
+      <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></section>
+    <section class="stack"><h2>Wyślij wyniki rodzicowi</h2>
+      <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
+      <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
+      <label class="fld-s"><span class="lbl">Telefon rodzica (SMS)</span><input data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" value="${esc(CONTACT.tel)}"></label>
+      <div class="row"><button class="primary" data-act="smail">✉ Wyślij e-mailem</button><button class="primary" data-act="ssms">\uD83D\uDCAC Wyślij SMS-em</button><button class="ghost" data-act="scopy">Kopiuj zestawienie</button></div>
+      ${SEND.msg ? `<p class="warn">${esc(SEND.msg)}</p>` : ""}${SEND.copied ? '<p class="okmsg">Skopiowano – wklej w wiadomości.</p>' : ""}
+      ${SEND.show ? `<textarea class="bk-in" rows="8" readonly>${esc(summaryText())}</textarea>` : ""}
+      <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></section>`;
+}
 function vSettings() {
   const cur = getLook();
   const tests = SUBJECTS.flatMap((s) => s.dzialy.flatMap((d) => (d.schoolTests || []).map((t) => ({ s, d, t }))));
   return `<div class="scrim" data-act="settings-close"></div>
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
+    ${vStudent()}
+    <section class="stack"><h2>Kopia zapasowa postępów</h2>
+      <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
+      <div class="row"><button class="primary" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
+      <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ""}</div>
+      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
+      ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ""}
+      ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ""}
+      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ""}
+      <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">\uD83D\uDDD1 Wyczyść wyniki…</button>'}</div></section>
     <section class="stack"><h2>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? "on" : ""}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join("")}</div>
       <div class="lp-grid">${LOOKS.map((l) => `<button class="lp${cur === l.id ? " on" : ""}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
@@ -6044,15 +6276,8 @@ function vSettings() {
       ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</section>
     <section class="stack"><h2>Sprawdziany z klasy</h2>
       ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString("pl-PL")} · ${t.info}</small></span></button>`).join("") : '<p class="note">Jeszcze żadnego.</p>'}</section>
-    <section class="stack"><h2>Kopia i synchronizacja</h2>
-      <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
-      <div class="row"><button class="primary" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
-      <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ""}</div>
-      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
-      ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ""}
-      ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ""}
-      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ""}</section>
     <section class="stack"><h2>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
+    <p class="made">Made by Tomasz Kmiecik</p>
   </aside>`;
 }
 function renderSettings() {
@@ -6108,6 +6333,8 @@ function act(a, el) {
       break;
     case "settings":
       SETTINGS = !SETTINGS;
+      SEND = { msg: "", copied: false, show: false };
+      RCONF = false;
       renderSettings();
       break;
     case "settings-close":
@@ -6330,14 +6557,34 @@ function act(a, el) {
       CONFIRM = false;
       render();
       break;
-    case "reset":
-      CONFIRM = true;
-      render();
+    case "rconf":
+      RCONF = true;
+      renderSettings();
       break;
-    case "resetno":
-      CONFIRM = false;
-      render();
+    case "rconf-no":
+      RCONF = false;
+      renderSettings();
       break;
+    case "smail":
+      sendTo("mail");
+      break;
+    case "ssms":
+      sendTo("sms");
+      break;
+    case "scopy": {
+      const t = summaryText();
+      const done = (ok) => {
+        SEND.copied = ok;
+        SEND.show = !ok;
+        renderSettings();
+      };
+      try {
+        navigator.clipboard.writeText(t).then(() => done(true), () => done(false));
+      } catch {
+        done(false);
+      }
+      break;
+    }
     case "resetok":
       CONFIRM = false;
       reset();
@@ -6354,8 +6601,17 @@ document.addEventListener("click", (e) => {
 document.addEventListener("input", (e) => {
   const el = e.target;
   if (el.id === "name-in") {
-    S.name = el.value.trim() || "Franek";
-    save();
+    setName(el.value);
+    if (VIEW === "hub") {
+      const h = document.querySelector(".hello h1");
+      if (h)
+        h.textContent = `Cześć, ${S.name}!`;
+    }
+    return;
+  }
+  if (el.dataset.ct === "mail" || el.dataset.ct === "tel") {
+    CONTACT[el.dataset.ct] = el.value;
+    saveContact();
     return;
   }
   if (el.dataset.pe && el.tagName === "INPUT") {
@@ -6409,6 +6665,12 @@ var lookStyle = document.createElement("style");
 lookStyle.id = "looks";
 lookStyle.textContent = looksCSS();
 document.head.appendChild(lookStyle);
+addEventListener("message", (e) => {
+  if (e.data && e.data.type === "open-settings") {
+    SETTINGS = true;
+    renderSettings();
+  }
+});
 migrateLegacy();
 loadPlan();
 applyAll();

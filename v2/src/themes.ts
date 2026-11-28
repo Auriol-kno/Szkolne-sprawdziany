@@ -1,4 +1,4 @@
-/* Wygląd: 6 wariantów kolorystycznych × 3 tryby (jasny, ciemny, jak w systemie).
+/* Wygląd: 13 wariantów (w tym 5 japońskich) kolorystycznych × 3 tryby (jasny, ciemny, jak w systemie).
    Wariant → <html data-look="...">, tryb → <html data-scheme="light|dark"> (dla „systemowego” liczony z prefers-color-scheme). */
 
 type Subj = 'math' | 'english' | 'hist' | 'przyroda';
@@ -112,8 +112,70 @@ export const LOOKS: Look[] = [
       button{transition:transform .35s cubic-bezier(.34,1.56,.64,1)} button:active:not(:disabled){transform:scale(.94)}
       .subj .big-ic,.dz-n{border-radius:42% 58% 55% 45%/52% 44% 56% 48%} .subj::before{height:0}`,
   },
+  /* ---------- warianty japońskie (2026-11-28) ---------- */
+  {
+    id: 'sakura', name: 'Sakura', desc: 'Japonia: kwiat wiśni, różowe płatki i ciepły papier washi',
+    light: { vars: { '--paper': '#FBF6EE', '--grid': '#F6E3E7', '--card': '#FFFFFF', '--fg': '#3A2E2A', '--muted': '#76625C', '--line': '#F0D9DF', '--bar': '#F2C4CE', '--bar-fg': '#5B2333', '--bar-line': 'rgba(91,35,51,.3)', '--bar-on': '#5B2333', '--bar-on-fg': '#FFFFFF', '--hl': '#FFE9A8', '--on-ink': '#FFFFFF' },
+      hub: ['#A83557', '#FBE4EA'], subj: { math: ['#8E3B8F', '#F6E4F4'], english: ['#2F5DA8', '#E3ECF8'], hist: ['#9E4C26', '#F8E6DA'], przyroda: ['#3B7A4A', '#E2F1E5'] } },
+    dark: { vars: { '--paper': '#1F1A1C', '--grid': '#2B2226', '--card': '#2A2326', '--fg': '#F5E9EC', '--muted': '#C7B3BA', '--line': '#43363B', '--bar': '#4A2A35', '--bar-fg': '#F8D7E0', '--bar-line': 'rgba(248,215,224,.3)', '--bar-on': '#F8D7E0', '--bar-on-fg': '#3A1E28', '--hl': '#5A4A2A', '--on-ink': '#1F1A1C' },
+      hub: ['#F2A5BC', '#4A2A35'], subj: { math: ['#E3AEE4', '#3E2A40'], english: ['#9FC0F2', '#22304A'], hist: ['#F0B48E', '#45302A'], przyroda: ['#9ED6AA', '#22392A'] } },
+    css: `body{background-color:var(--paper);background-image:radial-gradient(ellipse 5px 3px at 30px 40px,var(--grid) 60%,transparent 62%),radial-gradient(ellipse 4px 3px at 140px 120px,var(--grid) 60%,transparent 62%),radial-gradient(ellipse 5px 3px at 90px 190px,var(--grid) 60%,transparent 62%);background-size:220px 230px}
+      ${CARDS}{border-radius:20px;border:2px solid var(--line);box-shadow:0 4px 14px rgba(168,53,87,.08)}
+      .primary,.ghost,.soft,.chip,.nav button,.back,.days button,.seg{border-radius:999px}
+      .brand,.brand small{color:var(--bar-fg)} .subj::before{height:0}
+      h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Zen Maru Gothic',var(--display);font-weight:700}`,
+  },
+  {
+    id: 'sumie', name: 'Sumi-e', desc: 'Japonia: czarny tusz, pędzel i czerwona pieczątka hanko',
+    light: { vars: { '--paper': '#F7F4EC', '--grid': '#F7F4EC', '--card': '#FFFFFF', '--fg': '#1C1A17', '--muted': '#5F594F', '--line': '#D8D1C2', '--bar': '#1C1A17', '--bar-fg': '#F7F4EC', '--bar-line': 'rgba(247,244,236,.3)', '--bar-on': '#B32A24', '--bar-on-fg': '#FFFFFF', '--hl': '#F3E3A0', '--on-ink': '#FFFFFF' },
+      hub: ['#B32A24', '#F8E3DF'], subj: { math: ['#4B3F8F', '#E8E5F3'], english: ['#1F4E79', '#E1EAF2'], hist: ['#8A4B1F', '#F2E5D8'], przyroda: ['#2E5E3A', '#E0ECE2'] } },
+    dark: { vars: { '--paper': '#141311', '--grid': '#141311', '--card': '#1F1D1A', '--fg': '#EFEADF', '--muted': '#B5AD9E', '--line': '#3A362F', '--bar': '#0B0A09', '--bar-fg': '#EFEADF', '--bar-line': 'rgba(239,234,223,.25)', '--bar-on': '#F08A80', '--bar-on-fg': '#141311', '--hl': '#4E4420', '--on-ink': '#141311' },
+      hub: ['#F08A80', '#3D201D'], subj: { math: ['#B3A8F0', '#2B2740'], english: ['#8DB8E3', '#1C2A38'], hist: ['#E0A878', '#3A2A1C'], przyroda: ['#8CC79A', '#1E3022'] } },
+    css: `body{background:var(--paper)}
+      ${CARDS}{border-radius:3px;border:1px solid var(--line);border-left:6px solid var(--fg);box-shadow:none}
+      .opt,.les{border-left-width:6px} .primary,.ghost,.soft,.chip,.days button{border-radius:3px}
+      .top{border-bottom:4px solid var(--bar-on)} .subj::before{height:0}
+      h1,h2,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Shippori Mincho',Georgia,serif;font-weight:700}
+      .brand{font-family:'Yuji Syuku','Shippori Mincho',serif;font-weight:400;font-size:1.5rem}`,
+  },
+  {
+    id: 'metro', name: 'Tokyo Metro', desc: 'Japonia: lekcje jak stacje metra, każdy przedmiot ma swoją linię',
+    light: { vars: { '--paper': '#F4F5F7', '--grid': '#F4F5F7', '--card': '#FFFFFF', '--fg': '#1A1D23', '--muted': '#545B66', '--line': '#D5D8DE', '--bar': '#FFFFFF', '--bar-fg': '#1A1D23', '--bar-line': 'rgba(26,29,35,.2)', '--bar-on': '#006BAD', '--bar-on-fg': '#FFFFFF', '--hl': '#FFE98A', '--on-ink': '#FFFFFF' },
+      hub: ['#006BAD', '#E0EFFA'], subj: { math: ['#8F2F9E', '#F3E3F6'], english: ['#1E64C8', '#E2ECFA'], hist: ['#C2410C', '#FCE7DC'], przyroda: ['#00784F', '#DDF3EA'] } },
+    dark: { vars: { '--paper': '#111418', '--grid': '#111418', '--card': '#1C2026', '--fg': '#E9EDF2', '--muted': '#A6AFBB', '--line': '#30363F', '--bar': '#1C2026', '--bar-fg': '#E9EDF2', '--bar-line': 'rgba(233,237,242,.22)', '--bar-on': '#4FB3F0', '--bar-on-fg': '#111418', '--hl': '#4E4420', '--on-ink': '#111418' },
+      hub: ['#4FB3F0', '#18314A'], subj: { math: ['#D79BE3', '#3A2540'], english: ['#86AEF5', '#1D2D4A'], hist: ['#FFA97A', '#40281C'], przyroda: ['#5FD3A2', '#173A2E'] } },
+    css: `body{background:var(--paper)}
+      ${CARDS}{border-radius:8px;border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
+      .top{border-bottom:5px solid var(--ink)} .brand,.brand small{color:var(--bar-fg)}
+      .les-ic{border-radius:50%;border:4px solid var(--line);background:var(--card)} .les.on .les-ic{background:var(--card);color:var(--c);border-color:var(--c)}
+      .primary,.ghost,.soft,.chip,.days button{border-radius:6px} .subj::before{height:10px}
+      h1,.brand{font-family:'Dela Gothic One',var(--display);font-weight:400;letter-spacing:.01em}`,
+  },
+  {
+    id: 'bento', name: 'Bento', desc: 'Japonia: kawaii, plan w kolorowych przegródkach jak pudełko bento',
+    light: { vars: { '--paper': '#FFF8E7', '--grid': '#FFF8E7', '--card': '#FFFFFF', '--fg': '#3B2F2F', '--muted': '#6E5F5A', '--line': '#F1DCCB', '--bar': '#C8462A', '--bar-fg': '#FFFFFF', '--bar-line': 'rgba(255,255,255,.4)', '--bar-on': '#FFF1C9', '--bar-on-fg': '#3B2F2F', '--hl': '#FFE08A', '--on-ink': '#FFFFFF' },
+      hub: ['#C0412A', '#FFE3D6'], subj: { math: ['#7A4FC2', '#EEE4FB'], english: ['#2F5DB8', '#DDE9FF'], hist: ['#B04F18', '#FCE6D6'], przyroda: ['#2F7F4F', '#D9F2E2'] } },
+    dark: { vars: { '--paper': '#1E1917', '--grid': '#1E1917', '--card': '#2A2320', '--fg': '#F6EDE6', '--muted': '#C4B4AA', '--line': '#45382F', '--bar': '#5A2A1E', '--bar-fg': '#FFE3D6', '--bar-line': 'rgba(255,227,214,.3)', '--bar-on': '#FFE3D6', '--bar-on-fg': '#3A1D14', '--hl': '#5A4A1E', '--on-ink': '#1E1917' },
+      hub: ['#FF9C80', '#4A2A20'], subj: { math: ['#C7A8F5', '#382A4E'], english: ['#9DBDFA', '#1F2E4E'], hist: ['#F5B07F', '#47301F'], przyroda: ['#8FD8AA', '#1D3A28'] } },
+    css: `body{background:var(--paper)}
+      ${CARDS}{border-radius:24px;border:3px solid var(--line);box-shadow:none}
+      .les-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+      .primary,.ghost,.soft,.chip,.nav button,.back,.days button{border-radius:16px} .les-ic{border-radius:50%} .subj::before{height:0}
+      h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b,.primary{font-family:'Zen Maru Gothic',var(--display);font-weight:700}`,
+  },
+  {
+    id: 'fale', name: 'Fale (Seigaiha)', desc: 'Japonia: wzór fal, granat indygo i czerwień bramy torii',
+    light: { vars: { '--paper': '#EEF2F8', '--grid': '#DCE3F0', '--card': '#FFFFFF', '--fg': '#14234A', '--muted': '#4A5B85', '--line': '#C9D3E8', '--bar': '#1F3A73', '--bar-fg': '#F3E9D2', '--bar-line': 'rgba(243,233,210,.35)', '--bar-on': '#F3E9D2', '--bar-on-fg': '#1F3A73', '--hl': '#FFE9A8', '--on-ink': '#FFFFFF', '--torii': '#C73A24' },
+      hub: ['#B8341F', '#FBE3DE'], subj: { math: ['#5B3F9E', '#EAE4F6'], english: ['#1F3A73', '#E0E7F4'], hist: ['#A84A1C', '#F8E4D8'], przyroda: ['#2C6B4F', '#DDEEE5'] } },
+    dark: { vars: { '--paper': '#0E1628', '--grid': '#17223A', '--card': '#17213A', '--fg': '#EAF0FB', '--muted': '#A9B7D6', '--line': '#2A3A5E', '--bar': '#0A1222', '--bar-fg': '#F3E9D2', '--bar-line': 'rgba(243,233,210,.25)', '--bar-on': '#F3E9D2', '--bar-on-fg': '#0E1628', '--hl': '#4E4420', '--on-ink': '#0E1628', '--torii': '#FF8A70' },
+      hub: ['#FF9A85', '#3F2220'], subj: { math: ['#BFA8F2', '#2E2650'], english: ['#9DB8F2', '#1D2D52'], hist: ['#F5AE85', '#3E2A20'], przyroda: ['#8ED4B0', '#183A2E'] } },
+    css: `body{background-color:var(--paper);background-image:radial-gradient(circle at 50% 100%,transparent 14px,var(--grid) 15px,var(--grid) 17px,transparent 18px,transparent 22px,var(--grid) 23px,var(--grid) 25px,transparent 26px);background-size:56px 28px}
+      ${CARDS}{border-radius:6px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+      .top{border-bottom:5px solid var(--torii)} .subj::before{height:10px}
+      .primary,.ghost,.soft,.chip,.days button{border-radius:4px}
+      h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Shippori Mincho',Georgia,serif;font-weight:700}`,
+  },
 ];
-
 
 /* ---------- czytelność: automatyczna korekta kontrastu (WCAG AA 4.5:1) ---------- */
 const hex = (c: string) => { const m = c.trim().match(/^#([0-9a-f]{6})$/i); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -195,4 +257,4 @@ export function setLook(id: string) { try { localStorage.setItem(KEY, id); } cat
 export function setMode(m: Mode) { try { localStorage.setItem(MKEY, m); } catch { /* */ } applyAll(); }
 mq?.addEventListener?.('change', () => { if (getMode() === 'system') applyAll(); });
 
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&display=swap';
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap';

@@ -139,3 +139,9 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .pe-hours summary{cursor:pointer;padding:6px 0}
 .pe-h{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
 .pe-h label{display:flex;align-items:center;gap:6px;font-weight:800}
+/* dane ucznia w Ustawieniach + podpis */
+.fld-s{display:flex;flex-direction:column;gap:4px}
+.fld-s input{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;width:100%}
+.fld-s input:focus{outline:none;border-color:var(--ink)}
+.made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
+.reset-box{margin-top:6px}

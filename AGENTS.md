@@ -25,7 +25,7 @@ v2/
   build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
   src/main.ts           widoki i logika v2 (hub → przedmiot → dział → trening/sprawdzian/sprawdzian szkolny, ustawienia)
   content/plan.ts       plan lekcji 4f (ekran startowy), ikony przedmiotów
-  src/themes.ts         8 wariantów (domyślny: Komiks) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
+  src/themes.ts         13 wariantów (domyślny: Komiks; w tym 5 japońskich) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
   src/core/types.ts     SCHEMAT TREŚCI (czytaj najpierw)
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
   src/core/store.ts     postępy (localStorage 'sprawdziany-v2'), poziomy trudności
@@ -98,6 +98,10 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-11-28: Ekran startowy = plan lekcji 4f (`v2/content/plan.ts`, ze zdjęcia planu + karteczki „poza szkołą”): przyciski dni Pn–Pt (start: dziś, w weekend poniedziałek), lekcje z ikonami SVG; przedmioty z ćwiczeniami (Matematyka, Angielski, Historia, Przyroda) są w kolorze przedmiotu z przyciskiem „Ćwicz”, pozostałe szare. Kafelki przedmiotów pod planem (nagłówek „Ćwiczenia”, „Następna lekcja: …”, ikony SVG zamiast emoji). **Domyślny wygląd: Komiks** (`DEFAULT_LOOK` w themes.ts; zapisany wybór użytkownika ma pierwszeństwo). Nowy przedmiot z ćwiczeniami w planie: dodaj `subj` w `PSUBJ`.
 
 - 2026-11-28: **Angielski – cały podręcznik Unit 0–8 (str. 4–124)** z pliku „Angielski Franka” od rodzica. `v2/content/english/data.js` przepisany: 19 umiejętności (id `u0`…`u8g`, te same co w pliku rodzica – migracja `ang4-v1` je podchwyci), lekcja `ch` = Unit+1, 9 działów `ang-u0`…`ang-u8` w `content/index.ts`. Typ „write” z pliku → `num` z `kind:'t'` (alternatywy w `alts`), „build” (ułóż zdanie) → `order` z wyrazami; powtarzające się wyrazy są sklejane z następnym (`chunks()`), żeby kolejność była jednoznaczna. Przyciski 🔊 (czytanie na głos) na razie wyłączone (`TTS=false`) – v2 ich nie obsługuje. Zadanie „Healthy or not?” (2 opcje) zamienione na przyporządkowanie. Nowe style `.gap`, `.pl`, `.clock`, `.mono` w app.css. Stare zestawy „Zestaw startowy” i „Ulubione rzeczy (str. 30)” usunięte (zastąpione przez Unit 0–2).
+
+- 2026-11-28: **Jedno miejsce na ustawienia** (⚙️ w pasku): kolejność sekcji Uczeń (imię – wspólne, zapisywane też w `lid4-v1`) → Wyślij wyniki rodzicowi (e-mail/SMS/kopiuj, kontakt w `kontakt-v1`, zestawienie ze wszystkich przedmiotów, bez ocen) → Kopia zapasowa postępów (+ „Wyczyść wyniki…”) → Wygląd → Plan lekcji i karteczki → Materiały → Sprawdziany z klasy → Stara wersja. Z „Postępów” usunięto imię i czyszczenie (jest przycisk do Ustawień). Moduł matematyki w v2 ukrywa własne „Ustawienia” i „Wyślij zestawienie” (`.set-p`, `.send-p`) i pokazuje przycisk `.v2-set` → `postMessage({type:'open-settings'})`; w starej wersji moduł działa po staremu. `kontakt-v1` wchodzi do kopii zapasowej.
+- 2026-11-28: **5 japońskich wariantów wyglądu**: Sakura, Sumi-e, Tokyo Metro, Bento, Fale (Seigaiha) – jasny i ciemny, przechodzą test kontrastu (13 wariantów łącznie). Czcionki: Zen Maru Gothic, Shippori Mincho, Yuji Syuku, Dela Gothic One (w `FONTS`).
+- 2026-11-28: Podpis „Made by Tomasz Kmiecik” – stopka aplikacji (`build.ts`) i dół panelu Ustawień.
 
 ## Zasady od rodzica (obowiązkowe)
 

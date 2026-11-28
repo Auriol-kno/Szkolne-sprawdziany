@@ -206,11 +206,10 @@ function gradeSchoolNow() {
 function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian z klasy', quiz: 'Kartkówka' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-    <label class="row">Imię: <input id="name-in" class="name-in" value="${esc(S.name)}"></label></section>
+    <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
   ${SUBJECTS.map(s => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter(d => !d.legacy || d.schoolTests?.length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>`; }).join('')}</section>`).join('')}
-  <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>
-  <section class="row">${CONFIRM ? `<span class="warn">Na pewno wyczyścić wszystkie wyniki?</span><button class="danger primary" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="resetno">Nie</button>` : '<button class="soft" data-act="reset">Wyczyść wyniki</button>'}</section>`;
+  <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>`;
 }
 
 function vMath(): string { return '<div id="embed-wrap"></div>'; }
@@ -218,7 +217,7 @@ function mountMath() {
   const w = $('#embed-wrap'); const srcEl = document.getElementById('math-src'); if (!w || !srcEl) return;
   const src = srcEl.textContent!.replace(/<%%\/S/g, '</scr' + 'ipt').replace(/<%%S/g, '<scr' + 'ipt');
   const fr = document.createElement('iframe'); fr.id = 'math-frame'; fr.title = 'Matematyka';
-  fr.srcdoc = src.replace('</head>', `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}\n${looksCSS()}</style></head>`);
+  fr.srcdoc = src.replace('</head>', `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}\n.set-p,.send-p{display:none!important}.v2-set{display:block!important}\n${looksCSS()}</style></head>`);
   fr.addEventListener('load', () => { if (fr.contentDocument) applyLook(fr.contentDocument, true); });
   w.appendChild(fr); fitMath();
 }
@@ -295,6 +294,65 @@ function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) 
   if (rerender) render();
 }
 
+/* ---------- dane ucznia: wysyłanie wyników do rodzica (wszystkie przedmioty) ---------- */
+let CONTACT: { mail: string; tel: string } = (() => { try { return Object.assign({ mail: '', tel: '' }, JSON.parse(localStorage.getItem('kontakt-v1') || '{}')); } catch { return { mail: '', tel: '' }; } })();
+const saveContact = () => { try { localStorage.setItem('kontakt-v1', JSON.stringify(CONTACT)); } catch { /* */ } };
+let SEND = { msg: '', copied: false, show: false }, RCONF = false;
+const ymdL = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** postępy z modułu matematyki (osobny zapis 'lid4-v1') – bez ocen, same liczby */
+function mathInfo() {
+  try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (!m) return null;
+    const all = Object.values<any>(m.topics || {}).flatMap(t => t.recent || []);
+    return { count: m.count || 0, today: (m.daily || {})[ymdL(new Date())] || 0, pct: all.length ? Math.round(all.reduce((a: number, b: number) => a + b, 0) / all.length * 100) : null }; } catch { return null; }
+}
+/** zestawienie dla rodzica – bez ocen (tylko punkty i procenty) */
+function summaryText(): string {
+  const td = ymdL(new Date()), tds = S.sessions.filter(x => ymdL(new Date(x.d)) === td), mi = mathInfo();
+  let t = `Wyniki: ${S.name} · Szkolne sprawdziany kl. 4\nStan na: ${new Date().toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}\n\n`;
+  t += `DZISIAJ: ${tds.length} ${plural(tds.length, 'sesja', 'sesje', 'sesji')}${mi?.today ? ` + ${mi.today} zadań z matematyki` : ''}\n`;
+  t += tds.map(x => `- ${SUBJECTS.find(q => q.id === x.subj)?.name || x.subj}: ${x.label} · ${spts(x.pts)}/${x.max} p. (${x.pct}%)`).join('\n') + (tds.length ? '\n' : '');
+  t += `\nDni nauki z rzędu: ${streakDays()}\n\nPRZEDMIOTY\n`;
+  for (const s of SUBJECTS) {
+    if (s.id === 'math') { t += `- Matematyka: ${mi ? `${mi.count} zadań, skuteczność ${mi.pct == null ? '—' : mi.pct + '%'}` : 'jeszcze nie ćwiczona'}\n`; continue; }
+    const sk = s.dzialy.flatMap(skillsOf), m = mastery(s.id, sk);
+    const weak = sk.filter(k => { const a = acc(s.id, k.id); return a != null && a < 0.5; }).map(k => k.name);
+    t += `- ${s.name}: ${m.pct == null ? 'jeszcze nie ćwiczony' : `${m.pct}% · ${m.top}/${m.n} umiejętności opanowanych`}${weak.length ? `\n  do poprawy: ${weak.join(', ')}` : ''}\n`;
+  }
+  const last = S.sessions.slice(0, 8);
+  if (last.length) t += `\nOSTATNIE SESJE\n` + last.map(x => `- ${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} ${SUBJECTS.find(q => q.id === x.subj)?.name || ''}: ${x.label} · ${x.pct}%`).join('\n');
+  return t;
+}
+function smsText(): string {
+  const td = ymdL(new Date()), tds = S.sessions.filter(x => ymdL(new Date(x.d)) === td), mi = mathInfo();
+  const p = tds.reduce((a, x) => a + x.pts, 0), m = tds.reduce((a, x) => a + x.max, 0);
+  return `${S.name}: dziś ${tds.length} ${plural(tds.length, 'sesja', 'sesje', 'sesji')}${m ? `, ${spts(p)}/${m} p. (${Math.round(p / m * 100)}%)` : ''}${mi?.today ? `, matematyka ${mi.today} zadań` : ''}. Seria: ${streakDays()} ${plural(streakDays(), 'dzień', 'dni', 'dni')}.`;
+}
+const telDigits = () => CONTACT.tel.replace(/[^\d+]/g, '');
+function sendTo(kind: 'mail' | 'sms') {
+  if (kind === 'mail' && !/^\S+@\S+\.\S+$/.test(CONTACT.mail.trim())) { SEND.msg = 'Wpisz poprawny adres e-mail.'; renderSettings(); return; }
+  if (kind === 'sms' && telDigits().replace('+', '').length < 9) { SEND.msg = 'Wpisz numer telefonu (9 cyfr).'; renderSettings(); return; }
+  SEND.msg = ''; const t = telDigits();
+  window.open(kind === 'mail' ? `mailto:${CONTACT.mail.trim()}?subject=${encodeURIComponent('Wyniki: ' + S.name)}&body=${encodeURIComponent(summaryText())}` : `sms:${t.startsWith('+') ? t : '+48' + t}?&body=${encodeURIComponent(smsText())}`, '_blank');
+}
+/** imię jest wspólne dla całej aplikacji – zapisujemy je też w module matematyki */
+function setName(v: string) {
+  S.name = v.trim() || 'Franek'; save();
+  try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; localStorage.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
+}
+function vStudent(): string {
+  return `<section class="stack"><h2>Uczeń</h2>
+      <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
+      <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></section>
+    <section class="stack"><h2>Wyślij wyniki rodzicowi</h2>
+      <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
+      <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
+      <label class="fld-s"><span class="lbl">Telefon rodzica (SMS)</span><input data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" value="${esc(CONTACT.tel)}"></label>
+      <div class="row"><button class="primary" data-act="smail">✉ Wyślij e-mailem</button><button class="primary" data-act="ssms">💬 Wyślij SMS-em</button><button class="ghost" data-act="scopy">Kopiuj zestawienie</button></div>
+      ${SEND.msg ? `<p class="warn">${esc(SEND.msg)}</p>` : ''}${SEND.copied ? '<p class="okmsg">Skopiowano – wklej w wiadomości.</p>' : ''}
+      ${SEND.show ? `<textarea class="bk-in" rows="8" readonly>${esc(summaryText())}</textarea>` : ''}
+      <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></section>`;
+}
+
 /* ---------- ustawienia (panel z prawej) ---------- */
 function vSettings(): string {
   const cur = getLook();
@@ -302,6 +360,16 @@ function vSettings(): string {
   return `<div class="scrim" data-act="settings-close"></div>
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
+    ${vStudent()}
+    <section class="stack"><h2>Kopia zapasowa postępów</h2>
+      <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
+      <div class="row"><button class="primary" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
+      <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ''}</div>
+      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
+      ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ''}
+      ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ''}
+      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}
+      <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></section>
     <section class="stack"><h2>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? 'on' : ''}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join('')}</div>
       <div class="lp-grid">${LOOKS.map(l => `<button class="lp${cur === l.id ? ' on' : ''}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
@@ -312,15 +380,8 @@ function vSettings(): string {
       ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</section>
     <section class="stack"><h2>Sprawdziany z klasy</h2>
       ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</section>
-    <section class="stack"><h2>Kopia i synchronizacja</h2>
-      <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
-      <div class="row"><button class="primary" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
-      <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ''}</div>
-      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
-      ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ''}
-      ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ''}
-      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}</section>
     <section class="stack"><h2>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
+    <p class="made">Made by Tomasz Kmiecik</p>
   </aside>`;
 }
 function renderSettings() {
@@ -355,7 +416,7 @@ function act(a: string, el: HTMLElement) {
   switch (a) {
     case 'go': go(v as View); break;
     case 'pday': PDAY = +v; render(); break;
-    case 'settings': SETTINGS = !SETTINGS; renderSettings(); break;
+    case 'settings': SETTINGS = !SETTINGS; SEND = { msg: '', copied: false, show: false }; RCONF = false; renderSettings(); break;
     case 'settings-close': SETTINGS = false; PRESET = false; PED = -1; render(); break;
     case 'ped': PED = +v; PRESET = false; renderSettings(); break;
     case 'pe-les-add': { const used = new Set(PLAN[PED].map(l => l[0])); const last = PLAN[PED].length ? PLAN[PED][PLAN[PED].length - 1][0] : 0;
@@ -405,8 +466,11 @@ function act(a: string, el: HTMLElement) {
     case 'hand': { const r = RUN!; if (r.items.some((it, i) => isEmpty(it.q, r.vals[i]))) { CONFIRM = true; render(); } else finish(); break; }
     case 'handok': CONFIRM = false; finish(); break;
     case 'handno': CONFIRM = false; render(); break;
-    case 'reset': CONFIRM = true; render(); break;
-    case 'resetno': CONFIRM = false; render(); break;
+    case 'rconf': RCONF = true; renderSettings(); break;
+    case 'rconf-no': RCONF = false; renderSettings(); break;
+    case 'smail': sendTo('mail'); break;
+    case 'ssms': sendTo('sms'); break;
+    case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
   }
 }
@@ -415,7 +479,8 @@ function act(a: string, el: HTMLElement) {
 document.addEventListener('click', e => { const el = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null; if (!el || (el as HTMLButtonElement).disabled) return; act(el.dataset.act!, el); });
 document.addEventListener('input', e => {
   const el = e.target as HTMLInputElement;
-  if (el.id === 'name-in') { S.name = el.value.trim() || 'Franek'; save(); return; }
+  if (el.id === 'name-in') { setName(el.value); if (VIEW === 'hub') { const h = document.querySelector('.hello h1'); if (h) h.textContent = `Cześć, ${S.name}!`; } return; }
+  if (el.dataset.ct === 'mail' || el.dataset.ct === 'tel') { CONTACT[el.dataset.ct] = el.value; saveContact(); return; }
   if (el.dataset.pe && el.tagName === 'INPUT') { planField(el, false); return; }
   if (el.dataset.sf != null && SCH) SCH.vals[el.dataset.sf] = el.value;
   if (el.dataset.nk != null && RUN) RUN.vals[+el.dataset.ns!][+el.dataset.nk] = el.value;
@@ -437,6 +502,7 @@ document.addEventListener('keydown', e => {
 });
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
+addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 migrateLegacy();
 loadPlan();
 applyAll();
