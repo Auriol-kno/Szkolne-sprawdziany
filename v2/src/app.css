@@ -120,3 +120,8 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .note:nth-child(even){transform:rotate(1.2deg)}
 .note b{display:block;font-size:1.5rem;line-height:1}.note span{font-size:1.25rem;font-weight:600;line-height:1.1}
 @media (max-width:420px){.les{gap:9px;padding:9px 10px}.les-t{width:36px}.les-ic{width:36px;height:36px}html .plan .les-go{padding:8px 12px}}
+/* angielski: luka w zdaniu, godzina, tłumaczenie */
+.q-text .gap{display:inline-block;min-width:3em;border-bottom:3px solid var(--ink);color:var(--ink);text-align:center;line-height:1.1}
+.q-text .pl{display:inline-block;margin-top:6px;font-style:italic;color:var(--muted);font-weight:700}
+.q-text .mono,.q-text .clock{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+.q-text .clock{border:2px solid var(--fg);color:var(--fg);padding:1px 8px;border-radius:8px}

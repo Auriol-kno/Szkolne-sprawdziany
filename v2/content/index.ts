@@ -27,9 +27,16 @@ function dzialy(prefix: string, data: LegacyData, defs: DzialDef[]): Dzial[] {
 
 export const SUBJECTS: Subject[] = [
   { id: 'math', name: 'Matematyka', icon: '🔢', desc: 'Działy z podręcznika, sprawdziany z klasy, Kangur', dzialy: mathDzialy },
-  { id: 'english', name: 'Angielski', icon: '💬', desc: 'Słówka i gramatyka z rozdziałów', dzialy: dzialy('ang', english, [
-    { id: 'ang-start', name: 'Zestaw startowy', chapters: [1] },
-    { id: 'ang-fav', name: 'Ulubione rzeczy (str. 30)', tentative: 'Słownictwo wstępne – podmienię na słówka z książki, gdy przyjdą zdjęcia rozdziału.', chapters: [2] },
+  { id: 'english', name: 'Angielski', icon: '💬', desc: 'Unit 0–8: słówka, gramatyka, godziny, dialogi', dzialy: dzialy('ang', english, [
+    { id: 'ang-u0', name: english.CHAPTERS[1], chapters: [1] },
+    { id: 'ang-u1', name: english.CHAPTERS[2], chapters: [2] },
+    { id: 'ang-u2', name: english.CHAPTERS[3], chapters: [3] },
+    { id: 'ang-u3', name: english.CHAPTERS[4], chapters: [4] },
+    { id: 'ang-u4', name: english.CHAPTERS[5], chapters: [5] },
+    { id: 'ang-u5', name: english.CHAPTERS[6], chapters: [6] },
+    { id: 'ang-u6', name: english.CHAPTERS[7], chapters: [7] },
+    { id: 'ang-u7', name: english.CHAPTERS[8], chapters: [8] },
+    { id: 'ang-u8', name: english.CHAPTERS[9], chapters: [9] },
   ]) },
   { id: 'hist', name: 'Historia', icon: '🏺', desc: 'Źródła, czas, wieki, kalendarz', dzialy: dzialy('his', hist, [
     { id: 'his-r1', name: 'Rozdział I: Historia i czas', pages: 'str. 8–34', chapters: [1, 2, 3, 4, 5] },

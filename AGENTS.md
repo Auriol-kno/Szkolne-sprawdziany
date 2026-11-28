@@ -97,6 +97,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-28: Ekran startowy = plan lekcji 4f (`v2/content/plan.ts`, ze zdjęcia planu + karteczki „poza szkołą”): przyciski dni Pn–Pt (start: dziś, w weekend poniedziałek), lekcje z ikonami SVG; przedmioty z ćwiczeniami (Matematyka, Angielski, Historia, Przyroda) są w kolorze przedmiotu z przyciskiem „Ćwicz”, pozostałe szare. Kafelki przedmiotów pod planem (nagłówek „Ćwiczenia”, „Następna lekcja: …”, ikony SVG zamiast emoji). **Domyślny wygląd: Komiks** (`DEFAULT_LOOK` w themes.ts; zapisany wybór użytkownika ma pierwszeństwo). Nowy przedmiot z ćwiczeniami w planie: dodaj `subj` w `PSUBJ`.
 
+- 2026-11-28: **Angielski – cały podręcznik Unit 0–8 (str. 4–124)** z pliku „Angielski Franka” od rodzica. `v2/content/english/data.js` przepisany: 19 umiejętności (id `u0`…`u8g`, te same co w pliku rodzica – migracja `ang4-v1` je podchwyci), lekcja `ch` = Unit+1, 9 działów `ang-u0`…`ang-u8` w `content/index.ts`. Typ „write” z pliku → `num` z `kind:'t'` (alternatywy w `alts`), „build” (ułóż zdanie) → `order` z wyrazami; powtarzające się wyrazy są sklejane z następnym (`chunks()`), żeby kolejność była jednoznaczna. Przyciski 🔊 (czytanie na głos) na razie wyłączone (`TTS=false`) – v2 ich nie obsługuje. Zadanie „Healthy or not?” (2 opcje) zamienione na przyporządkowanie. Nowe style `.gap`, `.pl`, `.clock`, `.mono` w app.css. Stare zestawy „Zestaw startowy” i „Ulubione rzeczy (str. 30)” usunięte (zastąpione przez Unit 0–2).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
@@ -115,7 +117,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 ## Plan (kolejne etapy)
 
 1. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-2. Ustalić działy Historii i Przyrody ze spisów treści podręczników (czekamy na zdjęcia od rodzica); podmienić słownictwo angielskiego na to z książki.
+2. Ustalić działy Historii i Przyrody ze spisów treści podręczników (czekamy na zdjęcia od rodzica). (Angielski z książki – zrobione 28.11.)
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.
