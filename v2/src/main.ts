@@ -381,7 +381,7 @@ function vSettings(): string {
     <section class="stack"><h2>Sprawdziany z klasy</h2>
       ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</section>
     <section class="stack"><h2>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
-    <p class="made">Made by Tomasz Kmiecik</p>
+    <p class="made">Made by tomek.kno</p>
   </aside>`;
 }
 function renderSettings() {

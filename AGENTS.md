@@ -101,7 +101,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-28: **Jedno miejsce na ustawienia** (⚙️ w pasku): kolejność sekcji Uczeń (imię – wspólne, zapisywane też w `lid4-v1`) → Wyślij wyniki rodzicowi (e-mail/SMS/kopiuj, kontakt w `kontakt-v1`, zestawienie ze wszystkich przedmiotów, bez ocen) → Kopia zapasowa postępów (+ „Wyczyść wyniki…”) → Wygląd → Plan lekcji i karteczki → Materiały → Sprawdziany z klasy → Stara wersja. Z „Postępów” usunięto imię i czyszczenie (jest przycisk do Ustawień). Moduł matematyki w v2 ukrywa własne „Ustawienia” i „Wyślij zestawienie” (`.set-p`, `.send-p`) i pokazuje przycisk `.v2-set` → `postMessage({type:'open-settings'})`; w starej wersji moduł działa po staremu. `kontakt-v1` wchodzi do kopii zapasowej.
 - 2026-11-28: **5 japońskich wariantów wyglądu**: Sakura, Sumi-e, Tokyo Metro, Bento, Fale (Seigaiha) – jasny i ciemny, przechodzą test kontrastu (13 wariantów łącznie). Czcionki: Zen Maru Gothic, Shippori Mincho, Yuji Syuku, Dela Gothic One (w `FONTS`).
-- 2026-11-28: Podpis „Made by Tomasz Kmiecik” – stopka aplikacji (`build.ts`) i dół panelu Ustawień.
+- 2026-11-28: Podpis „Made by tomek.kno” (wcześniej imię i nazwisko) – stopka aplikacji (`build.ts`) i dół panelu Ustawień.
 
 ## Zasady od rodzica (obowiązkowe)
 

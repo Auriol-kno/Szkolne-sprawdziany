@@ -37,7 +37,7 @@ ${css}
   </nav>
 </div></header>
 <main id="main"></main>
-<footer class="made">Made by Tomasz Kmiecik</footer>
+<footer class="made">Made by tomek.kno</footer>
 <script type="text/plain" id="math-src">${math}</script>
 <script type="module">
 ${js}
