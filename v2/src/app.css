@@ -125,3 +125,17 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .q-text .pl{display:inline-block;margin-top:6px;font-style:italic;color:var(--muted);font-weight:700}
 .q-text .mono,.q-text .clock{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
 .q-text .clock{border:2px solid var(--fg);color:var(--fg);padding:1px 8px;border-radius:8px}
+/* edytor planu lekcji (Ustawienia) */
+.drawer.still{animation:none}
+.pe .lbl{font-weight:800;font-size:.95rem}
+.pe-list{display:flex;flex-direction:column;gap:8px}
+.pe-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:6px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.pe-row input,.pe-row select,.pe-h input{min-height:40px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg);font:inherit;font-size:.95rem;min-width:0;width:100%}
+.pe-row input:focus,.pe-row select:focus,.pe-h input:focus{outline:none;border-color:var(--ink)}
+.pe-row>:nth-child(3){grid-column:1}.pe-row>:nth-child(4){grid-column:2}.pe-row .pe-del{grid-column:3;grid-row:1/span 2;min-height:40px;min-width:40px;padding:0}
+.pe-row.pe-note{grid-template-columns:5.5em minmax(0,1fr) auto;background:#FFE98A;border-color:#E6C84A}
+.pe-row.pe-note input{background:#FFF6C7;border-color:#E6C84A;color:#3A2F00}
+.pe-row.pe-note .pe-del{grid-row:auto;background:#FFF6C7;border-color:#E6C84A;color:#3A2F00}
+.pe-hours summary{cursor:pointer;padding:6px 0}
+.pe-h{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.pe-h label{display:flex;align-items:center;gap:6px;font-weight:800}

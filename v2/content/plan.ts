@@ -39,13 +39,13 @@ export const PSUBJ: Record<string, { name: string; icon: string; subj?: string }
 };
 
 /** godziny rozpoczęcia lekcji 0–9 */
-export const HOURS = ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'];
+const DEF_HOURS = ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'];
 export const DAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
 export const DAYS_SHORT = ['Pn', 'Wt', 'Śr', 'Czw', 'Pt'];
 
 /** [nr lekcji, przedmiot, sala, nauczyciel] */
 export type Lesson = [number, string, string, string];
-export const PLAN: Lesson[][] = [
+const DEF_PLAN: Lesson[][] = [
   [[4, 'prz', 'sala 105', 'Kamińska'], [5, 'ang', 'sala 103', 'Markow.'], [6, 'mat', 'sala 103', 'Sagata'], [7, 'pol', 'sala 105', 'Salomon'], [8, 'jud', 's.judo', 'Tuszyń.']],
   [[1, 'zpt', 'sala 105', 'Gałec.'], [2, 'zpt', 'sala 105', 'Gałec.'], [3, 'pol', 'sala 105', 'Salomon'], [4, 'his', 'sala 111', 'Baczkowski'], [5, 'wf', 'Orlik 1', 'Fałtyn'], [6, 'ang', 'sala 103', 'Markow.']],
   [[1, 'wyc', '', 'Markow.'], [2, 'muz', 'sala 02', 'Biniek'], [3, 'wf', 's.lus.', 'Fałtyn'], [4, 'ang', 'sala 103', 'Markow.'], [5, 'pla', 'sala 217', 'Bek']],
@@ -54,13 +54,41 @@ export const PLAN: Lesson[][] = [
 ];
 
 /** zajęcia poza szkołą (karteczki na planie): [godzina, co] */
-export const EXTRAS: [string, string][][] = [
+const DEF_EXTRAS: [string, string][][] = [
   [['8:20', 'Angielski – Branickiego']],
   [['14:15', 'Hiszpański'], ['15:20', 'Trening kompetencji motywacji'], ['17:10', 'Judo']],
   [['13:10', 'Angielski – Branickiego']],
   [['17:10', 'Judo']],
   [],
 ];
+
+/* ---------- plan edytowany w Ustawieniach (localStorage, trafia do kopii zapasowej) ---------- */
+const PLAN_KEY = 'sprawdziany-plan';
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+/** aktualny plan: zapisany przez użytkownika albo ten ze zdjęcia */
+export let HOURS: string[] = clone(DEF_HOURS);
+export let PLAN: Lesson[][] = clone(DEF_PLAN);
+export let EXTRAS: [string, string][][] = clone(DEF_EXTRAS);
+export function loadPlan() {
+  try {
+    const d = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+    if (d && d.v === 1 && Array.isArray(d.plan) && d.plan.length === 5 && Array.isArray(d.extras) && Array.isArray(d.hours)) {
+      HOURS = DEF_HOURS.map((h, i) => typeof d.hours[i] === 'string' ? d.hours[i] : h);
+      PLAN = d.plan.map((day: any[]) => day.filter(l => Array.isArray(l) && PSUBJ[l[1]]).map(l => [Math.max(0, Math.min(9, +l[0] || 0)), l[1], String(l[2] ?? ''), String(l[3] ?? '')] as Lesson));
+      EXTRAS = d.extras.slice(0, 5).map((day: any[]) => (day || []).map(x => [String(x[0] ?? ''), String(x[1] ?? '')] as [string, string]));
+      while (EXTRAS.length < 5) EXTRAS.push([]);
+    }
+  } catch { /* zostaje plan ze zdjęcia */ }
+}
+export function savePlan() {
+  PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS })); } catch { /* */ }
+}
+export function resetPlan() {
+  HOURS = clone(DEF_HOURS); PLAN = clone(DEF_PLAN); EXTRAS = clone(DEF_EXTRAS);
+  try { localStorage.removeItem(PLAN_KEY); } catch { /* */ }
+}
+export const planEdited = () => { try { return localStorage.getItem(PLAN_KEY) != null; } catch { return false; } };
 
 /** dzień do pokazania na starcie: dziś (pn–pt), w weekend poniedziałek */
 export const todayIdx = (d = new Date()) => { const w = d.getDay(); return w >= 1 && w <= 5 ? w - 1 : 0; };

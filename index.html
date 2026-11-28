@@ -425,6 +425,20 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .q-text .pl{display:inline-block;margin-top:6px;font-style:italic;color:var(--muted);font-weight:700}
 .q-text .mono,.q-text .clock{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
 .q-text .clock{border:2px solid var(--fg);color:var(--fg);padding:1px 8px;border-radius:8px}
+/* edytor planu lekcji (Ustawienia) */
+.drawer.still{animation:none}
+.pe .lbl{font-weight:800;font-size:.95rem}
+.pe-list{display:flex;flex-direction:column;gap:8px}
+.pe-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:6px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.pe-row input,.pe-row select,.pe-h input{min-height:40px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg);font:inherit;font-size:.95rem;min-width:0;width:100%}
+.pe-row input:focus,.pe-row select:focus,.pe-h input:focus{outline:none;border-color:var(--ink)}
+.pe-row>:nth-child(3){grid-column:1}.pe-row>:nth-child(4){grid-column:2}.pe-row .pe-del{grid-column:3;grid-row:1/span 2;min-height:40px;min-width:40px;padding:0}
+.pe-row.pe-note{grid-template-columns:5.5em minmax(0,1fr) auto;background:#FFE98A;border-color:#E6C84A}
+.pe-row.pe-note input{background:#FFF6C7;border-color:#E6C84A;color:#3A2F00}
+.pe-row.pe-note .pe-del{grid-row:auto;background:#FFF6C7;border-color:#E6C84A;color:#3A2F00}
+.pe-hours summary{cursor:pointer;padding:6px 0}
+.pe-h{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.pe-h label{display:flex;align-items:center;gap:6px;font-weight:800}
 
 </style>
 </head>
@@ -4848,23 +4862,61 @@ var PSUBJ = {
   wyc: { name: "Zajęcia z wychowawcą", icon: ICONS.wyc },
   jud: { name: "Judo", icon: ICONS.jud }
 };
-var HOURS = ["7:10", "7:45", "8:40", "9:35", "10:30", "11:35", "12:40", "13:45", "14:35", "15:25"];
+var DEF_HOURS = ["7:10", "7:45", "8:40", "9:35", "10:30", "11:35", "12:40", "13:45", "14:35", "15:25"];
 var DAYS2 = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek"];
 var DAYS_SHORT = ["Pn", "Wt", "Śr", "Czw", "Pt"];
-var PLAN2 = [
+var DEF_PLAN = [
   [[4, "prz", "sala 105", "Kamińska"], [5, "ang", "sala 103", "Markow."], [6, "mat", "sala 103", "Sagata"], [7, "pol", "sala 105", "Salomon"], [8, "jud", "s.judo", "Tuszyń."]],
   [[1, "zpt", "sala 105", "Gałec."], [2, "zpt", "sala 105", "Gałec."], [3, "pol", "sala 105", "Salomon"], [4, "his", "sala 111", "Baczkowski"], [5, "wf", "Orlik 1", "Fałtyn"], [6, "ang", "sala 103", "Markow."]],
   [[1, "wyc", "", "Markow."], [2, "muz", "sala 02", "Biniek"], [3, "wf", "s.lus.", "Fałtyn"], [4, "ang", "sala 103", "Markow."], [5, "pla", "sala 217", "Bek"]],
   [[2, "mat", "sala 105", "Sagata"], [3, "zdr", "sala 105", "Lewandowska"], [4, "wf", "sił 2", "Fałtyn"], [5, "prz", "sala 105", "Kamińska"], [6, "prz", "sala 105", "Kamińska"], [7, "pol", "sala 104", "Salomon"]],
   [[3, "rel", "sala 03", "Kloch-Mizerska"], [4, "inf", "sala 208", "Gałec."], [5, "pol", "sala 104", "Salomon"], [6, "pol", "sala 104", "Salomon"], [7, "mat", "sala 105", "Sagata"], [8, "mat", "sala 105", "Sagata"]]
 ];
-var EXTRAS = [
+var DEF_EXTRAS = [
   [["8:20", "Angielski – Branickiego"]],
   [["14:15", "Hiszpański"], ["15:20", "Trening kompetencji motywacji"], ["17:10", "Judo"]],
   [["13:10", "Angielski – Branickiego"]],
   [["17:10", "Judo"]],
   []
 ];
+var PLAN_KEY = "sprawdziany-plan";
+var clone = (x) => JSON.parse(JSON.stringify(x));
+var HOURS = clone(DEF_HOURS);
+var PLAN2 = clone(DEF_PLAN);
+var EXTRAS = clone(DEF_EXTRAS);
+function loadPlan() {
+  try {
+    const d = JSON.parse(localStorage.getItem(PLAN_KEY) || "null");
+    if (d && d.v === 1 && Array.isArray(d.plan) && d.plan.length === 5 && Array.isArray(d.extras) && Array.isArray(d.hours)) {
+      HOURS = DEF_HOURS.map((h, i) => typeof d.hours[i] === "string" ? d.hours[i] : h);
+      PLAN2 = d.plan.map((day) => day.filter((l) => Array.isArray(l) && PSUBJ[l[1]]).map((l) => [Math.max(0, Math.min(9, +l[0] || 0)), l[1], String(l[2] ?? ""), String(l[3] ?? "")]));
+      EXTRAS = d.extras.slice(0, 5).map((day) => (day || []).map((x) => [String(x[0] ?? ""), String(x[1] ?? "")]));
+      while (EXTRAS.length < 5)
+        EXTRAS.push([]);
+    }
+  } catch {}
+}
+function savePlan() {
+  PLAN2.forEach((day) => day.sort((a, b) => a[0] - b[0]));
+  try {
+    localStorage.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN2, extras: EXTRAS }));
+  } catch {}
+}
+function resetPlan() {
+  HOURS = clone(DEF_HOURS);
+  PLAN2 = clone(DEF_PLAN);
+  EXTRAS = clone(DEF_EXTRAS);
+  try {
+    localStorage.removeItem(PLAN_KEY);
+  } catch {}
+}
+var planEdited = () => {
+  try {
+    return localStorage.getItem(PLAN_KEY) != null;
+  } catch {
+    return false;
+  }
+};
 var todayIdx = (d = new Date) => {
   const w = d.getDay();
   return w >= 1 && w <= 5 ? w - 1 : 0;
@@ -5924,6 +5976,58 @@ function doRestore(text) {
     renderSettings();
   }
 }
+var PED = -1;
+var PRESET = false;
+function vPlanEdit() {
+  if (PED < 0)
+    PED = PDAY;
+  const d = PED, opts = (sel) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+  const nrs = (sel) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${i}. ${esc(h)}</option>`).join("");
+  return `<section class="stack pe"><h2>Plan lekcji i karteczki</h2>
+    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? " Plan jest zmieniony względem zdjęcia." : ""}</p>
+    <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? "on" : ""}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS2[i]}">${x}</button>`).join("")}</div>
+    <span class="lbl">Lekcje – ${DAYS2[d].toLowerCase()}</span>
+    <div class="pe-list">${PLAN2[d].map((l, i) => `<div class="pe-row">
+      <select data-pe="les" data-i="${i}" data-f="0" aria-label="Numer lekcji">${nrs(l[0])}</select>
+      <select data-pe="les" data-i="${i}" data-f="1" aria-label="Przedmiot">${opts(l[1])}</select>
+      <input data-pe="les" data-i="${i}" data-f="2" value="${esc(l[2])}" placeholder="sala" aria-label="Sala">
+      <input data-pe="les" data-i="${i}" data-f="3" value="${esc(l[3])}" placeholder="nauczyciel" aria-label="Nauczyciel">
+      <button class="soft pe-del" data-act="pe-les-del" data-v="${i}" aria-label="Usuń lekcję">✕</button></div>`).join("") || '<p class="note">Brak lekcji tego dnia.</p>'}</div>
+    <div><button class="soft" data-act="pe-les-add">+ Dodaj lekcję</button></div>
+    <span class="lbl">Żółte karteczki (poza szkołą) – ${DAYS2[d].toLowerCase()}</span>
+    <div class="pe-list">${EXTRAS[d].map((x, i) => `<div class="pe-row pe-note">
+      <input data-pe="ex" data-i="${i}" data-f="0" value="${esc(x[0])}" placeholder="17:10" inputmode="numeric" aria-label="Godzina">
+      <input data-pe="ex" data-i="${i}" data-f="1" value="${esc(x[1])}" placeholder="co i gdzie" aria-label="Opis">
+      <button class="soft pe-del" data-act="pe-ex-del" data-v="${i}" aria-label="Usuń karteczkę">✕</button></div>`).join("") || '<p class="note">Brak karteczek tego dnia.</p>'}</div>
+    <div><button class="soft" data-act="pe-ex-add">+ Dodaj karteczkę</button></div>
+    <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
+      <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join("")}</div></details>
+    ${PRESET ? `<div class="confirm"><p>Przywrócić plan i karteczki ze zdjęcia? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ""}
+  </section>`;
+}
+function planField(el, rerender) {
+  const i = +el.dataset.i, f = +el.dataset.f, v = el.value;
+  if (el.dataset.pe === "les") {
+    const l = PLAN2[PED][i];
+    if (!l)
+      return;
+    if (f === 0)
+      l[0] = +v;
+    else if (f === 1)
+      l[1] = v;
+    else
+      l[f] = v;
+  } else if (el.dataset.pe === "ex") {
+    const x = EXTRAS[PED][i];
+    if (!x)
+      return;
+    x[f] = v;
+  } else if (el.dataset.pe === "hour")
+    HOURS[i] = v.trim();
+  savePlan();
+  if (rerender)
+    render();
+}
 function vSettings() {
   const cur = getLook();
   const tests = SUBJECTS.flatMap((s) => s.dzialy.flatMap((d) => (d.schoolTests || []).map((t) => ({ s, d, t }))));
@@ -5935,6 +6039,7 @@ function vSettings() {
       <div class="lp-grid">${LOOKS.map((l) => `<button class="lp${cur === l.id ? " on" : ""}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? " ✓" : ""}</b><small>${l.desc}</small></button>`).join("")}</div></section>
+    ${vPlanEdit()}
     <section class="stack"><h2>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
       ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</section>
     <section class="stack"><h2>Sprawdziany z klasy</h2>
@@ -5957,7 +6062,13 @@ function renderSettings() {
     el.id = "settings-root";
     document.body.appendChild(el);
   }
+  const old = el.querySelector(".drawer"), top = old ? old.scrollTop : 0;
   el.innerHTML = SETTINGS ? vSettings() : "";
+  const nw = el.querySelector(".drawer");
+  if (nw && old) {
+    nw.classList.add("still");
+    nw.scrollTop = top;
+  }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
 var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial" };
@@ -6001,7 +6112,53 @@ function act(a, el) {
       break;
     case "settings-close":
       SETTINGS = false;
+      PRESET = false;
+      PED = -1;
+      render();
+      break;
+    case "ped":
+      PED = +v;
+      PRESET = false;
       renderSettings();
+      break;
+    case "pe-les-add": {
+      const used = new Set(PLAN2[PED].map((l) => l[0]));
+      const last = PLAN2[PED].length ? PLAN2[PED][PLAN2[PED].length - 1][0] : 0;
+      const free = [...Array(10).keys()].filter((k) => !used.has(k));
+      const n = free.find((k) => k > last) ?? free.find((k) => k > 0) ?? last;
+      PLAN2[PED].push([n, "pol", "", ""]);
+      savePlan();
+      render();
+      break;
+    }
+    case "pe-les-del":
+      PLAN2[PED].splice(+v, 1);
+      savePlan();
+      render();
+      break;
+    case "pe-ex-add":
+      EXTRAS[PED].push(["", ""]);
+      savePlan();
+      render();
+      document.querySelector(`[data-pe="ex"][data-i="${EXTRAS[PED].length - 1}"][data-f="0"]`)?.focus();
+      break;
+    case "pe-ex-del":
+      EXTRAS[PED].splice(+v, 1);
+      savePlan();
+      render();
+      break;
+    case "pe-reset":
+      PRESET = true;
+      renderSettings();
+      break;
+    case "pe-reset-no":
+      PRESET = false;
+      renderSettings();
+      break;
+    case "pe-reset-ok":
+      PRESET = false;
+      resetPlan();
+      render();
       break;
     case "look":
       setLook(v);
@@ -6201,6 +6358,10 @@ document.addEventListener("input", (e) => {
     save();
     return;
   }
+  if (el.dataset.pe && el.tagName === "INPUT") {
+    planField(el, false);
+    return;
+  }
   if (el.dataset.sf != null && SCH)
     SCH.vals[el.dataset.sf] = el.value;
   if (el.dataset.nk != null && RUN)
@@ -6214,6 +6375,11 @@ document.addEventListener("change", (e) => {
     SCH.vals[el.dataset.sf] = el.value;
     saveDraft();
   }
+  if (el.dataset.pe) {
+    if (el.tagName === "SELECT")
+      planField(el, true);
+    return;
+  }
   if (el.id === "bk-file" && el.files?.[0]) {
     const f = el.files[0];
     f.text().then(doRestore);
@@ -6223,7 +6389,9 @@ document.addEventListener("change", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && SETTINGS) {
     SETTINGS = false;
-    renderSettings();
+    PRESET = false;
+    PED = -1;
+    render();
     return;
   }
   const el = e.target;
@@ -6242,6 +6410,7 @@ lookStyle.id = "looks";
 lookStyle.textContent = looksCSS();
 document.head.appendChild(lookStyle);
 migrateLegacy();
+loadPlan();
 applyAll();
 loadDraft();
 render();
