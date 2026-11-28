@@ -9,17 +9,22 @@ const LEGACY_KEYS = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-
 const PREFIX = 'sprawdziany-';
 const PREV = 'sprawdziany-backup-prev';
 
-export interface Backup { app: string; format: number; date: string; data: Record<string, string> }
+export interface Backup { app: string; format: number; date: string; data: Record<string, string>; /** czytelny raport dla rodzica (przy wczytywaniu pomijany) */ raport?: unknown }
+let REPORTER: (() => unknown) | null = null;
+/** aplikacja podaje funkcję budującą czytelny raport – trafia do pliku kopii */
+export const setReporter = (f: () => unknown) => { REPORTER = f; };
 
 function ourKeys(): string[] {
   const out: string[] = [];
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if ((k.startsWith(PREFIX) && k !== PREV) || LEGACY_KEYS.includes(k)) out.push(k); } } catch { /* */ }
   return out.sort();
 }
-export function makeBackup(): Backup {
+export function makeBackup(withReport = false): Backup {
   const data: Record<string, string> = {};
   for (const k of ourKeys()) { const v = localStorage.getItem(k); if (v != null) data[k] = v; }
-  return { app: APP_ID, format: FORMAT, date: new Date().toISOString(), data };
+  const b: Backup = { app: APP_ID, format: FORMAT, date: new Date().toISOString(), data };
+  if (withReport && REPORTER) { try { b.raport = REPORTER(); } catch { /* raport nie blokuje kopii */ } }
+  return withReport ? { app: b.app, format: b.format, date: b.date, raport: b.raport, data: b.data } : b;
 }
 export const backupText = () => JSON.stringify(makeBackup());
 
@@ -40,11 +45,25 @@ export const hasPrev = () => { try { return !!localStorage.getItem(PREV); } catc
 export function undoRestore(): boolean {
   try { const t = localStorage.getItem(PREV); if (!t) return false; const b = JSON.parse(t) as Backup; for (const k of ourKeys()) localStorage.removeItem(k); for (const [k, v] of Object.entries(b.data)) localStorage.setItem(k, v); localStorage.removeItem(PREV); return true; } catch { return false; }
 }
+const fileName = () => `sprawdziany-kopia-${new Date().toISOString().slice(0, 10)}.json`;
+const fileBlob = () => new Blob([JSON.stringify(makeBackup(true), null, 1)], { type: 'application/json' });
+const mark = () => { try { localStorage.setItem('sprawdziany-last-backup', new Date().toISOString()); } catch { /* */ } };
 export function download(): void {
-  const blob = new Blob([JSON.stringify(makeBackup(), null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `sprawdziany-kopia-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(fileBlob());
+  a.download = fileName(); document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  try { localStorage.setItem('sprawdziany-last-backup', new Date().toISOString()); } catch { /* */ }
+  mark();
+}
+/** czy telefon umie wysłać plik (np. e-mailem jako załącznik) */
+export function canShareFile(): boolean {
+  try { return typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; }
+}
+/** otwiera systemowe „Udostępnij” z plikiem kopii; zwraca false, gdy się nie da (wtedy pobieramy plik) */
+export async function shareFile(title: string, text: string): Promise<'ok' | 'cancel' | 'fallback'> {
+  const f = new File([fileBlob()], fileName(), { type: 'application/json' });
+  try {
+    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title, text }); mark(); return 'ok'; }
+  } catch (e: any) { if (e && e.name === 'AbortError') return 'cancel'; }
+  download(); return 'fallback';
 }
 export const lastBackup = () => { try { return localStorage.getItem('sprawdziany-last-backup'); } catch { return null; } };

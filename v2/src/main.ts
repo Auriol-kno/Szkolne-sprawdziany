@@ -6,7 +6,7 @@ import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
 import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, type Mode } from './themes';
-import { backupText, download, restore, undoRestore, hasPrev, lastBackup } from './core/backup';
+import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setReporter, shareFile } from './core/backup';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -140,7 +140,7 @@ function startRun(mode: 'train' | 'test', label: string, skills: Skill[], n: num
   while (order.length < n) { const s = shuffle(skills); if (order.length && s.length > 1 && s[0] === order[order.length - 1]) s.push(s.shift()!); order = order.concat(s); }
   order = order.slice(0, n);
   RUN = { mode, label, skills, n, i: 0, items: [], vals: [], res: [], hint: [], seen: new Set(), fixedLevel, done: false };
-  if (mode === 'test') { RUN.items = order.map(s => makeItem(s, fixedLevel || 2, RUN!.seen)); RUN.vals = order.map(() => []); RUN.res = order.map(() => null); }
+  (RUN as any).t0 = Date.now(); if (mode === 'test') { RUN.items = order.map(s => makeItem(s, fixedLevel || 2, RUN!.seen)); RUN.vals = order.map(() => []); RUN.res = order.map(() => null); }
   else { (RUN as any).order = order; ensure(0); }
   VIEW = 'run'; render(); scrollTo(0, 0);
 }
@@ -166,7 +166,8 @@ function finish() {
   const r = RUN!; r.done = true;
   if (r.mode === 'test') r.items.forEach((it, i) => { const g = gradeQ(it.q, r.vals[i]); r.res[i] = g; record(SUBJ.id, it.skill.id, g.pts / g.max, false); });
   const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
-  addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0 });
+  const tasks = r.items.map((it, i) => it && r.res[i] ? { s: it.skill.name, p: r.res[i]!.pts, m: r.res[i]!.max } : null).filter(Boolean) as { s: string; p: number; m: number }[];
+  addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0, tasks, sec: (r as any).t0 ? Math.round((Date.now() - (r as any).t0) / 1000) : undefined });
   VIEW = 'result'; render(); scrollTo(0, 0);
 }
 function vResult(): string {
@@ -353,7 +354,50 @@ function vStudent(): string {
       <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></section>`;
 }
 
+/* ---------- czytelny raport w pliku kopii (dla rodzica) ---------- */
+const MODE_PL: Record<string, string> = { train: 'trening', test: 'sprawdzian', school: 'sprawdzian z klasy', quiz: 'kartkówka', weak: 'słabe strony' };
+const dt = (d: number | string) => new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
+const pctS = (a: number | null) => a == null ? 'jeszcze nie ćwiczone' : Math.round(a * 100) + '%';
+function buildReport() {
+  const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const look = LOOKS.find(l => l.id === getLook()), mi = mathInfo();
+  const math: any = mi ? { 'rozwiązanych zadań': mi.count, 'średnia skuteczność': mi.pct == null ? '—' : mi.pct + '%', 'dziś zadań': mi.today } : 'jeszcze nie ćwiczona';
+  try { const m = JSON.parse(ls('lid4-v1') || 'null'); if (m && mi) {
+    math['sesje'] = (m.sessions || []).slice().reverse().map((x: any) => ({ data: dt(x.d), rodzaj: MODE_PL[x.mode] || x.mode, punkty: `${spts(x.pts)}/${x.max}`, procent: x.pct + '%', 'zadań': x.n, ...(x.time ? { czas: Math.max(1, Math.round(x.time / 60000)) + ' min' } : {}) }));
+    math['tematy'] = Object.entries<any>(m.topics || {}).filter(([, t]) => t.recent?.length).map(([id, t]) => ({ temat: id, 'skuteczność': Math.round(t.recent.reduce((a: number, b: number) => a + b, 0) / t.recent.length * 100) + '%', 'prób': t.att ?? t.recent.length }));
+  } } catch { /* */ }
+  const school: any[] = [];
+  for (const s of SUBJECTS) for (const d of s.dzialy) for (const t of d.schoolTests || []) for (const k of VARIANTS) {
+    const v = S.school[`${t.id}/${k}`]; if (v != null) school.push({ przedmiot: s.name, sprawdzian: t.title, wariant: variantName(k), 'najlepszy wynik': v + '%' });
+  }
+  const days = S.days.slice().sort();
+  return {
+    'uczeń': S.name, 'stan na': dt(Date.now()),
+    'podsumowanie': summaryText().split('\n'),
+    'ustawienia aplikacji': {
+      'wygląd': look ? look.name : getLook(), 'tryb': (MODES.find(m => m[0] === getMode()) || ['', ''])[1],
+      'plan lekcji': planEdited() ? 'zmieniony w Ustawieniach' : 'ze zdjęcia',
+      'żółte karteczki': EXTRAS.map((d, i) => d.length ? `${DAYS[i]}: ${d.map(x => x.join(' ')).join('; ')}` : '').filter(Boolean),
+      'ostatnia kopia': lastBackup() ? dt(lastBackup()!) : 'pierwsza',
+    },
+    'użytkowanie': {
+      'dni nauki': days.length, 'dni z rzędu': streakDays(), 'pierwszy dzień': days[0] || '—', 'ostatni dzień': days[days.length - 1] || '—',
+      'sesji razem': S.sessions.length, 'sprawdzianów': S.sessions.filter(x => x.mode !== 'train').length, 'treningów': S.sessions.filter(x => x.mode === 'train').length,
+    },
+    'przedmioty': SUBJECTS.filter(s => s.id !== 'math').map(s => { const all = s.dzialy.flatMap(skillsOf), m = mastery(s.id, all);
+      return { przedmiot: s.name, 'średnia': m.pct == null ? 'jeszcze nie ćwiczony' : m.pct + '%', 'opanowane umiejętności': `${m.top}/${m.n}`,
+        'działy': s.dzialy.filter(d => skillsOf(d).length).map(d => ({ 'dział': d.name, 'umiejętności': skillsOf(d).map(k => { const st = stat(s.id, k.id), a = acc(s.id, k.id); return { nazwa: k.name, wynik: pctS(a), stan: status(a)[1], 'prób': st.n, poziom: ['', 'podstawowy', 'rozszerzony', 'zaawansowany'][st.level] }; }) })) }; }),
+    'matematyka': math,
+    'sprawdziany z klasy': school,
+    'historia (sprawdziany i treningi)': S.sessions.map(x => ({ data: dt(x.d), przedmiot: SUBJECTS.find(q => q.id === x.subj)?.name || x.subj, rodzaj: MODE_PL[x.mode] || x.mode, temat: x.label,
+      punkty: `${spts(x.pts)}/${x.max}`, procent: x.pct + '%', ...(x.sec ? { czas: Math.max(1, Math.round(x.sec / 60)) + ' min' } : {}),
+      ...(x.tasks?.length ? { zadania: x.tasks.map((t, i) => `${i + 1}. ${t.s}: ${spts(t.p)}/${t.m} ${t.p >= t.m ? '✓' : t.p > 0 ? '½' : '✗'}`) } : {}) })),
+  };
+}
+setReporter(buildReport);
+
 /* ---------- ustawienia (panel z prawej) ---------- */
+
 function vSettings(): string {
   const cur = getLook();
   const tests = SUBJECTS.flatMap(s => s.dzialy.flatMap(d => (d.schoolTests || []).map(t => ({ s, d, t }))));
@@ -363,7 +407,9 @@ function vSettings(): string {
     ${vStudent()}
     <section class="stack"><h2>Kopia zapasowa postępów</h2>
       <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
-      <div class="row"><button class="primary" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
+      <p class="note">Plik kopii zawiera też czytelny raport: ustawienia wyglądu i aplikacji, wszystkie sprawdziany i treningi z wynikami (które zadania, ile punktów) oraz postępy w każdym przedmiocie.</p>
+      <div class="row"><button class="primary" data-act="bk-share">📤 Wyślij kopię (e-mail, komunikator)</button></div>
+      <div class="row"><button class="soft" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
       <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ''}</div>
       <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
       ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ''}
@@ -429,7 +475,8 @@ function act(a: string, el: HTMLElement) {
     case 'pe-reset-ok': PRESET = false; resetPlan(); render(); break;
     case 'look': setLook(v); renderSettings(); break;
     case 'mode': setMode(v as Mode); renderSettings(); break;
-    case 'bk-file': download(); BK = 'Kopia pobrana. Zachowaj plik – możesz go wczytać na innym urządzeniu.'; renderSettings(); break;
+    case 'bk-share': shareFile(`Kopia i raport: ${S.name}`, smsText()).then(r => { BK = r === 'ok' ? 'Wysłano plik kopii.' : r === 'cancel' ? '' : 'Ten telefon nie umie wysłać pliku – pobrałem go. Dołącz go do e-maila jako załącznik.'; renderSettings(); }); break;
+    case 'bk-file': download(); BK = 'Pobrano plik kopii (z raportem postępów). Zachowaj go albo wyślij e-mailem.'; renderSettings(); break;
     case 'bk-copy': { const t = backupText(); const done = (ok: boolean) => { BK = ok ? 'Skopiowano. Wklej tekst np. w wiadomości do siebie, a na innym urządzeniu użyj „Wklej kopię”.' : 'Nie udało się skopiować – zaznacz tekst poniżej ręcznie.'; BKTXT = ok ? '' : t; renderSettings(); };
       try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'bk-paste': BKPASTE = !BKPASTE; BK = ''; renderSettings(); break;

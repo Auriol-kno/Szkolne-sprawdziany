@@ -2,7 +2,7 @@
 import { today } from './kit';
 
 export interface SkillStat { recent: number[]; level: 1 | 2 | 3; streak: number; n: number }
-export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz'; label: string; pts: number; max: number; pct: number }
+export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
 export interface Store { v: 2; name: string; skills: Record<string, SkillStat>; sessions: Session[]; days: string[]; school: Record<string, number> }
 
 const KEY = 'sprawdziany-v2';

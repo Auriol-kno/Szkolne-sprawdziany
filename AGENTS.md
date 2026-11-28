@@ -103,6 +103,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-11-28: **5 japońskich wariantów wyglądu**: Sakura, Sumi-e, Tokyo Metro, Bento, Fale (Seigaiha) – jasny i ciemny, przechodzą test kontrastu (13 wariantów łącznie). Czcionki: Zen Maru Gothic, Shippori Mincho, Yuji Syuku, Dela Gothic One (w `FONTS`).
 - 2026-11-28: Podpis „Made by tomek.kno” (wcześniej imię i nazwisko) – stopka aplikacji (`build.ts`) i dół panelu Ustawień.
 
+- 2026-11-28: **Kopia zapasowa = też raport dla rodzica.** Plik kopii (`makeBackup(true)`) ma pole `raport` (czytelne, po polsku): podsumowanie, ustawienia aplikacji (wygląd, tryb, plan, żółte karteczki), użytkowanie (dni nauki, seria, liczba sesji), przedmioty → działy → umiejętności (wynik, stan, próby, poziom), matematyka (z `lid4-v1`: sesje, tematy), sprawdziany z klasy, pełna historia sesji z listą zadań (✓/½/✗) i czasem. Raport budowany w `main.ts` (`buildReport`, `setReporter`), przy wczytywaniu pomijany. Sesje v2 zapisują teraz `tasks` (umiejętność, punkty, maks.) i `sec`. Nowy przycisk „📤 Wyślij kopię” – systemowe Udostępnij z plikiem (e-mail jako załącznik); gdy telefon nie umie, plik się pobiera. Bez ocen w raporcie (zasada: tylko punkty i procenty).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
