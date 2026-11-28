@@ -109,6 +109,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-28: **Strona główna:** przedmioty z materiałami w osobnym panelu „Przedmioty i materiały” pod planem lekcji – kwadratowe przyciski (`.subj.sq`, 2 kolumny na telefonie, 4 na szerokim ekranie): ikona, nazwa, liczba działów, 📝 sprawdziany z klasy, dzień następnej lekcji, pasek % (gdy ćwiczone). **Ustawienia:** każda sekcja to osobna karta `.set-sec` z kolorowym paskiem i ikoną (`--sc`/`--scs` = kolory przedmiotów z wyglądu); opisy w ustawieniach to zwykły tekst (nie żółte karteczki).
 
+- 2026-11-28: **Moduł matematyki: zakładka „Szkolne” scalona z „Sprawdzian”.** Nawigacja: Start, Trening, Sprawdzian, Ciekawe, Postępy. Widok „Sprawdziany” = najpierw grupa **„📝 Sprawdziany ze szkoły”** (`schoolSection()` w `src/math_app.html` – **tu dodajemy karty nowych sprawdzianów z klasy** z oryginałem i wariantami), niżej „✏️ Próbny sprawdzian” (wybór działów). `VIEW==='school'` bez otwartego testu pokazuje ten sam widok, nawigacja podświetla „Sprawdzian”; „Wróć do listy” z testu szkolnego wraca tutaj.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

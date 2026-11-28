@@ -602,6 +602,9 @@ p{margin:0}
 .hrow .s{font-variant-numeric:tabular-nums;font-weight:800}
 .hrow .g{font-family:var(--hand);color:var(--red);font-size:1.4rem;line-height:1;min-width:1.4em;text-align:center}
 .v2-set{display:none}
+.sch-group{padding:14px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.sch-group>.card{box-shadow:none}
+.sch-group>.note{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;color:var(--muted)}
 .name-in{border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);width:12em;max-width:100%}
 a.primary,a.ghost{display:inline-block;text-decoration:none}
 .sum-box{width:100%;min-height:180px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--fg);resize:vertical}
@@ -719,7 +722,6 @@ html .top .nav button.on,html .top .nav button.on:hover{background:var(--bar-on)
   <div class="brand">Matma Franka <small>kl. 4</small></div>
   <nav class="nav" aria-label="Widoki">
     <button data-go="home">Start</button>
-    <button data-go="school">Szkolne</button>
     <button data-go="train">Trening</button>
     <button data-go="test">Sprawdzian</button>
     <button data-go="fun">Ciekawe</button>
@@ -2265,7 +2267,7 @@ function vHome(){
     <div class="acts">${r?`<button class="primary" data-act="wnext">Następne zadanie</button>`:`<button class="primary" data-act="wcheck">Sprawdź</button>${WARM.hint?'':'<button class="ghost" data-act="whint">Podpowiedź</button>'}${WARM.msg?`<span class="warn">${WARM.msg}</span>`:''}`}</div>
   </section>
   <section class="modes dim">
-    <button class="mode" data-act="go" data-v="school"><span class="eyebrow">Ze szkoły</span><b>Sprawdzian z klasy + 5 wariantów</b><small>Systemy zapisywania liczb – oryginalne pytania i wersje z innymi liczbami.</small></button>
+    <button class="mode" data-act="go" data-v="test"><span class="eyebrow">Sprawdziany ze szkoły</span><b>Sprawdzian z klasy + 5 wariantów</b><small>Systemy zapisywania liczb – oryginalne pytania i wersje z innymi liczbami.</small></button>
     <button class="mode" data-act="go" data-v="train"><span class="eyebrow">Trening</span><b>Wybierz dział, tematy i poziom</b><small>Po każdym zadaniu od razu widać, czy dobrze, i jak to policzyć.</small></button>
     <button class="mode" data-act="go" data-v="test"><span class="eyebrow">Sprawdzian</span><b>Z wybranych działów, ocena 1–6</b><small>Wynik dopiero po oddaniu. Oceniana jest też droga do wyniku.</small></button>
     <button class="mode" data-act="weak"><span class="eyebrow">Słabe strony</span><b>10 zadań z tego, co sprawia kłopot</b><span class="ex">${w.map(id=>T[id].name).join(' · ')}</span></button>
@@ -2299,8 +2301,11 @@ function vTrain(){
 
 function vTest(){
   const tests=S.sessions.filter(s=>s.mode==='test').slice(-3).reverse(),n=testCount();
-  return`<section class="hello"><span class="eyebrow">Sprawdzian</span><h1>Próbny sprawdzian</h1>
-    <p class="lead">Wybierz działy. Z każdego tematu dostaniesz jedno zadanie. Przy każdym zadaniu zapisujesz też <b>drogę do wyniku</b>, czyli kroki, którymi do niego doszedłeś. Punkty są za kroki i za odpowiedź. Odpowiedzi możesz zmieniać do końca, ocenę zobaczysz po oddaniu pracy.</p></section>
+  return`<section class="hello"><span class="eyebrow">Sprawdziany</span><h1>Sprawdziany</h1>
+    <p class="lead">Na górze sprawdziany ze szkoły, niżej próbny sprawdzian z wybranych działów.</p></section>
+  ${schoolSection()}
+  <section class="stack"><h2>✏️ Próbny sprawdzian</h2>
+    <p class="lead">Wybierz działy. Z każdego tematu dostaniesz jedno zadanie. Przy każdym zadaniu zapisujesz też <b>drogę do wyniku</b>, czyli kroki, którymi do niego doszedłeś. Punkty są za kroki i za odpowiedź. Odpowiedzi możesz zmieniać do końca, ocenę zobaczysz po oddaniu pracy.</p>
   <section class="card stack">
     <span class="lbl">Zakres sprawdzianu</span>
     <div class="chgrid">${CH.map(c=>chButton(c,'xch',TEST.chs.has(c.id)?' on':'')).join('')}</div>
@@ -2311,7 +2316,8 @@ function vTest(){
     <p class="scale">Skala ocen: 98–100% celujący (6), 90–97% bardzo dobry (5), 75–89% dobry (4), 60–74% dostateczny (3), 40–59% dopuszczający (2), 0–39% niedostateczny (1).</p>
     <div class="acts"><button class="primary" data-act="xstart">Rozpocznij sprawdzian</button></div>
   </section>
-  ${tests.length?`<section class="stack"><h2>Ostatnie sprawdziany</h2><div class="card hist">${tests.map(histRow).join('')}</div></section>`:''}`;
+  ${tests.length?`<section class="stack"><h3>Ostatnie próbne sprawdziany</h3><div class="card hist">${tests.map(histRow).join('')}</div></section>`:''}
+  </section>`;
 }
 
 function vFun(){
@@ -2495,7 +2501,7 @@ function sendPanel(){
 }
 
 function render(){
-  const nav=VIEW==='run'||VIEW==='result'?(RUN&&RUN.mode==='test'?'test':RUN&&RUN.mode==='train'?'train':''):VIEW==='ch'?'home':VIEW;
+  const nav=VIEW==='run'||VIEW==='result'?(RUN&&RUN.mode==='test'?'test':RUN&&RUN.mode==='train'?'train':''):VIEW==='ch'?'home':VIEW==='school'?'test':VIEW;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===nav));
   $('#main').innerHTML=({school:vSchool,home:vHome,ch:vCh,train:vTrain,test:vTest,fun:vFun,progress:vProgress,run:vRun,result:vResult})[VIEW]();
 }
@@ -2787,10 +2793,14 @@ function schGrade(){
 
 function vSchool(){
   if(SCH.view==='test'&&SCH.test)return vSchoolTest();
+  return vTest();
+}
+/* Sprawdziany ze szkoły – grupa w zakładce „Sprawdzian”. Nowy sprawdzian z klasy = nowa karta tutaj. */
+function schoolSection(){
   const d=schLoad(),b=k=>d.best[k]!=null?`<small>najlepiej: ${d.best[k]}%</small>`:'<small>jeszcze nie</small>';
   const V=['v1','v2','v3','v4','v5'];
-  return`<section class="hello"><span class="eyebrow">Sprawdziany ze szkoły</span><h1>Prawdziwe sprawdziany z klasy</h1>
-    <p class="lead">Najpierw oryginał z tymi samymi pytaniami, które były na sprawdzianie. Potem warianty: te same typy zadań, ale inne liczby – idealne do powtórki.</p></section>
+  return`<section class="stack sch-group"><h2>📝 Sprawdziany ze szkoły</h2>
+    <p class="note">Prawdziwe sprawdziany z klasy: oryginał z tymi samymi pytaniami i warianty z innymi liczbami do powtórki. Każdy nowy sprawdzian ze szkoły pojawi się tutaj.</p>
   <section class="card stack sq-card">
     <div class="sq-head"><span class="sym">🔢</span><div><b>Systemy zapisywania liczb</b><small>GWO · kl. 4 · grupa A · 23.11.2026 · 12 zadań, 25 p.</small></div></div>
     <p class="sq-was">Do poprawy: zamiana jednostek (km→m, dag→g), porównywanie dużych liczb, zadania z treścią (kroki, plan lekcji, owoce).</p>
@@ -2799,7 +2809,8 @@ function vSchool(){
       ${V.map((k,i)=>`<button class="mode" data-act="sopen" data-v="${k}"><span class="eyebrow">Wariant ${i+1}</span><b>Inne liczby</b>${b(k)}</button>`).join('')}
       <button class="mode" data-act="sopen" data-v="rand"><span class="eyebrow">Losowy 🎲</span><b>Za każdym razem nowy</b>${b('rand')}</button>
     </div></section>
-  ${d.hist.length?`<section class="card stack"><h2>Ostatnie podejścia</h2><div class="sq-hist">${d.hist.slice(0,8).map(h=>`<div><span>${new Date(h.d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})} · ${h.k==='orig'?'Oryginał':h.k==='rand'?'Losowy':'Wariant '+h.k.slice(1)}</span><b>${spts(h.p)}/25 p. · ${h.pct}%</b></div>`).join('')}</div></section>`:''}`;
+  ${d.hist.length?`<section class="card stack"><h3>Ostatnie podejścia</h3><div class="sq-hist">${d.hist.slice(0,8).map(h=>`<div><span>${new Date(h.d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})} · ${h.k==='orig'?'Oryginał':h.k==='rand'?'Losowy':'Wariant '+h.k.slice(1)}</span><b>${spts(h.p)}/25 p. · ${h.pct}%</b></div>`).join('')}</div></section>`:''}
+  </section>`;
 }
 function vSchoolTest(){
   const t=SCH.test,res=SCH.res;
