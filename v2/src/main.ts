@@ -1,6 +1,7 @@
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
+import { PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay } from '../content/plan';
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
@@ -26,6 +27,7 @@ interface School { test: SchoolTest; variant: string; tasks: STask[]; vals: Vals
 let SCH: School | null = null;
 let CONFIRM = false;
 let SETTINGS = false;
+let PDAY = todayIdx();
 let BK = '', BKTXT = '', BKPASTE = false;
 
 /* ---------- pomocnicze ---------- */
@@ -78,14 +80,33 @@ function qBody(q: Question, ns: number, v: any[], locked: boolean, show: boolean
 }
 
 /* ---------- widoki ---------- */
+const ico = (d: string, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const WDAY = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+const MONTH = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+/** plan lekcji na ekranie startowym: przedmioty z ćwiczeniami są kolorowe i mają przycisk „Ćwicz” */
+function vPlan(): string {
+  const today = todayIdx(), we = isWeekend();
+  const les = PLAN[PDAY].map(([n, k, room, who]) => {
+    const p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
+    const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>`;
+    return p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+  }).join('');
+  const ex = EXTRAS[PDAY];
+  return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
+    <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}">${d}</button>`).join('')}</div>
+    <div class="les-list">${les}</div>
+    <p class="plan-key"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia w aplikacji</p>
+    ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join('')}</div></div>` : ''}</section>`;
+}
 function vHub(): string {
-  const st = streakDays();
-  return `<section class="hello"><span class="eyebrow">Szkolne sprawdziany · kl. 4</span><h1>Cześć, ${esc(S.name)}!</h1>
-    <p class="lead">Wybierz przedmiot. Każdy jest podzielony na działy – tak jak sprawdziany w szkole.${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, 'dzień', 'dni', 'dni')} z rzędu.` : ''}</p></section>
+  const st = streakDays(), now = new Date();
+  return `<section class="hello"><span class="eyebrow">${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]} · kl. 4f</span><h1>Cześć, ${esc(S.name)}!</h1>
+    <p class="lead">${isWeekend() ? 'Weekend! Dobry moment na krótką powtórkę.' : 'Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”.'}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, 'dzień', 'dni', 'dni')} z rzędu.` : ''}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
-  <section class="subjects">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0);
-    return `<button class="subj" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${s.icon}</span><b>${s.name}</b><small>${s.desc}</small>
-      <span class="meta">${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · ${tests} ${plural(tests, 'sprawdzian', 'sprawdziany', 'sprawdzianów')} z klasy` : ''}${m.pct != null ? ` · ${m.pct}%` : ''}</span></button>`; }).join('')}</section>`;
+  ${vPlan()}
+  <section class="stack"><h2>Ćwiczenia</h2><div class="subjects">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
+    return `<button class="subj" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 40) : s.icon}</span><b>${s.name}</b><small>${s.desc}</small>
+      <span class="meta">${nd != null ? `Następna lekcja: ${DAYS_SHORT[nd]} · ` : ''}${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · ${tests} ${plural(tests, 'sprawdzian', 'sprawdziany', 'sprawdzianów')} z klasy` : ''}${m.pct != null ? ` · ${m.pct}%` : ''}</span></button>`; }).join('')}</div></section>`;
 }
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
@@ -292,6 +313,7 @@ function act(a: string, el: HTMLElement) {
   const vals = () => RUN!.vals[ns];
   switch (a) {
     case 'go': go(v as View); break;
+    case 'pday': PDAY = +v; render(); break;
     case 'settings': SETTINGS = !SETTINGS; renderSettings(); break;
     case 'settings-close': SETTINGS = false; renderSettings(); break;
     case 'look': setLook(v); renderSettings(); break;

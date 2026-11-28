@@ -391,6 +391,35 @@ html .top .nav button.on,html .top .nav button.on:hover{background:var(--bar-on)
 .tchip .st.new{color:var(--fg)}
 .slot .ph{color:var(--fg)}
 .fb .pathmsg{color:var(--fg)}
+/* plan lekcji na ekranie startowym */
+.ico{display:block;flex:none}
+.subj .big-ic{color:var(--c)}
+.plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.plan-d{font-weight:800;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.days button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-family:var(--display);font-weight:700;font-size:1.1rem}
+html .days button.on,html .days button.on:hover{background:var(--fg);border-color:var(--fg);color:var(--paper)}
+.les-list{display:flex;flex-direction:column;gap:10px}
+.les{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--fg)}
+.les-t{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;color:var(--muted)}
+.les-t b{font-family:var(--display);font-size:1.3rem;line-height:1}.les-t small{font-size:.72rem;font-weight:800}
+.les-ic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--paper);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.les-x{flex:1;min-width:0;display:flex;flex-direction:column}
+.les-x b{font-family:var(--display);font-size:1.1rem;line-height:1.15;font-weight:700}
+.les-x small{font-size:.8rem;font-weight:700;color:var(--muted)}
+html .plan .les.on{background:var(--cs);border-color:var(--c)}
+.les.on .les-t,.les.on .les-x b,.les.on .les-x small{color:var(--c)}
+.les.on .les-x b{font-weight:800}
+.les.on .les-ic{background:var(--c);color:var(--on-ink)}
+html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c);border-color:var(--c);color:var(--on-ink)}
+.plan-key{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.key-on{width:18px;height:18px;border-radius:5px;flex:none;background:linear-gradient(90deg,var(--c-math) 0 25%,var(--c-english) 25% 50%,var(--c-hist) 50% 75%,var(--c-przyroda) 75%)}
+.notes{display:flex;flex-direction:column;gap:8px}
+.notes-l{display:flex;flex-wrap:wrap;gap:12px}
+.note{background:#FFF3A8;color:#26323A;padding:8px 14px 10px;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.15);min-width:120px;max-width:190px;font-family:var(--hand);transform:rotate(-1.5deg)}
+.note:nth-child(even){transform:rotate(1.2deg)}
+.note b{display:block;font-size:1.5rem;line-height:1}.note span{font-size:1.25rem;font-weight:600;line-height:1.1}
+@media (max-width:420px){.les{gap:9px;padding:9px 10px}.les-t{width:36px}.les-ic{width:36px;height:36px}html .plan .les-go{padding:8px 12px}}
 
 </style>
 </head>
@@ -4474,6 +4503,71 @@ var SUBJECTS = [
   ]) }
 ];
 
+// content/plan.ts
+var ICONS = {
+  math: "M4 7h6M7 4v6M14 7h6M14 15h6M14 19h6M4 15l5 5M9 15l-5 5",
+  hist: "M3 21h18M3 9l9-5 9 5zM6 10v8M10 10v8M14 10v8M18 10v8",
+  przyroda: "M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l8-8",
+  english: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  pol: "M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2v14",
+  wf: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8l4 3-1.5 4.5h-5L8 11z",
+  muz: "M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M19 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+  pla: "M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8M8 11h.01M10 7h.01M15 7h.01",
+  inf: "M3 4h18v12H3zM8 20h8M12 16v4",
+  rel: "M12 3v18M7 8h10",
+  zpt: "M5 20l8-8M12 5l6 6-3 3-6-6z",
+  zdr: "M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11",
+  wyc: "M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2.5 3 5",
+  jud: "M4 10h16v4H4zM10 14l-2 6M14 14l2 6"
+};
+var PSUBJ = {
+  mat: { name: "Matematyka", icon: ICONS.math, subj: "math" },
+  his: { name: "Historia", icon: ICONS.hist, subj: "hist" },
+  prz: { name: "Przyroda", icon: ICONS.przyroda, subj: "przyroda" },
+  ang: { name: "Angielski", icon: ICONS.english, subj: "english" },
+  pol: { name: "Język polski", icon: ICONS.pol },
+  wf: { name: "W-F", icon: ICONS.wf },
+  muz: { name: "Muzyka", icon: ICONS.muz },
+  pla: { name: "Plastyka", icon: ICONS.pla },
+  inf: { name: "Informatyka", icon: ICONS.inf },
+  rel: { name: "Religia", icon: ICONS.rel },
+  zpt: { name: "ZPT", icon: ICONS.zpt },
+  zdr: { name: "Edukacja zdrowotna", icon: ICONS.zdr },
+  wyc: { name: "Zajęcia z wychowawcą", icon: ICONS.wyc },
+  jud: { name: "Judo", icon: ICONS.jud }
+};
+var HOURS = ["7:10", "7:45", "8:40", "9:35", "10:30", "11:35", "12:40", "13:45", "14:35", "15:25"];
+var DAYS2 = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek"];
+var DAYS_SHORT = ["Pn", "Wt", "Śr", "Czw", "Pt"];
+var PLAN2 = [
+  [[4, "prz", "sala 105", "Kamińska"], [5, "ang", "sala 103", "Markow."], [6, "mat", "sala 103", "Sagata"], [7, "pol", "sala 105", "Salomon"], [8, "jud", "s.judo", "Tuszyń."]],
+  [[1, "zpt", "sala 105", "Gałec."], [2, "zpt", "sala 105", "Gałec."], [3, "pol", "sala 105", "Salomon"], [4, "his", "sala 111", "Baczkowski"], [5, "wf", "Orlik 1", "Fałtyn"], [6, "ang", "sala 103", "Markow."]],
+  [[1, "wyc", "", "Markow."], [2, "muz", "sala 02", "Biniek"], [3, "wf", "s.lus.", "Fałtyn"], [4, "ang", "sala 103", "Markow."], [5, "pla", "sala 217", "Bek"]],
+  [[2, "mat", "sala 105", "Sagata"], [3, "zdr", "sala 105", "Lewandowska"], [4, "wf", "sił 2", "Fałtyn"], [5, "prz", "sala 105", "Kamińska"], [6, "prz", "sala 105", "Kamińska"], [7, "pol", "sala 104", "Salomon"]],
+  [[3, "rel", "sala 03", "Kloch-Mizerska"], [4, "inf", "sala 208", "Gałec."], [5, "pol", "sala 104", "Salomon"], [6, "pol", "sala 104", "Salomon"], [7, "mat", "sala 105", "Sagata"], [8, "mat", "sala 105", "Sagata"]]
+];
+var EXTRAS = [
+  [["8:20", "Angielski – Branickiego"]],
+  [["14:15", "Hiszpański"], ["15:20", "Trening kompetencji motywacji"], ["17:10", "Judo"]],
+  [["13:10", "Angielski – Branickiego"]],
+  [["17:10", "Judo"]],
+  []
+];
+var todayIdx = (d = new Date) => {
+  const w = d.getDay();
+  return w >= 1 && w <= 5 ? w - 1 : 0;
+};
+var isWeekend = (d = new Date) => d.getDay() === 0 || d.getDay() === 6;
+function nextLessonDay(subj, d = new Date) {
+  const start = isWeekend(d) ? 0 : d.getDay();
+  for (let i = 0;i < 5; i++) {
+    const di = (start + i) % 5;
+    if (PLAN2[di].some((l) => PSUBJ[l[1]].subj === subj))
+      return di;
+  }
+  return null;
+}
+
 // src/core/store.ts
 var KEY = "sprawdziany-v2";
 var blank = () => ({ v: 2, name: "Franek", skills: {}, sessions: [], days: [], school: {} });
@@ -4689,7 +4783,7 @@ function taskHTML(q, i, vals, res, orig) {
 // src/themes.ts
 var LIGHT_STATUS = { "--red": "#B8372D", "--red-soft": "#FBE8E5", "--green": "#1D7A4C", "--green-soft": "#E0F2E7", "--amber": "#97620F", "--amber-soft": "#FBF1DA", "--shadow": "rgba(38,50,58,.10)", "color-scheme": "light" };
 var DARK_STATUS = { "--red": "#FF8B80", "--red-soft": "#3A1F22", "--green": "#6CD29A", "--green-soft": "#16321F", "--amber": "#F0BC5A", "--amber-soft": "#382B15", "--shadow": "rgba(0,0,0,.45)", "color-scheme": "dark" };
-var CARDS = ".card,.mode,.subj,.dz,.task,.tchip,.opt";
+var CARDS = ".card,.mode,.subj,.dz,.task,.tchip,.opt,.les";
 var LOOKS = [
   {
     id: "obecny",
@@ -4824,7 +4918,9 @@ var LOOKS = [
       .primary:active,.mode:active,.subj:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ol)}
       h1{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.04em;font-size:2.9rem}
       .brand,.brand small{color:#141414} .brand{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.06em;font-size:1.6rem}
-      .top{border-bottom:3px solid #141414} .subj::before{height:12px;border-bottom:3px solid var(--ol)}`
+      .top{border-bottom:3px solid #141414} .subj::before{height:12px;border-bottom:3px solid var(--ol)}
+      .days button,.les-ic,.note{border:3px solid var(--ol);box-shadow:3px 3px 0 var(--ol)} .les.on .les-ic{box-shadow:none}
+      h2{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.05em;font-size:1.7rem}`
   },
   {
     id: "szklo",
@@ -4994,9 +5090,10 @@ var get = (k, d) => {
     return d;
   }
 };
+var DEFAULT_LOOK = "komiks";
 var getLook = () => {
-  const v = get(KEY2, "obecny");
-  return LOOKS.some((l) => l.id === v) ? v : "obecny";
+  const v = get(KEY2, DEFAULT_LOOK);
+  return LOOKS.some((l) => l.id === v) ? v : DEFAULT_LOOK;
 };
 var getMode = () => {
   const v = get(MKEY, "system");
@@ -5147,6 +5244,7 @@ var RUN = null;
 var SCH = null;
 var CONFIRM = false;
 var SETTINGS = false;
+var PDAY = todayIdx();
 var BK = "";
 var BKTXT = "";
 var BKPASTE = false;
@@ -5238,17 +5336,36 @@ function qBody(q, ns, v, locked, show) {
   }
   return h;
 }
+var ico = (d, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+var WDAY = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"];
+var MONTH = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+function vPlan() {
+  const today = todayIdx(), we = isWeekend();
+  const les = PLAN2[PDAY].map(([n, k, room, who]) => {
+    const p = PSUBJ[k], where = [room, who].filter(Boolean).join(" · ");
+    const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>`;
+    return p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+  }).join("");
+  const ex = EXTRAS[PDAY];
+  return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS2[PDAY]}${PDAY === today && !we ? " · dziś" : ""}</span></div>
+    <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => `<button class="${i === PDAY ? "on" : ""}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS2[i]}">${d}</button>`).join("")}</div>
+    <div class="les-list">${les}</div>
+    <p class="plan-key"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia w aplikacji</p>
+    ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join("")}</div></div>` : ""}</section>`;
+}
 function vHub() {
-  const st = streakDays();
-  return `<section class="hello"><span class="eyebrow">Szkolne sprawdziany · kl. 4</span><h1>Cześć, ${esc(S.name)}!</h1>
-    <p class="lead">Wybierz przedmiot. Każdy jest podzielony na działy – tak jak sprawdziany w szkole.${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, "dzień", "dni", "dni")} z rzędu.` : ""}</p></section>
+  const st = streakDays(), now = new Date;
+  return `<section class="hello"><span class="eyebrow">${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]} · kl. 4f</span><h1>Cześć, ${esc(S.name)}!</h1>
+    <p class="lead">${isWeekend() ? "Weekend! Dobry moment na krótką powtórkę." : "Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”."}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, "dzień", "dni", "dni")} z rzędu.` : ""}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ""}
-  <section class="subjects">${SUBJECTS.map((s) => {
+  ${vPlan()}
+  <section class="stack"><h2>Ćwiczenia</h2><div class="subjects">${SUBJECTS.map((s) => {
     const m = mastery(s.id, s.dzialy.flatMap(skillsOf));
     const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0);
-    return `<button class="subj" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${s.icon}</span><b>${s.name}</b><small>${s.desc}</small>
-      <span class="meta">${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${tests ? ` · ${tests} ${plural(tests, "sprawdzian", "sprawdziany", "sprawdzianów")} z klasy` : ""}${m.pct != null ? ` · ${m.pct}%` : ""}</span></button>`;
-  }).join("")}</section>`;
+    const nd = nextLessonDay(s.id);
+    return `<button class="subj" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 40) : s.icon}</span><b>${s.name}</b><small>${s.desc}</small>
+      <span class="meta">${nd != null ? `Następna lekcja: ${DAYS_SHORT[nd]} · ` : ""}${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${tests ? ` · ${tests} ${plural(tests, "sprawdzian", "sprawdziany", "sprawdzianów")} z klasy` : ""}${m.pct != null ? ` · ${m.pct}%` : ""}</span></button>`;
+  }).join("")}</div></section>`;
 }
 function vSubject() {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
@@ -5561,6 +5678,10 @@ function act(a, el) {
   switch (a) {
     case "go":
       go(v);
+      break;
+    case "pday":
+      PDAY = +v;
+      render();
       break;
     case "settings":
       SETTINGS = !SETTINGS;

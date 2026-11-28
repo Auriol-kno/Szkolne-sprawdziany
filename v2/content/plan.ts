@@ -1,0 +1,74 @@
+/* Plan lekcji klasy 4f (SP 358, Warszawa) – ze zdjęcia planu (aSc e-Plan), z karteczkami „poza szkołą”.
+   `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
+   Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
+
+/** ikony przedmiotów: ścieżki SVG 24×24 rysowane konturem */
+export const ICONS: Record<string, string> = {
+  math: 'M4 7h6M7 4v6M14 7h6M14 15h6M14 19h6M4 15l5 5M9 15l-5 5',
+  hist: 'M3 21h18M3 9l9-5 9 5zM6 10v8M10 10v8M14 10v8M18 10v8',
+  przyroda: 'M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l8-8',
+  english: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+  pol: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2v14',
+  wf: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8l4 3-1.5 4.5h-5L8 11z',
+  muz: 'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M19 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  pla: 'M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8M8 11h.01M10 7h.01M15 7h.01',
+  inf: 'M3 4h18v12H3zM8 20h8M12 16v4',
+  rel: 'M12 3v18M7 8h10',
+  zpt: 'M5 20l8-8M12 5l6 6-3 3-6-6z',
+  zdr: 'M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11',
+  wyc: 'M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2.5 3 5',
+  jud: 'M4 10h16v4H4zM10 14l-2 6M14 14l2 6',
+};
+
+/** przedmioty z planu; `subj` – id przedmiotu w aplikacji (wtedy są ćwiczenia) */
+export const PSUBJ: Record<string, { name: string; icon: string; subj?: string }> = {
+  mat: { name: 'Matematyka', icon: ICONS.math, subj: 'math' },
+  his: { name: 'Historia', icon: ICONS.hist, subj: 'hist' },
+  prz: { name: 'Przyroda', icon: ICONS.przyroda, subj: 'przyroda' },
+  ang: { name: 'Angielski', icon: ICONS.english, subj: 'english' },
+  pol: { name: 'Język polski', icon: ICONS.pol },
+  wf: { name: 'W-F', icon: ICONS.wf },
+  muz: { name: 'Muzyka', icon: ICONS.muz },
+  pla: { name: 'Plastyka', icon: ICONS.pla },
+  inf: { name: 'Informatyka', icon: ICONS.inf },
+  rel: { name: 'Religia', icon: ICONS.rel },
+  zpt: { name: 'ZPT', icon: ICONS.zpt },
+  zdr: { name: 'Edukacja zdrowotna', icon: ICONS.zdr },
+  wyc: { name: 'Zajęcia z wychowawcą', icon: ICONS.wyc },
+  jud: { name: 'Judo', icon: ICONS.jud },
+};
+
+/** godziny rozpoczęcia lekcji 0–9 */
+export const HOURS = ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'];
+export const DAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
+export const DAYS_SHORT = ['Pn', 'Wt', 'Śr', 'Czw', 'Pt'];
+
+/** [nr lekcji, przedmiot, sala, nauczyciel] */
+export type Lesson = [number, string, string, string];
+export const PLAN: Lesson[][] = [
+  [[4, 'prz', 'sala 105', 'Kamińska'], [5, 'ang', 'sala 103', 'Markow.'], [6, 'mat', 'sala 103', 'Sagata'], [7, 'pol', 'sala 105', 'Salomon'], [8, 'jud', 's.judo', 'Tuszyń.']],
+  [[1, 'zpt', 'sala 105', 'Gałec.'], [2, 'zpt', 'sala 105', 'Gałec.'], [3, 'pol', 'sala 105', 'Salomon'], [4, 'his', 'sala 111', 'Baczkowski'], [5, 'wf', 'Orlik 1', 'Fałtyn'], [6, 'ang', 'sala 103', 'Markow.']],
+  [[1, 'wyc', '', 'Markow.'], [2, 'muz', 'sala 02', 'Biniek'], [3, 'wf', 's.lus.', 'Fałtyn'], [4, 'ang', 'sala 103', 'Markow.'], [5, 'pla', 'sala 217', 'Bek']],
+  [[2, 'mat', 'sala 105', 'Sagata'], [3, 'zdr', 'sala 105', 'Lewandowska'], [4, 'wf', 'sił 2', 'Fałtyn'], [5, 'prz', 'sala 105', 'Kamińska'], [6, 'prz', 'sala 105', 'Kamińska'], [7, 'pol', 'sala 104', 'Salomon']],
+  [[3, 'rel', 'sala 03', 'Kloch-Mizerska'], [4, 'inf', 'sala 208', 'Gałec.'], [5, 'pol', 'sala 104', 'Salomon'], [6, 'pol', 'sala 104', 'Salomon'], [7, 'mat', 'sala 105', 'Sagata'], [8, 'mat', 'sala 105', 'Sagata']],
+];
+
+/** zajęcia poza szkołą (karteczki na planie): [godzina, co] */
+export const EXTRAS: [string, string][][] = [
+  [['8:20', 'Angielski – Branickiego']],
+  [['14:15', 'Hiszpański'], ['15:20', 'Trening kompetencji motywacji'], ['17:10', 'Judo']],
+  [['13:10', 'Angielski – Branickiego']],
+  [['17:10', 'Judo']],
+  [],
+];
+
+/** dzień do pokazania na starcie: dziś (pn–pt), w weekend poniedziałek */
+export const todayIdx = (d = new Date()) => { const w = d.getDay(); return w >= 1 && w <= 5 ? w - 1 : 0; };
+export const isWeekend = (d = new Date()) => d.getDay() === 0 || d.getDay() === 6;
+
+/** najbliższy dzień (od jutra; w weekend od poniedziałku), w którym jest lekcja przedmiotu aplikacji */
+export function nextLessonDay(subj: string, d = new Date()): number | null {
+  const start = isWeekend(d) ? 0 : d.getDay();
+  for (let i = 0; i < 5; i++) { const di = (start + i) % 5; if (PLAN[di].some(l => PSUBJ[l[1]].subj === subj)) return di; }
+  return null;
+}

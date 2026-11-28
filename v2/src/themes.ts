@@ -9,7 +9,7 @@ export interface Look { id: string; name: string; desc: string; light: Palette; 
 
 export const LIGHT_STATUS = { '--red': '#B8372D', '--red-soft': '#FBE8E5', '--green': '#1D7A4C', '--green-soft': '#E0F2E7', '--amber': '#97620F', '--amber-soft': '#FBF1DA', '--shadow': 'rgba(38,50,58,.10)', 'color-scheme': 'light' };
 export const DARK_STATUS = { '--red': '#FF8B80', '--red-soft': '#3A1F22', '--green': '#6CD29A', '--green-soft': '#16321F', '--amber': '#F0BC5A', '--amber-soft': '#382B15', '--shadow': 'rgba(0,0,0,.45)', 'color-scheme': 'dark' };
-const CARDS = '.card,.mode,.subj,.dz,.task,.tchip,.opt';
+const CARDS = '.card,.mode,.subj,.dz,.task,.tchip,.opt,.les';
 
 export const LOOKS: Look[] = [
   {
@@ -76,7 +76,9 @@ export const LOOKS: Look[] = [
       .primary:active,.mode:active,.subj:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ol)}
       h1{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.04em;font-size:2.9rem}
       .brand,.brand small{color:#141414} .brand{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.06em;font-size:1.6rem}
-      .top{border-bottom:3px solid #141414} .subj::before{height:12px;border-bottom:3px solid var(--ol)}`,
+      .top{border-bottom:3px solid #141414} .subj::before{height:12px;border-bottom:3px solid var(--ol)}
+      .days button,.les-ic,.note{border:3px solid var(--ol);box-shadow:3px 3px 0 var(--ol)} .les.on .les-ic{box-shadow:none}
+      h2{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.05em;font-size:1.7rem}`,
   },
   {
     id: 'szklo', name: 'Płynne szkło', desc: 'Trend 2026 (Liquid Glass): przezroczyste karty na kolorowej zorzy',
@@ -168,7 +170,9 @@ export function looksCSS(): string {
 
 const KEY = 'sprawdziany-look', MKEY = 'sprawdziany-mode';
 const get = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
-export const getLook = () => { const v = get(KEY, 'obecny'); return LOOKS.some(l => l.id === v) ? v : 'obecny'; };
+/** domyślny wygląd aplikacji: Komiks */
+export const DEFAULT_LOOK = 'komiks';
+export const getLook = () => { const v = get(KEY, DEFAULT_LOOK); return LOOKS.some(l => l.id === v) ? v : DEFAULT_LOOK; };
 export const getMode = (): Mode => { const v = get(MKEY, 'system'); return (MODES.some(m => m[0] === v) ? v : 'system') as Mode; };
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 export const scheme = (): 'light' | 'dark' => { const m = getMode(); return m === 'system' ? (mq?.matches ? 'dark' : 'light') : m; };

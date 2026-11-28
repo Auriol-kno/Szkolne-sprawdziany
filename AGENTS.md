@@ -24,7 +24,8 @@ v2/
   index.html            przekierowanie na / (generuje build.ts)
   build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
   src/main.ts           widoki i logika v2 (hub → przedmiot → dział → trening/sprawdzian/sprawdzian szkolny, ustawienia)
-  src/themes.ts         8 wariantów wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
+  content/plan.ts       plan lekcji 4f (ekran startowy), ikony przedmiotów
+  src/themes.ts         8 wariantów (domyślny: Komiks) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
   src/core/types.ts     SCHEMAT TREŚCI (czytaj najpierw)
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
   src/core/store.ts     postępy (localStorage 'sprawdziany-v2'), poziomy trudności
@@ -93,6 +94,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-11-27: główny adres `/` = nowa wersja (stara w `/stara/`, `/v2/` przekierowuje). Jednorazowa migracja postępów Historii/Przyrody/Angielskiego ze starej wersji. Dwa nowe warianty: Płynne szkło (Liquid Glass) i Ekspresja (Material 3 Expressive). Test kontrastu + automatyczna korekta kolorów. Dotyk: `touch-action: manipulation`, reakcja na naciśnięcie, większy pasek w module matematyki na telefonie (przyciski miały 29 px wysokości).
 
 - 2026-11-27: Matematyka – cały podręcznik. Nowe działy w module (src/math_app.html): 5. Ułamki zwykłe (s. 165–192), 6. Ułamki dziesiętne (s. 193–222), 7. Pola figur (s. 223–236), 8. Prostopadłościany i sześciany (s. 237–264) – po 3 poziomy, droga do wyniku, rysunki SVG (części figur, oś z ułamkami, figury z kratek, wielokąty z wymiarami, prostopadłościany, siatki); dział „Powtórka – zadania uzupełniające” (s. 265–274, topic `mix` losuje zadania ze wszystkich działów, 10 w sprawdzianie); Kangur + gra w skreślanie kółek (s. 236); ciekawostki. Nowe typy pól: `kind:'frac'` (całości/licznik/mianownik, `ans=[w,l,m]`, opcje `nowhole`, `form:'mixed'`, `exact`; przyjmuje ułamki równoważne) i `kind:'dec'` (przecinek lub kropka). Odpowiedzi sprawdzone z kluczem z podręcznika (s. 280–284).
+
+- 2026-11-28: Ekran startowy = plan lekcji 4f (`v2/content/plan.ts`, ze zdjęcia planu + karteczki „poza szkołą”): przyciski dni Pn–Pt (start: dziś, w weekend poniedziałek), lekcje z ikonami SVG; przedmioty z ćwiczeniami (Matematyka, Angielski, Historia, Przyroda) są w kolorze przedmiotu z przyciskiem „Ćwicz”, pozostałe szare. Kafelki przedmiotów pod planem (nagłówek „Ćwiczenia”, „Następna lekcja: …”, ikony SVG zamiast emoji). **Domyślny wygląd: Komiks** (`DEFAULT_LOOK` w themes.ts; zapisany wybór użytkownika ma pierwszeństwo). Nowy przedmiot z ćwiczeniami w planie: dodaj `subj` w `PSUBJ`.
 
 ## Zasady od rodzica (obowiązkowe)
 

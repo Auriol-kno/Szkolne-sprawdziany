@@ -91,3 +91,32 @@ html .top .nav button.on,html .top .nav button.on:hover{background:var(--bar-on)
 .tchip .st.new{color:var(--fg)}
 .slot .ph{color:var(--fg)}
 .fb .pathmsg{color:var(--fg)}
+/* plan lekcji na ekranie startowym */
+.ico{display:block;flex:none}
+.subj .big-ic{color:var(--c)}
+.plan-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.plan-d{font-weight:800;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.days button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-family:var(--display);font-weight:700;font-size:1.1rem}
+html .days button.on,html .days button.on:hover{background:var(--fg);border-color:var(--fg);color:var(--paper)}
+.les-list{display:flex;flex-direction:column;gap:10px}
+.les{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--fg)}
+.les-t{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;color:var(--muted)}
+.les-t b{font-family:var(--display);font-size:1.3rem;line-height:1}.les-t small{font-size:.72rem;font-weight:800}
+.les-ic{width:42px;height:42px;flex:none;border-radius:12px;background:var(--paper);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.les-x{flex:1;min-width:0;display:flex;flex-direction:column}
+.les-x b{font-family:var(--display);font-size:1.1rem;line-height:1.15;font-weight:700}
+.les-x small{font-size:.8rem;font-weight:700;color:var(--muted)}
+html .plan .les.on{background:var(--cs);border-color:var(--c)}
+.les.on .les-t,.les.on .les-x b,.les.on .les-x small{color:var(--c)}
+.les.on .les-x b{font-weight:800}
+.les.on .les-ic{background:var(--c);color:var(--on-ink)}
+html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c);border-color:var(--c);color:var(--on-ink)}
+.plan-key{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.key-on{width:18px;height:18px;border-radius:5px;flex:none;background:linear-gradient(90deg,var(--c-math) 0 25%,var(--c-english) 25% 50%,var(--c-hist) 50% 75%,var(--c-przyroda) 75%)}
+.notes{display:flex;flex-direction:column;gap:8px}
+.notes-l{display:flex;flex-wrap:wrap;gap:12px}
+.note{background:#FFF3A8;color:#26323A;padding:8px 14px 10px;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.15);min-width:120px;max-width:190px;font-family:var(--hand);transform:rotate(-1.5deg)}
+.note:nth-child(even){transform:rotate(1.2deg)}
+.note b{display:block;font-size:1.5rem;line-height:1}.note span{font-size:1.25rem;font-weight:600;line-height:1.1}
+@media (max-width:420px){.les{gap:9px;padding:9px 10px}.les-t{width:36px}.les-ic{width:36px;height:36px}html .plan .les-go{padding:8px 12px}}
