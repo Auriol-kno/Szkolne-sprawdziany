@@ -105,6 +105,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-28: **Kopia zapasowa = też raport dla rodzica.** Plik kopii (`makeBackup(true)`) ma pole `raport` (czytelne, po polsku): podsumowanie, ustawienia aplikacji (wygląd, tryb, plan, żółte karteczki), użytkowanie (dni nauki, seria, liczba sesji), przedmioty → działy → umiejętności (wynik, stan, próby, poziom), matematyka (z `lid4-v1`: sesje, tematy), sprawdziany z klasy, pełna historia sesji z listą zadań (✓/½/✗) i czasem. Raport budowany w `main.ts` (`buildReport`, `setReporter`), przy wczytywaniu pomijany. Sesje v2 zapisują teraz `tasks` (umiejętność, punkty, maks.) i `sec`. Nowy przycisk „📤 Wyślij kopię” – systemowe Udostępnij z plikiem (e-mail jako załącznik); gdy telefon nie umie, plik się pobiera. Bez ocen w raporcie (zasada: tylko punkty i procenty).
 
+- 2026-11-28: **Postępy w tabelach (.xlsx)** – Ustawienia → Kopia zapasowa → „📊 Postępy w tabelach”. Plik budowany w przeglądarce bez bibliotek (`v2/src/core/xlsx.ts`: ZIP „stored” + SpreadsheetML, pogrubiony żółty nagłówek, zamrożony 1. wiersz, autofiltr). Zakładki: Podsumowanie, Historia (sesje v2 + matematyka z `lid4-v1`), Zadania (każde zadanie: dobrze/częściowo/źle), Umiejętności, Sprawdziany z klasy, Ustawienia. Wyniki jako liczby (da się sortować i robić wykresy). Bez ocen. Udostępnianie przez `shareBlob` (Udostępnij z załącznikiem, inaczej pobranie). Sprawdzone openpyxl + LibreOffice.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

@@ -6,7 +6,8 @@ import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
 import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, type Mode } from './themes';
-import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setReporter, shareFile } from './core/backup';
+import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
+import { makeXlsx, type Cell } from './core/xlsx';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -396,6 +397,54 @@ function buildReport() {
 }
 setReporter(buildReport);
 
+/* ---------- raport w arkuszu kalkulacyjnym (.xlsx) dla opiekuna / nauczyciela ---------- */
+function buildXlsx(): Blob {
+  const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const subjName = (id: string) => SUBJECTS.find(q => q.id === id)?.name || id;
+  const dzName = (sid: string, did: string) => SUBJECTS.find(q => q.id === sid)?.dzialy.find(d => d.id === did)?.name || did;
+  const day = (d: number) => new Date(d).toLocaleDateString('pl-PL'), hm = (d: number) => new Date(d).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  const mi = mathInfo(); let m: any = null; try { m = JSON.parse(ls('lid4-v1') || 'null'); } catch { /* */ }
+  const days = S.days.slice().sort();
+  const look = LOOKS.find(l => l.id === getLook());
+  // 1. podsumowanie
+  const sum: Cell[][] = [['Informacja', 'Wartość'], ['Uczeń', S.name], ['Stan na', dt(Date.now())], ['Dni nauki', days.length], ['Dni z rzędu', streakDays()], ['Pierwszy dzień nauki', days[0] || '—'], ['Ostatni dzień nauki', days[days.length - 1] || '—'],
+    ['Sesje razem', S.sessions.length], ['Sprawdziany', S.sessions.filter(x => x.mode !== 'train').length], ['Treningi', S.sessions.filter(x => x.mode === 'train').length], ['', '']];
+  for (const sj of SUBJECTS) {
+    if (sj.id === 'math') { sum.push(['Matematyka – średnia skuteczność (%)', mi?.pct ?? '—'], ['Matematyka – rozwiązanych zadań', mi?.count ?? 0]); continue; }
+    const mm = mastery(sj.id, sj.dzialy.flatMap(skillsOf)); sum.push([`${sj.name} – średnia (%)`, mm.pct ?? '—'], [`${sj.name} – opanowane umiejętności`, `${mm.top}/${mm.n}`]);
+  }
+  // 2. historia sesji
+  const hist: Cell[][] = [['Data', 'Godzina', 'Przedmiot', 'Dział', 'Rodzaj', 'Temat', 'Punkty', 'Maks.', 'Wynik (%)', 'Czas (min)', 'Zadania dobrze', 'Zadania częściowo', 'Zadania źle']];
+  for (const x of S.sessions) { const t = x.tasks || [];
+    hist.push([day(x.d), hm(x.d), subjName(x.subj), dzName(x.subj, x.dzial), MODE_PL[x.mode] || x.mode, x.label, r1(x.pts), x.max, x.pct, x.sec ? Math.max(1, Math.round(x.sec / 60)) : null,
+      t.length ? t.filter(q => q.p >= q.m).length : null, t.length ? t.filter(q => q.p > 0 && q.p < q.m).length : null, t.length ? t.filter(q => q.p <= 0).length : null]); }
+  if (m) for (const x of (m.sessions || []).slice().reverse()) hist.push([day(x.d), hm(x.d), 'Matematyka', '', MODE_PL[x.mode] || x.mode, x.mode === 'test' ? 'Sprawdzian z matematyki' : 'Trening matematyki', r1(x.pts), x.max, x.pct, x.time ? Math.max(1, Math.round(x.time / 60000)) : null, null, null, null]);
+  // 3. zadania w sesjach
+  const tasks: Cell[][] = [['Data', 'Przedmiot', 'Temat sesji', 'Nr', 'Umiejętność', 'Punkty', 'Maks.', 'Ocena zadania']];
+  for (const x of S.sessions) (x.tasks || []).forEach((t, i) => tasks.push([dt(x.d), subjName(x.subj), x.label, i + 1, t.s, r1(t.p), t.m, t.p >= t.m ? 'dobrze' : t.p > 0 ? 'częściowo' : 'źle']));
+  // 4. umiejętności
+  const skills: Cell[][] = [['Przedmiot', 'Dział', 'Umiejętność', 'Wynik (%)', 'Stan', 'Próby', 'Poziom']];
+  for (const sj of SUBJECTS) if (sj.id !== 'math') for (const d of sj.dzialy) for (const k of skillsOf(d)) { const st = stat(sj.id, k.id), a = acc(sj.id, k.id);
+    skills.push([sj.name, d.name, k.name, a == null ? null : Math.round(a * 100), status(a)[1], st.n, ['', 'podstawowy', 'rozszerzony', 'zaawansowany'][st.level]]); }
+  if (m) for (const [id, t] of Object.entries<any>(m.topics || {})) if (t.recent?.length) skills.push(['Matematyka', '', id, Math.round(t.recent.reduce((a: number, b: number) => a + b, 0) / t.recent.length * 100), '', t.att ?? t.recent.length, '']);
+  // 5. sprawdziany z klasy
+  const school: Cell[][] = [['Przedmiot', 'Sprawdzian', 'Wariant', 'Najlepszy wynik (%)']];
+  for (const sj of SUBJECTS) for (const d of sj.dzialy) for (const t of d.schoolTests || []) for (const k of VARIANTS) { const v = S.school[`${t.id}/${k}`]; if (v != null) school.push([sj.name, t.title, variantName(k), v]); }
+  // 6. ustawienia
+  const set: Cell[][] = [['Ustawienie', 'Wartość'], ['Wygląd', look ? look.name : getLook()], ['Tryb', (MODES.find(x => x[0] === getMode()) || ['', ''])[1]], ['Plan lekcji', planEdited() ? 'zmieniony w Ustawieniach' : 'ze zdjęcia'],
+    ['Ostatnia kopia', lastBackup() ? dt(lastBackup()!) : '—'], ...EXTRAS.flatMap((d, i) => d.map(x => [`Karteczka – ${DAYS[i]}`, x.join(' ')] as Cell[]))];
+  const bytes = makeXlsx([
+    { name: 'Podsumowanie', cols: [40, 24], rows: sum },
+    { name: 'Historia', cols: [11, 8, 12, 28, 18, 34, 8, 7, 10, 10, 13, 15, 12], rows: hist },
+    { name: 'Zadania', cols: [17, 12, 30, 5, 40, 8, 7, 13], rows: tasks },
+    { name: 'Umiejętności', cols: [12, 32, 44, 10, 14, 8, 13], rows: skills },
+    { name: 'Sprawdziany z klasy', cols: [12, 40, 12, 18], rows: school },
+    { name: 'Ustawienia', cols: [26, 50], rows: set },
+  ]);
+  return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
 /* ---------- ustawienia (panel z prawej) ---------- */
 
 function vSettings(): string {
@@ -409,6 +458,8 @@ function vSettings(): string {
       <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
       <p class="note">Plik kopii zawiera też czytelny raport: ustawienia wyglądu i aplikacji, wszystkie sprawdziany i treningi z wynikami (które zadania, ile punktów) oraz postępy w każdym przedmiocie.</p>
       <div class="row"><button class="primary" data-act="bk-share">📤 Wyślij kopię (e-mail, komunikator)</button></div>
+      <div class="row"><button class="ghost" data-act="bk-xlsx">📊 Postępy w tabelach (Excel .xlsx)</button></div>
+      <p class="note">Arkusz dla opiekuna lub nauczyciela: zakładki Podsumowanie, Historia, Zadania, Umiejętności, Sprawdziany z klasy, Ustawienia. Do odczytu – do przenoszenia wyników służy plik kopii.</p>
       <div class="row"><button class="soft" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
       <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ''}</div>
       <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
@@ -475,6 +526,8 @@ function act(a: string, el: HTMLElement) {
     case 'pe-reset-ok': PRESET = false; resetPlan(); render(); break;
     case 'look': setLook(v); renderSettings(); break;
     case 'mode': setMode(v as Mode); renderSettings(); break;
+    case 'bk-xlsx': shareBlob(buildXlsx(), `postepy-${S.name.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.xlsx`, `Postępy: ${S.name}`, smsText())
+      .then(r => { BK = r === 'ok' ? 'Wysłano arkusz z postępami.' : r === 'cancel' ? '' : 'Pobrano arkusz z postępami (.xlsx) – otworzysz go w Excelu, Arkuszach Google lub LibreOffice.'; renderSettings(); }); break;
     case 'bk-share': shareFile(`Kopia i raport: ${S.name}`, smsText()).then(r => { BK = r === 'ok' ? 'Wysłano plik kopii.' : r === 'cancel' ? '' : 'Ten telefon nie umie wysłać pliku – pobrałem go. Dołącz go do e-maila jako załącznik.'; renderSettings(); }); break;
     case 'bk-file': download(); BK = 'Pobrano plik kopii (z raportem postępów). Zachowaj go albo wyślij e-mailem.'; renderSettings(); break;
     case 'bk-copy': { const t = backupText(); const done = (ok: boolean) => { BK = ok ? 'Skopiowano. Wklej tekst np. w wiadomości do siebie, a na innym urządzeniu użyj „Wklej kopię”.' : 'Nie udało się skopiować – zaznacz tekst poniżej ręcznie.'; BKTXT = ok ? '' : t; renderSettings(); };

@@ -58,12 +58,19 @@ export function download(): void {
 export function canShareFile(): boolean {
   try { return typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; }
 }
-/** otwiera systemowe „Udostępnij” z plikiem kopii; zwraca false, gdy się nie da (wtedy pobieramy plik) */
+/** zapisuje dowolny plik na urządzeniu */
+export function saveBlob(blob: Blob, name: string) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/** otwiera systemowe „Udostępnij” z plikiem (np. e-mail z załącznikiem); gdy się nie da – pobiera plik */
+export async function shareBlob(blob: Blob, name: string, title: string, text: string): Promise<'ok' | 'cancel' | 'fallback'> {
+  const f = new File([blob], name, { type: blob.type });
+  try { if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title, text }); return 'ok'; } }
+  catch (e: any) { if (e && e.name === 'AbortError') return 'cancel'; }
+  saveBlob(blob, name); return 'fallback';
+}
 export async function shareFile(title: string, text: string): Promise<'ok' | 'cancel' | 'fallback'> {
-  const f = new File([fileBlob()], fileName(), { type: 'application/json' });
-  try {
-    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title, text }); mark(); return 'ok'; }
-  } catch (e: any) { if (e && e.name === 'AbortError') return 'cancel'; }
-  download(); return 'fallback';
+  const r = await shareBlob(fileBlob(), fileName(), title, text); if (r !== 'cancel') mark(); return r;
 }
 export const lastBackup = () => { try { return localStorage.getItem('sprawdziany-last-backup'); } catch { return null; } };
