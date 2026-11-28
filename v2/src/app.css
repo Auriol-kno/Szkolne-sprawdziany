@@ -145,3 +145,28 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .fld-s input:focus{outline:none;border-color:var(--ink)}
 .made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
 .reset-box{margin-top:6px}
+/* strona główna: przedmioty z materiałami – osobny panel, kwadratowe przyciski */
+.subj-panel{margin-top:10px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.subj-panel-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.subj-panel-h h2{margin:0}
+.note-s{color:var(--muted);font-size:.88rem;font-weight:700}
+.subj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:720px){.subj-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.subj.sq{aspect-ratio:1/1;min-height:auto;padding:16px 10px 12px;align-items:center;justify-content:center;text-align:center;gap:6px;border-radius:20px;border-color:var(--c);background:var(--cs)}
+.subj.sq::before{height:7px}
+.subj.sq .big-ic{flex:none;width:56px;height:56px;border-radius:16px;background:var(--card);font-size:2rem}
+.subj.sq b{font-size:1.2rem;color:var(--c)}
+.subj.sq .sq-meta{font-size:.8rem;font-weight:800;color:var(--fg)}
+.subj.sq .sq-prog{display:flex;align-items:center;gap:6px;width:86%}
+.subj.sq .sq-bar{flex:1;height:7px;border-radius:9px;background:var(--card);overflow:hidden}
+.subj.sq .sq-bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.subj.sq .sq-pct{font-size:.8rem;font-weight:800;color:var(--c)}
+.subj.sq .sq-next{font-size:.75rem;font-weight:700;color:var(--fg);opacity:1}
+@media (max-width:360px){.subj.sq .big-ic{width:46px;height:46px;font-size:1.6rem}.subj.sq b{font-size:1.05rem}}
+/* ustawienia: każda sekcja jako osobna karta z kolorową ikoną */
+.drawer .set-sec{background:var(--card);border:2px solid var(--line);border-top:6px solid var(--sc);border-radius:16px;padding:14px 14px 16px;margin:0}
+.drawer .set-h{display:flex;align-items:center;gap:10px;margin:0 0 4px;color:var(--fg)}
+.drawer .set-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--scs);border:2px solid var(--sc);display:grid;place-items:center;font-size:1.2rem}
+/* opisy w Ustawieniach: zwykły tekst (nie żółte karteczki z planu) */
+.drawer .set-sec .note{min-width:0;background:none;border:0;box-shadow:none;transform:none;padding:0;margin:0;max-width:none;font-family:inherit;font-size:.92rem;line-height:1.45;color:var(--muted)}
+.drawer .set-sec .note::before,.drawer .set-sec .note::after{display:none}

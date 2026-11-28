@@ -445,6 +445,31 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .fld-s input:focus{outline:none;border-color:var(--ink)}
 .made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
 .reset-box{margin-top:6px}
+/* strona główna: przedmioty z materiałami – osobny panel, kwadratowe przyciski */
+.subj-panel{margin-top:10px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.subj-panel-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.subj-panel-h h2{margin:0}
+.note-s{color:var(--muted);font-size:.88rem;font-weight:700}
+.subj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:720px){.subj-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.subj.sq{aspect-ratio:1/1;min-height:auto;padding:16px 10px 12px;align-items:center;justify-content:center;text-align:center;gap:6px;border-radius:20px;border-color:var(--c);background:var(--cs)}
+.subj.sq::before{height:7px}
+.subj.sq .big-ic{flex:none;width:56px;height:56px;border-radius:16px;background:var(--card);font-size:2rem}
+.subj.sq b{font-size:1.2rem;color:var(--c)}
+.subj.sq .sq-meta{font-size:.8rem;font-weight:800;color:var(--fg)}
+.subj.sq .sq-prog{display:flex;align-items:center;gap:6px;width:86%}
+.subj.sq .sq-bar{flex:1;height:7px;border-radius:9px;background:var(--card);overflow:hidden}
+.subj.sq .sq-bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.subj.sq .sq-pct{font-size:.8rem;font-weight:800;color:var(--c)}
+.subj.sq .sq-next{font-size:.75rem;font-weight:700;color:var(--fg);opacity:1}
+@media (max-width:360px){.subj.sq .big-ic{width:46px;height:46px;font-size:1.6rem}.subj.sq b{font-size:1.05rem}}
+/* ustawienia: każda sekcja jako osobna karta z kolorową ikoną */
+.drawer .set-sec{background:var(--card);border:2px solid var(--line);border-top:6px solid var(--sc);border-radius:16px;padding:14px 14px 16px;margin:0}
+.drawer .set-h{display:flex;align-items:center;gap:10px;margin:0 0 4px;color:var(--fg)}
+.drawer .set-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--scs);border:2px solid var(--sc);display:grid;place-items:center;font-size:1.2rem}
+/* opisy w Ustawieniach: zwykły tekst (nie żółte karteczki z planu) */
+.drawer .set-sec .note{min-width:0;background:none;border:0;box-shadow:none;transform:none;padding:0;margin:0;max-width:none;font-family:inherit;font-size:.92rem;line-height:1.45;color:var(--muted)}
+.drawer .set-sec .note::before,.drawer .set-sec .note::after{display:none}
 
 </style>
 </head>
@@ -5962,12 +5987,15 @@ function vHub() {
     <p class="lead">${isWeekend() ? "Weekend! Dobry moment na krótką powtórkę." : "Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”."}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, "dzień", "dni", "dni")} z rzędu.` : ""}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ""}
   ${vPlan()}
-  <section class="stack"><h2>Ćwiczenia</h2><div class="subjects">${SUBJECTS.map((s) => {
+  <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
+    <div class="subj-grid">${SUBJECTS.map((s) => {
     const m = mastery(s.id, s.dzialy.flatMap(skillsOf));
     const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0);
     const nd = nextLessonDay(s.id);
-    return `<button class="subj" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 40) : s.icon}</span><b>${s.name}</b><small>${s.desc}</small>
-      <span class="meta">${nd != null ? `Następna lekcja: ${DAYS_SHORT[nd]} · ` : ""}${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${tests ? ` · ${tests} ${plural(tests, "sprawdzian", "sprawdziany", "sprawdzianów")} z klasy` : ""}${m.pct != null ? ` · ${m.pct}%` : ""}</span></button>`;
+    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${m.pct != null ? `, ${m.pct}%` : ""}">
+      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>
+      <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${tests ? ` · \uD83D\uDCDD ${tests}` : ""}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ""}</span>
+      ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ""}</button>`;
   }).join("")}</div></section>`;
 }
 function vSubject() {
@@ -6224,7 +6252,7 @@ function vPlanEdit() {
     PED = PDAY;
   const d = PED, opts = (sel) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
   const nrs = (sel) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${i}. ${esc(h)}</option>`).join("");
-  return `<section class="stack pe"><h2>Plan lekcji i karteczki</h2>
+  return `<section class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDDD3</span>Plan lekcji i karteczki</h2>
     <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? " Plan jest zmieniony względem zdjęcia." : ""}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? "on" : ""}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS2[i]}">${x}</button>`).join("")}</div>
     <span class="lbl">Lekcje – ${DAYS2[d].toLowerCase()}</span>
@@ -6367,10 +6395,10 @@ function setName(v) {
   } catch {}
 }
 function vStudent() {
-  return `<section class="stack"><h2>Uczeń</h2>
+  return `<section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDC64</span>Uczeń</h2>
       <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
       <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></section>
-    <section class="stack"><h2>Wyślij wyniki rodzicowi</h2>
+    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</h2>
       <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
       <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
       <label class="fld-s"><span class="lbl">Telefon rodzica (SMS)</span><input data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" value="${esc(CONTACT.tel)}"></label>
@@ -6569,7 +6597,7 @@ function vSettings() {
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
-    <section class="stack"><h2>Kopia zapasowa postępów</h2>
+    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCBE</span>Kopia zapasowa postępów</h2>
       <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
       <p class="note">Plik kopii zawiera też czytelny raport: ustawienia wyglądu i aplikacji, wszystkie sprawdziany i treningi z wynikami (które zadania, ile punktów) oraz postępy w każdym przedmiocie.</p>
       <div class="row"><button class="primary" data-act="bk-share">\uD83D\uDCE4 Wyślij kopię (e-mail, komunikator)</button></div>
@@ -6582,17 +6610,17 @@ function vSettings() {
       ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ""}
       ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ""}
       <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">\uD83D\uDDD1 Wyczyść wyniki…</button>'}</div></section>
-    <section class="stack"><h2>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
+    <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83C\uDFA8</span>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? "on" : ""}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join("")}</div>
       <div class="lp-grid">${LOOKS.map((l) => `<button class="lp${cur === l.id ? " on" : ""}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? " ✓" : ""}</b><small>${l.desc}</small></button>`).join("")}</div></section>
     ${vPlanEdit()}
-    <section class="stack"><h2>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
+    <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDA</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
       ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</section>
-    <section class="stack"><h2>Sprawdziany z klasy</h2>
+    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany z klasy</h2>
       ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString("pl-PL")} · ${t.info}</small></span></button>`).join("") : '<p class="note">Jeszcze żadnego.</p>'}</section>
-    <section class="stack"><h2>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
+    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDD58</span>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
     <p class="made">Made by tomek.kno</p>
   </aside>`;
 }

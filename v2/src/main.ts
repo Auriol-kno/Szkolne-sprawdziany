@@ -105,9 +105,12 @@ function vHub(): string {
     <p class="lead">${isWeekend() ? 'Weekend! Dobry moment na krótką powtórkę.' : 'Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”.'}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, 'dzień', 'dni', 'dni')} z rzędu.` : ''}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
   ${vPlan()}
-  <section class="stack"><h2>Ćwiczenia</h2><div class="subjects">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
-    return `<button class="subj" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 40) : s.icon}</span><b>${s.name}</b><small>${s.desc}</small>
-      <span class="meta">${nd != null ? `Następna lekcja: ${DAYS_SHORT[nd]} · ` : ''}${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · ${tests} ${plural(tests, 'sprawdzian', 'sprawdziany', 'sprawdzianów')} z klasy` : ''}${m.pct != null ? ` · ${m.pct}%` : ''}</span></button>`; }).join('')}</div></section>`;
+  <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
+    <div class="subj-grid">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
+    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}">
+      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>
+      <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · 📝 ${tests}` : ''}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ''}</span>
+      ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ''}</button>`; }).join('')}</div></section>`;
 }
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
@@ -264,7 +267,7 @@ function vPlanEdit(): string {
   if (PED < 0) PED = PDAY;
   const d = PED, opts = (sel: string) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   const nrs = (sel: number) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i}. ${esc(h)}</option>`).join('');
-  return `<section class="stack pe"><h2>Plan lekcji i karteczki</h2>
+  return `<section class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</h2>
     <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? ' Plan jest zmieniony względem zdjęcia.' : ''}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? 'on' : ''}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS[i]}">${x}</button>`).join('')}</div>
     <span class="lbl">Lekcje – ${DAYS[d].toLowerCase()}</span>
@@ -342,10 +345,10 @@ function setName(v: string) {
   try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; localStorage.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
 }
 function vStudent(): string {
-  return `<section class="stack"><h2>Uczeń</h2>
+  return `<section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">👤</span>Uczeń</h2>
       <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
       <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></section>
-    <section class="stack"><h2>Wyślij wyniki rodzicowi</h2>
+    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</h2>
       <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
       <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
       <label class="fld-s"><span class="lbl">Telefon rodzica (SMS)</span><input data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" value="${esc(CONTACT.tel)}"></label>
@@ -454,7 +457,7 @@ function vSettings(): string {
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
-    <section class="stack"><h2>Kopia zapasowa postępów</h2>
+    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</h2>
       <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
       <p class="note">Plik kopii zawiera też czytelny raport: ustawienia wyglądu i aplikacji, wszystkie sprawdziany i treningi z wynikami (które zadania, ile punktów) oraz postępy w każdym przedmiocie.</p>
       <div class="row"><button class="primary" data-act="bk-share">📤 Wyślij kopię (e-mail, komunikator)</button></div>
@@ -467,17 +470,17 @@ function vSettings(): string {
       ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ''}
       ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}
       <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></section>
-    <section class="stack"><h2>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
+    <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">🎨</span>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? 'on' : ''}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join('')}</div>
       <div class="lp-grid">${LOOKS.map(l => `<button class="lp${cur === l.id ? ' on' : ''}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? ' ✓' : ''}</b><small>${l.desc}</small></button>`).join('')}</div></section>
     ${vPlanEdit()}
-    <section class="stack"><h2>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
+    <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📚</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
       ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</section>
-    <section class="stack"><h2>Sprawdziany z klasy</h2>
+    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</h2>
       ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</section>
-    <section class="stack"><h2>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
+    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">🕘</span>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
     <p class="made">Made by tomek.kno</p>
   </aside>`;
 }

@@ -107,6 +107,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-28: **Postępy w tabelach (.xlsx)** – Ustawienia → Kopia zapasowa → „📊 Postępy w tabelach”. Plik budowany w przeglądarce bez bibliotek (`v2/src/core/xlsx.ts`: ZIP „stored” + SpreadsheetML, pogrubiony żółty nagłówek, zamrożony 1. wiersz, autofiltr). Zakładki: Podsumowanie, Historia (sesje v2 + matematyka z `lid4-v1`), Zadania (każde zadanie: dobrze/częściowo/źle), Umiejętności, Sprawdziany z klasy, Ustawienia. Wyniki jako liczby (da się sortować i robić wykresy). Bez ocen. Udostępnianie przez `shareBlob` (Udostępnij z załącznikiem, inaczej pobranie). Sprawdzone openpyxl + LibreOffice.
 
+- 2026-11-28: **Strona główna:** przedmioty z materiałami w osobnym panelu „Przedmioty i materiały” pod planem lekcji – kwadratowe przyciski (`.subj.sq`, 2 kolumny na telefonie, 4 na szerokim ekranie): ikona, nazwa, liczba działów, 📝 sprawdziany z klasy, dzień następnej lekcji, pasek % (gdy ćwiczone). **Ustawienia:** każda sekcja to osobna karta `.set-sec` z kolorowym paskiem i ikoną (`--sc`/`--scs` = kolory przedmiotów z wyglądu); opisy w ustawieniach to zwykły tekst (nie żółte karteczki).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
