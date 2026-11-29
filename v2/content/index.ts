@@ -41,9 +41,12 @@ export const SUBJECTS: Subject[] = [
   { id: 'hist', name: 'Historia', icon: '🏺', desc: 'Źródła, czas, wieki, kalendarz', dzialy: dzialy('his', hist, [
     { id: 'his-r1', name: 'Rozdział I: Historia i czas', pages: 'str. 8–34', chapters: [1, 2, 3, 4, 5] },
   ]) },
-  { id: 'przyroda', name: 'Przyroda', icon: '🌿', desc: 'Rośliny, zwierzęta, skały, krajobraz, stany skupienia, woda', dzialy: dzialy('prz', przyroda, [
-    { id: 'prz-d1', name: 'I. Warsztat przyrodnika i kierunki świata', pages: 'str. 10–40', chapters: [1, 2, 3, 4, 5] },
+  { id: 'przyroda', name: 'Przyroda', icon: '🌿', desc: 'Cały podręcznik: działy I–VI', dzialy: dzialy('prz', przyroda, [
+    { id: 'prz-d1', name: 'I. Spotkania z przyrodą', pages: 'str. 10–40', chapters: [1, 2, 3, 4, 5] },
     { id: 'prz-d2', name: 'II. W terenie i najbliższym otoczeniu', pages: 'str. 41–83', tentative: 'Brak zdjęć str. 80–81 (rodzaje krajobrazu) i 84–89 – część zadań o krajobrazie pierwotnym, naturalnym i antropogenicznym ułożona bez tych stron.', chapters: [6, 7, 8, 9, 10, 11] },
-    { id: 'prz-d3', name: 'III. Materia i woda', pages: 'str. 90–132', tentative: 'Nazwa działu robocza. Brak zdjęć str. 84–89 i 116–123 – lekcja „Właściwości wody” ułożona z podsumowania działu (str. 131).', chapters: [12, 13, 14, 15, 16, 17] },
+    { id: 'prz-d3', name: 'III. Materia i jej przemiany', pages: 'str. 84–132', tentative: 'Brak zdjęć str. 84–89 i 116–123 – lekcja „Właściwości wody” ułożona z podsumowania działu (str. 131).', chapters: [12, 13, 14, 15, 16, 17] },
+    { id: 'prz-d4', name: 'IV. Planeta Ziemia', pages: 'str. 133–178', chapters: [18, 19, 20, 21, 22, 23] },
+    { id: 'prz-d5', name: 'V. Środowisko życia organizmów', pages: 'str. 179–208', chapters: [24, 25, 26, 27] },
+    { id: 'prz-d6', name: 'VI. Człowiek w środowisku', pages: 'str. 209–236', chapters: [28, 29, 30, 31] },
   ]) },
 ];

@@ -3210,7 +3210,10 @@ const TOPICS=[
 const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 const CHAPTERS={1:'1. Przyroda wokół nas',2:'2. Jak zostać dobrym obserwatorem',3:'3. Jak zostać dobrym badaczem',4:'4. Kierunki świata',5:'5. Kodeks przyrodnika',
  6:'II.1. Rośliny naszej okolicy',7:'II.2. Zwierzęta naszej okolicy',8:'II.3. Grzyby kapeluszowe',9:'II.4. Niebezpieczne rośliny, grzyby i zwierzęta',10:'II.5. Skały najbliższej okolicy',11:'II.6. Krajobraz wokół nas',
- 12:'III.1. Stany skupienia materii',13:'III.2. Przemiany wody',14:'III.3. Rozpuszczamy w wodzie',15:'III.4. Mieszamy, rozdzielamy',16:'III.5. Właściwości wody',17:'III.6. Krążenie wody w przyrodzie'};
+ 12:'III.1. Stany skupienia materii',13:'III.2. Przemiany wody',14:'III.3. Rozpuszczamy w wodzie',15:'III.4. Mieszamy, rozdzielamy',16:'III.5. Właściwości wody',17:'III.6. Krążenie wody w przyrodzie',
+ 18:'IV.1. Ziemia, globus, kontynenty i oceany',19:'IV.2. Szkic, plan i mapa',20:'IV.3. Wysokość terenu na mapie',21:'IV.4. Wody na Ziemi i w Polsce',22:'IV.5. Krajobrazy Polski',23:'IV.6. Pogoda',
+ 24:'V.1. Życie w wodzie i na lądzie',25:'V.2. Łąka',26:'V.3. Las',27:'V.4. Rzeka Wisła',
+ 28:'VI.1. W mieście i na wsi',29:'VI.2. Uprawy i hodowle',30:'VI.3. Co warto jeść?',31:'VI.4. Dlaczego segregujemy śmieci?'};
 
 /* ---------- dane z podręcznika ---------- */
 const ALIVE=['dąb','pies','bakteria','grzyb','mucha','jeż','mech','człowiek','ryba','ślimak','mimoza','sikorka','lis','świerk'];
@@ -3953,8 +3956,498 @@ slodka:[
 
 TOPICS.push(...TOP_K,...TOP3);
 for(const t of [...TOP_K,...TOP3])T[t.id]=t;
+/* ================= DZIAŁ IV: Planeta Ziemia (str. 133–169) ================= */
+const CONT=['Azja','Afryka','Ameryka Północna','Ameryka Południowa','Antarktyda','Europa','Australia'];
+const OCE=['Ocean Spokojny (Pacyfik)','Ocean Atlantycki (Atlantyk)','Ocean Indyjski','Ocean Południowy','Ocean Arktyczny'];
+const PARALLELS=[['równik','najdłuższy równoleżnik, dokładnie w połowie drogi między biegunami'],['zwrotnik Raka','równoleżnik na półkuli północnej, przecina m.in. Afrykę i Azję'],['zwrotnik Koziorożca','równoleżnik na półkuli południowej, przecina m.in. Australię'],['koło podbiegunowe północne','równoleżnik blisko bieguna północnego'],['koło podbiegunowe południowe','równoleżnik blisko bieguna południowego, przecina Antarktydę']];
+const PARN=PARALLELS.map(p=>p[0]);
+const MAPEL=[['tytuł','nazwa przedstawionego obszaru'],['skala','informacja, ile razy pomniejszono rozmiary obszaru'],['legenda','miejsce, w którym są objaśnienia znaków użytych na mapie'],['treść','wszystkie informacje, jakie można odczytać z mapy, np. położenie lasów, przebieg rzek'],['oznaczenie północy','pokazuje, gdzie jest północ; gdy go nie ma, północ wskazuje górna krawędź']];
+const MAPELN=MAPEL.map(m=>m[0]);
+const SMP=[['rysunek „na oko”, bez narzędzi pomiarowych',0],['pomija wiele elementów obszaru',0],['skarb na kartce narysowany w kilka minut',0],['pokazuje niewielki obszar, np. miasto lub pokój',1],['plan Starego Miasta w Toruniu',1],['dokładny obraz sali lekcyjnej z wymiarami',1],['pokazuje dużą część Ziemi, np. państwo lub kontynent',2],['mapa ogólnogeograficzna Polski',2],['cała Ziemia na płaskim arkuszu',2]];
+const HCOL=[['zielony','niziny (0–300 m n.p.m.)'],['żółty','wyżyny (300–500 m n.p.m.)'],['pomarańczowy, czerwony i brązowy','góry (powyżej 500 m n.p.m.)'],['niebieski','obszary pokryte wodą']];
+const PLACES=[['Elbląg',8,0],['Barlinek',56,0],['Warszawa',100,0],['Kroczyce',320,1],['Zakopane',850,2],['Rysy',2499,2]];
+const LEV=['nizina','wyżyna','góry'];
+const WATERS=[['jezioro','naturalny śródlądowy zbiornik wodny wypełniający zagłębienie terenu',0],['mokradło (bagno)','teren, gdzie podłoże jest stale podmokłe',0],['staw','niewielki zbiornik, w którym woda stoi',0],['rzeka','duży ciek – może mieć nawet tysiące kilometrów',1],['strumień','niewielki ciek, krótszy i węższy niż rzeka, zwykle na terenach płaskich',1],['potok','niewielki ciek w górach i na wyżynach; woda płynie w nim szybko',1]];
+const WN=WATERS.map(w=>w[0]);
+const RIVER=[['źródło','miejsce, w którym woda wypływa spod powierzchni ziemi – początek cieku'],['ujście','miejsce, w którym ciek wpływa do oceanu, morza lub jeziora'],['dopływ','rzeka, która wpada do innej rzeki'],['rzeka główna','rzeka, która uchodzi do oceanu lub morza']];
+const RIVN=RIVER.map(r=>r[0]);
+const ROLE=['magazynowanie nadmiaru wody (mniej powodzi i susz)','źródło wody pitnej','nawadnianie upraw','hodowla i poławianie ryb','szlaki transportowe','miejsce odpoczynku','atrakcja turystyczna','miejsce życia roślin i zwierząt'];
+const PASY=[['pas pobrzeży','tereny nad Morzem Bałtyckim; piaszczyste plaże i klify'],['pas pojezierzy','kilka tysięcy jezior, dużo wzgórz, głazów i lasów – pozostałość po lądolodzie'],['pas nizin','ogromny, równinny obszar do 300 m n.p.m., głównie pola uprawne i pastwiska'],['pas wyżyn','tereny na wysokości 300–500 m n.p.m., często pagórkowate, ze skałami wapiennymi i wąwozami'],['pas gór','tereny najwyżej, powyżej 500 m n.p.m.; Sudety i Karpaty z Tatrami']];
+const PASN=PASY.map(p=>p[0]);
+const KRAINY=[['Pobrzeże Gdańskie',0],['Pobrzeże Koszalińskie',0],['Pojezierze Mazurskie',1],['Pojezierze Pomorskie',1],['Pojezierze Wielkopolskie',1],['Nizina Mazowiecka',2],['Nizina Wielkopolska',2],['Nizina Śląska',2],['Nizina Podlaska',2],['Wyżyna Lubelska',3],['Wyżyna Małopolska',3],['Wyżyna Krakowsko-Częstochowska',3],['Wyżyna Śląska',3],['Tatry',4],['Sudety',4],['Karpaty',4]];
+const KFORM=[['Pobrzeże Gdańskie','plaże, klify'],['Nizina Mazowiecka','równiny, pola uprawne'],['Tatry','szczyty, doliny'],['Pojezierze Mazurskie','jeziora, wzgórza'],['Wyżyna Lubelska','wąwozy, pagórki']];
+const DZIEDZ=[['bursztyn i Muzeum Wsi Słowińskiej w Klukach','pas pobrzeży'],['gotycki zamek w Olsztynie, którym zarządzał Mikołaj Kopernik','pas pojezierzy'],['kolorowe pasiaste stroje i wycinanki z okolic Łowicza','pas nizin'],['Szlak Orlich Gniazd i ruiny zamku Ogrodzieniec','pas wyżyn'],['kultura góralska, oscypek i szałasy pasterskie na Podhalu','pas gór']];
+const WEATHER=['temperatura powietrza','wilgotność powietrza','zachmurzenie','wiatr','opady i osady atmosferyczne','inne zjawiska atmosferyczne (burza, tęcza, mgła)'];
 
-return{id:'przyroda',key:'prz4-v1',name:'Przyroda',icon:'🌿',eyebrow:'Przyroda kl. 4 · działy I–III, str. 10–132',topicsTitle:'Tematy z podręcznika',desc:'Obserwacje, rośliny, zwierzęta, grzyby, skały',TOPICS,T,CHAPTERS,B};
+const TOP4=[
+ {id:'kontoc',ch:18,name:'Kontynenty i oceany',hint:'5 oceanów: Spokojny (największy), Atlantycki, Indyjski, Południowy, Arktyczny. 7 kontynentów: Azja (największy), Afryka, Ameryka Północna, Ameryka Południowa, Antarktyda, Europa, Australia (najmniejszy).'},
+ {id:'globus',ch:18,name:'Ziemia i globus',hint:'Ziemia to trzecia planeta od Słońca, ma kształt zbliżony do kuli. Globus to jej pomniejszony model. Kolory: niebieski – woda, zielony/żółty – nisko, pomarańczowy/czerwony/brązowy – wysoko, biały – lód.'},
+ {id:'siatka',ch:18,name:'Siatka geograficzna',hint:'Południki łączą bieguny – półokręgi tej samej długości. Równoleżniki to okręgi różnej długości; najdłuższy jest równik. Równik dzieli Ziemię na półkule północną i południową, południki 0° i 180° – na zachodnią i wschodnią.'},
+ {id:'polska1',ch:18,name:'Gdzie leży Polska?',hint:'Polska leży w Europie, na półkuli północnej (na północ od równika) i wschodniej (na wschód od południka 0°), na południe od koła podbiegunowego północnego.'},
+ {id:'szkic',ch:19,name:'Szkic, plan i mapa',hint:'Szkic – „na oko”, bez pomiarów. Plan – dokładny, mały obszar (miasto, pokój). Mapa – dokładna, duży obszar (państwo, kontynent). Wszystkie pokazują teren z góry i w pomniejszeniu.'},
+ {id:'mapael',ch:19,name:'Elementy mapy i skala',hint:'Tytuł, skala (ile razy pomniejszono), legenda (objaśnienia znaków), treść i oznaczenie północy. Bez oznaczenia północ jest u góry mapy.'},
+ {id:'npm',ch:20,name:'Wysokość nad poziomem morza',hint:'Poziom morza = 0 m n.p.m. Wysokość pokazują punkty (kropka, trójkąt), poziomice (linie tej samej wysokości – nigdy się nie przecinają) i kolory.'},
+ {id:'nizwyz',ch:20,name:'Niziny, wyżyny i góry',hint:'Niziny: 0–300 m n.p.m. (zielone). Wyżyny: 300–500 m n.p.m. (żółte). Góry: powyżej 500 m n.p.m. (pomarańczowe, czerwone, brązowe). W Polsce dominują niziny. Najwyżej: Rysy 2499 m, najniżej: Marzęcino −2,2 m.'},
+ {id:'wodaz',ch:21,name:'Gdzie występuje woda?',hint:'W powietrzu: para wodna, chmury, deszcz, grad, śnieg (3 stany). Na powierzchni: oceany, morza, jeziora, rzeki, lodowce i lądolody. Pod ziemią: wody podziemne. Także w roślinach, zwierzętach i grzybach.'},
+ {id:'stopl',ch:21,name:'Wody stojące i płynące',hint:'Stojące: jezioro, staw, mokradło. Płynące (cieki): rzeka, strumień, potok. Wisła (1022 km) – najdłuższa rzeka, Śniardwy – największe jezioro w Polsce. Sztuczne wody: kanały, sztuczne jeziora.'},
+ {id:'system',ch:21,name:'System rzeczny i rola wód',hint:'Źródło – początek, ujście – koniec, dopływ wpada do innej rzeki, rzeka główna uchodzi do morza. Rzeki i jeziora: woda pitna, nawadnianie, ryby, transport, odpoczynek, życie roślin i zwierząt, magazyn wody.'},
+ {id:'pasy',ch:22,name:'Pasy krajobrazowe Polski',hint:'Od północy: pobrzeża, pojezierza, niziny, wyżyny, góry. Teren wznosi się od morza na północy w stronę gór na południu.'},
+ {id:'krainy',ch:22,name:'Krainy geograficzne Polski',hint:'Pobrzeża: Gdańskie, Koszalińskie. Pojezierza: Mazurskie, Pomorskie, Wielkopolskie. Niziny: Mazowiecka, Wielkopolska, Śląska, Podlaska. Wyżyny: Lubelska, Małopolska, Krakowsko-Częstochowska, Śląska. Góry: Sudety, Karpaty (Tatry).'},
+ {id:'dziedz',ch:22,name:'Dziedzictwo kulturowe regionów',hint:'Pobrzeże – bursztyn, Kluki. Pojezierza – zamek w Olsztynie. Niziny – Łowicz. Wyżyny – Orle Gniazda. Góry – Podhale, górale, oscypek.'},
+ {id:'pogoda',ch:23,name:'Pogoda i jej składniki',hint:'Pogoda to warunki w powietrzu w danym momencie na danym obszarze – zmienia się. Składniki: temperatura, wilgotność, zachmurzenie, wiatr, opady i osady, inne zjawiska (burza, tęcza, mgła, trąba powietrzna, zamieć).'}
+];
+
+Object.assign(B,{
+kontoc:[
+ O(1,'Ile jest kontynentów na Ziemi?','7',['5','6','9'],'Azja, Afryka, Ameryka Północna, Ameryka Południowa, Antarktyda, Europa i Australia.'),
+ O(1,'Ile jest oceanów na Ziemi?','5',['7','3','4'],'Spokojny, Atlantycki, Indyjski, Południowy i Arktyczny.'),
+ O(1,'Największy kontynent to:','Azja',['Afryka','Europa','Antarktyda'],'Azja to największy kontynent.'),
+ O(1,'Najmniejszy kontynent to:','Australia',['Europa','Antarktyda','Ameryka Południowa'],'Australia to najmniejszy kontynent.'),
+ O(1,'Największy ocean to:','Ocean Spokojny (Pacyfik)',['Ocean Atlantycki','Ocean Indyjski','Ocean Arktyczny'],'Ocean Spokojny jest największym oceanem na Ziemi.'),
+ SQ(1,'Kontynent czy ocean?',['kontynent','ocean'],[...CONT.map(c=>[c,0]),...OCE.map(o=>[o,1])],4,listExpl),
+    O(2,'Który ocean otacza Antarktydę?','Ocean Południowy',['Ocean Arktyczny','Ocean Spokojny','Ocean Atlantycki'],'Ocean Arktyczny jest przy biegunie północnym.'),
+    O(2,'Nad którym oceanem przeleci samolot z Warszawy do San Francisco (na zachodzie Ameryki Północnej)?','nad Oceanem Atlantyckim',['nad Oceanem Indyjskim','nad Oceanem Południowym','nad Oceanem Arktycznym tylko'],'Między Europą a Ameryką Północną leży Ocean Atlantycki.'),
+ O(2,'Nad którym oceanem przeleci samolot z San Francisco do Pekinu (we wschodniej Azji)?','nad Oceanem Spokojnym',['nad Oceanem Atlantyckim','nad Oceanem Indyjskim','nad Oceanem Południowym'],'Między Ameryką Północną a Azją leży Ocean Spokojny.'),
+ O(3,'Na której trasie samolot przeleci nad południkiem 180°: Warszawa → San Francisco czy San Francisco → Pekin?','San Francisco → Pekin, nad Oceanem Spokojnym',['Warszawa → San Francisco','na obu','na żadnej'],'Południk 0° przecina Europę i Afrykę – leci nad nim samolot z Warszawy na zachód. Południk 180° biegnie przez Ocean Spokojny.'),
+ O(3,'Na którym kontynencie leży Polska?','Europa',['Azja','Afryka','Ameryka Północna'],'Polska leży w Europie.')
+],
+globus:[
+ O(1,'Globus to:','pomniejszony model Ziemi',['mapa Polski','planeta','przyrząd do mierzenia temperatury'],'Ziemia ma kształt zbliżony do kuli – tak jak globus.'),
+ O(1,'Którą planetą od Słońca jest Ziemia?','trzecią',['pierwszą','piątą','ósmą'],'Merkury, Wenus, Ziemia, Mars, Jowisz, Saturn, Uran, Neptun.'),
+ O(1,'Ile planet należy do Układu Słonecznego?','8',['7','9','12'],'Ziemia jest jedną z ośmiu planet krążących wokół Słońca.'),
+ D(1,()=>{const h=P(HCOL);return{q:`Co na globusie fizycznym oznacza kolor <b>${h[0]}</b>?`,ok:h[1],bad:HCOL.filter(x=>x!==h).map(x=>x[1]),expl:`${cap(h[0])} – ${h[1]}.`}}),
+ O(2,'Dlaczego Ziemię nazywa się błękitną planetą?','Bo z kosmosu przeważa kolor niebieski – większość jej powierzchni to woda',['Bo niebo jest niebieskie','Bo jest zimna','Bo tak ją pomalowano na globusie'],'Oceany pokrywają większą część Ziemi.'),
+ O(2,'Dlaczego tereny przy biegunach są na globusie białe?','Bo są stale skute lodem',['Bo nikt ich nie zbadał','Bo to chmury','Bo tam jest pustynia'],'Biel oznacza lód.'),
+ O(2,'Co oznacza ciemniejszy odcień niebieskiego na globusie?','głębsze miejsce w oceanie lub morzu',['płytszą wodę','wyższe góry','lodowiec'],'Odcień niebieskiego pokazuje głębokość.'),
+ Ord(3,'Ułóż planety od najbliższej Słońcu.',['Merkury','Wenus','Ziemia','Mars','Jowisz'],'Merkury, Wenus, Ziemia, Mars, Jowisz, Saturn, Uran, Neptun.'),
+ O(3,'Co oprócz lądów i oceanów można pokazać na globusie?','podział świata na państwa',['pogodę na jutro','godzinę','liczbę mieszkańców każdego domu'],'Są globusy fizyczne i polityczne.')
+],
+siatka:[
+ O(1,'Linie łączące bieguny na globusie to:','południki',['równoleżniki','równiki','zwrotniki'],'Południki mają kształt półokręgów i wszystkie są tej samej długości.'),
+ O(1,'Najdłuższy równoleżnik to:','równik',['zwrotnik Raka','koło podbiegunowe północne','południk 0°'],'Równik leży w połowie drogi między biegunami.'),
+ O(1,'Siatkę geograficzną tworzą:','południki i równoleżniki',['rzeki i góry','granice państw','drogi i koleje'],'Te linie przecinają się pod kątem prostym.'),
+ D(2,()=>{const p=P(PARALLELS);return{q:`Który to równoleżnik? <b>${cap(p[1])}.</b>`,ok:p[0],bad:pickN(PARN.filter(x=>x!==p[0]),3),expl:`${cap(p[0])}: ${p[1]}.`}}),
+ SQ(2,'Co dzieli Ziemię na które półkule?',['równik','południki 0° i 180°'],[['półkula północna',0],['półkula południowa',0],['półkula zachodnia',1],['półkula wschodnia',1]],4,'Równik – północna i południowa. Południk 0° z 180° – zachodnia i wschodnia.'),
+ O(2,'Jaki kształt mają równoleżniki?','okręgów o różnej długości',['półokręgów tej samej długości','prostych linii','trójkątów'],'Im dalej od równika, tym krótsze.'),
+ O(2,'Czy na Ziemi naprawdę są linie południków i równoleżników?','Nie, są tylko na globusach i mapach – do określania położenia',['Tak, widać je z samolotu','Tak, ale tylko na morzu','Tak, w Antarktydzie'],'To umowne linie.'),
+ O(2,'Wokół czego obraca się Ziemia?','wokół osi przechodzącej przez bieguny',['wokół Księżyca','wokół równika','wcale się nie obraca'],'Ziemia, tak jak globus, obraca się wokół osi.'),
+ Ord(3,'Ułóż równoleżniki od najdłuższego.',['równik','zwrotnik Raka','koło podbiegunowe północne'],'Im bliżej bieguna, tym krótszy równoleżnik.'),
+ O(3,'Który równoleżnik ma taką samą długość jak zwrotnik Raka?','zwrotnik Koziorożca',['równik','koło podbiegunowe północne','południk 0°'],'Leżą w tej samej odległości od równika, po przeciwnych stronach.'),
+ SQ(3,'Prawda czy fałsz?',['prawda','fałsz'],[['Równik dzieli każdy południk na dwie równe części.',0],['Równik przecina Amerykę Południową, Afrykę i wyspy w Azji.',0],['Równik dzieli Ziemię na półkulę wschodnią i zachodnią.',1],['Południki mają różną długość.',1],['Zwrotnik Koziorożca przebiega przez Australię.',0]],4,'Równik dzieli Ziemię na półkule północną i południową. Wszystkie południki są tej samej długości.'),
+ O(3,'Siatka geograficzna przedstawiona na mapie to:','siatka kartograficzna',['siatka statków','legenda','skala'],'Na mapie wygląda inaczej niż na globusie, bo kuli nie da się spłaszczyć bez zniekształceń.')
+],
+polska1:[
+ O(1,'Na której półkuli (względem równika) leży Polska?','północnej',['południowej','obu naraz','żadnej'],'Polska leży na północ od równika.'),
+ O(1,'Na której półkuli (względem południka 0°) leży Polska?','wschodniej',['zachodniej','południowej','żadnej'],'Polska leży na wschód od południka 0°.'),
+ O(2,'Gdzie leży Polska względem zwrotnika Raka?','na północ od niego',['na południe od niego','dokładnie na nim','na zachód od niego'],'Zwrotnik Raka przecina Afrykę i Azję – daleko na południe od Polski.'),
+ O(2,'Gdzie leży Polska względem koła podbiegunowego północnego?','na południe od niego',['na północ od niego','dokładnie na nim','na wschód od niego'],'Koło podbiegunowe jest bliżej bieguna niż Polska.'),
+ O(3,'Które zdanie poprawnie opisuje położenie Polski?','Europa, półkula północna i wschodnia',['Azja, półkula południowa i wschodnia','Europa, półkula południowa i zachodnia','Afryka, półkula północna i zachodnia'],'Na północ od równika i na wschód od południka 0°.')
+],
+szkic:[
+ SQ(1,'Szkic, plan czy mapa?',['szkic','plan','mapa'],SMP,4,listExpl),
+ O(1,'Szkic to:','uproszczony rysunek obszaru wykonany „na oko”, bez narzędzi pomiarowych',['dokładny obraz terenu z pomiarów','mapa całej Ziemi','fotografia z satelity'],'Szkic służy do szybkiego pokazania najważniejszych cech miejsca.'),
+ O(1,'Mapy i plany pokazują teren:','widziany z góry, w pomniejszeniu',['widziany z boku','w powiększeniu','w prawdziwej wielkości'],'Obiekty na nich „tracą” swoją wysokość.'),
+ O(2,'Czym różni się plan od mapy?','Plan pokazuje niewielki obszar, mapa – dużą część Ziemi',['Plan jest zawsze kolorowy','Mapa jest rysowana na oko','Niczym'],'Plan – np. miasto, dzielnica, pokój. Mapa – np. państwo, kontynent.'),
+ O(2,'Aura rysuje dokładny obraz sali widzianej z góry, z mierzonymi ścianami i ławkami. Co to będzie?','plan, bo to mały obszar narysowany dokładnie, z pomiarów',['mapa, bo widok z góry','szkic, bo to sala','globus'],'Szkic byłby rysowany na oko.'),
+ O(2,'Co trzeba zachować, rysując szkic okolicy szkoły?','proporcje – większy obiekt ma być większy na rysunku',['dokładne wymiary w centymetrach','kolory budynków','skalę'],'Nie trzeba mierzyć, ale boisko większe od sali gimnastycznej musi być większe na szkicu.'),
+ NM(3,()=>{const a=P([50,70,80,120,30]);return{q:`Prostokąt ma ${a} cm długości. Ile centymetrów będzie miał, gdy pomniejszysz go 10 razy?`,fields:[F('',a/10,'n',{unit:'cm'})],expl:`${a} : 10 = ${a/10} cm. Każdy wymiar pomniejszamy tyle samo razy.`}}),
+ O(3,'Na planie widzisz stół jako prostokąt. Dlaczego nie widać jego nóg?','Bo na planie obiekty widzimy z góry i „tracą” wysokość',['Bo plan jest za mały','Bo stół nie ma nóg','Bo zapomniano je narysować'],'Na szkicu, planie i mapie widać obiekty tak, jak wyglądają z góry.'),
+ O(3,'Patrzysz w lustro i obrysowujesz swoją twarz markerem. Co zauważysz?','Rysunek jest dużo mniejszy niż twarz (zwykle o połowę)',['Rysunek jest większy','Rysunek ma tę samą wielkość','Rysunek jest odwrócony do góry nogami'],'Lustro pokazuje świat w pomniejszeniu.')
+],
+mapael:[
+ D(1,()=>{const m=P(MAPEL);return{q:`Który to element mapy? <b>${cap(m[1])}.</b>`,ok:m[0],bad:pickN(MAPELN.filter(x=>x!==m[0]),3),expl:`${cap(m[0])}: ${m[1]}.`}}),
+ O(1,'Gdzie jest północ, gdy na mapie nie ma oznaczenia kierunku świata?','u góry mapy',['u dołu mapy','po prawej','po lewej'],'Górna krawędź mapy wskazuje północ.'),
+ O(2,'Co mówi skala 1 : 25 000?','że rozmiary obszaru pomniejszono 25 000 razy',['że mapa ma 25 000 cm','że na mapie jest 25 000 miast','że teren ma 25 000 m wysokości'],'Skala to informacja, ile razy pomniejszono obszar.'),
+ O(2,'Gdzie sprawdzisz, jak na mapie oznaczono ośrodek jazdy konnej?','w legendzie',['w tytule','w skali','w oznaczeniu północy'],'Legenda objaśnia znaki.'),
+ O(2,'Małe rysunki na planie, np. konik czy krzyżyk, to:','piktogramy (znaki punktowe)',['poziomice','południki','skala'],'Ich znaczenie wyjaśnia legenda.'),
+ O(3,'Która mapa bardziej pomniejsza teren: 1 : 11 500 (plan Torunia) czy 1 : 10 500 000 (mapa Polski)?','mapa Polski – pomniejszona ponad 10 milionów razy',['plan Torunia','obie tak samo','nie da się porównać'],'Duży obszar trzeba bardziej pomniejszyć, żeby zmieścił się na kartce.'),
+ SQ(3,'Mapa i plan – czy to ich wspólny element?',['jest na mapie i na planie','tego nie ma'],[['tytuł',0],['skala',0],['legenda',0],['oznaczenie północy',0],['wysokość mebli',1],['prawdziwe kolory dachów',1]],4,'Mapa i plan mają takie same elementy: tytuł, skalę, legendę, treść i oznaczenie północy.')
+],
+npm:[
+ O(1,'Skrót n.p.m. oznacza:','nad poziomem morza',['na planie mapy','najniższy punkt mapy','nad powierzchnią mórz'],'Wysokość mierzy się od poziomu morza.'),
+ O(1,'Poziom morza to:','0 m n.p.m.',['100 m n.p.m.','1 m n.p.m.','−100 m n.p.m.'],'Od niego mierzy się wysokość każdego miejsca.'),
+ O(1,'Linie łączące miejsca o tej samej wysokości to:','poziomice',['południki','równoleżniki','szlaki'],'Poziomice nigdy się nie przecinają ani nie stykają.'),
+ O(2,'Jakimi sposobami przedstawia się wysokość na mapie?','punktami (kropka, trójkąt), poziomicami i kolorami',['tylko napisami','tylko strzałkami','rysunkami gór z boku'],'Wszystkie trzy sposoby można łączyć.'),
+ NM(2,()=>{const s=P([100,50]);const top=s*R(4,6)+R(1,40);const k=R(1,3);return{q:`Poziomice narysowano co ${s} m: ${[...Array(k+1)].map((_,i)=>s*(i+1)).join(', ')}… Punkt leży na poziomicy numer ${k+1} (licząc od najniższej, która ma ${s} m). Na jakiej wysokości leży?`,fields:[F('',s*(k+1),'n',{unit:'m n.p.m.'})],expl:`Kolejne poziomice: ${[...Array(k+1)].map((_,i)=>s*(i+1)).join(', ')}. Punkt leży na ${s*(k+1)} m n.p.m.`}}),
+ O(2,'Najwyższy punkt Polski to:','Rysy (2499 m n.p.m.)',['Śnieżka','Giewont','Marzęcino'],'Leży w Tatrach.'),
+ O(2,'Najniżej położone miejsce w Polsce to:','Marzęcino koło Elbląga (2,2 m poniżej poziomu morza)',['Rysy','Warszawa','Zakopane'],'To jedno z niewielu miejsc w Polsce poniżej poziomu morza.'),
+ O(3,'Na rysunku poziomice: 200, 300, 400, a szczyt oznaczono 430. Punkt A leży na poziomicy 300. Ile metrów wyżej jest szczyt niż punkt A?','130 m',['100 m','430 m','30 m'],'430 − 300 = 130 m.'),
+ O(3,'Dlaczego poziomice nigdy się nie przecinają?','Bo jedno miejsce nie może leżeć na dwóch różnych wysokościach',['Bo tak ładniej wygląda','Bo są równoległe do równika','Przecinają się na szczytach'],'Każda poziomica łączy punkty tej samej wysokości.')
+],
+nizwyz:[
+ D(1,()=>{const l=R(0,2);const r=['od 0 do 300 m n.p.m.','od 300 do 500 m n.p.m.','powyżej 500 m n.p.m.'];return{q:`Na jakiej wysokości leżą w Polsce <b>${['niziny','wyżyny','góry'][l]}</b>?`,ok:r[l],bad:r.filter((_,i)=>i!==l).concat(['powyżej 3000 m n.p.m.']),expl:'Niziny 0–300, wyżyny 300–500, góry powyżej 500 m n.p.m.'}}),
+ SQ(1,'Jakim kolorem zaznacza się na mapie?',['zielony','żółty','pomarańczowy, czerwony, brązowy'],[['niziny',0],['wyżyny',1],['góry',2]],3,'Niziny – zielone, wyżyny – żółte, góry – pomarańczowe, czerwone i brązowe.'),
+ O(1,'Jaka forma terenu dominuje w Polsce?','niziny',['wyżyny','góry','wyspy'],'Niziny zajmują całą północną i środkową część Polski.'),
+ D(2,()=>{const p=P(PLACES);return{q:`<b>${p[0]}</b> leży na wysokości ok. ${p[1]} m n.p.m. Na jakim obszarze?`,ok:['na nizinie','na wyżynie','w górach'][p[2]],bad:['na nizinie','na wyżynie','w górach'].filter((_,i)=>i!==p[2]).concat(['pod poziomem morza']),expl:'Niziny 0–300, wyżyny 300–500, góry powyżej 500 m n.p.m.'}}),
+ O(2,'Wiele gór to:','pasmo górskie',['łańcuch górski','wyżyna','kotlina'],'A wiele pasm górskich to łańcuch górski.'),
+ O(2,'W której części Polski leżą wyżyny?','w południowej',['w północnej','w środkowej','nad morzem'],'Na samych południowych krańcach leżą góry.'),
+ O(2,'Jak na mapie oznacza się, że góra jest wyższa?','ciemniejszą barwą – od pomarańczowej, przez czerwoną, do brązowej',['jaśniejszym zielonym','niebieskim','białym'],'Im wyżej n.p.m., tym ciemniejsza barwa.'),
+ SQ(3,'Prawda czy fałsz?',['prawda','fałsz'],[['Całą północną i środkową Polskę pokrywają niziny.',0],['Polska to kraj górzysty – większość obszaru to łańcuchy górskie.',1],['W naszym kraju nie ma wyżyn.',1],['Góry znajdują się w Polsce nad samym morzem.',1],['Góry leżą na południowych krańcach Polski.',0]],4,'W Polsce dominują niziny, wyżyny są na południu, a góry na samym południu.'),
+ O(3,'Aura mówi: „W południowej części tego największego kontynentu jest rozległy obszar położony bardzo wysoko”. O czym mówi?','o Azji',['o Australii','o Europie','o Antarktydzie'],'Azja to największy kontynent – na globusie widać na jej południu brązowe barwy (Himalaje).'),
+ O(3,'Darwin: „Większość tego kontynentu leży na półkuli południowej, na zachodzie są potężne góry z północy na południe”. Jaki to kontynent?','Ameryka Południowa',['Afryka','Europa','Azja'],'Wzdłuż zachodniego brzegu ciągną się Andy.')
+],
+wodaz:[
+ SQ(1,'Gdzie występuje ta woda?',['w powietrzu','na powierzchni Ziemi','pod powierzchnią Ziemi'],[['chmury',0],['para wodna',0],['deszcz, grad, śnieg',0],['oceany i morza',1],['jeziora i rzeki',1],['lodowce i lądolody',1],['woda między skałami',2],['wody podziemne',2]],5,listExpl),
+ O(1,'W jakich stanach skupienia występuje woda w powietrzu?','we wszystkich trzech',['tylko w gazowym','tylko w ciekłym','tylko w stałym'],'Para wodna (gaz), kropelki (ciecz), kryształki lodu, grad, śnieg (ciało stałe).'),
+ O(2,'W jakiej postaci woda występuje na lądzie w stanie stałym?','głównie lodowców i lądolodów',['tylko jako para','jako rzeki','jako bagna'],'Lądolody to ogromne pokrywy lodu na obszarach okołobiegunowych.'),
+ O(2,'Gdzie w przyrodzie woda jest obecna we wszystkich trzech stanach skupienia jednocześnie?','w powietrzu (atmosferze)',['tylko w oceanie','tylko w jeziorze','w kamieniu'],'Para wodna, krople w chmurach i kryształki lodu.'),
+ O(2,'Dlaczego woda w jeziorze bywa zielona lub brązowa?','Kolor zależy od dna, roślin i tego, co rozpuszczono w wodzie',['Bo ktoś ją pomalował','Bo jest zamarznięta','Woda zawsze jest niebieska'],'Kolor i przejrzystość oceniamy wzrokiem.'),
+ O(3,'Jak sprawdzić, czy woda w zbiorniku płynie?','wrzucić listek lub gałązkę i obserwować ich ruch',['zmierzyć temperaturę','powąchać wodę','posłuchać ptaków'],'To element karty badacza.'),
+ O(3,'Czy woda znajduje się też w organizmach?','Tak, w roślinach, zwierzętach i grzybach',['Nie, tylko w jeziorach','Tylko w rybach','Tylko w ludziach'],'Woda jest wszędzie.')
+],
+stopl:[
+ D(1,()=>{const w=P(WATERS);return{q:`Co to jest? <b>${cap(w[1])}.</b>`,ok:w[0],bad:pickN(WN.filter(x=>x!==w[0]),3),expl:`${cap(w[0])} – ${w[1]}.`}}),
+ SQ(1,'Woda stojąca czy płynąca?',['stojąca','płynąca'],WATERS.map(w=>[w[0],w[2]]),4,listExpl),
+ O(1,'Ciek to:','każda woda płynąca',['woda stojąca','bagno','lodowiec'],'Rzeki, strumienie i potoki to cieki.'),
+ O(2,'Najdłuższa rzeka w Polsce to:','Wisła (1022 km)',['Odra','Warta','Bug'],'Wisła płynie z gór do Bałtyku.'),
+ O(2,'Największe jezioro w Polsce to:','Śniardwy',['Morskie Oko','Hańcza','Bałtyk'],'Ma ok. 22 km długości i 13 km szerokości.'),
+ O(2,'Kanał Augustowski to przykład:','sztucznej wody, zbudowanej przez człowieka',['naturalnego jeziora','mokradła','potoku górskiego'],'Zbudowano go prawie 200 lat temu jako szlak transportowy.'),
+ O(2,'Czym różni się potok od strumienia?','Potok płynie zwykle w górach i na wyżynach, szybko; strumień – zwykle na terenach płaskich',['Potok jest dłuższy od rzeki','Strumień jest zawsze w górach','Niczym'],'Oba są niewielkimi ciekami.'),
+ SQ(3,'Prawda czy fałsz?',['prawda','fałsz'],[['Potok jest ciekiem.',0],['Staw to zbiornik, w którym woda stoi, a rzeka to ciek, w którym woda płynie.',0],['Mokradło to teren, który regularnie wysycha.',1],['Jeśli rzeka wpada do innej rzeki, nazywamy ją dopływem.',0],['Jezioro to woda płynąca.',1]],4,'Mokradło to teren stale podmokły. Jezioro to woda stojąca.')
+],
+system:[
+ D(1,()=>{const r=P(RIVER);return{q:`Jak to się nazywa? <b>${cap(r[1])}.</b>`,ok:r[0],bad:RIVN.filter(x=>x!==r[0]),expl:`${cap(r[0])} – ${r[1]}.`}}),
+ Ord(1,'Ułóż od początku do końca rzeki.',['źródło','bieg rzeki z dopływami','ujście'],'Rzeka zaczyna się w źródle, a kończy w ujściu.'),
+ O(2,'System rzeczny to:','rzeka wraz ze źródłem, ujściem i wszystkimi dopływami',['tylko rzeka główna','wszystkie jeziora w kraju','kanał'],'Najważniejsze elementy: źródło, dopływy, rzeka główna, ujście.'),
+ O(2,'Gdzie wody płynące mogą mieć swój początek?','w źródle, w jeziorze, mokradle albo w topniejącym lodowcu',['tylko w morzu','tylko w oceanie','w ujściu'],'Koniec cieku to ujście.'),
+ SQ(2,'Funkcja dla człowieka czy dla przyrody?',['dla człowieka','dla przyrody'],[['źródło wody pitnej',0],['nawadnianie upraw',0],['szlaki transportowe',0],['miejsce odpoczynku',0],['miejsce życia roślin i zwierząt',1],['magazyn wody słodkiej',1]],4,'Rzeki i jeziora służą ludziom i są środowiskiem życia wielu organizmów.'),
+ D(2,()=>{const r=pickN(ROLE,1)[0];return{q:'Która z tych rzeczy to rola rzek i jezior?',ok:r,bad:['wydobycie węgla','produkcja szkła','wyrób cegieł'],expl:'Role rzek i jezior: '+ROLE.join(', ')+'.'}}),
+ O(3,'Dlaczego ludzie od wieków budowali osady nad rzekami i jeziorami?','Bo dawały wodę pitną, ryby, transport i nawadnianie upraw',['Bo było tam cieplej','Bo nie było tam zwierząt','Bo rzeki chronią przed burzą'],'Rzeki i jeziora nadal pełnią te funkcje.'),
+ O(3,'Jak jeziora zmniejszają ryzyko powodzi?','Gromadzą nadmiar wody w czasie opadów i roztopów',['Odparowują całą wodę od razu','Zamarzają','Nie mają wpływu na powodzie'],'Są magazynem wody – pomagają też w czasie suszy.')
+],
+pasy:[
+ Ord(1,'Ułóż pasy krajobrazowe Polski od północy.',PASN,'Pobrzeża → pojezierza → niziny → wyżyny → góry.'),
+ D(1,()=>{const p=P(PASY);return{q:`Który to pas krajobrazowy? <b>${cap(p[1])}.</b>`,ok:p[0],bad:pickN(PASN.filter(x=>x!==p[0]),3),expl:`${cap(p[0])}: ${p[1]}.`}}),
+ SQ(1,'W którym pasie to znajdziesz?',['pas pobrzeży','pas pojezierzy','pas gór'],[['plaże',0],['klify',0],['bardzo liczne jeziora',1],['wielkie głazy',1],['szczyty górskie',2],['wodospady',2]],4,listExpl),
+ O(2,'Jak zmienia się wysokość terenu w Polsce z północy na południe?','Teren wznosi się od morza w stronę gór',['Teren opada od gór do morza na południu','Cały kraj jest płaski','Najwyżej jest nad morzem'],'Im dalej na południe, tym wyżej.'),
+ O(2,'Klif to:','stroma skalista ściana nad morzem',['piaszczysta plaża','jezioro','góra w Tatrach'],'Np. klif w Orłowie w Gdyni.'),
+ O(2,'Lądolód to:','rozległa pokrywa lodowa zajmująca dużą część kontynentu',['zamarznięte jezioro','sopel','śnieg na dachu'],'Kilkanaście tysięcy lat temu pokrywał dużą część Polski.'),
+ O(3,'Skąd w pasie pojezierzy tyle jezior, wzgórz i głazów?','Zostawił je topniejący lądolód',['Wykopali je ludzie','Powstały z wulkanów','Przyniosło je morze'],'W zagłębieniach po lodzie utworzyły się jeziora.'),
+ O(3,'Aura: „Są tam wysokie, skaliste szczyty, wędrowałam po szlakach”. Gdzie spędziła ferie?','w pasie gór, w Tatrach',['nad morzem','na Nizinie Mazowieckiej','na Pojezierzu Mazurskim'],'Wysokie, skaliste szczyty to Tatry.'),
+ Ord(3,'Lumo przypina zdjęcia: najwyżej z północy Polski, najniżej z południa. Ułóż od góry.',['klif nad morzem','jeziora i wyspy na pojezierzu','białe skały wapienne na wyżynie','wysokie szczyty Tatr'],'Od pobrzeża, przez pojezierze i wyżynę, do gór.')
+],
+krainy:[
+ SQ(1,'Do którego pasa należy kraina?',['pobrzeża','pojezierza','niziny','wyżyny','góry'],KRAINY,5,listExpl),
+ D(2,()=>{const k=P(KFORM);return{q:`Które formy terenu są typowe dla krainy: <b>${k[0]}</b>?`,ok:k[1],bad:KFORM.filter(x=>x!==k).map(x=>x[1]).slice(0,3),expl:KFORM.map(x=>`${x[0]} – ${x[1]}`).join('; ')+'.'}}),
+ O(2,'Najwyższe pasmo górskie w Polsce to:','Tatry',['Sudety','Góry Sowie','Wyżyna Lubelska'],'Tatry leżą w Karpatach.'),
+ O(2,'Dwa główne łańcuchy górskie w Polsce to:','Sudety i Karpaty',['Tatry i Alpy','Karpaty i Himalaje','Sudety i Śniardwy'],'Dzielą się na wiele pasm górskich.'),
+ O(2,'Na której wyżynie są jasne skały wapienne?','Wyżynie Krakowsko-Częstochowskiej',['Wyżynie Lubelskiej','Nizinie Mazowieckiej','Pobrzeżu Gdańskim'],'Na Wyżynie Lubelskiej są wąwozy wyżłobione przez wody deszczowe.'),
+ O(2,'Na której nizinie leży Warszawa?','na Nizinie Mazowieckiej',['na Nizinie Śląskiej','na Wyżynie Lubelskiej','na Pobrzeżu Gdańskim'],'Warszawa leży ok. 100 m n.p.m.'),
+ O(3,'Czym krajobraz pojezierzy różni się od krajobrazu nizin?','Pojezierza mają liczne jeziora, wzgórza i lasy; niziny są płaskie, z polami i mało lasów',['Niczym','Niziny mają więcej jezior','Pojezierza są wyżej niż góry'],'Większość nizin to obszary rolnicze.'),
+ SQ(3,'Do którego pasa należy kraina?',['pobrzeża','pojezierza','niziny','wyżyny','góry'],KRAINY,7,listExpl)
+],
+dziedz:[
+ D(1,()=>{const d=P(DZIEDZ);return{q:`W którym pasie krajobrazowym znajdziesz: <b>${d[0]}</b>?`,ok:d[1],bad:pickN(PASN.filter(x=>x!==d[1]),3),expl:`${cap(d[0])} – ${d[1]}.`}}),
+ O(1,'Oscypek to:','ser z owczego mleka',['rodzaj bursztynu','zamek','strój ludowy'],'Górale od wieków wypasają owce.'),
+ O(2,'Co można dostrzec w niektórych kawałkach bursztynu?','owady zatopione ok. 40 mln lat temu',['ryby','kryształki lodu','monety'],'Na polskim wybrzeżu są duże złoża bursztynu.'),
+ O(2,'Jak nazywa się szlak łączący zamki na Wyżynie Krakowsko-Częstochowskiej?','Szlak Orlich Gniazd',['Szlak Bursztynowy','Szlak Kopernika','Szlak Góralski'],'Jest tam 14 zamków z XIV wieku.'),
+ O(3,'Który słynny astronom zarządzał zamkiem w Olsztynie?','Mikołaj Kopernik',['Maria Skłodowska-Curie','Jan Heweliusz','Galileusz'],'To gotycki zamek na pojezierzu.'),
+ O(3,'Region u podnóża Tatr, słynący z kultury góralskiej, to:','Podhale',['Kaszuby','Mazowsze','Podlasie'],'Na polanach stoją dawne szałasy pasterskie.')
+],
+pogoda:[
+ O(1,'Pogoda to:','warunki panujące w powietrzu w danym momencie na danym obszarze',['średnie warunki z wielu lat','ukształtowanie terenu','temperatura wody w jeziorze'],'Pogoda nie jest stała – za chwilę może być inna.'),
+ D(1,()=>{const w=P(WEATHER);return{q:'Co jest składnikiem pogody?',ok:w,bad:['wysokość n.p.m.','skala mapy','długość rzeki'],expl:'Składniki pogody: '+WEATHER.join(', ')+'.'}}),
+ SQ(1,'Składnik pogody czy nie?',['składnik pogody','nie jest składnikiem'],[['temperatura powietrza',0],['wiatr',0],['zachmurzenie',0],['opady',0],['wilgotność powietrza',0],['wysokość góry',1],['długość rzeki',1],['liczba jezior',1]],5,'Składniki pogody: temperatura, wilgotność, zachmurzenie, wiatr, opady i osady, inne zjawiska.'),
+ O(2,'Czym różni się pogoda od klimatu?','Pogoda – w danym momencie; klimat – zjawiska pogodowe z wielu lat',['Niczym','Klimat zmienia się co godzinę','Pogoda to średnia z 100 lat'],'Klimat w Polsce: lekko mroźne zimy i ciepłe lata.'),
+ SQ(2,'Inne zjawisko atmosferyczne czy opad?',['inne zjawisko atmosferyczne','opad'],[['burza',0],['tęcza',0],['mgła',0],['trąba powietrzna',0],['zamieć śnieżna',0],['deszcz',1],['śnieg',1],['grad',1]],5,listExpl),
+ O(2,'Dlaczego termometr za oknem może pokazać inną temperaturę niż strona internetowa?','Strona podaje temperaturę dla większego obszaru, a termometr – w konkretnym miejscu',['Bo termometr jest zepsuty','Bo internet się myli zawsze','Nie może pokazać innej'],'Różne strony też podają różne informacje.'),
+ O(3,'Po co obserwować pogodę?','Żeby ubrać się tak, by nie zmoknąć, nie zmarznąć i nie przegrzać się',['Żeby wiedzieć, gdzie jest północ','Żeby zmierzyć wysokość góry','Bez powodu'],'Rano możesz otworzyć okno i ocenić niebo, wiatr i temperaturę.'),
+ O(3,'Czy pogoda w sąsiedniej miejscowości może być inna niż u ciebie?','Tak, pogoda zależy od miejsca',['Nie, w całym kraju jest taka sama','Tylko latem','Tylko w górach'],'Pogoda zmienia się w czasie i zależy od obszaru.')
+]});
+TOPICS.push(...TOP4);for(const t of TOP4)T[t.id]=t;
+
+/* ---------- IV.6 pogoda – zadania ze str. 174–175 i 178 ---------- */
+B.pogoda.push(
+ SQ(2,'Jakim przyrządem zmierzysz ten składnik pogody?',['termometr','wiatromierz','deszczomierz'],[['temperatura powietrza',0],['prędkość wiatru',1],['siła wiatru',1],['opady atmosferyczne',2],['ilość deszczu po ulewie',2]],4,listExpl),
+ O(2,'Po ulewie deszczomierz pokazywał 20 mm, a po upalnym dniu mniej. Dlaczego?','Część wody wyparowała z powodu wysokiej temperatury',['Ktoś wypił wodę','Woda wsiąkła w plastik','Deszczomierz się zepsuł'],'Im cieplej, tym szybciej woda paruje.'),
+ O(2,'Rękaw wiatrowy wydyma się i wskazuje na wschód. Skąd wieje wiatr?','z zachodu',['ze wschodu','z północy','z południa'],'Rękaw wskazuje kierunek, w którym wiatr wieje – a nazwa wiatru to kierunek, z którego wieje.'),
+ SQ(2,'Opad czy osad atmosferyczny?',['opad (spada z chmur)','osad (powstaje przy ziemi)'],[['deszcz',0],['śnieg',0],['grad',0],['rosa',1],['szron',1],['gołoledź',1]],5,'Opady spadają z chmur: deszcz, śnieg, grad. Osady powstają na ziemi i przedmiotach: rosa, szron, gołoledź.'),
+ Ord(1,'Ułóż skalę zachmurzenia od najmniejszego.',['brak','niewielkie','duże','całkowite'],'Zachmurzenie ocenia się według skali: brak, niewielkie, duże, całkowite.'),
+ SQ(3,'Dziennik dziadka – jakie zjawisko opisano?',['silny wiatr','grad','gołoledź'],[['Powietrze mknęło z ogromną siłą, łamiąc gałęzie drzew.',0],['Z góry z hukiem spadały twarde, lodowe kulki wielkości orzechów.',1],['Drobny deszczyk spadł na zimną ziemię i droga pokryła się niewidzialną, śliską powłoką lodu.',2]],3,'Łamane gałęzie – silny wiatr, lodowe kulki – grad, śliska powłoka lodu po deszczu na zimnej ziemi – gołoledź.'),
+ SQ(3,'Ostrzeżenie: burze z gradem i silny wiatr. Co warto zrobić?',['warto zrobić','nie warto'],[['schować rzeczy z balkonu lub ogrodu',0],['zamknąć okna',0],['naładować telefon i latarkę',0],['wstawić auto do garażu lub pod dach',0],['zostać w domu, unikać otwartych przestrzeni',0],['iść na spacer na otwarte pole',1],['schronić się pod samotnym drzewem',1],['zostawić otwarte okna',1]],5,'Przy burzy unikaj otwartych przestrzeni i samotnych drzew, zabezpiecz rzeczy i przygotuj się na brak prądu.'),
+ O(2,'Kiedy najlepiej codziennie obserwować pogodę do kalendarza pogody?','w tym samym miejscu, o tej samej godzinie, najlepiej w środku dnia',['za każdym razem o innej porze','tylko w nocy','tylko gdy pada'],'Zapisuje się zjawiska z jednego momentu dnia.')
+);
+
+/* ================= DZIAŁ V: Środowisko życia organizmów (str. 179–208) ================= */
+const WL=[['dostęp do wody','nieograniczony, ale są ruchy wody, nurt i opór','ograniczony – wodę trzeba magazynować i unikać jej strat'],['światło','mało – im głębiej, tym mniej; światło rozproszone','więcej światła słonecznego; zależy od pory roku, pory dnia i miejsca'],['temperatura','małe zmiany – woda wolniej się nagrzewa i wychładza','duże zmiany w ciągu dnia i roku'],['tlen','rozpuszczony w wodzie – im zimniejsza woda, tym więcej tlenu','składnik powietrza – jest go więcej niż w wodzie']];
+const ADAPT=[['opływowy kształt ciała','zmniejsza opór wody (lub powietrza)'],['skóra pokryta śluzem','osłabia opór wody'],['płetwy','umożliwiają ruch w wodzie'],['skrzela','umożliwiają oddychanie tlenem rozpuszczonym w wodzie'],['futro','chroni przed przegrzaniem i wyziębieniem'],['płuca','służą do pobierania tlenu z powietrza'],['silne tylne nogi zająca','umożliwiają długie skoki i ucieczkę przed drapieżnikiem'],['kora','zabezpiecza przed utratą wody'],['sztywny pień','utrzymuje roślinę w pionie'],['korzenie','pobierają wodę z gleby'],['elastyczna łodyga roślin wodnych','poddaje się ruchom wody']];
+const ADN=ADAPT.map(a=>a[0]);
+const WLA=[['skrzela',0],['płetwy',0],['skóra pokryta śluzem',0],['elastyczna łodyga',0],['liście unoszące się blisko powierzchni',0],['płuca',1],['futro',1],['kora',1],['sztywny pień',1],['korzenie pobierające wodę z gleby',1],['silne tylne nogi',1]];
+const BIRD=[['pióra','okrywają ciało'],['silne mięśnie klatki piersiowej','poruszają skrzydłami'],['opływowy kształt ciała','zmniejsza opór powietrza'],['powierzchnia nośna','odpowiednio duża powierzchnia skrzydeł w stosunku do masy ciała']];
+const MOVE=[['pływa','szczupak pospolity',0],['pływa','pingwin',0],['lata','krogulec',1],['lata','motyl',1],['skacze','zając szarak',2],['skacze','żaba trawna',2],['wspina się','wiewiórka pospolita',3],['pełza','ślimak',4],['pełza','dżdżownica',4]];
+const MVN=['pływa','lata','skacze','wspina się','pełza'];
+const POLL=[['koniczyna łąkowa',0],['mniszek lekarski',0],['mak polny',0],['krwawnik pospolity',0],['wiechlina łąkowa',1],['kupówka pospolita',1],['różne gatunki traw',1],['pszenica',1]];
+const POLF=[['kwiaty jaskrawe, widoczne z daleka, z płatkami',0],['dobrze wyczuwalny zapach',0],['smaczny nektar dla owada',0],['pszczoła przenosi pyłek z kwiatu na kwiat',0],['kwiaty drobne, niepozorne, bez płatków',1],['brak zapachu',1],['brak nektaru',1],['dużo lekkiego pyłku wysoko na łodygach',1]];
+const MEAD=[['koniczyna łąkowa',0],['krwawnik pospolity',0],['wiechlina łąkowa',0],['rusałka pawik',0],['krzyżak łąkowy',0],['wstężyk gajowy',1],['jaszczurka zwinka',1],['żaba trawna',1],['przepiórka zwyczajna',1],['nornica ruda',2],['kret europejski',2],['dżdżownica',2],['larwa chrząszcza nosorożca',2]];
+const MEADC=['piętro wysokich traw i kwiatów','piętro darni','piętro podziemne'];
+const TREES=[['świerk pospolity','igły krótkie, kanciaste, ciemnozielone, kłujące; dojrzałe szyszki zwisają',0],['jodła pospolita','igły pojedyncze, płaskie, z paskami od spodu; szyszki uniesione pionowo w górę',0],['buk pospolity','liście jajowate lub owalne, błyszczące; owoce – orzechy o trójkątnym przekroju',1],['klon jawor','liście duże, dłoniaste; owoce w formie podwójnych skrzydełek',1]];
+const TRN2=TREES.map(t=>t[0]);
+const LAYERS=[['korony drzew','wysokie drzewa, bardzo dużo światła, silne wiatry, mała wilgotność, gniazdują tu niektóre ptaki'],['podrost','młode drzewa wyrastające ponad krzewy; młode pędy są pożywieniem np. dla jeleni'],['podszyt','krzewy i młode drzewa odporne na zacienienie, półcień, duża wilgotność; tu ptaki szukają pokarmu'],['runo leśne','rośliny zielne, krzewinki, mchy, grzyby; cień, bezwietrznie, chłód, duża wilgotność'],['ściółka leśna i gleba','opadłe liście, igły, gałązki, szczątki organizmów; półmrok, tu tworzy się próchnica']];
+const LYN=LAYERS.map(l=>l[0]);
+const LYEX=[['dzięcioł duży',0],['sójka zwyczajna',0],['jemioła pospolita',0],['młody klon',1],['bez czarny',2],['jałowiec pospolity',2],['borówka czarna',3],['konwalia majowa',3],['orlica pospolita',3],['szczawik zajęczy',3],['borowik szlachetny',3],['jeleń szlachetny',3],['dżdżownica ziemna',4],['kret europejski',4]];
+const FORESTHELP=[['ochrona przed niszczeniem',0],['ochrona przed pożarami',0],['uzupełnianie lasów sadzonkami',0],['walka ze szkodnikami',0],['nadmierne wycinanie',1],['budowa dróg i osiedli w lesie',1],['sadzenie tylko jednego gatunku drzew',1],['zanieczyszczanie powietrza i gleby',1],['porzucanie odpadów',1]];
+const RIV=[['bieg górny','duże nachylenie terenu, mało wody, płynie szybko, wąska dolina, kamieniste dno'],['bieg środkowy','niewielkie nachylenie, więcej wody, płynie wolniej, szersza dolina, kręte koryto, mielizny'],['bieg dolny','odcinek przy ujściu, bardzo dużo wody, płynie najwolniej, rzeka szeroka i głęboka']];
+const RIVN2=RIV.map(r=>r[0]);
+const RIVF=[['pstrąg tęczowy',0],['mchy i glony na skałach',0],['progi i niewielkie wodospady',0],['leszcze i sumy',1],['bobry i wydry',1],['wierzby na brzegach',1],['mielizny, łachy i kępy',1],['węgorze',2],['sandacze i okonie',2],['delta i trzcinowiska',2]];
+
+const TOP5=[
+ {id:'wodlad',ch:24,name:'Warunki w wodzie i na lądzie',hint:'W wodzie: dużo wody, mało światła, małe zmiany temperatury, tlen rozpuszczony w wodzie. Na lądzie: mało wody, więcej światła, duże zmiany temperatury, więcej tlenu w powietrzu.'},
+ {id:'przyst',ch:24,name:'Przystosowania do życia w wodzie i na lądzie',hint:'Ryba: opływowy kształt, śluz, płetwy, skrzela. Zając: futro, płuca, silne nogi. Dąb: kora, sztywny pień, korzenie. Roślina wodna: elastyczna łodyga. Tłuszcz tworzy warstwę wodoodporną.'},
+ {id:'ruchzw',ch:24,name:'Poruszanie się i latanie',hint:'W wodzie zwierzęta pływają, unoszą się, pełzają po dnie. Na lądzie chodzą, biegają, skaczą, wspinają się, pełzają. Ptaki: pióra, silne mięśnie, opływowy kształt, duża powierzchnia skrzydeł. Struś i pingwin nie latają.'},
+ {id:'laka',ch:25,name:'Czym jest łąka?',hint:'Łąka to obszar porośnięty roślinami zielnymi (trawy, kwiaty, zioła), bez drzew i krzewów. Mieszkają tu głównie owady i pajęczaki. Większość łąk to dzieło człowieka – kosi się je i nie wolno ich wypalać.'},
+ {id:'zapyl',ch:25,name:'Rośliny owadopylne i wiatropylne',hint:'Owadopylne (mak, koniczyna, mniszek): jaskrawe kwiaty z płatkami, zapach, nektar. Wiatropylne (trawy): kwiaty drobne, bez płatków, bez zapachu i nektaru, dużo lekkiego pyłku.'},
+ {id:'pietral',ch:25,name:'Piętra łąki',hint:'Piętro wysokich traw i kwiatów (motyle, pasikoniki, pająki), piętro darni (ślimaki, mrówki, jaszczurki, żaby, ptaki gniazdujące na ziemi), piętro podziemne (dżdżownice, nornice, krety, larwy).'},
+ {id:'las',ch:26,name:'Las i jego rodzaje',hint:'Las: drzewa, krzewy, krzewinki, pnącza i rośliny zielne. W Polsce: lasy iglaste (w tym bory), liściaste i mieszane. Świerk – szyszki zwisają, jodła – szyszki do góry, buk – trójkątne orzeszki, klon – podwójne skrzydełka.'},
+ {id:'warstwy',ch:26,name:'Warstwy lasu',hint:'Od góry: korony drzew, podrost, podszyt, runo leśne, ściółka i gleba. Najwięcej światła w koronach, najwięcej wilgoci w ściółce.'},
+ {id:'znlas',ch:26,name:'Mieszkańcy i znaczenie lasu',hint:'Las daje tlen, pochłania dwutlenek węgla, magazynuje wodę, chroni przed hałasem, wiatrem, lawinami. Daje drewno, papier, leki. Szkodzi mu wycinanie, budowa dróg, jeden gatunek drzew, śmieci.'},
+ {id:'rzeka',ch:27,name:'Trzy odcinki rzeki',hint:'Bieg górny – stromo, szybko, wąsko. Bieg środkowy – wolniej, szerzej, kręte koryto. Bieg dolny – najwolniej, szeroko, głęboko. Nurt to najszybciej płynąca część wody. Koryto leży na dnie doliny rzecznej.'},
+ {id:'wisla',ch:27,name:'Bogactwo przyrodnicze Wisły',hint:'Wisła ma ok. 1022 km, źródła na Baraniej Górze (Beskid Śląski), ujście w postaci delty do Bałtyku. Mielizna → łacha → kępa. Górny bieg: pstrąg; środkowy: leszcz, sum, bóbr; dolny: węgorz, sandacz, okoń.'},
+ {id:'iloscw',ch:27,name:'Ilość wody w rzece',hint:'Najwięcej wody wiosną (roztopy) i latem (deszcze), najmniej jesienią i zimą. Coraz gorętsze lata z suszami zmniejszają ilość wody w rzekach.'}
+];
+Object.assign(B,{
+wodlad:[
+ D(1,()=>{const w=P(WL);const k=R(0,1);return{q:`Gdzie panują takie warunki (${w[0]})? <b>${cap(w[k+1])}.</b>`,ok:k?'na lądzie':'w wodzie',bad:[k?'w wodzie':'na lądzie','w kosmosie','pod ziemią w skałach'],expl:`${cap(w[0])} – w wodzie: ${w[1]}; na lądzie: ${w[2]}.`}}),
+ SQ(1,'Woda czy ląd?',['w wodzie','na lądzie'],WL.flatMap(w=>[[w[1],0],[w[2],1]]),4,'Woda: dużo wody, mało światła, małe zmiany temperatury, tlen rozpuszczony w wodzie. Ląd: mało wody, więcej światła, duże zmiany temperatury, tlen w powietrzu.'),
+ O(1,'Gdzie pojawiły się pierwsze formy życia na Ziemi?','w wodzie, bo panują w niej dość stałe warunki',['na pustyni','w górach','w powietrzu'],'Woda zajmuje większość powierzchni Ziemi.'),
+ O(2,'W którym środowisku zwierzęta są bardziej narażone na gwałtowne zmiany temperatury i brak wody?','w lądowym',['w wodnym','w obu tak samo','w żadnym'],'Na lądzie temperatura zmienia się bardziej, a wody jest mniej.'),
+ O(2,'Gdzie w jeziorze rosną rośliny?','tylko tam, gdzie dociera światło',['wszędzie, nawet na dużej głębokości','tylko na dnie w ciemności','nigdzie'],'Im głębiej, tym mniej światła.'),
+ O(3,'W której wodzie jest więcej tlenu: w zimnej czy w ciepłej?','w zimnej',['w ciepłej','w obu tyle samo','w żadnej nie ma tlenu'],'Im woda zimniejsza, tym więcej rozpuszczonego w niej tlenu.'),
+ O(3,'Kot Darwin położył rybę na trawie: „Na lądzie jest mnóstwo tlenu, czemu ona się dusi?”','Skrzela ryby pobierają tlen tylko z wody, nie z powietrza',['Bo na lądzie nie ma tlenu','Bo trawa jest za zimna','Bo ryba nie oddycha'],'Ryba oddycha skrzelami tlenem rozpuszczonym w wodzie.')
+],
+przyst:[
+ D(1,()=>{const a=P(ADAPT);return{q:`Do czego służy: <b>${a[0]}</b>?`,ok:a[1],bad:pickN(ADAPT.filter(x=>x[1]!==a[1]).map(x=>x[1]),3),expl:`${cap(a[0])} – ${a[1]}.`}}),
+ SQ(1,'Przystosowanie do życia w wodzie czy na lądzie?',['w wodzie','na lądzie'],WLA,4,listExpl),
+ O(1,'Jak oddycha szczupak?','skrzelami – tlenem rozpuszczonym w wodzie',['płucami – tlenem z powietrza','skórą – tylko w nocy','wcale nie oddycha'],'Skrzela umożliwiają oddychanie w wodzie.'),
+ O(2,'Co się stało z natłuszczoną kartką polaną wodą?','Woda nie wsiąkała, tylko spływała kroplami',['Szybko nasiąkła wodą','Zrobiła się cięższa i pomarszczona','Rozpuściła się'],'Warstwa tłuszczu sprawia, że powierzchnia staje się wodoodporna – tak jak pióra ptaków wodnych.'),
+ O(2,'Aura wyjęła roślinę z akwarium i ta od razu straciła kształt. Dlaczego?','Rośliny wodne mają wiotkie łodygi – w wodzie unoszą się, a poza wodą nie utrzymają kształtu',['Bo za długo była w ciemności','Bo zjadły ją ryby','Bo roślina wodna jest martwa'],'Rośliny doniczkowe mają sztywne łodygi i zachowują kształt.'),
+ O(2,'Dlaczego w akwarium jest napowietrzacz?','Wzbogaca wodę w tlen',['Ogrzewa wodę','Oświetla akwarium','Karmi ryby'],'W akwarium jest też sztuczne oświetlenie, bo naturalnego światła jest za mało.'),
+ SQ(3,'Paszporty zwierząt: kto ma te cechy?',['kret europejski','puszczyk zwyczajny','szczupak pospolity'],[['silne łapy z pazurami w kształcie łopatek',0],['słaby wzrok',0],['futro',0],['pióra',1],['lekkie kości',1],['skrzydła',1],['opływowy kształt ciała',2],['skóra pokryta śluzem',2],['płetwy',2]],6,listExpl),
+ O(3,'Dlaczego Lumo, świetny biegacz, w wodzie porusza się wolno?','Bo woda stawia duży opór, a ludzkie ciało nie ma płetw ani opływowego kształtu ryby',['Bo w wodzie nie ma tlenu','Bo woda jest zimna','Bo w wodzie nie da się ruszać nogami'],'Zwierzęta wodne mają przystosowania zmniejszające opór wody.'),
+ O(3,'Które cechy pingwina pomagają mu świetnie pływać?','opływowy kształt ciała i skrzydła działające jak płetwy',['długie nogi i futro','lekkie kości do latania','skrzela'],'Pingwin ma skrzydła, ale nie lata – za to świetnie pływa.')
+],
+ruchzw:[
+ D(1,()=>{const m=P(MOVE);return{q:`Jak przede wszystkim porusza się <b>${m[1]}</b>?`,ok:m[0],bad:MVN.filter(x=>x!==m[0]).slice(0,3),expl:`${cap(m[1])} ${m[0]}.`}}),
+ D(1,()=>{const b=P(BIRD);return{q:`Do czego ptakowi służy: <b>${b[0]}</b>?`,ok:b[1],bad:BIRD.filter(x=>x!==b).map(x=>x[1]),expl:`${cap(b[0])} – ${b[1]}.`}}),
+ O(1,'Czy każde zwierzę ze skrzydłami potrafi latać?','Nie – np. strusie i pingwiny nie latają',['Tak, zawsze','Tak, ale tylko ptaki','Nie, żaden ptak nie lata'],'Skrzydła nie zawsze oznaczają latanie.'),
+ O(2,'Jak ślimak płynnie przesuwa się po różnych powierzchniach?','dzięki wydzielanemu śluzowi',['dzięki nogom','dzięki skrzydłom','dzięki płetwom'],'Ślimak pełza na śluzie.'),
+ O(2,'Dlaczego zwierzęta lądowe mają więcej sposobów poruszania się niż wodne?','Bo środowisko lądowe jest bardziej zróżnicowane',['Bo na lądzie jest więcej wody','Bo na lądzie nie ma grawitacji','Bo są większe'],'Chodzą, biegają, skaczą, wspinają się, pełzają, latają.'),
+ SQ(3,'Gdzie się porusza?',['w wodzie i na lądzie','tylko na lądzie lub w powietrzu'],[['żaba',0],['pingwin',0],['bóbr',0],['kaczka',0],['zając',1],['wiewiórka',1],['krogulec',1]],5,'Żaba, pingwin, bóbr i kaczka radzą sobie w wodzie i na lądzie.'),
+ O(3,'Wieloryb wyszedł na ląd. Co byłoby dla niego największym problemem w poruszaniu się?','ogromny ciężar ciała bez podpory wody i brak kończyn do chodzenia',['za dużo tlenu','za mało światła','za niska temperatura'],'W wodzie ciężar ciała jest łatwiej podtrzymać.')
+],
+laka:[
+ O(1,'Łąka to obszar porośnięty:','roślinami zielnymi – trawami, kwiatami i ziołami',['drzewami i krzewami','tylko mchami','tylko zbożem'],'Na łące nie rosną drzewa ani krzewy.'),
+ O(1,'Kto stanowi większość mieszkańców łąki?','owady i pajęczaki',['ryby','duże ssaki','ptaki drapieżne'],'Żyją tu też ptaki, małe ssaki, płazy i gady.'),
+ SQ(1,'Prawda czy fałsz?',['prawda','fałsz'],[['Na łące żyje wiele gatunków roślin i zwierząt.',0],['Na łąkach rośnie dużo drzew.',1],['Trawy mają jaskrawe kwiaty.',1],['Kleszcze spadają na ludzi z drzew.',1],['Kret zjada korzenie roślin, dlatego one więdną.',1],['Większość łąk wymaga opieki człowieka.',0]],4,'Na łąkach nie ma drzew, trawy mają niepozorne kwiaty, kleszcze żyją na roślinach, a kret zjada m.in. dżdżownice i larwy.'),
+ O(2,'Dlaczego nie wolno wypalać traw?','Ginie wiele zwierząt i grozi pożar lasów i domów',['Bo trawa wtedy szybciej rośnie','Bo dym jest kolorowy','Można, to pomaga łące'],'Łąki są miejscem życia wielu gatunków.'),
+ O(2,'Do czego człowiek wykorzystuje łąki?','jako pastwiska i do zbioru siana na zimę dla bydła',['do wydobycia węgla','do budowy portów','do niczego'],'Rośliny łąkowe kosi się i suszy.'),
+ O(2,'Skąd się biorą kleszcze na ludziach?','Przedostają się z leśnych i łąkowych roślin',['Spadają z drzew','Przynosi je wiatr z chmur','Wychodzą z wody'],'Po spacerze obejrzyj ciało, zwłaszcza pod kolanami i za uszami. Kleszcza usuwa dorosły.'),
+ O(3,'Dlaczego łąki kwietne w miastach są lepsze od trawników?','Pomagają przetrwać owadom i lepiej zatrzymują wilgoć w glebie',['Bo nie trzeba ich podlewać nigdy','Bo są tańsze w koszeniu co tydzień','Bo nie rosną na nich kwiaty'],'Rośliny są odporne na suszę i trudne warunki.'),
+ O(3,'Na poletku 1 × 1 m Aura doliczyła się kilkunastu gatunków roślin i dziesiątek zwierząt. Jaki wniosek?','Łąka jest bioróżnorodna – to dom tysięcy mieszkańców',['Łąka to tylko trawa','Na łące żyje jeden gatunek','Poletko było za duże'],'To wniosek z doświadczenia „Liczymy różnorodne gatunki”.'),
+ SQ(3,'Znajdź błędy w opisie łąki.',['zgodne z prawdą','błąd'],[['Latem kołyszą się na niej wysokie trawy.',0],['Nad kwiatami latają motyle.',0],['Kwiaty są jednego gatunku.',1],['W krzewach gniazdują ptaki.',1],['Pszczoły zbierają pyłek traw.',1],['Słychać stukanie dzięcioła szukającego pokarmu pod korą drzew.',1],['Rośliny dają schronienie wilkom.',1]],5,'Na łące rosną różne gatunki, nie ma krzewów ani drzew, trawy zapyla wiatr, a wilki i dzięcioły to mieszkańcy lasu.')
+],
+zapyl:[
+ SQ(1,'Zapylana przez owady czy przez wiatr?',['przez owady','przez wiatr'],POLL,4,listExpl),
+ SQ(2,'Cecha rośliny owadopylnej czy wiatropylnej?',['owadopylna','wiatropylna'],POLF,4,'Owadopylne wabią zapylaczy kolorem, zapachem i nektarem. Wiatropylne mają drobne kwiaty i dużo lekkiego pyłku.'),
+ O(1,'Zapylenie jest potrzebne do powstania:','owoców, nasion i nowych roślin',['liści','korzeni','kory'],'Część roślin zapylają owady, a część wiatr.'),
+ O(2,'Co by się stało z roślinami na łące, gdyby zginęły wszystkie owady zapylające?','Rośliny owadopylne nie wytworzyłyby nasion i zniknęłyby z łąki',['Nic','Rosłyby szybciej','Zamieniłyby się w trawy'],'Zostałyby tylko rośliny zapylane przez wiatr.'),
+ O(2,'Nad łąką unosi się żółta chmura, nie ma pszczół, wieje mocny wiatr. Co to?','pyłek traw unoszony przez wiatr',['dym z ogniska','rój pszczół','mgła'],'Trawy są wiatropylne – wytwarzają dużo lekkiego pyłku.'),
+ D(3,()=>{return{q:'Projektujesz łąkę kwietną przyjazną pszczołom. Która roślina pasuje?',ok:P(['mak polny','krwawnik pospolity','koniczyna łąkowa']),bad:['świerk pospolity','pszenica','różne gatunki traw'],expl:'Pszczołom potrzebne są rośliny owadopylne z kwiatami: mak, krwawnik, koniczyna. Świerk to drzewo, a trawy i pszenicę zapyla wiatr.'}}),
+ O(3,'Dlaczego trawy nie mają kolorowych płatków?','Bo zapyla je wiatr – nie muszą wabić owadów',['Bo rosną w cieniu','Bo są za małe','Bo płatki zjadają owady'],'Kolorowe kwiaty są potrzebne tylko roślinom owadopylnym.')
+],
+pietral:[
+ SQ(1,'Na którym piętrze łąki żyje?',MEADC,MEAD,4,listExpl),
+ O(1,'Które piętro łąki potrzebuje najwięcej światła?','piętro wysokich traw i kwiatów',['piętro darni','piętro podziemne','wszystkie tyle samo'],'Tu rośliny kwitną, a wiatr i owady przenoszą pyłek.'),
+ O(2,'Jakie jest piętro darni?','ciemniejsze i wilgotniejsze – świat mchów, niskich roślin, ślimaków i mrówek',['najjaśniejsze i suche','pod ziemią wśród korzeni','nad kwiatami'],'Jaszczurki i ptaki budujące gniazda na ziemi znajdują tu schronienie.'),
+ O(2,'Kto spulchnia glebę w piętrze podziemnym, dzięki czemu rośliny lepiej rosną?','dżdżownice',['krety','motyle','żaby'],'Krety i nornice zjadają m.in. dżdżownice i larwy.'),
+ SQ(3,'Na którym piętrze łąki żyje?',MEADC,MEAD,6,listExpl)
+],
+las:[
+ O(1,'Las to teren, na którym rosną:','drzewa, krzewy, krzewinki, pnącza i rośliny zielne',['tylko trawy','tylko krzewy','tylko rośliny uprawne'],'Najwyższe drzewa tworzą warunki dla innych roślin.'),
+ O(1,'Jakie typy lasu występują w Polsce?','iglaste (w tym bory), liściaste i mieszane',['tylko iglaste','tylko tropikalne','tylko liściaste'],'W lasach mieszanych rosną drzewa iglaste i liściaste.'),
+ D(2,()=>{const t=P(TREES);return{q:`Jakie to drzewo? <b>${cap(t[1])}.</b>`,ok:t[0],bad:TRN2.filter(x=>x!==t[0]),expl:`${cap(t[0])}: ${t[1]}.`}}),
+ SQ(2,'Drzewo iglaste czy liściaste?',['iglaste','liściaste'],[['świerk pospolity',0],['jodła pospolita',0],['sosna zwyczajna',0],['buk pospolity',1],['klon jawor',1],['dąb szypułkowy',1]],4,listExpl),
+ O(2,'Borami nazywamy lasy liściaste. Prawda czy fałsz?','Fałsz – bory to lasy iglaste',['Prawda','Prawda, ale tylko w górach','Fałsz – bory to łąki'],'Bór to las iglasty, np. sosnowy.'),
+ O(2,'Szyszki rosną na klonie. Prawda czy fałsz?','Fałsz – klon ma owoce w formie podwójnych skrzydełek',['Prawda','Prawda, ale tylko zimą','Fałsz – klon nie ma owoców'],'Szyszki mają drzewa iglaste, np. świerk i jodła.'),
+ O(3,'Jak odróżnić szyszki świerka od szyszek jodły?','Szyszki świerka zwisają, a jodły są uniesione pionowo w górę',['Szyszki świerka są niebieskie','Jodła nie ma szyszek','Niczym się nie różnią'],'Igły świerka są kanciaste i kłujące, a jodły płaskie z paskami od spodu.')
+],
+warstwy:[
+ Ord(1,'Ułóż warstwy lasu od najwyższej.',LYN,'Korony drzew → podrost → podszyt → runo leśne → ściółka leśna i gleba.'),
+ D(1,()=>{const l=P(LAYERS);return{q:`Która to warstwa lasu? <b>${cap(l[1])}.</b>`,ok:l[0],bad:pickN(LYN.filter(x=>x!==l[0]),3),expl:`${cap(l[0])}: ${l[1]}.`}}),
+ SQ(2,'W której warstwie lasu mieszka?',LYN,LYEX,5,listExpl),
+ O(2,'Najniższym piętrem lasu jest ściółka. Prawda czy fałsz?','Prawda – razem z glebą',['Fałsz – najniżej jest podszyt','Fałsz – najniżej są korony','Fałsz – najniżej jest runo'],'W ściółce rozkładają się resztki i tworzy się próchnica.'),
+ O(2,'Próchnica to:','warstwa gleby zawierająca składniki odżywcze dla roślin',['rodzaj grzyba','najwyższa warstwa lasu','choroba drzew'],'Tworzy się z rozkładających się resztek w ściółce.'),
+ O(2,'Która warstwa lasu jest najbardziej wilgotna i chroni podłoże przed wysychaniem?','ściółka leśna i gleba',['korony drzew','podrost','żadna'],'Ściółka magazynuje wodę jak gąbka.'),
+ O(3,'Wylewasz wodę na pusty, gładki stół A i na stół B przykryty gąbkami i ręcznikami. Który przypomina runo leśne?','stół B – woda zostaje w gąbkach, jak w runie i ściółce',['stół A – woda spływa','oba tak samo','żaden'],'Dlatego las chroni przed powodzią i suszą.'),
+ O(3,'Dlaczego wiosenne kwiaty w lesie liściastym kwitną, zanim drzewa wypuszczą liście?','Bo wtedy do runa dociera dużo światła – potem korony je zacieniają',['Bo latem jest za zimno','Bo nie lubią deszczu','Bo boją się owadów'],'W runie mocniejsze światło jest głównie wczesną wiosną.'),
+ O(3,'Dlaczego w lesie latem jest chłodniej i wilgotniej niż na łące?','Korony drzew dają cień, a ściółka i runo zatrzymują wodę',['Bo w lesie nie świeci słońce nigdy','Bo w lesie wieje silny wiatr','Bo las stoi wyżej'],'Pod koronami panuje półcień i chłód.'),
+ SQ(3,'W której warstwie lasu mieszka?',LYN,LYEX,7,listExpl)
+],
+znlas:[
+ SQ(1,'Pomaga lasom czy szkodzi?',['pomaga','szkodzi'],FORESTHELP,4,listExpl),
+ O(1,'Co lasy dostarczają do atmosfery?','ogromne ilości tlenu',['dwutlenek węgla','dym','pył'],'Lasy pochłaniają dwutlenek węgla.'),
+ SQ(2,'Znaczenie lasu – dla przyrody czy dla człowieka?',['dla przyrody','dla człowieka'],[['miejsce życia i schronienia zwierząt',0],['magazynowanie wody w ściółce',0],['ochrona przed lawinami i osuwiskami',0],['drewno do budowy i mebli',1],['papier',1],['substancje do leków i kosmetyków',1]],4,'Las chroni przyrodę i środowisko, a człowiekowi daje drewno, papier i surowce.'),
+ O(2,'Zręb to:','teren po wycince leśnej',['najwyższa gałąź','rodzaj grzyba','młody las'],'Nadmierne wycinanie szkodzi lasom.'),
+ SQ(2,'Bezkręgowiec czy kręgowiec z lasu?',['bezkręgowiec','kręgowiec'],[['mrówka rudnica',0],['kleszcz',0],['krzyżak ogrodowy',0],['żuk gnojarz',0],['wij',0],['dzięcioł duży',1],['puszczyk zwyczajny',1],['rzekotka drzewna',1],['żmija zygzakowata',1],['dzik',1],['wilk szary',1]],6,listExpl),
+ O(3,'Co by się stało, gdyby z Ziemi zniknęły lasy?','Byłoby mniej tlenu, więcej powodzi, susz i osuwisk, a wiele zwierząt straciłoby dom',['Nic by się nie zmieniło','Byłoby więcej tlenu','Zwierzęta miałyby więcej miejsca'],'Las to dom i ochrona dla wielu organizmów.'),
+ O(3,'W polskich lasach żyją lisy i wilki. Prawda czy fałsz?','Prawda',['Fałsz, wilki żyją tylko w zoo','Fałsz, lisy żyją tylko w mieście','Fałsz, to zwierzęta afrykańskie'],'Duże ssaki lasów: jelenie, sarny, dziki, łosie, wilki, borsuki.')
+],
+rzeka:[
+ D(1,()=>{const r=P(RIV);return{q:`Który to odcinek rzeki? <b>${cap(r[1])}.</b>`,ok:r[0],bad:RIVN2.filter(x=>x!==r[0]).concat(['ujście morskie']),expl:`${cap(r[0])}: ${r[1]}.`}}),
+ Ord(1,'Ułóż odcinki rzeki od źródła.',RIVN2,'Bieg górny → bieg środkowy → bieg dolny (przy ujściu).'),
+ O(1,'Nurt to:','najszybciej płynąca część wody w rzece',['dno rzeki','brzeg rzeki','dopływ rzeki'],'Woda nawet na jednym odcinku płynie w różnych miejscach z różną szybkością.'),
+ O(2,'Czym różni się dolina rzeczna od koryta?','Koryto to miejsce, którym płynie rzeka, a dolina to podłużne zagłębienie, na którego dnie leży koryto',['Niczym','Dolina jest węższa od koryta','Koryto jest suche'],'Z dopływami koryto i dolina się poszerzają.'),
+ SQ(2,'Szybko czy wolno?',['woda płynie szybko','woda płynie wolno'],[['bieg górny',0],['duże nachylenie terenu',0],['bieg dolny',1],['płaski teren',1]],4,'Im bardziej nachylony teren, tym szybciej płynie woda.'),
+ O(2,'Doświadczenie w piaskownicy: woda spływała po stromym stoku. Co zaobserwowano?','Woda wymywała piasek i żłobiła wgłębienie',['Woda nie płynęła','Piasek osadzał się na stoku','Woda zamarzła'],'Na łagodnym stoku działanie wody było słabsze, a piasek się osadzał.'),
+ O(3,'Gdzie na zakręcie rzeki jest głęboko: przy brzegu, w który uderza nurt, czy po drugiej stronie?','przy brzegu, w który uderza nurt – jest podcinany i tworzy się skarpa',['po stronie wewnętrznej, gdzie odkłada się piasek','tak samo po obu stronach','na środku zawsze jest płytko'],'Po stronie wewnętrznej woda odkłada piasek i jest płytko. Dlatego sandacza Lumo powinien łowić przy brzegu podcinanym.'),
+ O(3,'Na którym odcinku rzeki na dnie zostaje najwięcej piasku i żwiru?','na płaskim terenie, gdzie woda płynie wolno',['w górach, gdzie woda płynie szybko','na wodospadzie','w źródle'],'Szybka woda przenosi osady dalej, wolna je odkłada.')
+],
+wisla:[
+ O(1,'Ile kilometrów ma Wisła?','około 1022 km',['około 102 km','około 10 000 km','około 500 km'],'To najdłuższa polska rzeka.'),
+ O(1,'Gdzie są źródła Wisły?','na stokach Baraniej Góry w Beskidzie Śląskim',['w Tatrach na Rysach','w Warszawie','nad Bałtykiem'],'Dwa potoki łączą się i tworzą Wisłę.'),
+ Ord(2,'Ułóż, w jakiej kolejności powstają formy w rzece.',['mielizna','łacha','kępa'],'Mielizna to płytkie miejsce; gdy wystaje nad wodę – łacha; gdy porośnie roślinnością – kępa.'),
+ SQ(2,'W którym biegu Wisły żyje?',['bieg górny','bieg środkowy','bieg dolny'],RIVF,5,listExpl),
+ O(2,'Ujście Wisły ma postać delty. Co to znaczy?','Rzeka rozgałęzia się na wiele odnóg wpadających do morza',['Rzeka wpada do jeziora','Rzeka znika pod ziemią','Rzeka ma wodospad'],'Główna odnoga to Przekop Wisły.'),
+ O(2,'Dlaczego Wisłę nazywa się jedną z ostatnich „dzikich” rzek Europy?','Bo jej brzegi i koryto nie zostały trwale przekształcone przez człowieka',['Bo żyją w niej dzikie zwierzęta z Afryki','Bo nikt jej nie odkrył','Bo jest bardzo krótka'],'Rzeka nieuregulowana.'),
+ O(3,'Dlaczego pstrąg żyje w górnym biegu Wisły?','Jest wystarczająco silny, by pokonać mocny nurt',['Bo lubi ciepłą wodę','Bo tam jest najwięcej piasku','Bo tam jest delta'],'W górnym biegu woda płynie szybko po kamienistym dnie.'),
+ O(3,'Aura planuje spływ kajakowy środkowym biegiem Wisły. Jaka trudność ją spotka?','Mielizny i łachy – kajak może osiąść na piasku',['Wysokie wodospady','Fale morskie','Lód przez cały rok'],'W środkowym biegu rzeka odkłada piasek i żwir.'),
+ SQ(3,'Fakt czy opinia?',['fakt','opinia'],[['Wisła to najdłuższa polska rzeka.',0],['Wisła ma źródła na Baraniej Górze.',0],['W środkowym biegu Wisły żyją bobry.',0],['Wisła jest jedną z najpiękniejszych rzek Europy.',1],['Najfajniej pływa się kajakiem po Wiśle.',1]],4,'Fakty można sprawdzić, opinie to oceny.')
+],
+iloscw:[
+ O(1,'Kiedy w polskich rzekach jest zwykle najwięcej wody?','wiosną i latem',['jesienią i zimą','tylko zimą','zawsze tyle samo'],'Wiosną topnieje śnieg, latem pada najwięcej deszczu.'),
+ O(2,'Dlaczego wiosną w rzekach jest dużo wody?','Topnieje śnieg i lód, a wody roztopowe spływają do rzek',['Bo rzeki zamarzają','Bo wtedy nie pada','Bo ludzie wlewają wodę'],'Latem z kolei w Polsce pada najwięcej deszczu.'),
+ O(2,'Kiedy poziom wody w rzekach jest zwykle najniższy?','jesienią i zimą',['wiosną','w czasie roztopów','po ulewie'],'Choć coraz częściej bardzo mało wody jest też latem, podczas susz.'),
+ O(3,'Jak ocieplenie klimatu wpływa na rzeki w Polsce?','Gorętsze lata z suszami sprawiają, że wody w rzekach jest bardzo mało',['Rzeki mają więcej wody przez cały rok','Nie ma wpływu','Rzeki zamarzają latem'],'To pogarsza warunki życia organizmów wodnych.'),
+ O(3,'Na świecie są rzeki, w których woda płynie tylko kilka miesięcy w roku. Co się z nimi dzieje przez resztę roku?','wysychają',['zamarzają na zawsze','płyną pod górę','zamieniają się w jeziora'],'Są też rzeki, które płyną raz na wiele lat.')
+]});
+
+/* ================= DZIAŁ VI: Człowiek w środowisku (str. 209–235) ================= */
+const CITYV=[['gęsta zabudowa, wysokie budynki',0],['dużo ludzi',0],['szerokie, ruchliwe ulice',0],['komunikacja miejska',0],['osiedla bloków',0],['tereny przemysłowe',0],['tory tramwajowe',0],['parki i skwery',0],['domy jednorodzinne i budynki gospodarcze',1],['pola uprawne i pastwiska',1],['maszyny rolnicze',1],['niewielki ruch na drogach',1],['dużo otwartej przestrzeni',1],['drogi wiejskie i ścieżki polne',1]];
+const CITYPM=[['duży wybór szkół, lekarzy i sklepów',0],['dużo miejsc pracy',0],['wiele wydarzeń kulturalnych i sportowych',0],['komunikacja miejska',0],['zakorkowane ulice',1],['czasami zła jakość powietrza',1],['mały kontakt z naturą',1],['hałas i pośpiech',1],['wysokie koszty życia',1]];
+const GREEN=['parki i skwery','klomby i ogrody','ściany roślinne','zielone dachy','łąki kwietne'];
+const CROPS=[['pszenica',0],['żyto',0],['jęczmień',0],['owies',0],['proso',0],['kukurydza',0],['słonecznik',1],['len',1],['rzepak',1],['ziemniak',2],['burak cukrowy',2],['cebula',2],['marchew',2]];
+const CRC=['zbożowa','oleista','warzywna'];
+const USES=[['pole uprawne','obszar ziemi przeznaczony na uprawę roślin, co roku zasiewanych lub sadzonych na nowo'],['łąka','obszar, na którym przeważają trawy – kosi się je i suszy na siano'],['pastwisko','obszar trawiasty, na którym bezpośrednio pasą się zwierzęta'],['uprawa trwała','rośliny żyjące wiele lat, np. sad, winnica, plantacja krzewów']];
+const USN=USES.map(u=>u[0]);
+const ANIM=[['bydło (krowy)','mleko (sery, jogurty, masło) i mięso'],['trzoda chlewna (świnie)','przede wszystkim mięso'],['owce','wełna i mleko na sery, np. oscypki'],['kozy','mleko'],['drób (kury)','jajka i mięso'],['kaczki i gęsi','mięso i pióra do kurtek, kołder i poduszek'],['pszczoły','miód']];
+const ANN=ANIM.map(a=>a[0]);
+const PROD=[['twaróg','krowa'],['jogurt','krowa'],['masło','krowa'],['śmietana','krowa'],['jajka','kura'],['szynka','świnia'],['oscypek','owca'],['skarpety z wełny','owca'],['wypełnienie kurtki','gęś lub kaczka'],['miód','pszczoła']];
+const FOODORIG=[['cukier','burak cukrowy'],['chleb żytni','żyto'],['rodzynki','winogrona'],['olej','rzepak'],['płatki owsiane','owies'],['kajzerka','pszenica'],['frytki','ziemniak'],['powidła śliwkowe','śliwka']];
+const NUTR=[['białka','służą do budowy ciała – potrzebujesz ich, żeby rosnąć'],['węglowodany','dostarczają energii na naukę, myślenie i czynności życiowe'],['tłuszcze','są źródłem energii, a tłuszcz pod skórą chroni przed zimnem'],['witaminy i sole mineralne','biorą udział we wszystkich procesach życiowych, niezbędne do wzrostu i rozwoju']];
+const NTN=NUTR.map(n=>n[0]);
+const NFOOD=[['mleko',0],['ser',0],['jajka',0],['mięso',0],['ryby',0],['fasola i groch',0],['twaróg',0],['pieczywo',1],['ziemniaki',1],['ryż',1],['kasza',1],['makaron',1],['słodycze',1],['masło',2],['olej i oliwa',2],['awokado',2],['orzechy',2],['margaryna',2]];
+const VIT=[['witamina C','wzmacnia odporność'],['witamina A','jest ważna dla wzroku i zdrowej skóry'],['wapń','buduje kości i zęby'],['żelazo','dba o prawidłowy skład krwi'],['magnez','wspiera pamięć i koncentrację']];
+const BINS=[['niebieski','papier',['kartki z zeszytu','gazety','kartony','tekturowe pudełko po butach','niezatłuszczone pudełko po pizzy']],['zielony','szkło',['szklana butelka po soku','słoik po dżemie','szklane opakowanie po przyprawach']],['żółty','metale i tworzywa sztuczne',['plastikowa butelka','zakrętka','opakowanie po jogurcie','puszka po napoju','folia aluminiowa','karton po soku']],['brązowy','odpady biodegradowalne',['skórka od banana','skorupki jaj','fusy po kawie','zwiędłe kwiaty','obierki z warzyw']],['czarny','odpady zmieszane',['zatłuszczony papier po cieście','zużyta chusteczka','zatłuszczone pudełko po pizzy']]];
+const BINN=BINS.map(b=>b[0]);
+const PACKS=[['papier i tektura','chropowata powierzchnia, mała masa, są miękkie, chłoną wodę'],['szkło','gładka powierzchnia, duża masa, są twarde, nie chłoną wody'],['metal i plastik','gładka powierzchnia, mała masa, są dość miękkie, nie chłoną wody']];
+const PKN=PACKS.map(p=>p[0]);
+
+const TOP6=[
+ {id:'miasto',ch:28,name:'Krajobraz miejski i wiejski',hint:'Miasto: dużo ludzi, gęsta i wysoka zabudowa, ulice, komunikacja miejska, osiedla, tereny przemysłowe, śródmieście, stare miasto, parki i skwery. Wieś: mniej ludzi, niska zabudowa, domy jednorodzinne, budynki gospodarcze, pola, pastwiska, łąki, maszyny rolnicze.'},
+ {id:'zycmia',ch:28,name:'Życie w mieście i na wsi',hint:'Zalety miasta: szkoły, lekarze, sklepy, praca, kultura, komunikacja. Wady: korki, hałas, pośpiech, zła jakość powietrza, mało natury. Tereny zielone: parki, skwery, ogrody, ściany roślinne, zielone dachy, łąki kwietne.'},
+ {id:'uzytki',ch:29,name:'Użytki rolne i prace na polu',hint:'Rolnictwo = uprawa roślin i chów zwierząt. Użytki rolne: pola uprawne, pastwiska i łąki, uprawy trwałe (sady, winnice, plantacje krzewów). Cykl na polu: zasiew → wzrost → zbiór (żniwa) → przerwa → przygotowanie pola.'},
+ {id:'rosupr',ch:29,name:'Rośliny uprawne',hint:'Zbożowe: pszenica, żyto, jęczmień, owies, proso, kukurydza. Oleiste: słonecznik, len, rzepak. Warzywne: ziemniak, burak cukrowy, cebula. W sadach: jabłonie, śliwy, grusze.'},
+ {id:'hodowla',ch:29,name:'Zwierzęta hodowlane',hint:'Bydło – mleko i mięso, świnie – mięso, owce – wełna i mleko, kozy – mleko, drób – jajka i mięso, kaczki i gęsi – też pióra, pszczoły – miód.'},
+ {id:'sklad',ch:30,name:'Składniki pokarmowe',hint:'Białka budują ciało (mleko, ser, jaja, mięso, ryby, fasola). Węglowodany dają energię (pieczywo, ziemniaki, ryż, kasze, makaron). Tłuszcze – energia i ochrona przed zimnem (masło, olej, orzechy). Witaminy i sole mineralne – warzywa, owoce.'},
+ {id:'talerz',ch:30,name:'Talerz zdrowego żywienia',hint:'Połowa talerza – warzywa i owoce, ¼ – produkty bogate w białko, ¼ – produkty z węglowodanami. Pij wodę – ok. 2 litry płynów dziennie. Jedz powoli, 4–5 posiłków o stałych porach.'},
+ {id:'opak',ch:31,name:'Opakowania i tkaniny',hint:'Papier i tektura: chropowate, lekkie, miękkie, chłoną wodę. Szkło: gładkie, ciężkie, twarde, nie chłonie wody. Metal i plastik: gładkie, lekkie, dość miękkie, nie chłoną wody. Bawełna i wełna – naturalne, chłoną wodę; poliester – syntetyczny, nie chłonie.'},
+ {id:'segreg',ch:31,name:'Segregacja odpadów',hint:'Niebieski – papier, zielony – szkło, żółty – metale i tworzywa sztuczne (też kartony po sokach), brązowy – bio, czarny – zmieszane. Zatłuszczony papier nie do niebieskiego. Elektrośmieci i farby – do punktu zbiórki.'},
+ {id:'recykl',ch:31,name:'Recykling i upcykling',hint:'Recykling – odzyskiwanie surowców z odpadów i przetwarzanie ich na nowe produkty. Upcykling – nowe życie starego przedmiotu, np. torba ze starych spodni. Mikroplastik – drobinki plastiku szkodliwe dla zdrowia.'}
+];
+Object.assign(B,{
+miasto:[
+ SQ(1,'Krajobraz miejski czy wiejski?',['miejski','wiejski'],CITYV,4,listExpl),
+ O(1,'Największe miasto w Polsce to:','Warszawa – żyje tu prawie 2 miliony osób',['Kraków','Gdańsk','Zakopane'],'To stolica Polski.'),
+ O(1,'Centrum dużego miasta nazywamy:','śródmieściem',['starym miastem','osiedlem','przedmieściem'],'Wysokie budynki stoją tam blisko siebie.'),
+ O(2,'Zabytkowa część miasta liczącego kilkaset lat to:','stare miasto',['śródmieście','teren przemysłowy','osiedle bloków'],'Np. Rynek Starego Miasta w Krakowie.'),
+ SQ(2,'Krajobraz miejski czy wiejski?',['miejski','wiejski'],CITYV,6,listExpl),
+ SQ(2,'Prawda czy fałsz?',['prawda','fałsz'],[['Wysokie budynki i duże skupiska ludzi można zobaczyć na obszarach wiejskich.',1],['Typową cechą krajobrazu wiejskiego są maszyny rolnicze na drogach i polach.',0],['Na wsi mieszkańcy chodzą do parku, by mieć kontakt z naturą.',1],['W mieście ruch uliczny jest większy niż na wsi.',0]],4,'Wysokie budynki i tłumy są w miastach. Na wsi kontakt z naturą jest na co dzień – pola, łąki i lasy są tuż obok.'),
+ O(3,'Dlaczego tradycyjny krajobraz wiejski w Polsce widziany z góry przypomina kolorową szachownicę?','Bo ziemię dawniej dzielono na wąskie, długie paski pól',['Bo pola są malowane','Bo rosną tam kolorowe kwiaty','Bo tak ustawiono domy'],'To historyczny podział ziemi.'),
+ O(3,'Gdzie mieszkańcy mają bliższy kontakt z przyrodą i dlaczego?','na wsi – domy sąsiadują z polami, łąkami i lasami',['w śródmieściu – bo są tam wieżowce','w terenach przemysłowych','wszędzie tak samo'],'Na wsi często spotyka się też dzikie zwierzęta.')
+],
+zycmia:[
+ SQ(1,'Zaleta czy wada życia w mieście?',['zaleta','wada'],CITYPM,4,listExpl),
+ D(1,()=>{const g=P(GREEN);return{q:'Co należy do terenów zielonych w mieście?',ok:g,bad:['parking','skrzyżowanie','centrum handlowe'],expl:'Tereny zielone: '+GREEN.join(', ')+'.'}}),
+ O(2,'Jak bogata roślinność pomaga w mieście?','poprawia jakość powietrza, pomaga walczyć z suszą i chroni bioróżnorodność',['zwiększa hałas','powoduje korki','podnosi temperaturę w upał'],'Dlatego powstają zielone dachy, ściany roślinne i łąki kwietne.'),
+ O(2,'Zaproponuj działanie, które pomoże mieszkańcom miast w upały.','sadzić więcej drzew i tworzyć parki, fontanny i zielone dachy',['wyciąć drzewa','wybetonować skwery','zasłonić parki parkingami'],'Rośliny i woda dają cień i chłód.'),
+ O(2,'Dlaczego parki i miejskie stawy są ważne dla miasta?','To miejsce odpoczynku wśród roślin i dom dla zwierząt',['Bo są tam sklepy','Bo zwiększają ruch','Bo są tam fabryki'],'Parki i skwery to ostoje przyrody w mieście.'),
+ SQ(3,'Wieś czy miasto: gdzie łatwiej?',['łatwiej na wsi','łatwiej w mieście'],[['spokojne życie',0],['kontakt z przyrodą na co dzień',0],['czyste powietrze',0],['dostęp do szpitali i lekarzy',1],['wybór szkół',1],['kina, muzea i teatry',1],['dojazd tramwajem lub metrem',1]],5,'Wieś daje spokój i bliskość natury, a miasto – dostęp do usług i miejsc pracy.')
+],
+uzytki:[
+ O(1,'Rolnictwo to:','uprawa roślin i chów zwierząt',['budowa domów','wydobycie węgla','produkcja samochodów'],'Bez rolnictwa lodówka byłaby pusta.'),
+ D(1,()=>{const u=P(USES);return{q:`Co to jest? <b>${cap(u[1])}.</b>`,ok:u[0],bad:USN.filter(x=>x!==u[0]),expl:`${cap(u[0])} – ${u[1]}.`}}),
+ Ord(1,'Ułóż cykl prac na polu uprawnym.',['zasiew lub sadzenie','wzrost roślin i dojrzewanie','zbiór plonów','przerwa w uprawie','przygotowanie pola pod kolejną uprawę'],'Zbiór zbóż nazywamy żniwami.'),
+ O(2,'Ile powierzchni lądów na Ziemi zajmują użytki rolne?','ponad 1/3',['prawie wszystko','1/100','połowę oceanów'],'Pozostałe obszary to lasy i tereny zabudowane, mokradła, pustynie, lądolody.'),
+ O(2,'Czego potrzeba, by uzyskać dobre zbiory na polu?','odpowiedniej gleby, wody, słońca i pracy człowieka',['tylko nawozu','tylko deszczu','niczego'],'Pole to obszar trwale lub czasowo przeznaczony na uprawy.'),
+ SQ(2,'Jaki to użytek rolny?',['pole uprawne','pastwisko lub łąka','uprawa trwała'],[['pole pszenicy',0],['pole ziemniaków',0],['krowy na trawie',1],['koszenie trawy na siano',1],['sad jabłoni',2],['winnica',2],['plantacja malin',2]],5,listExpl),
+ SQ(3,'Uzupełnij tekst o zbożu.',['kłosy','ziarna','żniwa','siew'],[['Główna część zboża z nasionami to…',0],['Rolnik zbiera dojrzałe…',1],['Czas zbierania zboża z pola to…',2],['Wiosną lub jesienią musi się odbyć…',3]],4,'Główną częścią zboża z nasionami są kłosy. Czas, gdy rolnik zbiera dojrzałe ziarna, to żniwa. Najpierw musi się odbyć siew.'),
+ O(3,'Szkółki to:','miejsca, gdzie uprawia się młode drzewka i krzewy, które trafiają do sadów i lasów',['szkoły rolnicze','małe pola zboża','gospodarstwa z kurami'],'Szkółki to też uprawy trwałe.')
+],
+rosupr:[
+ SQ(1,'Roślina zbożowa, oleista czy warzywna?',CRC,CROPS,4,listExpl),
+ D(2,()=>{const f=P(FOODORIG);return{q:`Z jakiej rośliny powstaje: <b>${f[0]}</b>?`,ok:f[1],bad:pickN(FOODORIG.filter(x=>x[1]!==f[1]).map(x=>x[1]),3),expl:`${cap(f[0])} – ${f[1]}.`}}),
+ O(1,'Rośliny jednoroczne trzeba:','co roku siać lub sadzić na nowo',['posadzić raz na 100 lat','tylko podlewać','nigdy nie zbierać'],'Większość roślin na polach to rośliny jednoroczne.'),
+ O(2,'Nasiona których zbóż zebrane są w kłosy?','pszenicy, żyta, jęczmienia',['owsa i prosa','kukurydzy','rzepaku'],'Owies i proso mają wiechy, a kukurydza – kolby.'),
+ SQ(3,'Co nie pasuje do grupy?',['pasuje do grupy','nie pasuje'],[['rzepak',0],['len',0],['słonecznik',0],['burak cukrowy (wśród oleistych)',1],['pszenica',0],['żyto',0],['ziemniak (wśród zbóż)',1],['marchew (wśród drzew owocowych)',1]],5,'Burak cukrowy to warzywo, ziemniak nie jest zbożem, a marchew nie rośnie na drzewie.'),
+ O(3,'Które drzewa owocowe uprawia się w Polsce najczęściej?','jabłonie, śliwy i grusze',['banany i pomarańcze','palmy kokosowe','oliwki'],'Największe winnice w Polsce są w okolicach Zielonej Góry.')
+],
+hodowla:[
+ D(1,()=>{const a=P(ANIM);return{q:`Po co hoduje się: <b>${a[0]}</b>?`,ok:a[1],bad:pickN(ANIM.filter(x=>x!==a).map(x=>x[1]),3),expl:`${cap(a[0])} – ${a[1]}.`}}),
+ D(1,()=>{const p=P(PROD);return{q:`Od jakiego zwierzęcia pochodzi: <b>${p[0]}</b>?`,ok:p[1],bad:pickN([...new Set(PROD.map(x=>x[1]))].filter(x=>x!==p[1]),3),expl:`${cap(p[0])} – ${p[1]}.`}}),
+ O(2,'Pszczelarstwo to hodowla:','pszczół, głównie dla miodu',['ryb w stawach','kur','koni'],'Hodowla ryb to np. karpie i pstrągi w stawach.'),
+ O(2,'Dobrostan zwierząt to zapewnienie im:','wygodnego miejsca do spania, świeżej wody, dobrego pożywienia, temperatury i ruchu',['jak najmniejszej klatki','jedzenia raz w tygodniu','braku wody'],'Rolnicy coraz bardziej o to dbają.'),
+ SQ(2,'Produkt od zwierząt czy z pola, sadu i ogrodu?',['od zwierząt','z pola, sadu i ogrodu'],[['jajka',0],['mleko',0],['żółty ser',0],['płatki owsiane',1],['marchew',1],['ziemniak',1],['jabłko',1],['bułka pszenna',1]],5,'Ser i mleko dają krowy, jajka – kury. Pozostałe produkty powstały z roślin.'),
+ O(3,'Twaróg, jajka, skarpety, jogurt, szynka, oscypek, masło, wypełnienie kurtki, śmietana, miód. Czy mogą pochodzić tylko od 4 zwierząt?','Nie – potrzeba krowy, kury, owcy, świni, gęsi lub kaczki i pszczoły',['Tak, od krowy, kury, owcy i świni','Tak, od samej krowy','Tak, od pszczoły i kury'],'Miodu nie da kura, a pierza – owca.')
+],
+sklad:[
+ D(1,()=>{const n=P(NUTR);return{q:`Który składnik pokarmowy: <b>${n[1]}</b>?`,ok:n[0],bad:NTN.filter(x=>x!==n[0]),expl:`${cap(n[0])} ${n[1]}.`}}),
+ SQ(1,'Czego jest najwięcej w tym produkcie?',['białko','węglowodany','tłuszcze'],NFOOD,4,listExpl),
+ D(2,()=>{const v=P(VIT);return{q:`Co robi <b>${v[0]}</b>?`,ok:v[1],bad:VIT.filter(x=>x!==v).map(x=>x[1]).slice(0,3),expl:`${cap(v[0])} ${v[1]}.`}}),
+ O(2,'Błonnik to:','rodzaj węglowodanów, które pomagają przyswajać składniki pokarmowe',['rodzaj tłuszczu','witamina','sól'],'Jest w owocach, warzywach, produktach pełnoziarnistych i fasoli.'),
+ O(2,'Lumo zjadł płatki z mlekiem, banana i wypił sok pomarańczowy. Jakie składniki zjadł głównie?','węglowodany, białko (z mleka) i witaminy',['tylko tłuszcze','tylko sól','nic'],'Płatki, banan i sok dają węglowodany, mleko – białko, owoce – witaminy.'),
+ O(3,'W którym produkcie jest dużo białka i tłuszczu jednocześnie?','w nasionach słonecznika',['w ryżu','w chlebie','w soku'],'Nasiona słonecznika: 19 g białka i 50 g tłuszczu w 100 g.'),
+ NM(3,()=>{const g=P([10,15,20,25,30,35]);return{q:`Napój ma ${g} g węglowodanów (cukru) w 200 ml. Łyżeczka cukru to ok. 5 g. Ile to łyżeczek?`,fields:[F('',g/5,'n',{unit:'łyżeczek'})],expl:`${g} : 5 = ${g/5} łyżeczek cukru.`}}),
+ O(3,'Jogurt naturalny ma 5 g węglowodanów w 100 g, a truskawkowy 15 g. Który jest zdrowszy?','naturalny – ma mniej cukru',['truskawkowy – ma więcej energii','oba tak samo','żaden'],'Pozostałe składniki (tłuszcz, białko) mają tyle samo.')
+],
+talerz:[
+ O(1,'Jaką część talerza zdrowego żywienia powinny stanowić warzywa i owoce?','połowę',['¼','całość','nic'],'Produkty z białkiem i z węglowodanami – po ¼.'),
+ O(1,'Ile płynów warto pić każdego dnia?','około 2 litrów',['pół szklanki','10 litrów','wcale'],'Najlepiej wodę.'),
+ SQ(2,'Prawda czy fałsz?',['prawda','fałsz'],[['Połowę tego, co jesz, powinny stanowić warzywa i owoce.',0],['Dieta to głodzenie się.',1],['Słodkie napoje to najlepszy sposób na pragnienie po WF-ie.',1],['Pieczywo pełnoziarniste jest zdrowsze od białego.',0],['Warto jeść 4–5 posiłków dziennie o stałych porach.',0]],4,'Dieta to po prostu sposób odżywiania się. Po WF-ie najlepiej pić wodę.'),
+ O(2,'Dieta to:','sposób odżywiania się',['głodzenie się','tylko jedzenie warzyw','picie samej wody'],'Każdy ma jakąś dietę.'),
+ O(3,'Darwin zjadł obiad w 3 minuty i krzyczy, że jest głodny. Dlaczego Lumo radzi poczekać 20 minut z dokładką?','Mija ok. 20 minut, zanim mózg zarejestruje uczucie sytości',['Bo obiad stygnie','Bo dokładka jest zakazana','Bo trzeba umyć talerz'],'Gryź dokładnie i powoli.'),
+ O(3,'Dlaczego pieczywo pełnoziarniste jest zdrowsze od białego?','Ma więcej błonnika, witamin i minerałów i dłużej daje sytość',['Bo jest słodsze','Bo jest jaśniejsze','Bo ma więcej cukru'],'To ciekawostka z podręcznika.')
+],
+opak:[
+ D(1,()=>{const p=P(PACKS);return{q:`Z czego jest to opakowanie? <b>${cap(p[1])}.</b>`,ok:p[0],bad:PKN.filter(x=>x!==p[0]).concat(['z drewna']),expl:`${cap(p[0])}: ${p[1]}.`}}),
+ SQ(1,'Materiał naturalny czy syntetyczny?',['naturalny','syntetyczny'],[['bawełna',0],['wełna',0],['celuloza (papier)',0],['poliester',1]],4,'Bawełna pochodzi z roślin, wełna od zwierząt, celuloza z roślin. Poliester wytwarza człowiek.'),
+ O(2,'Która tkanina nie nasiąkła wodą i pływała po jej powierzchni?','poliester',['bawełna','wełna','żadna'],'Bawełna szybko nasiąkła, wełna wolniej.'),
+ O(2,'Celuloza to:','naturalny materiał roślinny, główny składnik papieru',['rodzaj plastiku','metal','szkło'],'Opakowania z celulozy są mniej trwałe i z czasem się rozpadają.'),
+ O(2,'Jakie są wady opakowań szklanych?','są ciężkie, co utrudnia ich użytkowanie',['chłoną wodę','są miękkie','szybko się rozpadają'],'Są za to trwałe i odporne na wodę.'),
+ O(3,'Mikroplastik to:','bardzo małe kawałki, na które z czasem rozpada się plastik',['nowy rodzaj papieru','mała butelka','rodzaj szkła'],'Mogą trafiać do wody pitnej i organizmów – to szkodliwe dla zdrowia.'),
+ O(3,'Dlaczego wybór opakowania ma wpływ na środowisko?','Bo decyduje o tym, jak długo przedmiot będzie obciążał środowisko',['Bo ładne opakowanie jest zdrowsze','Nie ma wpływu','Bo opakowania są lekkie'],'Plastik rozkłada się setki lat.')
+],
+segreg:[
+ D(1,()=>{const b=P(BINS);const it=P(b[2]);return{q:`Do którego kosza wrzucisz: <b>${it}</b>?`,ok:b[0],bad:BINN.filter(x=>x!==b[0]).slice(0,3),expl:`${cap(b[0])} kosz – ${b[1]}.`}}),
+ D(1,()=>{const b=P(BINS);return{q:`Co wrzucamy do kosza <b>${b[0]}ego</b>?`.replace('niebieskiego','niebieskiego'),ok:b[1],bad:BINS.filter(x=>x!==b).map(x=>x[1]).slice(0,3),expl:`${cap(b[0])} – ${b[1]}.`}}),
+ SQ(2,'Do którego kosza?',BINN,BINS.flatMap((b,i)=>b[2].map(x=>[x,i])),5,listExpl),
+ O(2,'Do którego kosza wrzucisz karton po soku pomidorowym?','żółtego – ma powłokę z plastiku lub aluminium',['niebieskiego','zielonego','brązowego'],'Kartony po napojach nie są w pełni papierowe.'),
+ O(2,'Czy szklane słoiki trzeba dokładnie myć przed wrzuceniem do zielonego kosza?','Nie, wystarczy je opróżnić – mycie pochłania dużo wody',['Tak, zawsze','Tak, w gorącej wodzie z płynem','Nie, wrzucamy je razem z dżemem'],'Oszczędzanie wody jest ważne dla środowiska.'),
+ O(2,'Co zrobić z zepsutym czajnikiem elektrycznym?','oddać do punktu zbiórki elektrośmieci',['wrzucić do żółtego kosza','wrzucić do lasu','wrzucić do brązowego kosza'],'Do pojemników nie wrzucamy ubrań, farb, elektrośmieci ani gruzu.'),
+ O(3,'Dlaczego zatłuszczony papier (np. pudełko po pizzy) nie może trafić do niebieskiego kosza?','Tłuszcz psuje proces przetwarzania papieru',['Bo jest za ciężki','Bo jest kolorowy','Może, to dobry papier'],'Niezatłuszczone pudełko można wrzucić do niebieskiego kosza.'),
+ O(3,'Z odpadów z brązowego kosza powstaje:','kompost – naturalny nawóz, „czarne złoto ogrodników”',['plastik','szkło','papier'],'Te odpady rozkładają się pod wpływem czynników naturalnych.'),
+ O(3,'Po co zgniatać puste butelki i puszki przed wrzuceniem do żółtego kosza?','żeby zajmowały dużo mniej miejsca',['żeby były cięższe','żeby się rozpuściły','nie należy ich zgniatać'],'Dotyczy butelek i puszek, których nie oddajesz w systemie kaucyjnym.')
+],
+recykl:[
+ O(1,'Recykling to:','odzyskiwanie surowców z odpadów i przetwarzanie ich na nowe produkty',['wyrzucanie śmieci do lasu','palenie odpadów','kupowanie nowych rzeczy'],'Dzięki segregacji wiele odpadów da się ponownie wykorzystać.'),
+ O(1,'Upcykling to:','nowe życie starego przedmiotu, np. torba ze starych spodni',['przetwarzanie odpadów w fabryce','wyrzucanie starych spodni','zakup nowej torby'],'Słoik po dżemie może stać się pojemnikiem na kredki.'),
+ SQ(2,'Recykling czy upcykling?',['recykling','upcykling'],[['z zebranych butelek fabryka robi nowe butelki',0],['makulatura przerabiana na nowy papier',0],['słoik po dżemie jako pojemnik na kredki',1],['torba uszyta ze starych dżinsów',1],['karmnik dla ptaków z kartonu po mleku',1]],4,'Recykling – przetwarzanie surowców. Upcykling – nowe zastosowanie przedmiotu.'),
+ O(2,'Jak działa system kaucyjny?','Płacisz więcej za napój, a po oddaniu pustej butelki lub puszki dostajesz zwrot pieniędzy',['Płacisz za wyrzucenie śmieci','Dostajesz napój za darmo','Butelkę trzeba zakopać'],'Butelki i puszki oddaje się w sklepie lub automacie.'),
+ SQ(3,'Korzyść z segregacji czy nie?',['korzyść','nie'],[['mniej śmieci na wysypiskach',0],['oszczędzanie surowców',0],['ratowanie drzew dzięki segregacji papieru',0],['ochrona środowiska i klimatu',0],['więcej plastiku w morzach',1],['szybsze zapełnianie wysypisk',1]],4,'Segregacja zmniejsza ilość śmieci i pozwala ponownie wykorzystać surowce.'),
+ O(3,'Ślad wodny to:','ilość wody potrzebna do wyprodukowania rzeczy, których używamy',['ślad po kałuży','odcisk stopy na plaży','woda w kranie'],'Nawet do wytworzenia koszulki czy soku potrzeba wody.')
+]});
+TOPICS.push(...TOP5,...TOP6);for(const t of [...TOP5,...TOP6])T[t.id]=t;
+
+
+return{id:'przyroda',key:'prz4-v1',name:'Przyroda',icon:'🌿',eyebrow:'Przyroda kl. 4 · działy I–VI, str. 10–236',topicsTitle:'Tematy z podręcznika',desc:'Obserwacje, rośliny, zwierzęta, grzyby, skały',TOPICS,T,CHAPTERS,B};
 })();
 SUBJECTS.english=(()=>{
 /* Angielski kl. 4 – podręcznik Unit 0–8 (str. 4–124). Dane: TOPICS = umiejętności (ch = numer lekcji = Unit+1), CHAPTERS = unity, B = generatory.
