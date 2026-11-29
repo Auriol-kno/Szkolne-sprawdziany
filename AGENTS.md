@@ -117,6 +117,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-29: **Przyroda – dokończony krajobraz (str. 78–83) i dział III „Materia i woda” (str. 90–132).** Lekcja II.6: nowe umiejętności `ukszt` (formy terenu) i `typkraj` (krajobraz pierwotny/naturalny/antropogeniczny – str. 80–81 brak na zdjęciach, ułożone z zadań str. 82–83), dodatkowe zadania w `krajob`. Dział III (`prz-d3`, lekcje `ch` 12–17): stany skupienia (`stany`, `drobiny`, `przykst`), przemiany wody (`topkrz`, `parskr`, `przemw`), rozpuszczanie (`rozp`, `przysp`, `rozpzyc`), mieszaniny (`mieszjn`, `rozdz`), właściwości wody (`wlwody` – **wstępne, z podsumowania str. 131**, bo brak str. 116–123), krążenie wody (`obieg`, `chmury`, `slodka`). Zadania z „Czasu na zadania” i „Biura tropicieli” (str. 132). Nazwa działu III robocza (brak str. 84–89 ze stroną tytułową). Następny dział: IV „Planeta Ziemia” (od str. 133).
 
+- 2026-11-29: **Przyroda – cały podręcznik (działy I–VI, str. 10–236).** Nazwy działów wg „Arkusza samooceny” (str. 254–255): I. Spotkania z przyrodą, II. W terenie i najbliższym otoczeniu, III. Materia i jej przemiany, IV. Planeta Ziemia (`prz-d4`, `ch` 18–23), V. Środowisko życia organizmów (`prz-d5`, `ch` 24–27), VI. Człowiek w środowisku (`prz-d6`, `ch` 28–31). Nazwy lekcji IV i V robocze. **Brakujące zdjęcia: str. 80–81, 84–89, 116–123.** „Festiwal przyrody” (str. 237–252) nie zamieniony na zadania.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
@@ -135,7 +137,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 ## Plan (kolejne etapy)
 
 1. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: działy I–III (str. 10–132) zrobione 29.11; brakuje zdjęć str. 80–81, 84–89, 116–123; dalej dział IV od str. 133. (Angielski z książki – zrobione 28.11.)
+2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: cały podręcznik (działy I–VI) zrobiony 29.11; brakuje zdjęć str. 80–81, 84–89, 116–123. (Angielski z książki – zrobione 28.11.)
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.
