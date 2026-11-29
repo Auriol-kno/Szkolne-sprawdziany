@@ -113,6 +113,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-29: Karteczki ucznia przy lekcjach: przy każdej lekcji w planie przycisk z ikoną karteczki → żółte pole „nie zapomnij…” (zapis od razu, Enter = zapisz, Esc = anuluj, max 300 znaków). Klucz `dzień-nr-przedmiot` (`lessonKey`, `LNOTES` w `content/plan.ts`), localStorage `sprawdziany-lnotes` (trafia do kopii, raportu i arkusza .xlsx). Dni z karteczkami mają kropkę na przycisku dnia. Górny pasek: stały układ (siatka) – przycisk Wstecz jest ikoną 44×44 z zarezerwowanym miejscem (`visibility:hidden` na starcie), nazwa w jednej linii z wielokropkiem, więc menu nie przeskakuje przy przejściu między ekranami.
 
+- 2026-11-29: **Przyroda – dział II „W terenie i najbliższym otoczeniu” (str. 41–77)** ze zdjęć podręcznika. Lekcje `ch` 6–11: II.1 Rośliny naszej okolicy, II.2 Zwierzęta naszej okolicy (z atlasem s. 52–53), II.3 Grzyby kapeluszowe, II.4 Niebezpieczne rośliny, grzyby i zwierzęta (z pierwszą pomocą i kodeksem grzybiarza), II.5 Skały najbliższej okolicy, II.6 Krajobraz wokół nas. 20 nowych umiejętności (`bioroz`, `drzew`, `iglaste`, `zarod`, `slady`, `bezkr`, `kreg`, `atlas`, `grzyby`, `budgrz`, `pozgrz`, `trujrosl`, `niebzw`, `pomoc`, `grzybobr`, `skaly`, `powst`, `rodz`, `zast`, `krajob`) z zadaniami „Czas na zadania” z książki. Dział I dostał zakres str. 10–40 (strona 40 „Biuro tropicieli przyrody” była już w zadaniach). **Brakuje stron od 78** (dalsza część lekcji „Krajobraz wokół nas”) – dział II ma `tentative`.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
@@ -131,7 +133,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 ## Plan (kolejne etapy)
 
 1. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-2. Ustalić działy Historii i Przyrody ze spisów treści podręczników (czekamy na zdjęcia od rodzica). (Angielski z książki – zrobione 28.11.)
+2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: działy I–II (str. 10–77) zrobione 29.11, dalej od str. 78. (Angielski z książki – zrobione 28.11.)
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.

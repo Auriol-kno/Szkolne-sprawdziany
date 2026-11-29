@@ -97,7 +97,7 @@ def mod(name,key,title,icon,eyebrow,topicsTitle,desc,short):
     return f"SUBJECTS.{short}=(()=>{{\n{src}\nreturn{{id:'{short}',key:'{key}',name:'{title}',icon:'{icon}',eyebrow:'{eyebrow}',topicsTitle:'{topicsTitle}',desc:'{desc}',TOPICS,T,CHAPTERS,B}};\n}})();\n"
 mods=''
 mods+=mod('hist','hist4-v1','Historia','🏺','Historia kl. 4 · rozdział I, str. 8–34','Tematy z podręcznika','Źródła, czas, wieki, kalendarz','hist')
-mods+=mod('przyroda','prz4-v1','Przyroda','🌿','Przyroda kl. 4 · rozdziały 1–5','Tematy z podręcznika','Zmysły, obserwacje, kierunki świata','przyroda')
+mods+=mod('przyroda','prz4-v1','Przyroda','🌿','Przyroda kl. 4 · działy I–II, str. 10–77','Tematy z podręcznika','Obserwacje, rośliny, zwierzęta, grzyby, skały','przyroda')
 mods+=mod('english','ang4-v1','Angielski','💬','Angielski kl. 4 · Unit 0–8, str. 4–124','Tematy z podręcznika','Unit 0–8: słówka, gramatyka, godziny','english')
 mathsrc=open('src/math_app.html',encoding='utf-8').read().replace('</script','<%%/S').replace('<script','<%%S')
 mods+="SUBJECTS.math={id:'math',key:'lid4-v1',name:'Matematyka',icon:'🔢',eyebrow:'Matematyka kl. 4',topicsTitle:'',desc:'Rozdziały z książki, Kangur, ciekawostki',custom:true,TOPICS:[],T:{},CHAPTERS:{},B:{}};\n"

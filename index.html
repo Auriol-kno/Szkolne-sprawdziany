@@ -3622,10 +3622,42 @@ var TOPICS2 = [
   { id: "roza", ch: 4, name: "Róża wiatrów", hint: "Kierunki pośrednie leżą między głównymi: NE północny wschód, SE południowy wschód, SW południowy zachód, NW północny zachód." },
   { id: "kodeks", ch: 5, name: "Kodeks młodego przyrodnika", hint: "Trzy zasady: zachowaj bezpieczeństwo, okaż szacunek przyrodzie, zabieraj śmieci ze sobą." },
   { id: "smieci", ch: 5, name: "Śmieci w przyrodzie", hint: "Od najkrótszego: obierki, papier, guma do żucia, opona, puszka, torba foliowa, szkło (około 4000 lat)." },
-  { id: "wyprawa", ch: 5, name: "Planowanie wyjścia w teren", hint: "Cel → transport → czas → poziom trudności → lista rzeczy → pogoda, telefon, opiekun." }
+  { id: "wyprawa", ch: 5, name: "Planowanie wyjścia w teren", hint: "Cel → transport → czas → poziom trudności → lista rzeczy → pogoda, telefon, opiekun." },
+  { id: "bioroz", ch: 6, name: "Bioróżnorodność", hint: "Bioróżnorodność to występowanie wielu gatunków roślin, zwierząt i grzybów na jednym obszarze. Im więcej gatunków, tym zdrowsze i odporniejsze środowisko." },
+  { id: "drzew", ch: 6, name: "Rośliny drzewiaste i zielne", hint: "Drzewo: pień i korona. Krzew: brak pnia, rozgałęzienia od ziemi. Krzewinka: niski krzew 50–60 cm. Pnącze: elastyczne pędy, płoży się lub wspina. Roślina zielna: miękka, zielona, niezdrewniała łodyga." },
+  { id: "iglaste", ch: 6, name: "Iglaste i liściaste", hint: "Liściaste mają płaskie liście, które opadają na zimę. Iglaste mają liście w postaci igieł, które u większości gatunków nie opadają na zimę." },
+  { id: "zarod", ch: 6, name: "Rośliny zarodnikowe i nasienne", hint: "Zarodnikowe (mchy, paprocie, skrzypy) rozsiewają zarodniki i lubią wilgoć i cień. Nasienne wytwarzają kwiaty i nasiona: wszystkie drzewa, krzewy i rośliny zielne oprócz mchów, skrzypów i paproci." },
+  { id: "slady", ch: 7, name: "Ślady i tropy zwierząt", hint: "Trop to odcisk kończyn w podłożu (ziemi, śniegu). Pióro – ptak, pajęczyna – pająk, mrowisko – mrówki, obgryziona szyszka – wiewiórka, dziura w liściu – gąsienica." },
+  { id: "bezkr", ch: 7, name: "Bezkręgowce: owady, pajęczaki, mięczaki", hint: "Owady: 6 nóg, czułki, zwykle skrzydła, ciało z 3 części. Pajęczaki: 8 nóg, ciało z 2 części. Mięczaki: miękkie ciało, nagie lub w muszli. Bezkręgowce nie mają wewnętrznego szkieletu." },
+  { id: "kreg", ch: 7, name: "Kręgowce: ryby, płazy, gady, ptaki, ssaki", hint: "Ryby: woda, łuski, płetwy. Płazy: woda i ląd, wilgotna skóra. Gady: sucha skóra z łuskami. Ptaki: pióra, skrzydła, dziób. Ssaki: futro, karmią młode mlekiem." },
+  { id: "atlas", ch: 7, name: "Zwierzęta naszej okolicy", hint: "Przypomnij sobie atlas „Bliscy znajomi” ze str. 52–53: czym się żywi, jak wygląda, gdzie mieszka." },
+  { id: "grzyby", ch: 8, name: "Świat grzybów", hint: "Grzyby to osobna grupa organizmów – nie rośliny i nie zwierzęta. Nie mają kwiatów ani nasion, tylko zarodniki. Rozkładają opadłe liście i drewno, użyźniają glebę." },
+  { id: "budgrz", ch: 8, name: "Budowa grzyba kapeluszowego", hint: "Strzępki tworzą grzybnię (ukrytą w podłożu). Ściśle połączone strzępki tworzą owocnik: kapelusz i trzon. Owocnik służy do rozsiewania zarodników." },
+  { id: "pozgrz", ch: 8, name: "Pożyteczne grzyby", hint: "Drożdże – chleb, ciasta. Grzyby pleśniowe – niektóre sery. Pędzlak – antybiotyki (penicylina). Grzyby z lasu i uprawiane – kuchnia." },
+  { id: "trujrosl", ch: 9, name: "Trujące rośliny", hint: "Barszcz Sosnowskiego (nie podchodź!), cis pospolity, konwalia majowa, śnieguliczka biała, pokrzyk wilcza jagoda. Nie jedz nieznanych owoców, myj ręce po spacerze." },
+  { id: "niebzw", ch: 9, name: "Niebezpieczne zwierzęta", hint: "Jadowite (żmija, sieciarz, pszczoła, osa) wstrzykują jad zębami lub żądłem. Ropucha i salamandra mają truciznę w skórze. Najważniejsze: nie dotykaj dzikich zwierząt." },
+  { id: "pomoc", ch: 9, name: "Pierwsza pomoc", hint: "Numer alarmowy 112. Użądlenie: umyj wodą z mydłem, zimny okład. Żmija: wezwij pomoc, połóż poszkodowanego, kończyna nieruchomo poniżej serca. Barszcz: zimna woda z mydłem, chroń przed słońcem." },
+  { id: "grzybobr", ch: 9, name: "Bezpieczne grzybobranie", hint: "Zbieraj z dorosłym, tylko grzyby z rurkami pod kapeluszem, wykręcaj je zamiast ucinać, noś w przewiewnym koszyku." },
+  { id: "skaly", ch: 10, name: "Czym są skały i jakie mają cechy", hint: "Skała to nieożywiony element przyrody zbudowany z minerałów. Cechy skał: kolor, twardość i spójność (sypkie, zwięzłe, lite)." },
+  { id: "powst", ch: 10, name: "Jak powstają skały", hint: "Magmowe – z magmy. Osadowe – z odłożonych szczątków organizmów lub materiału niesionego przez wodę lub wiatr. Przeobrażone – z innych skał pod wpływem temperatury i nacisku." },
+  { id: "rodz", ch: 10, name: "Poznane skały", hint: "Piasek, glina, węgiel kamienny, wapień – osadowe. Marmur – przeobrażona (z wapienia). Granit – magmowa." },
+  { id: "zast", ch: 10, name: "Zastosowanie skał", hint: "Glina – ceramika, cegły. Marmur – rzeźby. Piasek – szkło. Granit – blaty, schody, kostka. Wapień i piasek – cement i beton." },
+  { id: "krajob", ch: 11, name: "Krajobraz i jego elementy", hint: "Krajobraz tworzą elementy przyrody nieożywionej (np. wygląd terenu, wody), ożywionej (rośliny, zwierzęta) i wytwory człowieka (budynki, drogi)." }
 ];
 var T2 = Object.fromEntries(TOPICS2.map((t) => [t.id, t]));
-var CHAPTERS2 = { 1: "1. Przyroda wokół nas", 2: "2. Jak zostać dobrym obserwatorem", 3: "3. Jak zostać dobrym badaczem", 4: "4. Kierunki świata", 5: "5. Kodeks przyrodnika" };
+var CHAPTERS2 = {
+  1: "1. Przyroda wokół nas",
+  2: "2. Jak zostać dobrym obserwatorem",
+  3: "3. Jak zostać dobrym badaczem",
+  4: "4. Kierunki świata",
+  5: "5. Kodeks przyrodnika",
+  6: "II.1. Rośliny naszej okolicy",
+  7: "II.2. Zwierzęta naszej okolicy",
+  8: "II.3. Grzyby kapeluszowe",
+  9: "II.4. Niebezpieczne rośliny, grzyby i zwierzęta",
+  10: "II.5. Skały najbliższej okolicy",
+  11: "II.6. Krajobraz wokół nas"
+};
 var ALIVE = ["dąb", "pies", "bakteria", "grzyb", "mucha", "jeż", "mech", "człowiek", "ryba", "ślimak", "mimoza", "sikorka", "lis", "świerk"];
 var NONLIVE = ["Słońce", "kamień", "chmura", "woda", "powietrze", "skała", "piasek", "gwiazda", "Księżyc", "śnieg"];
 var MADE = ["most", "droga", "samochód", "budynek", "pole uprawne", "odkurzacz", "latarka", "plecak", "ławka"];
@@ -3971,6 +4003,352 @@ B2.zywe.push(O(3, "Automatyczna kosiarka sama jeździ po ogrodzie, „reaguje”
 B2.zmysly.push(O(3, "Lumo widzi krzak z nieznanymi, apetycznymi czerwonymi jagodami. Co powinien zrobić?", "Nie próbować ich ani nie dotykać, obejrzeć z bliska i zapytać opiekuna", ["Spróbować jednej, żeby poznać smak", "Zjeść, bo w lesie wszystko jest czyste", "Zerwać całą garść na później"], "Nieznane rośliny mogą być trujące. Przy nieznanych obiektach nie używa się smaku, a dotyku tylko ostrożnie."));
 B2.metoda.push(O(3, "Aura sprawdza, czy fasola potrzebuje światła do wzrostu i jak działa na nią woda z solą. Na ile pytań badawczych szuka odpowiedzi?", "2", ["1", "3", "4"], "Pytanie 1: czy fasola potrzebuje światła? Pytanie 2: jak wpływa na nią słona woda?"));
 B2.dosw.push(O(3, "Aura chce sprawdzić, jak słona woda wpływa na fasolę. Jak powinna ułożyć doświadczenie?", "Dwie doniczki w tym samym świetle; jedną podlewa zwykłą wodą, drugą słoną", ["Jedną doniczkę w ciemności ze słoną wodą, drugą na oknie ze zwykłą", "Obie podlewa słoną wodą", "Sadzi różne rośliny w różnej ziemi"], "Zmieniamy tylko jedną rzecz naraz. Ziemia, nasiona i światło muszą być takie same."));
+var cap = (s) => s[0].toUpperCase() + s.slice(1);
+var FORMS = [["drzewo", "pień i korona z gałęzi"], ["krzew", "brak pnia, liczne rozgałęzienia od ziemi"], ["krzewinka", "niski krzew o wysokości 50–60 cm"], ["pnącze", "wydłużone, elastyczne pędy, które płożą się albo wspinają na podpory"], ["roślina zielna", "miękka, zielona łodyga, która nie jest zdrewniała"]];
+var FN = FORMS.map((f) => f[0]);
+var PFORM = [["dąb szypułkowy", 0], ["sosna zwyczajna", 0], ["lipa drobnolistna", 0], ["bez czarny", 1], ["jałowiec pospolity", 1], ["dzika róża", 1], ["borówka czarna", 2], ["bluszcz pospolity", 3], ["tasznik pospolity", 4], ["kocanka piaskowa", 4], ["koniczyna biała", 4], ["mniszek lekarski", 4]];
+var LEAF = [["dąb szypułkowy", 0], ["lipa drobnolistna", 0], ["bez czarny", 0], ["dzika róża", 0], ["sosna zwyczajna", 1], ["jałowiec pospolity", 1], ["świerk", 1]];
+var SEEDP = [["mech", 0], ["paproć", 0], ["skrzyp", 0], ["dąb szypułkowy", 1], ["sosna zwyczajna", 1], ["mniszek lekarski", 1], ["lipa drobnolistna", 1], ["dzika róża", 1], ["koniczyna biała", 1], ["tasznik pospolity", 1]];
+var WOODY = [["Ma twardy, zdrewniały pień i gałęzie pokryte korą.", 0], ["Dobrze znosi silne mrozy i długi brak wody.", 0], ["Rośnie przez wiele lat i co roku jest większa.", 0], ["Ma miękką, zieloną łodygę.", 1], ["Jej część nad ziemią zwykle obumiera w zimie.", 1], ["Na wiosnę odradza się z korzeni lub cebulek.", 1]];
+var TRACK = [["pióro", "ptak"], ["pajęczyna", "pająk"], ["mrowisko", "mrówki"], ["nora w ziemi", "lis lub borsuk"], ["obgryziona szyszka", "wiewiórka"], ["dziura w liściu", "gąsienica"], ["pusta muszla", "ślimak"]];
+var TRN = TRACK.map((t) => t[1]);
+var INV = [["owady", "6 nóg, czułki i zwykle skrzydła; ciało z 3 części: głowa, tułów, odwłok"], ["pajęczaki", "8 nóg; ciało z 2 części: głowotułów i odwłok"], ["mięczaki", "miękkie ciało, nagie albo osłonięte muszlą"]];
+var INVN = INV.map((x) => x[0]);
+var INVA = [["pszczoła miodna", 0], ["mrówka rudnica", 0], ["mucha domowa", 0], ["paź królowej", 0], ["kowal bezskrzydły", 0], ["krzyżak ogrodowy", 1], ["tygrzyk paskowany", 1], ["kleszcz pospolity", 1], ["sieciarz jaskiniowy", 1], ["ślimak winniczek", 2], ["wstężyk ogrodowy", 2], ["ślinik wielki", 2], ["szczeżuja pospolita", 2]];
+var VERT = [["ryby", "żyją w wodzie, mają łuski i płetwy"], ["płazy", "żyją w wodzie i na lądzie, mają wilgotną skórę"], ["gady", "żyją głównie na lądzie, mają suchą skórę pokrytą łuskami lub tarczkami"], ["ptaki", "mają ciało pokryte piórami, skrzydła i dziób"], ["ssaki", "zwykle mają sierść lub futro i karmią młode mlekiem"]];
+var VN = VERT.map((x) => x[0]);
+var VERTA = [["karaś pospolity", 0], ["żaba wodna", 1], ["żaba trawna", 1], ["ropucha szara", 1], ["jaszczurka żyworodna", 2], ["żmija zygzakowata", 2], ["zaskroniec zwyczajny", 2], ["sikora bogatka", 3], ["jaskółka dymówka", 3], ["wróbel domowy", 3], ["bocian biały", 3], ["lis pospolity", 4], ["jeż europejski", 4], ["wiewiórka pospolita", 4], ["zając szarak", 4], ["jeleń szlachetny", 4]];
+var BK = [["dżdżownica ziemna", 0], ["krzyżak ogrodowy", 0], ["ślimak winniczek", 0], ["pszczoła miodna", 0], ["kowal bezskrzydły", 0], ["żaba wodna", 1], ["wiewiórka pospolita", 1], ["wróbel domowy", 1], ["karaś pospolity", 1], ["jaszczurka żyworodna", 1]];
+var ATLAS = [["krzyżak ogrodowy", "pajęczak, który tka sieci o regularnym, kolistym układzie"], ["kowal bezskrzydły", "czerwony owad z czarnym wzorem, żyje w dużych grupach u podnóża drzew"], ["ślimak winniczek", "mięczak ze spiralną muszlą, wydziela śluz, żeby nie poranić się o podłoże"], ["dżdżownica ziemna", "spulchnia ziemię, dzięki czemu rośliny lepiej rosną"], ["jaskółka dymówka", "ptak z wydłużonymi końcówkami ogona, lepi gniazda z błota i siana na budynkach"], ["mazurek", "ptak z brązową czapeczką i czarną plamką na policzku"], ["wiewiórka pospolita", "ssak, który buduje gniazda z gałązek na drzewach i chętnie zasiedla dziuple"], ["jeż europejski", "ssak, który żywi się owadami i dżdżownicami"], ["żaba trawna", "płaz, który zjada głównie pająki, dżdżownice i owady"]];
+var ATN = ATLAS.map((a) => a[0]);
+var FUNGI = [["trufla letnia", 0], ["siedzuń sosnowy", 0], ["lakówka ametystowa", 0], ["czubajka kania", 0], ["opieńka miodowa", 0], ["koźlarz pomarańczowożółty", 0], ["pieprznik jadalny", 0], ["maślak żółty", 0], ["koźlarz czarnobrązowy", 0], ["czarka szkarłatna", 1], ["muchomor czerwony", 2], ["tęgoskór cytrynowy", 2], ["krwistoborowik szatański", 2], ["muchomor jadowity", 2], ["muchomor zielonawy", 2]];
+var FCAT = ["jadalny", "niejadalny", "trujący"];
+var FPROT = ["smardz jadalny", "gwiazdosz brodawkowy", "buławka pałeczkowata", "piestrzenica kasztanowata"];
+var USEF = [["drożdże", "pieczenie chleba i ciast"], ["grzyby pleśniowe", "produkcja niektórych serów"], ["pędzlak", "produkcja antybiotyków, np. penicyliny"], ["grzyby leśne i uprawiane", "składnik potraw w kuchni"]];
+var FFACT = [["Grzyby kapeluszowe mają rurki lub blaszki na spodzie kapelusza.", 0], ["Grzybnia składa się ze strzępek.", 0], ["Niektóre gatunki grzybów są pod ochroną.", 0], ["Grzyby nie wytwarzają kwiatów ani nasion.", 0], ["Owocnik grzyba kapeluszowego ma kapelusz i trzon.", 0], ["Grzyby kapeluszowe są ładniejsze od innych rodzajów grzybów.", 1], ["Grzyby to tajemnicze organizmy.", 1], ["Trujące grzyby nie powinny istnieć w przyrodzie.", 1], ["Kania jest najsmaczniejszym grzybem.", 1], ["Grzybobranie to najfajniejsza jesienna zabawa.", 1]];
+var POIS = [["barszcz Sosnowskiego", "do tej rośliny nie wolno nawet podchodzić – jej sok w słońcu powoduje silne oparzenia skóry"], ["cis pospolity", "prawie wszystkie części tej rośliny są silnie trujące"], ["konwalia majowa", "trujące są kwiaty, liście i owoce, a nawet woda w wazonie z tą rośliną"], ["śnieguliczka biała", "zjedzenie jej białych, kulistych owoców powoduje silne bóle brzucha"], ["pokrzyk wilcza jagoda", "jej owoce zawierają truciznę – niebezpieczne jest zjedzenie nawet kilku"]];
+var PON = POIS.map((p) => p[0]);
+var VENOM = [["żmija zygzakowata", 0], ["sieciarz jaskiniowy", 0], ["pszczoła miodna", 0], ["osa pospolita", 0], ["ropucha szara", 1], ["salamandra plamista", 1]];
+var DANGER = [["sieciarz jaskiniowy", "jeden z najbardziej jadowitych pająków w Polsce; mieszka w ciemnych, wilgotnych miejscach, np. w piwnicach"], ["ropucha szara", "ma truciznę w skórze – po dotknięciu trzeba szybko umyć ręce"], ["salamandra plamista", "jej żółto-czarne plamy ostrzegają: „Jestem trująca!”"], ["pszczoła miodna", "owad pokryty meszkiem; żądli tylko w obronie ula, a jej żądło z haczykami zostaje w skórze"], ["osa pospolita", "gładki owad w jaskrawe pasy; przyciąga ją jedzenie i może żądlić wiele razy"], ["żmija zygzakowata", "jadowity wąż z ciemnym zygzakiem wzdłuż grzbietu"]];
+var DGN = DANGER.map((d) => d[0]);
+var AID = [["Umyj miejsce wodą z mydłem.", 0], ["Przyłóż zimny okład z lodu.", 0], ["Przy problemach z oddychaniem natychmiast dzwoń po pogotowie.", 0], ["Natychmiast wezwij pomoc medyczną.", 1], ["Połóż poszkodowanego.", 1], ["Trzymaj kończynę nieruchomo, poniżej poziomu serca.", 1], ["Załóż jałowy opatrunek, nie za ciasno.", 1], ["Przemyj skórę zimną wodą z mydłem.", 2], ["Chroń odsłoniętą skórę przed słońcem.", 2], ["Przy pęcherzach na skórze idź do lekarza.", 2]];
+var KODEKS = [["Wyruszam na grzyby z dorosłym, który się na nich zna.", 0], ["Zbieram tylko grzyby z rurkami pod kapeluszem.", 0], ["Przed zerwaniem lekko stukam w kapelusz.", 0], ["Delikatnie wykręcam grzyba z ziemi.", 0], ["Noszę grzyby w przewiewnym koszyku.", 0], ["Ucinam grzyba nożem tuż przy ziemi.", 1], ["Wkładam grzyby do foliowej torby.", 1], ["Zbieram każdego grzyba, który ładnie wygląda.", 1], ["Idę na grzyby sam, bez dorosłych.", 1], ["Zbieram grzyby z blaszkami, bo jest ich więcej.", 1]];
+var ROCKS = [
+  { n: "piasek", typ: "osadowa", sp: "sypka", z: "z rozpadu innych skał", w: "różnokolorowe drobne ziarenka (0,1–2 mm)", g: "w glebie, na plażach i w korytach rzek w całej Polsce", u: "do wyrobu szkła, cementu i betonu" },
+  { n: "glina", typ: "osadowa", sp: "zwięzła", z: "z rozpadu innych skał", w: "brązowa, czerwona lub żółta mieszanina pyłu, piasku, żwiru i głazów", g: "pod glebą pól i lasów liściastych w całej Polsce", u: "do wyrobu naczyń, rzeźb, dachówek i cegieł" },
+  { n: "węgiel kamienny", typ: "osadowa", sp: "zwięzła", z: "ze szczątków roślin, które miliony lat temu osadziły się na terenach podmokłych", w: "czarny, błyszczący, czasem z odciśniętymi kształtami roślin", g: "głęboko pod ziemią, np. na Wyżynie Śląskiej", u: "jako paliwo, bo łatwo się spala" },
+  { n: "wapień", typ: "osadowa", sp: "lita", z: "miliony lat temu na dnach mórz, ze szczątków zwierząt morskich", w: "biały, beżowy, szary lub żółtawy, czasem z odciśniętymi muszlami", g: "na wyżynach i w górach, np. w Jurze Krakowsko-Częstochowskiej", u: "do produkcji cementu i betonu" },
+  { n: "marmur", typ: "przeobrażona", sp: "lita", z: "z wapieni pod wpływem temperatury i nacisku", w: "z wzorami jak żyłki, najczęściej biały lub szary", g: "głównie w Sudetach, np. koło Kłodzka", u: "do tworzenia rzeźb" },
+  { n: "granit", typ: "magmowa", sp: "lita", z: "z magmy we wnętrzu Ziemi", w: "z wyraźnie widocznymi wielobarwnymi minerałami", g: "w wysokich górach, np. w Tatrach", u: "do blatów kuchennych, schodów, posadzek i kostki brukowej" }
+];
+var RN = ROCKS.map((r) => r.n);
+var RTYPES = [["magmowe", "powstały z magmy, czyli gorącego, płynnego materiału z wnętrza Ziemi"], ["osadowe", "powstały z odłożonych szczątków organizmów lub materiału niesionego przez wodę lub wiatr"], ["przeobrażone", "uformowały się w głębi Ziemi z innych skał pod wpływem ogromnej temperatury albo nacisku"]];
+var RTN = RTYPES.map((r) => r[0]);
+var RSP = [["sypkie", "minerały nie są ze sobą połączone, skałę można przesypywać w dłoniach"], ["zwięzłe", "minerały są połączone niezbyt trwale, skała kruszy się albo mięknie pod wpływem wody"], ["lite", "minerały są połączone tak mocno, że trudno skruszyć skałę nawet młotkiem"]];
+var RSPN = RSP.map((r) => r[0]);
+var ROCK_ST = ["Narysuj tabelę badacza.", "Ponumeruj markerem okazy skał.", "Oceń kolor skały.", "Sprawdź młotkiem, czy skała jest sypka, czy w jednym kawałku.", "Zrób rysę gwoździem, aby ocenić twardość.", "Zanurz skałę w wodzie i obserwuj zmiany.", "Zapisz inne spostrzeżenia, np. zapach albo ślady na dłoniach."];
+var ROCK_TF = [["Skały mogą występować w wielu kolorach.", 0], ["Skały składają się z minerałów.", 0], ["Większość skał powstała miliony lat temu.", 0], ["Skały znajdziemy w głębi Ziemi i na jej powierzchni.", 0], ["Skały zawsze są twarde i zwarte.", 1], ["Skały można odnaleźć tylko pod powierzchnią Ziemi.", 1], ["Woda nie ma wpływu na skały.", 1], ["Wszystkie skały powstają w wyniku dużego nacisku we wnętrzu Ziemi.", 1]];
+var KCARD = [["Wygląd terenu", "Teren jest płaski, w oddali widać niewielkie wzniesienia."], ["Roślinność i zwierzęta", "Rosną tu drzewa liściaste, na stawie pływają kaczki."], ["Wody", "Pod mostem przepływa rzeka."], ["Wytwory człowieka", "Stoją tu kamienice, lampy uliczne i bloki mieszkalne."], ["Na niebie", "Nie pada deszcz, chmur jest niewiele."]];
+var KCN = KCARD.map((k) => k[0]);
+var KEL = [["wzniesienie", 0], ["rzeka", 0], ["jezioro", 0], ["chmury", 0], ["skały", 0], ["dolina", 0], ["drzewa liściaste", 1], ["łąka z kwiatami", 1], ["ptaki", 1], ["las sosnowy", 1], ["sarny", 1], ["bloki mieszkalne", 2], ["most", 2], ["droga", 2], ["pole uprawne", 2], ["lampy uliczne", 2], ["zakład przemysłowy", 2]];
+var KELC = ["przyroda nieożywiona", "przyroda ożywiona", "wytwór człowieka"];
+Object.assign(B2, {
+  bioroz: [
+    O(1, "Bioróżnorodność to:", "występowanie wielu gatunków roślin, zwierząt i grzybów na jednym obszarze", ["występowanie tylko jednego gatunku rośliny na danym terenie", "liczba drzew w parku", "różne kolory kwiatów na jednej łące"], "Bioróżnorodność to różnorodność biologiczna – wiele różnych gatunków w jednym miejscu."),
+    O(1, "Które środowisko jest zdrowsze i bardziej odporne na susze i powodzie?", "to, w którym żyje więcej gatunków", ["to, w którym rośnie tylko jeden gatunek", "to, w którym nie ma zwierząt", "to, w którym nie ma grzybów"], "Im więcej gatunków, tym środowisko jest zdrowsze i bardziej odporne na negatywne zjawiska."),
+    O(2, "Po czym poznasz, że w parku panuje bioróżnorodność?", "Słychać śpiew ptaków, na kwiatach są pszczoły, a w stawie żaby", ["Rośnie tam tylko trawa", "Wszystkie drzewa są tego samego gatunku", "Jest tam dużo ławek i latarni"], "Wiele różnych gatunków roślin i zwierząt w jednym miejscu to bioróżnorodność."),
+    O(2, "Bioróżnorodność jest wtedy, gdy na danym terenie rośnie tylko jeden gatunek rośliny. Prawda czy fałsz?", "Fałsz", ["Prawda", "Prawda, ale tylko w lesie", "Nie da się tego ocenić"], "Bioróżnorodność oznacza wiele gatunków roślin, zwierząt i grzybów na jednym obszarze."),
+    O(2, "Według czego można porządkować rośliny, jak zbiory w pudełku skarbów?", "według budowy i sposobu rozmnażania", ["według koloru doniczki", "według ceny w sklepie", "według tego, które lubimy"], "Rośliny dzieli się na grupy według tego, jak są zbudowane, i według tego, jak się rozmnażają."),
+    O(3, "Na jednym polu rośnie tylko kukurydza, a na sąsiedniej łące dziesiątki gatunków roślin. Gdzie skutki suszy będą mniejsze?", "na łące, bo jest tam większa bioróżnorodność", ["na polu kukurydzy, bo jest równiej", "tak samo w obu miejscach", "na polu, bo rośliny są większe"], "Środowisko z wieloma gatunkami jest bardziej odporne na susze i powodzie."),
+    O(3, "Czego dowiedzieliśmy się z wyprawy po okazy do pudełka skarbów?", "Na jednym terenie rośnie wiele różnych roślin", ["W okolicy rośnie tylko jeden gatunek", "Wszystkie rośliny mają igły", "Rośliny nie mają żadnych części"], "Zebrane okazy były różnorodne: liście, szyszki, igły, kwiaty, nasiona, kawałki kory."),
+    O(3, "Na wyprawie po okazy do pudełka skarbów co najlepiej zbierać?", "to, co leży już na ziemi", ["całe rośliny z korzeniami", "jak najwięcej kwiatów z jednej rośliny", "gałęzie odłamane z drzew"], "Nie wolno niszczyć przyrody. Można wziąć tylko część rośliny, najlepiej to, co leży na ziemi.")
+  ],
+  drzew: [
+    D(1, () => {
+      const f = P(FORMS);
+      return { q: `Jaka to grupa roślin? <b>${cap(f[1])}.</b>`, ok: f[0], bad: pickN(FN.filter((x) => x !== f[0]), 3), expl: `${cap(f[0])}: ${f[1]}.` };
+    }),
+    D(1, () => {
+      const p = P(PFORM);
+      return { q: `Do jakiej grupy należy <b>${p[0]}</b>?`, ok: FN[p[1]], bad: pickN(FN.filter((_, i) => i !== p[1]), 3), expl: `${cap(p[0])} to ${FN[p[1]]}: ${FORMS[p[1]][1]}.` };
+    }),
+    SQ(1, "Roślina drzewiasta czy zielna?", ["drzewiasta", "zielna"], PFORM.map((p) => [p[0], p[1] < 4 ? 0 : 1]), 4, "Drzewa, krzewy, krzewinki i niektóre pnącza to rośliny drzewiaste. Tasznik, kocanka, koniczyna i mniszek to rośliny zielne."),
+    SQ(2, "Która cecha pasuje do jakiej rośliny?", ["drzewiasta", "zielna"], WOODY, 4, "Drzewiaste mają twarde, zdrewniałe części pokryte korą i rosną przez wiele lat. Zielne mają miękką łodygę, która zwykle obumiera w zimie."),
+    SQ(2, "Przyporządkuj rośliny do grup.", FN.slice(0, 4), PFORM.filter((p) => p[1] < 4), 5, listExpl),
+    O(2, "Czym różni się krzew od drzewa?", "Krzew nie ma pnia, rozgałęzia się już od ziemi", ["Krzew jest zawsze wyższy od drzewa", "Krzew nie ma liści", "Krzew ma miękką, zieloną łodygę"], "Drzewo ma pień i koronę z gałęzi, a krzew ma liczne rozgałęzienia od samej ziemi."),
+    O(2, "Co się dzieje zimą z wieloletnią rośliną zielną?", "Jej część nad ziemią zamiera, a na wiosnę odradza się z korzeni lub cebulek", ["Rośnie dalej tak samo jak latem", "Zamienia się w krzew", "Zrzuca igły"], "Gatunki jednoroczne giną, a wieloletnie zamierają i odradzają się na wiosnę."),
+    O(3, "Dlaczego rośliny drzewiaste dobrze znoszą silne mrozy i brak wody?", "Bo mają twarde, zdrewniałe części chronione warstwą kory", ["Bo mają miękkie, zielone łodygi", "Bo co roku obumierają", "Bo nie mają korzeni"], "Taka budowa pozwala im rosnąć przez wiele lat i co roku być coraz większymi."),
+    SQ(3, "Przyporządkuj rośliny do grup.", FN, PFORM, 6, listExpl),
+    O(3, "Borówka czarna ma około 50 cm wysokości i zdrewniałe łodyżki. To:", "krzewinka", ["drzewo", "pnącze", "roślina zielna"], "Krzewinki to niskie krzewy o wysokości 50–60 cm.")
+  ],
+  iglaste: [
+    SQ(1, "Liściasta czy iglasta?", ["liściasta", "iglasta"], LEAF, 4, listExpl),
+    O(1, "Rośliny iglaste mają liście w postaci:", "igieł", ["płaskich blaszek", "kolców", "kwiatów"], "Sosna i jałowiec mają liście w postaci igieł."),
+    O(2, "Czym różnią się rośliny liściaste od iglastych?", "Liściaste mają płaskie liście opadające na zimę, iglaste mają igły, które zwykle zostają", ["Liściaste nie mają liści", "Iglaste zrzucają igły każdego dnia", "Niczym się nie różnią"], "U większości gatunków iglastych igły nie opadają na zimę."),
+    O(2, "Sosna jest rośliną iglastą, a jej liście mają kształt igieł. Prawda czy fałsz?", "Prawda", ["Fałsz", "Fałsz, bo sosna jest liściasta", "Fałsz, bo sosna nie ma liści"], "Sosna zwyczajna to drzewo iglaste."),
+    D(2, () => {
+      const k = R(0, 1);
+      return { q: `Który z tych krzewów jest <b>${k ? "iglasty" : "liściasty"}</b>?`, ok: k ? "jałowiec pospolity" : "bez czarny", bad: k ? ["bez czarny", "dzika róża", "borówka czarna"] : ["jałowiec pospolity", "sosna zwyczajna", "świerk"], expl: "Bez czarny to krzew liściasty, a jałowiec pospolity to krzew iglasty." };
+    }),
+    SQ(3, "Liściasta czy iglasta?", ["liściasta", "iglasta"], LEAF, 6, listExpl),
+    O(3, "Co zwykle rośnie na roślinach iglastych, oprócz igieł?", "szyszki", ["kasztany", "żołędzie", "kwiaty chabru"], "Niektóre drzewa i krzewy mają szyszki i igły, a inne płaskie liście, kwiaty i owoce.")
+  ],
+  zarod: [
+    SQ(1, "Roślina zarodnikowa czy nasienna?", ["zarodnikowa", "nasienna"], SEEDP, 4, "Mchy, paprocie i skrzypy rozmnażają się przez zarodniki. Pozostałe rośliny wytwarzają nasiona."),
+    O(1, "Które rośliny w twojej okolicy są zarodnikowe?", "mchy, paprocie i skrzypy", ["dęby, sosny i lipy", "mniszki i koniczyny", "róże i bzy"], "Rośliny zarodnikowe rozsiewają miliony zarodników, które wiatr roznosi daleko."),
+    O(1, "Gdzie paproć ma zarodniki?", "zwykle na spodniej stronie liści", ["w kwiatach", "w szyszkach", "w korzeniach"], "Paprocie mają duże liście, a zarodniki ukryte zwykle na ich spodzie."),
+    O(2, "Jakie miejsca zwykle lubią rośliny zarodnikowe?", "wilgotne i zacienione", ["suche i słoneczne", "tylko piaszczyste plaże", "tylko szczyty gór"], "Mchy, paprocie i skrzypy lubią wilgoć i cień."),
+    O(2, "Paproć ma kolorowe kwiaty, które kwitną raz w roku. Prawda czy fałsz?", "Fałsz", ["Prawda", "Prawda, ale tylko latem", "Prawda, kwiaty są niebieskie"], "Paproć to roślina zarodnikowa – nie wytwarza kwiatów ani nasion."),
+    D(2, () => {
+      const x = P([["Skrzyp", "wygląda jak mała choinka złożona z członów; zarodniki ma na szczytach pędów"], ["Mech", "tworzy poduszki na kamieniach, glebie i korze drzew; zarodniki ma na końcach bezlistnych łodyżek"], ["Paproć", "ma duże liście, a zarodniki zwykle na ich spodniej stronie"]]);
+      return { q: `Jaka to roślina? <b>${x[1]}</b>.`, ok: x[0].toLowerCase(), bad: pickN(["skrzyp", "mech", "paproć", "mniszek lekarski", "sosna zwyczajna"].filter((y) => y !== x[0].toLowerCase()), 3), expl: `${x[0]} ${x[1]}.` };
+    }),
+    O(2, "Która grupa roślin jest najliczniejsza?", "rośliny nasienne", ["rośliny zarodnikowe", "mchy", "skrzypy"], "Rośliny nasienne wytwarzają kwiaty i nasiona. Należą do nich wszystkie drzewa, krzewy i rośliny zielne oprócz mchów, skrzypów i paproci."),
+    O(3, "Kot Darwin znalazł roślinę z miękką zieloną łodygą. Latem ma żółte kwiaty, które zmieniają się w białe „dmuchawce” z nasionami. Jaka to roślina?", "roślina zielna i nasienna", ["drzewo i roślina zarodnikowa", "krzew i roślina nasienna", "roślina zielna i zarodnikowa"], "To mniszek lekarski. Miękka zielona łodyga – roślina zielna; ma kwiaty i nasiona – roślina nasienna."),
+    SQ(3, "Roślina zarodnikowa czy nasienna?", ["zarodnikowa", "nasienna"], SEEDP, 6, "Mchy, paprocie i skrzypy rozmnażają się przez zarodniki. Pozostałe rośliny wytwarzają nasiona."),
+    O(3, "Paprocie setki milionów lat temu były wielkie jak drzewa. Jak nazywa się czarna skała, która powstała z ich szczątków?", "węgiel kamienny", ["granit", "marmur", "piasek"], "Węgiel kamienny powstał ze szczątków roślin, które miliony lat temu osadziły się na terenach podmokłych.")
+  ],
+  slady: [
+    D(1, () => {
+      const t = P(TRACK);
+      return { q: `Jakie zwierzę mogło zostawić ten ślad: <b>${t[0]}</b>?`, ok: t[1], bad: pickN(TRN.filter((x) => x !== t[1]), 3), expl: `${cap(t[0])} to ślad, który zostawia ${t[1]}.` };
+    }),
+    O(1, "Trop to:", "odcisk kończyn zwierzęcia w podłożu, np. w ziemi lub śniegu", ["pióro zgubione przez ptaka", "nora w ziemi", "ścieżka w lesie wyznaczona przez człowieka"], "Czasem tylko dzięki tropom dowiadujemy się, że w okolicy żyją jakieś zwierzęta."),
+    O(2, "Stoisz obok sosny. Na ziemi leży dużo łusek z szyszek i ogryzione szyszki, a na pniu widać rysy od pazurków. Kto zostawił te ślady?", "wiewiórka pospolita", ["dzik euroazjatycki", "bocian biały", "jeż europejski"], "Wiewiórka zjada nasiona z szyszek i wspina się po pniach drzew."),
+    O(2, "Dziura w liściu może być dowodem:", "żerowania gąsienicy", ["przelotu ptaka", "deszczu", "wiatru"], "Gąsienice zjadają liście, zostawiając w nich dziury."),
+    SQ(2, "Co mówi ślad o zwierzęciu?", ["część ciała", "pożywienie", "dom"], [["pióro", 0], ["pusta muszla", 0], ["obgryziona szyszka", 1], ["dziura w liściu", 1], ["mrowisko", 2], ["nora w ziemi", 2], ["pajęczyna", 1]], 4, "Pióro i muszla to części ciała zwierząt. Obgryziona szyszka i dziura w liściu to ślady posiłku, pajęczyna to pułapka na pożywienie. Mrowisko i nora to domy."),
+    O(2, "Jak zachować się podczas szukania śladów zwierząt?", "Zachować spokój, nie płoszyć i nie dotykać zwierząt", ["Głośno wołać zwierzęta", "Rozkopywać nory", "Zabierać jaja z gniazd"], "Jesteś gościem w domu przyrody."),
+    O(3, "Do czego badacze wykorzystują tropienie zwierząt?", "Do ochrony przyrody: ustalają trasy wędrówek, siedliska i zachowania zwierząt", ["Do polowania na rzadkie gatunki", "Do łapania zwierząt do domu", "Tropienie do niczego się nie przydaje"], "Umiejętność tropienia przydaje się też w obserwacji natury i w sztuce przetrwania (survivalu)."),
+    D(3, () => {
+      const t = pickN(TRACK, 3);
+      return { q: `W lesie znalazłeś: ${t.map((x) => x[0]).join(", ")}. Który wniosek jest prawidłowy?`, ok: "W okolicy żyje wiele różnych zwierząt", bad: ["W okolicy żyje tylko jeden gatunek zwierzęcia", "Te ślady zostawił człowiek", "W lesie nie ma żadnych zwierząt"], expl: `Każdy ślad zostawiło inne zwierzę: ${t.map((x) => x[0] + " – " + x[1]).join(", ")}.` };
+    })
+  ],
+  bezkr: [
+    D(1, () => {
+      const g = P(INV);
+      return { q: `Jaka to grupa bezkręgowców? <b>${cap(g[1])}.</b>`, ok: g[0], bad: pickN(INVN.filter((x) => x !== g[0]), 2).concat(["ssaki"]), expl: `${cap(g[0])}: ${g[1]}.` };
+    }),
+    SQ(1, "Owad, pajęczak czy mięczak?", INVN, INVA, 4, listExpl),
+    O(1, "Ile nóg ma owad?", "6", ["8", "4", "10"], "Owady mają 6 nóg, a pajęczaki 8."),
+    O(1, "Ile nóg ma pająk?", "8", ["6", "4", "10"], "Pająki to pajęczaki – mają 8 nóg."),
+    O(2, "Bezkręgowce to zwierzęta, które:", "nie mają sztywnego szkieletu wewnętrznego", ["mają kręgosłup", "mają pióra", "karmią młode mlekiem"], "Często chroni je twardy pancerz (szkielet zewnętrzny), a ślimak ma muszlę."),
+    O(2, "Kot Darwin znalazł zwierzę, które ma 8 nóg i tka sieci. Mówi, że to owad, bo jest małe. Czy ma rację?", "Nie, to pajęczak, bo ma 8 nóg; owady mają 6", ["Tak, każde małe zwierzę to owad", "Tak, bo tka sieci", "Nie, to mięczak"], "O przynależności decyduje budowa ciała, a nie wielkość."),
+    O(2, "Z ilu części składa się ciało owada?", "z 3: głowy, tułowia i odwłoka", ["z 2: głowotułowia i odwłoka", "z 1 części", "z 5 części"], "Pajęczaki mają ciało z 2 części: głowotułowia i odwłoka."),
+    D(2, () => {
+      const a = P(INVA);
+      return { q: `Do której grupy należy <b>${a[0]}</b>?`, ok: INVN[a[1]], bad: INVN.filter((_, i) => i !== a[1]).concat(["płazy"]), expl: `${cap(a[0])} to ${INVN[a[1]]}: ${INV[a[1]][1]}.` };
+    }),
+    SQ(3, "Owad, pajęczak czy mięczak?", INVN, INVA, 6, listExpl),
+    O(3, "Kleszcz pospolity to:", "pajęczak", ["owad", "mięczak", "płaz"], "Kleszcz ma 8 nóg, więc należy do pajęczaków.")
+  ],
+  kreg: [
+    D(1, () => {
+      const v = P(VERT);
+      return { q: `Jaka to grupa kręgowców? <b>${cap(v[1])}.</b>`, ok: v[0], bad: pickN(VN.filter((x) => x !== v[0]), 3), expl: `${cap(v[0])} ${v[1]}.` };
+    }),
+    O(1, "Kręgowce to zwierzęta, które mają:", "sztywny szkielet wewnętrzny z kręgosłupem i czaszką", ["tylko muszlę", "tylko pancerz na zewnątrz", "miękkie ciało bez kości"], "Do kręgowców należą ryby, płazy, gady, ptaki i ssaki."),
+    SQ(1, "Bezkręgowiec czy kręgowiec?", ["bezkręgowiec", "kręgowiec"], BK, 4, listExpl),
+    SQ(2, "Do której grupy kręgowców należy zwierzę?", VN, VERTA, 5, listExpl),
+    D(2, () => {
+      const a = P(VERTA);
+      return { q: `Do której grupy kręgowców należy <b>${a[0]}</b>?`, ok: VN[a[1]], bad: pickN(VN.filter((_, i) => i !== a[1]), 3), expl: `${cap(a[0])} – ${VN[a[1]]}: ${VERT[a[1]][1]}.` };
+    }),
+    D(2, () => {
+      const x = P([["człowiek", "ssaki"], ["pies", "ssaki"], ["jaszczurka", "gady"]]);
+      return { q: `Do której grupy kręgowców zaliczysz: <b>${x[0]}</b>?`, ok: x[1], bad: pickN(VN.filter((v) => v !== x[1]), 3), expl: "Człowiek i pies to ssaki (futro lub włosy, karmienie młodych mlekiem). Jaszczurka to gad (sucha skóra z łuskami)." };
+    }),
+    O(3, "Dlaczego wieloryb i słoń mogą urosnąć do dużych rozmiarów?", "Bo ich ciało opiera się na sztywnym szkielecie wewnętrznym", ["Bo nie mają kości", "Bo mają muszlę", "Bo żyją tylko w wodzie"], "Szkielet wewnętrzny z kręgosłupem podtrzymuje ciało kręgowca."),
+    O(3, "Wieloryb żyje w oceanie. Do której grupy należy?", "ssaki", ["ryby", "płazy", "gady"], "Istnieją też ssaki wodne, np. wieloryb i morświn. Karmią młode mlekiem."),
+    SQ(3, "Do której grupy kręgowców należy zwierzę?", VN, VERTA, 7, listExpl)
+  ],
+  atlas: [
+    D(1, () => {
+      const a = P(ATLAS);
+      return { q: `Które zwierzę to opis? <b>${cap(a[1])}.</b>`, ok: a[0], bad: pickN(ATN.filter((x) => x !== a[0]), 3), expl: `${cap(a[0])} – ${a[1]}.` };
+    }),
+    O(1, "Mięczak, który może schować się w spiralnej muszli, np. podczas zagrożenia, to:", "ślimak winniczek", ["krzyżak ogrodowy", "dżdżownica ziemna", "kowal bezskrzydły"], "Ślimak winniczek nosi na grzbiecie spiralną muszlę."),
+    O(1, "Ssak, który buduje gniazda z gałązek na drzewach, to:", "wiewiórka pospolita", ["jeż europejski", "jaskółka dymówka", "żaba trawna"], "Wiewiórka chętnie zasiedla też dziuple."),
+    O(2, "Pajęczak, który tka sieci o regularnym układzie, to:", "krzyżak ogrodowy", ["kowal bezskrzydły", "mrówka rudnica", "ślimak winniczek"], "Krzyżak tka koliste sieci o regularnym układzie."),
+    O(2, "Dlaczego dżdżownice są pożyteczne?", "Spulchniają ziemię, dzięki czemu rośliny lepiej rosną", ["Zjadają szkodniki na drzewach", "Zapylają kwiaty", "Odstraszają drapieżniki"], "Dżdżownica to bezkręgowiec żyjący w glebie."),
+    D(2, () => {
+      const a = P(ATLAS);
+      return { q: `Jakie zwierzę z twojej okolicy to: <b>${a[1]}</b>?`, ok: a[0], bad: pickN(ATN.filter((x) => x !== a[0]), 3), expl: `${cap(a[0])} – ${a[1]}.` };
+    }),
+    O(3, "Po czym odróżnisz mazurka od innych wróbli?", "po brązowej czapeczce i czarnej plamce na policzku", ["po czerwonym brzuchu", "po długim, rozwidlonym ogonie", "po żółtym dziobie"], "Mazurek ma brązową czapeczkę i czarną plamkę na policzku."),
+    SQ(3, "Czym się żywi zwierzę?", ["owady i dżdżownice", "nasiona z szyszek"], [["jeż europejski", 0], ["żaba trawna", 0], ["wiewiórka pospolita", 1]], 3, "Jeż żywi się owadami i dżdżownicami, żaba trawna pająkami, dżdżownicami i owadami, a wiewiórka m.in. nasionami z szyszek.")
+  ],
+  grzyby: [
+    O(1, "Grzyby to:", "odrębna grupa organizmów – ani rośliny, ani zwierzęta", ["rośliny, bo rosną w ziemi", "zwierzęta, bo się poruszają", "elementy przyrody nieożywionej"], "Grzyby nie wytwarzają kwiatów ani nasion, tylko zarodniki."),
+    O(1, "Gdzie najczęściej rosną grzyby?", "w miejscach wilgotnych i zacienionych", ["na suchych pustyniach", "tylko w wodzie", "tylko na szczytach gór"], "Można je spotkać w leśnym podłożu, na drewnie czy pniach drzew."),
+    SQ(1, "Jadalny, niejadalny czy trujący?", FCAT, FUNGI, 4, listExpl),
+    O(2, "Jak odżywiają się grzyby?", "Pobierają substancje z opadłych liści, drewna i szczątków zwierząt", ["Łapią owady", "Wytwarzają pożywienie dzięki światłu jak rośliny", "Wcale się nie odżywiają"], "Dzięki temu rozkładają martwe organizmy, użyźniają glebę i „sprzątają” las."),
+    O(2, "Jak niektóre grzyby współpracują z drzewami?", "Drzewo daje grzybowi pożywienie, a grzyb pomaga drzewu pobierać wodę z gleby", ["Grzyb zjada korzenie drzewa", "Grzyb osłania drzewo przed słońcem", "Nie współpracują"], "Grzyby żyją we współpracy z korzeniami drzew."),
+    O(2, "Grzyby są roślinami, bo rosną w ziemi. Prawda czy fałsz?", "Fałsz", ["Prawda", "Prawda, ale tylko kapeluszowe", "Prawda, bo są zielone"], "Grzyby to odrębna grupa organizmów."),
+    O(2, "Czym różnią się grzyby niejadalne od trujących?", "Niejadalne są niesmaczne, a trujące wywołują zatrucie lub śmierć", ["Niczym", "Niejadalne są zawsze czerwone", "Trujące są zawsze najmniejsze"], "Dla ludzi część grzybów jest jadalna, część niejadalna, a część trująca."),
+    O(3, "Wyobraź sobie, że z lasów zniknęły wszystkie grzyby. Co by się stało?", "Opadłe liście i drewno rozkładałyby się bardzo wolno, a gleba byłaby uboższa", ["Las rósłby szybciej", "Nic by się nie zmieniło", "Zwierzęta miałyby więcej jedzenia"], "Grzyby uczestniczą w rozkładzie martwych organizmów i użyźniają glebę. Są też pokarmem dla ślimaków, jeleni i myszy."),
+    D(3, () => {
+      const f = P(FPROT);
+      return { q: `Który z tych grzybów jest <b>pod ochroną</b>?`, ok: f, bad: ["czubajka kania", "opieńka miodowa", "muchomor czerwony"], expl: `Smardz jadalny, gwiazdosz brodawkowy, buławka pałeczkowata i piestrzenica kasztanowata są chronione.` };
+    }),
+    SQ(3, "Jadalny, niejadalny czy trujący?", FCAT, FUNGI, 6, listExpl),
+    SQ(3, "Fakt czy opinia?", ["fakt", "opinia"], FFACT, 5, "Fakty można sprawdzić i udowodnić. Opinie to oceny i odczucia: ładniejsze, tajemnicze, najfajniejsze.")
+  ],
+  budgrz: [
+    O(1, "Z jakich części składa się owocnik grzyba kapeluszowego?", "z kapelusza i trzonu", ["z korzenia i liści", "z kwiatu i łodygi", "z igieł i szyszek"], "To owocników szukają w lesie grzybiarze."),
+    O(1, "Do czego służy owocnik?", "do rozsiewania zarodników", ["do pobierania wody", "do oddychania", "do odstraszania zwierząt"], "Owocnik służy tylko do jednego celu – rozsiewania zarodników."),
+    O(1, "Cienkie nitki, z których zbudowany jest grzyb, to:", "strzępki", ["korzenie", "włosy", "igły"], "Strzępki ułożone w luźną sieć tworzą grzybnię."),
+    Ord(2, "Ułóż od najmniejszej części do całego owocnika.", ["strzępki", "grzybnia lub owocnik ze ściśle połączonych strzępek", "kapelusz i trzon"], "Strzępki tworzą grzybnię, a ściśle połączone – owocnik z kapeluszem i trzonem."),
+    O(2, "Gdzie jest główna część grzyba?", "ukryta w podłożu, np. w glebie lub drewnie – to grzybnia", ["w kapeluszu", "w trzonie", "na liściach drzew"], "To, co zbierasz do koszyka, to tylko mała część grzyba."),
+    O(2, "Grzybnia to właściwe ciało grzyba ukryte w ziemi. Prawda czy fałsz?", "Prawda", ["Fałsz", "Fałsz, to kapelusz", "Fałsz, to trzon"], "Grzybnia może żyć pod ziemią setki lat i zajmować ogromny obszar."),
+    O(2, "Kapelusz pieczarki położono blaszkami na białej kartce i przykryto szklanką. Co pojawiło się rano na kartce?", "ciemny wzór z zarodników, jak promienie słońca", ["kropla wody", "nic", "zielona pleśń"], "Spomiędzy blaszek wydostały się zarodniki i zabarwiły papier."),
+    O(3, "Co nazywamy „leśnym internetem”?", "komunikację grzybów przez grzybnię za pomocą substancji chemicznych i impulsów elektrycznych", ["sieć pajęczą", "zasięg telefonu w lesie", "drogi leśne"], "Grzyby „rozmawiają” ze sobą i z roślinami o zagrożeniach, szkodnikach i pożywieniu."),
+    SQ(3, "Gdzie to jest?", ["nad ziemią", "w podłożu"], [["kapelusz", 0], ["trzon", 0], ["blaszki lub rurki", 0], ["grzybnia", 1], ["większość strzępek", 1]], 4, "Owocnik (kapelusz, trzon, blaszki lub rurki) wyrasta nad ziemię. Grzybnia ze strzępek jest ukryta w podłożu.")
+  ],
+  pozgrz: [
+    D(1, () => {
+      const u = P(USEF);
+      return { q: `Do czego wykorzystuje się: <b>${u[0]}</b>?`, ok: u[1], bad: pickN(USEF.filter((x) => x !== u).map((x) => x[1]), 3), expl: `${cap(u[0])}: ${u[1]}.` };
+    }),
+    O(1, "Dzięki którym grzybom chałka jest puszysta?", "drożdżom", ["muchomorom", "grzybom pleśniowym", "kurkom"], "Drożdże wykorzystuje się podczas pieczenia chleba i ciast."),
+    O(2, "Penicylina to:", "antybiotyk wytwarzany dzięki grzybom", ["trujący grzyb", "rodzaj sera", "skała"], "Część grzybów wytwarza składniki do produkcji witamin i leków, m.in. antybiotyków."),
+    O(2, "Do produkcji jakiej żywności używa się grzybów pleśniowych?", "niektórych serów", ["cukru", "soli", "miodu"], "Np. ser pleśniowy."),
+    SQ(2, "Gdzie pomagają grzyby?", ["żywność", "leki"], [["chleb", 0], ["ser pleśniowy", 0], ["ciasto drożdżowe", 0], ["antybiotyki", 1], ["witaminy", 1], ["penicylina", 1]], 4, "Drożdże i grzyby pleśniowe – żywność. Pędzlak i inne – antybiotyki i witaminy."),
+    O(3, "Które dwa przykłady pokazują, że grzyby są ważne dla człowieka?", "pieczenie chleba i produkcja antybiotyków", ["budowa domów i dróg", "produkcja szkła i cegieł", "wydobycie węgla i soli"], "Grzyby pomagają w kuchni, przy produkcji żywności i leków.")
+  ],
+  trujrosl: [
+    D(1, () => {
+      const p = P(POIS);
+      return { q: `Która roślina pasuje do opisu? <b>${cap(p[1])}.</b>`, ok: p[0], bad: pickN(PON.filter((x) => x !== p[0]), 3), expl: `${cap(p[0])}: ${p[1]}.` };
+    }),
+    O(1, "Kot Darwin bawi się białymi kulkami zerwanymi z krzewu w parku. Czy może je zjeść?", "Nie, to owoce śnieguliczki białej – powodują silne bóle brzucha", ["Tak, białe owoce są zawsze jadalne", "Tak, ale tylko po umyciu", "Tak, jeśli są miękkie"], "Nie wolno jeść nieznanych owoców."),
+    O(1, "Co zrobić, gdy po dotknięciu rośliny pojawi się wysypka, obrzęk albo ból?", "Jak najszybciej skontaktować się z lekarzem", ["Samemu wziąć dowolne leki", "Poczekać kilka dni", "Posmarować błotem"], "Nie wolno samodzielnie przyjmować żadnych leków, nawet tych bez recepty."),
+    O(2, "Po każdym spacerze trzeba:", "umyć ręce, zanim dotkniesz twarzy albo zaczniesz jeść", ["zjeść zebrane owoce", "zostawić rośliny w kieszeni", "nic nie trzeba"], "Na dłoniach mogą zostać szkodliwe substancje z roślin."),
+    SQ(2, "Borówka czarna czy wilcza jagoda?", ["borówka czarna", "wilcza jagoda"], [["owoce granatowe", 0], ["niska krzewinka", 0], ["owoce czarne z zieloną „gwiazdką” z liści u podstawy", 1], ["duży, rozłożysty krzew", 1], ["owoce trujące", 1], ["owoce jadalne", 0]], 4, "Borówka czarna to niska krzewinka z granatowymi owocami. Wilcza jagoda to duży krzew z czarnymi, trującymi owocami z zieloną „gwiazdką”."),
+    O(2, "Owoce wilczej jagody są czarne. Prawda czy fałsz?", "Prawda", ["Fałsz, są granatowe", "Fałsz, są białe", "Fałsz, są czerwone"], "Owoce borówki czarnej są granatowe, a wilczej jagody czarne i trujące."),
+    O(2, "Dlaczego do barszczu Sosnowskiego nie wolno nawet podchodzić?", "Jego sok pod wpływem słońca powoduje silne oparzenia skóry", ["Bo kłuje jak kaktus", "Bo gryzie", "Bo jest pod ochroną"], "Barszcz Sosnowskiego jest duży, wyższy od dorosłego człowieka."),
+    O(3, "Dlaczego niektóre rośliny wytwarzają trucizny?", "Żeby nie zostać zjedzonym", ["Żeby szybciej rosnąć", "Żeby przyciągać ludzi", "Bez żadnego powodu"], "Trucizna chroni roślinę przed zjadaniem."),
+    O(3, "Dlaczego woda z wazonu z konwaliami jest niebezpieczna?", "Bo konwalia cała jest trująca i szkodliwe składniki przechodzą do wody", ["Bo jest za zimna", "Bo zawiera nasiona", "Nie jest niebezpieczna"], "Trujące są kwiaty, liście i owoce konwalii."),
+    SQ(3, "Jak szkodzi roślina?", ["po zjedzeniu", "po dotknięciu i słońcu"], [["cis pospolity", 0], ["śnieguliczka biała", 0], ["pokrzyk wilcza jagoda", 0], ["konwalia majowa", 0], ["barszcz Sosnowskiego", 1]], 4, "Barszcz Sosnowskiego parzy skórę. Cis, śnieguliczka, wilcza jagoda i konwalia są trujące po zjedzeniu.")
+  ],
+  niebzw: [
+    SQ(1, "Jadowite czy z trucizną w ciele?", ["jadowite", "trucizna w ciele"], VENOM, 4, "Żmija, sieciarz, pszczoła i osa wstrzykują jad zębami lub żądłem. Ropucha i salamandra mają truciznę w skórze."),
+    O(1, "Najważniejsza zasada bezpieczeństwa w kontakcie z dzikimi zwierzętami:", "nie dotykać żadnych dzikich zwierząt", ["karmić je z ręki", "głaskać tylko małe", "łapać je do słoika"], "Jadowite mogą zaatakować, a zwierząt z trucizną w ciele nie wolno dotykać ani jeść."),
+    D(1, () => {
+      const d = P(DANGER);
+      return { q: `Które zwierzę to opis? <b>${cap(d[1])}.</b>`, ok: d[0], bad: pickN(DGN.filter((x) => x !== d[0]), 3), expl: `${cap(d[0])}: ${d[1]}.` };
+    }),
+    SQ(2, "Zaskroniec czy żmija?", ["zaskroniec", "żmija"], [["dwie żółte plamy po bokach głowy", 0], ["okrągła źrenica", 0], ["niegroźny", 0], ["pionowa, wąska źrenica", 1], ["ciemny zygzak wzdłuż grzbietu", 1], ["jadowita", 1]], 4, "Zaskroniec ma żółte plamy po bokach głowy i okrągłą źrenicę. Żmija ma zygzak na grzbiecie i pionową źrenicę. Nigdy nie podchodź blisko do węża!"),
+    O(2, "Był włochaty, użądlił raz i zostawił żądło w skórze. Kto to?", "pszczoła miodna", ["osa pospolita", "sieciarz jaskiniowy", "kowal bezskrzydły"], "Żądło pszczoły ma haczyki – zostaje w ciele ofiary, a owad ginie."),
+    O(2, "Chciał zjeść szynkę z kanapki. Był żółto-czarny i gładki. Użądlił dwa razy i odleciał. Kto to?", "osa pospolita", ["pszczoła miodna", "salamandra plamista", "krzyżak ogrodowy"], "Osa ma gładkie żądło – może żądlić wiele razy. Przyciąga ją jedzenie."),
+    O(2, "Twój pies złapał w zębach ropuchę. Co robisz?", "Natychmiast przepłukuję mu pysk wodą", ["Nic, ropucha jest niegroźna", "Daję mu jeść", "Ropuchę zabieram do domu"], "Ropucha szara ma truciznę w skórze."),
+    O(3, "Dlaczego salamandra jest jaskrawo ubarwiona?", "Jaskrawe barwy odstraszają drapieżniki – ostrzegają, że jest trująca", ["Żeby lepiej się ukryć", "Żeby przyciągać ludzi", "Bez powodu"], "Zwierzęta z trucizną w ciele są zwykle jaskrawe i mają wyraziste wzory."),
+    O(3, "Do czego zwierzętom jadowitym służy jad?", "do zdobywania pożywienia lub obrony przed wrogiem", ["do budowy gniazd", "do oddychania", "do pływania"], "Jadowite zwierzęta mają zęby jadowe lub żądło, by wstrzyknąć jad."),
+    O(3, "W terenie żmiję najłatwiej rozpoznać po:", "zygzaku wzdłuż grzbietu i braku żółtych plam po bokach głowy", ["kształcie źrenicy, oglądanej z bliska", "długości ogona", "kolorze języka"], "Nigdy nie podchodź blisko do węża, żeby obejrzeć jego źrenice.")
+  ],
+  pomoc: [
+    O(1, "Numer alarmowy to:", "112", ["911", "123", "997 000"], "W Polsce i w całej Unii Europejskiej dzwonimy na 112."),
+    SQ(1, "Kiedy to robisz?", ["użądlenie owada", "ukąszenie żmii", "kontakt z barszczem"], AID, 4, listExpl),
+    O(2, "Co zrobić najpierw po użądleniu przez osę?", "Umyć miejsce wodą z mydłem i przyłożyć zimny okład", ["Wycisnąć jad zębami", "Posmarować miodem", "Nic nie robić"], "Zimny okład z lodu lub octu zmniejsza ból i obrzęk."),
+    O(2, "Kiedy po użądleniu trzeba iść do lekarza?", "Gdy pojawi się duża opuchlizna, zawroty głowy, wysypka, bladość, mdłości lub szybkie bicie serca", ["Zawsze, nawet gdy nic się nie dzieje", "Nigdy", "Tylko gdy użądliła pszczoła"], "To objawy reakcji alergicznej. Przy problemach z oddychaniem natychmiast wzywamy pogotowie."),
+    O(2, "Jak ułożyć ukąszoną przez żmiję kończynę?", "nieruchomo, poniżej poziomu serca", ["wysoko nad głową", "w gorącej wodzie", "trzeba nią mocno machać"], "Poszkodowany powinien leżeć, a my wzywamy pomoc medyczną."),
+    O(3, "Po kontakcie z barszczem Sosnowskiego trzeba:", "przemyć skórę zimną wodą z mydłem i chronić ją przed słońcem", ["wystawić skórę na słońce", "posmarować dowolnym kremem z apteki bez porady lekarza", "nic nie robić"], "Oparzone miejsce ma być czyste i schładzane. Przy pęcherzach – do lekarza."),
+    SQ(3, "Kiedy to robisz?", ["użądlenie owada", "ukąszenie żmii", "kontakt z barszczem"], AID, 6, listExpl),
+    O(3, "Opatrunek na ukąszenie żmii zakładamy:", "jałowy, nie uciskając zbyt mocno", ["bardzo ciasno", "z liści", "wcale go nie zakładamy"], "Trzeba zabezpieczyć miejsce ukąszenia i ograniczyć ruch kończyny.")
+  ],
+  grzybobr: [
+    SQ(1, "Dobrze czy źle?", ["dobrze", "źle"], KODEKS, 4, "Kodeks grzybiarza: z dorosłym, tylko grzyby z rurkami, stuknij w kapelusz, wykręcaj, przewiewny koszyk."),
+    O(1, "W czym nosić zebrane grzyby?", "w przewiewnym koszyku", ["w foliowej torbie", "w plastikowym wiaderku", "w kieszeni kurtki"], "W folii grzyby zaparzają się, szybko psują i wytwarzają szkodliwe substancje."),
+    O(2, "Po czym odróżnisz borowika od muchomora?", "Borowik ma pod kapeluszem rurki, muchomor – blaszki i pierścień na trzonie", ["Borowik jest zawsze czerwony", "Muchomor jest zawsze mniejszy", "Po zapachu"], "Początkujący grzybiarz zbiera tylko grzyby z rurkami – wśród nich jest znacznie mniej trujących."),
+    O(2, "Dlaczego grzyba lepiej wykręcić, niż uciąć nożem?", "Żeby zobaczyć jego podziemną część, np. „jajko” muchomora zielonawego", ["Bo nóż się tępi", "Bo tak jest szybciej", "Nie ma różnicy"], "Śmiertelnie trujący muchomor zielonawy wyrasta z pochwy przypominającej jajko."),
+    O(2, "Po co przed zerwaniem stuknąć lekko w kapelusz?", "Żeby wysypały się zarodniki, z których wyrosną nowe grzyby", ["Żeby sprawdzić, czy jest pusty", "Żeby przegonić ślimaki", "Żeby był smaczniejszy"], "Tak pomagasz grzybom się rozmnażać."),
+    SQ(2, "Jadalny czy trujący?", ["jadalny", "trujący"], [["pieprznik jadalny", 0], ["maślak żółty", 0], ["koźlarz czarnobrązowy", 0], ["krwistoborowik szatański", 1], ["muchomor jadowity", 1], ["muchomor zielonawy", 1]], 4, listExpl),
+    O(3, "Trujące grzyby zawsze mają jaskrawe kolory. Prawda czy fałsz?", "Fałsz", ["Prawda", "Prawda, zawsze są czerwone", "Prawda, zawsze są żółte"], "Np. śmiertelnie trujący muchomor zielonawy i muchomor jadowity mają blade, niepozorne kolory."),
+    O(3, "Muchomor zielonawy ma blaszki. Prawda czy fałsz?", "Prawda", ["Fałsz, ma rurki", "Fałsz, nie ma kapelusza", "Fałsz, ma kolce"], "Muchomory mają pod kapeluszem blaszki."),
+    O(3, "Jakie pytanie zadasz sobie, zanim zerwiesz grzyba?", "Czy na pewno znam ten gatunek i czy ma rurki pod kapeluszem?", ["Czy jest największy w lesie?", "Czy ma ładny kolor?", "Czy zmieści się do kieszeni?"], "Jeśli nie masz pewności – zostaw grzyba.")
+  ],
+  skaly: [
+    O(1, "Skała to:", "nieożywiony element przyrody zbudowany z minerałów", ["organizm żywy", "wytwór człowieka", "rodzaj grzyba"], "Minerały to naturalne substancje występujące w przyrodzie."),
+    O(1, "Podstawowe cechy skał to:", "kolor, twardość i spójność", ["zapach, smak i wiek", "długość, szerokość i waga", "liczba nóg i skrzydeł"], "Dzięki tym cechom można określić rodzaj skały."),
+    D(1, () => {
+      const r = P(RSP);
+      return { q: `Jak nazywamy takie skały? <b>${cap(r[1])}.</b>`, ok: r[0], bad: RSPN.filter((x) => x !== r[0]).concat(["magmowe"]), expl: `Skały ${r[0]}: ${r[1]}.` };
+    }),
+    D(2, () => {
+      const r = P(ROCKS);
+      return { q: `Jaką spójność ma <b>${r.n}</b>?`, ok: r.sp, bad: ["sypka", "zwięzła", "lita", "płynna"].filter((x) => x !== r.sp).slice(0, 3), expl: `${cap(r.n)} jest skałą ${r.sp}.` };
+    }),
+    Ord(2, "Ułóż kroki doświadczenia „Tajemnice skał”.", ROCK_ST.slice(0, 5), "Najpierw tabela i numery okazów, potem kolor, spójność i twardość."),
+    O(2, "Jak sprawdzić twardość skały?", "Spróbować zrobić na niej rysę stalowym gwoździem", ["Powąchać ją", "Polizać ją", "Zważyć ją"], "Jeśli powstanie zagłębienie, skała jest miękka. Jeśli nie – twarda."),
+    SQ(2, "Prawda czy fałsz?", ["prawda", "fałsz"], ROCK_TF, 4, "Skały mają różne kolory, składają się z minerałów i są wszędzie – w głębi Ziemi i na powierzchni. Nie wszystkie są twarde, a woda może je zmieniać."),
+    O(3, "Gdzie mogą występować skały?", "w głębi Ziemi i na jej powierzchni – jako drobinki, kamyki, bloki, a nawet góry", ["tylko pod ziemią", "tylko w górach", "tylko w kopalniach"], "Większość skał na świecie powstała dziesiątki, a nawet setki milionów lat temu."),
+    SQ(3, "Prawda czy fałsz?", ["prawda", "fałsz"], ROCK_TF, 6, "Skały mają różne kolory, składają się z minerałów i są wszędzie – w głębi Ziemi i na powierzchni. Nie wszystkie są twarde, a woda może je zmieniać."),
+    Ord(3, "Ułóż wszystkie kroki doświadczenia „Tajemnice skał”.", ROCK_ST, "Tabela → numery → kolor → spójność → twardość → woda → inne spostrzeżenia.")
+  ],
+  powst: [
+    D(1, () => {
+      const r = P(RTYPES);
+      return { q: `Jak nazywamy skały, które <b>${r[1]}</b>?`, ok: r[0], bad: RTN.filter((x) => x !== r[0]).concat(["sypkie"]), expl: `Skały ${r[0]} ${r[1]}.` };
+    }),
+    O(1, "Magma to:", "gorący i płynny materiał z wnętrza Ziemi", ["zamarznięta woda", "rodzaj piasku", "szczątki roślin"], "Z magmy powstały skały magmowe, np. granit."),
+    D(2, () => {
+      const r = P(ROCKS);
+      return { q: `Jaki to typ skały: <b>${r.n}</b>?`, ok: r.typ, bad: ["magmowa", "osadowa", "przeobrażona", "sypka"].filter((x) => x !== r.typ).slice(0, 3), expl: `${cap(r.n)} to skała ${r.typ} – powstała ${r.z}.` };
+    }),
+    SQ(2, "Jaki to typ skały?", ["magmowa", "osadowa", "przeobrażona"], ROCKS.map((r) => [r.n, ["magmowa", "osadowa", "przeobrażona"].indexOf(r.typ)]), 4, listExpl),
+    D(2, () => {
+      const r = P(ROCKS.filter((x) => ["węgiel kamienny", "wapień", "marmur"].includes(x.n)));
+      return { q: `Z czego powstał <b>${r.n}</b>?`, ok: r.z, bad: ROCKS.filter((x) => x.n !== r.n && x.z !== r.z).slice(0, 6).map((x) => x.z).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3), expl: `${cap(r.n)} powstał ${r.z}.` };
+    }),
+    O(3, "Jak powstał węgiel kamienny?", "Szczątki roślin sprzed milionów lat osadziły się na terenach podmokłych i zamieniły w skałę", ["Zastygła magma", "Z piasku pod wpływem wiatru", "Ze szczątków zwierząt morskich"], "Czasem w węglu widać odciśnięte kształty roślin."),
+    O(3, "Wszystkie skały powstają w wyniku dużego nacisku we wnętrzu Ziemi. Prawda czy fałsz?", "Fałsz", ["Prawda", "Prawda, ale tylko piasek", "Prawda, ale tylko glina"], "Tak powstają tylko skały przeobrażone. Magmowe powstają z magmy, a osadowe z osadów."),
+    SQ(3, "Jaki to typ skały?", ["magmowa", "osadowa", "przeobrażona"], ROCKS.map((r) => [r.n, ["magmowa", "osadowa", "przeobrażona"].indexOf(r.typ)]), 6, listExpl)
+  ],
+  rodz: [
+    D(1, () => {
+      const r = P(ROCKS);
+      return { q: `Jaka to skała? <b>${cap(r.w)}.</b>`, ok: r.n, bad: pickN(RN.filter((x) => x !== r.n), 3), expl: `${cap(r.n)}: ${r.w}.` };
+    }),
+    D(2, () => {
+      const r = P(ROCKS);
+      return { q: `Która skała występuje: <b>${r.g}</b>?`, ok: r.n, bad: pickN(RN.filter((x) => x !== r.n), 3), expl: `${cap(r.n)} występuje ${r.g}.` };
+    }),
+    O(2, "Która skała po nasączeniu wodą staje się plastyczna?", "glina", ["granit", "piasek", "marmur"], "Dlatego z gliny można lepić."),
+    O(2, "Która skała łatwo się spala i brudzi dłonie?", "węgiel kamienny", ["granit", "marmur", "piasek"], "Węgiel kamienny to czarna, błyszcząca skała osadowa."),
+    O(2, "Dzięki której skale powstają jaskinie?", "wapień – woda z dwutlenkiem węgla powoli go rozpuszcza", ["granit", "piasek", "glina"], "Marmur też powoli rozpuszcza się w takiej wodzie."),
+    SQ(2, "Rozpuszcza się w wodzie czy nie?", ["powoli rozpuszcza się w wodzie z dwutlenkiem węgla", "nie rozpuszcza się w wodzie"], [["wapień", 0], ["marmur", 0], ["granit", 1], ["piasek", 1], ["węgiel kamienny", 1]], 4, "Wapień i marmur powoli rozpuszcza woda z dwutlenkiem węgla. Granit, piasek i węgiel się nie rozpuszczają."),
+    O(3, "W skale widać odciśnięte muszle. Jaka to najpewniej skała?", "wapień", ["granit", "marmur", "węgiel kamienny"], "Wapień powstał na dnach mórz ze szczątków zwierząt morskich."),
+    O(3, "Wielkość ziarenek piasku to:", "od 0,1 do 2 mm", ["od 1 do 2 cm", "od 10 do 20 cm", "ponad 1 m"], "Piasek to różnokolorowe drobne ziarenka."),
+    D(3, () => {
+      const r = P(ROCKS);
+      return { q: `<b>${cap(r.n)}</b> to skała ${r.typ} i ${r.sp}. Gdzie występuje w Polsce?`, ok: r.g, bad: pickN(ROCKS.filter((x) => x.g !== r.g).map((x) => x.g), 3), expl: `${cap(r.n)} występuje ${r.g}.` };
+    })
+  ],
+  zast: [
+    D(1, () => {
+      const r = P(ROCKS);
+      return { q: `Do czego wykorzystuje się <b>${r.n}</b>?`, ok: r.u, bad: pickN(ROCKS.filter((x) => x.n !== r.n).map((x) => x.u), 3), expl: `${cap(r.n)} – ${r.u}.` };
+    }),
+    SQ(1, "Z jakiej skały zrobiono przedmiot?", ["glina", "marmur", "piasek"], [["gliniana miska", 0], ["cegła", 0], ["dachówka", 0], ["rzeźba popiersia", 1], ["szklany wazon", 2], ["butelka", 2]], 4, "Glina – ceramika, marmur – rzeźby, piasek – szkło."),
+    O(2, "Dlaczego marmur jest używany do tworzenia rzeźb?", "Jest niezbyt twardy i bardzo ozdobny", ["Jest sypki", "Łatwo się spala", "Jest bardzo miękki jak glina"], "Marmur ma piękne wzory i występuje w wielu barwach."),
+    O(2, "Która skała jest najlepsza na kuchenny blat albo schody?", "granit", ["piasek", "glina", "węgiel kamienny"], "Granit jest wytrzymały i twardy."),
+    O(2, "Z jakich skał robi się cement i beton?", "z wapienia i piasku", ["z marmuru i węgla", "z granitu i gliny", "z węgla i gliny"], "Z cementu i betonu powstają budynki, drogi i chodniki."),
+    O(3, "Dlaczego z gliny można robić naczynia?", "Bo po zmieszaniu z wodą daje się formować", ["Bo jest bardzo twarda", "Bo jest sypka", "Bo łatwo się spala"], "Glinę po nasączeniu wodą da się lepić."),
+    SQ(3, "Która skała jest potrzebna?", ["glina", "marmur", "piasek", "granit"], [["cegły do budowy domu", 0], ["dzbanek", 0], ["posąg w parku", 1], ["szyba w oknie", 2], ["kostka brukowa", 3], ["schody przed szkołą", 3]], 5, listExpl)
+  ],
+  krajob: [
+    O(1, "Wszystko, co widzisz za oknem – wytwory natury i człowieka razem – można określić jednym słowem:", "krajobraz", ["bioróżnorodność", "skała", "pogoda"], "Krajobraz tworzą elementy przyrody nieożywionej, ożywionej i wytwory człowieka."),
+    SQ(1, "Do której grupy należy element krajobrazu?", KELC, KEL, 4, listExpl),
+    D(2, () => {
+      const k = P(KCARD);
+      return { q: `Do której rubryki karty krajoznawcy pasuje opis? <b>${k[1]}</b>`, ok: k[0], bad: pickN(KCN.filter((x) => x !== k[0]), 3), expl: `To opis rubryki „${k[0]}”.` };
+    }),
+    O(2, "Które pytanie pomoże opisać wygląd terenu?", "Czy okolica jest płaska, czy widać wzniesienia lub obniżenia?", ["Czy pada deszcz?", "Ile jest samochodów?", "Jakie ptaki śpiewają?"], "Wygląd terenu to np. równina, wzniesienia, doliny."),
+    SQ(2, "Do której grupy należy element krajobrazu?", KELC, KEL, 6, listExpl),
+    O(3, "Dlaczego badacz zwraca uwagę nawet na najdrobniejsze elementy otoczenia?", "Bo one też budują krajobraz", ["Bo są najładniejsze", "Bo tylko one się liczą", "Nie zwraca na nie uwagi"], "Krajobraz to wszystkie elementy przyrody i wytwory człowieka razem."),
+    Ord(3, "Ułóż rubryki karty krajoznawcy w kolejności z podręcznika.", KCN, "Wygląd terenu → Roślinność i zwierzęta → Wody → Wytwory człowieka → Na niebie.")
+  ]
+});
 var data_default2 = { TOPICS: TOPICS2, T: T2, CHAPTERS: CHAPTERS2, B: B2 };
 
 // content/english/data.js
@@ -4893,8 +5271,9 @@ var SUBJECTS = [
   { id: "hist", name: "Historia", icon: "\uD83C\uDFFA", desc: "Źródła, czas, wieki, kalendarz", dzialy: dzialy("his", data_default, [
     { id: "his-r1", name: "Rozdział I: Historia i czas", pages: "str. 8–34", chapters: [1, 2, 3, 4, 5] }
   ]) },
-  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Obserwacje, badania, kierunki świata", dzialy: dzialy("prz", data_default2, [
-    { id: "prz-d1", name: "Warsztat przyrodnika i kierunki świata", tentative: "Podział do potwierdzenia ze spisem treści podręcznika.", chapters: [1, 2, 3, 4, 5] }
+  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Badanie przyrody, rośliny, zwierzęta, grzyby, skały", dzialy: dzialy("prz", data_default2, [
+    { id: "prz-d1", name: "I. Warsztat przyrodnika i kierunki świata", pages: "str. 10–40", chapters: [1, 2, 3, 4, 5] },
+    { id: "prz-d2", name: "II. W terenie i najbliższym otoczeniu", pages: "str. 41–77", tentative: "Lekcja „Krajobraz wokół nas” na razie tylko ze str. 76–77 – czekamy na dalsze strony.", chapters: [6, 7, 8, 9, 10, 11] }
   ]) }
 ];
 
@@ -5929,7 +6308,7 @@ var CONFIRM = false;
 var SETTINGS = false;
 var PDAY = todayIdx();
 var NEDIT = null;
-var BK = "";
+var BK2 = "";
 var BKTXT = "";
 var BKPASTE = false;
 var skillsOf = (d) => d.lessons.flatMap((l) => l.skills);
@@ -6304,11 +6683,11 @@ function resumeDraft() {
 function doRestore(text) {
   const r = restore(text);
   if (r.ok) {
-    BK = `Wczytano kopię z ${new Date(r.date).toLocaleString("pl-PL")}. Odświeżam…`;
+    BK2 = `Wczytano kopię z ${new Date(r.date).toLocaleString("pl-PL")}. Odświeżam…`;
     renderSettings();
     setTimeout(() => location.reload(), 900);
   } else {
-    BK = r.error;
+    BK2 = r.error;
     renderSettings();
   }
 }
@@ -6677,7 +7056,7 @@ function vSettings() {
       <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
       ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ""}
       ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ""}
-      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ""}
+      ${BK2 ? `<p class="okmsg">${esc(BK2)}</p>` : ""}
       <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">\uD83D\uDDD1 Wyczyść wyniki…</button>'}</div></section>
     <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83C\uDFA8</span>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? "on" : ""}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join("")}</div>
@@ -6836,25 +7215,25 @@ function act(a, el) {
       break;
     case "bk-xlsx":
       shareBlob(buildXlsx(), `postepy-${S.name.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.xlsx`, `Postępy: ${S.name}`, smsText()).then((r) => {
-        BK = r === "ok" ? "Wysłano arkusz z postępami." : r === "cancel" ? "" : "Pobrano arkusz z postępami (.xlsx) – otworzysz go w Excelu, Arkuszach Google lub LibreOffice.";
+        BK2 = r === "ok" ? "Wysłano arkusz z postępami." : r === "cancel" ? "" : "Pobrano arkusz z postępami (.xlsx) – otworzysz go w Excelu, Arkuszach Google lub LibreOffice.";
         renderSettings();
       });
       break;
     case "bk-share":
       shareFile(`Kopia i raport: ${S.name}`, smsText()).then((r) => {
-        BK = r === "ok" ? "Wysłano plik kopii." : r === "cancel" ? "" : "Ten telefon nie umie wysłać pliku – pobrałem go. Dołącz go do e-maila jako załącznik.";
+        BK2 = r === "ok" ? "Wysłano plik kopii." : r === "cancel" ? "" : "Ten telefon nie umie wysłać pliku – pobrałem go. Dołącz go do e-maila jako załącznik.";
         renderSettings();
       });
       break;
     case "bk-file":
       download();
-      BK = "Pobrano plik kopii (z raportem postępów). Zachowaj go albo wyślij e-mailem.";
+      BK2 = "Pobrano plik kopii (z raportem postępów). Zachowaj go albo wyślij e-mailem.";
       renderSettings();
       break;
     case "bk-copy": {
       const t = backupText();
       const done = (ok) => {
-        BK = ok ? "Skopiowano. Wklej tekst np. w wiadomości do siebie, a na innym urządzeniu użyj „Wklej kopię”." : "Nie udało się skopiować – zaznacz tekst poniżej ręcznie.";
+        BK2 = ok ? "Skopiowano. Wklej tekst np. w wiadomości do siebie, a na innym urządzeniu użyj „Wklej kopię”." : "Nie udało się skopiować – zaznacz tekst poniżej ręcznie.";
         BKTXT = ok ? "" : t;
         renderSettings();
       };
@@ -6867,7 +7246,7 @@ function act(a, el) {
     }
     case "bk-paste":
       BKPASTE = !BKPASTE;
-      BK = "";
+      BK2 = "";
       renderSettings();
       break;
     case "bk-load": {
