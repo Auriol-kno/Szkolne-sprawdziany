@@ -3642,7 +3642,7 @@ var TOPICS2 = [
   { id: "powst", ch: 10, name: "Jak powstają skały", hint: "Magmowe – z magmy. Osadowe – z odłożonych szczątków organizmów lub materiału niesionego przez wodę lub wiatr. Przeobrażone – z innych skał pod wpływem temperatury i nacisku." },
   { id: "rodz", ch: 10, name: "Poznane skały", hint: "Piasek, glina, węgiel kamienny, wapień – osadowe. Marmur – przeobrażona (z wapienia). Granit – magmowa." },
   { id: "zast", ch: 10, name: "Zastosowanie skał", hint: "Glina – ceramika, cegły. Marmur – rzeźby. Piasek – szkło. Granit – blaty, schody, kostka. Wapień i piasek – cement i beton." },
-  { id: "krajob", ch: 11, name: "Krajobraz i jego elementy", hint: "Krajobraz tworzą elementy przyrody nieożywionej (np. wygląd terenu, wody), ożywionej (rośliny, zwierzęta) i wytwory człowieka (budynki, drogi)." }
+  { id: "krajob", ch: 11, name: "Krajobraz i jego elementy", hint: "Krajobraz to wszystko, co widzisz poza budynkiem. Tworzą go elementy przyrody ożywionej (rośliny, zwierzęta, grzyby), nieożywionej (ukształtowanie terenu, wody, skały, gleba, pogoda) i elementy antropogeniczne, czyli stworzone przez człowieka." }
 ];
 var T2 = Object.fromEntries(TOPICS2.map((t) => [t.id, t]));
 var CHAPTERS2 = {
@@ -3656,7 +3656,13 @@ var CHAPTERS2 = {
   8: "II.3. Grzyby kapeluszowe",
   9: "II.4. Niebezpieczne rośliny, grzyby i zwierzęta",
   10: "II.5. Skały najbliższej okolicy",
-  11: "II.6. Krajobraz wokół nas"
+  11: "II.6. Krajobraz wokół nas",
+  12: "III.1. Stany skupienia materii",
+  13: "III.2. Przemiany wody",
+  14: "III.3. Rozpuszczamy w wodzie",
+  15: "III.4. Mieszamy, rozdzielamy",
+  16: "III.5. Właściwości wody",
+  17: "III.6. Krążenie wody w przyrodzie"
 };
 var ALIVE = ["dąb", "pies", "bakteria", "grzyb", "mucha", "jeż", "mech", "człowiek", "ryba", "ślimak", "mimoza", "sikorka", "lis", "świerk"];
 var NONLIVE = ["Słońce", "kamień", "chmura", "woda", "powietrze", "skała", "piasek", "gwiazda", "Księżyc", "śnieg"];
@@ -4349,6 +4355,269 @@ Object.assign(B2, {
     Ord(3, "Ułóż rubryki karty krajoznawcy w kolejności z podręcznika.", KCN, "Wygląd terenu → Roślinność i zwierzęta → Wody → Wytwory człowieka → Na niebie.")
   ]
 });
+var TFORMS = [["pagórek", "niewielkie wzniesienie", "wypukła"], ["wzgórze", "wzniesienie nieco większe od pagórka", "wypukła"], ["góra", "wysokie, często strome wzniesienie", "wypukła"], ["dolina", "podłużny, obniżony obszar, w którego dnie zwykle płynie rzeka", "wklęsła"], ["kotlina", "obniżony obszar otoczony terenami wyższymi niemal ze wszystkich stron", "wklęsła"]];
+var TFN = TFORMS.map((f) => f[0]);
+var KEL2 = [["ukształtowanie terenu", 1], ["wody", 1], ["skały", 1], ["gleba", 1], ["pogoda", 1], ["rośliny", 0], ["zwierzęta", 0], ["grzyby", 0], ["budynki", 2], ["drogi", 2], ["mosty", 2], ["pola uprawne", 2], ["kopalnie", 2], ["bagno", 1], ["mgła", 1], ["morze", 1]];
+var KTYPES = [["pierwotny", "prawie niezmieniony przez człowieka, np. wysokie góry pokryte śniegiem"], ["naturalny", "dominują w nim elementy przyrody, a człowiek zmienił go niewiele, np. górska łąka ze ścieżką"], ["antropogeniczny", "silnie przekształcony przez człowieka, dominują wytwory człowieka, np. miasto"]];
+var KTN = KTYPES.map((k) => k[0]);
+B2.krajob.push(SQ(2, "Do której grupy elementów krajobrazu należy?", ["przyroda ożywiona", "przyroda nieożywiona", "element antropogeniczny"], KEL2, 5, listExpl), O(1, "Elementy antropogeniczne to elementy krajobrazu:", "stworzone przez człowieka", ["stworzone przez zwierzęta", "należące do przyrody nieożywionej", "należące do przyrody ożywionej"], "Np. budynki, drogi, mosty, pola uprawne, kopalnie."), O(1, "Gleba to:", "najbardziej zewnętrzna warstwa Ziemi", ["rodzaj chmury", "skała z wnętrza Ziemi", "wytwór człowieka"], "Gleba, czyli ziemia, którą masz pod stopami, to element przyrody nieożywionej."), O(2, "Pogoda to:", "warunki atmosferyczne w danym miejscu w konkretnym momencie", ["średnia temperatura z wielu lat", "ukształtowanie terenu", "rodzaj krajobrazu"], "Składnikami pogody są m.in. temperatura powietrza, wiatr, zachmurzenie, opady i mgła."), O(3, "Jak zmieni się widok za oknem szkoły zimą?", "Spadnie śnieg, drzewa liściaste stracą liście, stawy mogą zamarznąć", ["Nic się nie zmieni", "Znikną budynki i drogi", "Wyrosną nowe góry"], "Zmieniają się elementy przyrody (pogoda, rośliny, wody), a wytwory człowieka zostają."));
+var TOP_K = [
+  { id: "ukszt", ch: 11, name: "Formy ukształtowania terenu", hint: "Wypukłe: pagórek (mały), wzgórze (większe), góra (wysoka, stroma). Wklęsłe: dolina (podłużna, z rzeką), kotlina (otoczona wyżej położonym terenem jak miska). Płasko – obszar równinny." },
+  { id: "typkraj", ch: 11, name: "Krajobraz pierwotny, naturalny, antropogeniczny", hint: "Pierwotny – prawie bez śladów człowieka. Naturalny – przewaga przyrody, człowiek zmienił niewiele. Antropogeniczny – przekształcony przez człowieka (miasto, pola, kopalnia)." }
+];
+Object.assign(B2, {
+  ukszt: [
+    D(1, () => {
+      const f = P(TFORMS);
+      return { q: `Jaka to forma terenu? <b>${cap(f[1])}.</b>`, ok: f[0], bad: pickN(TFN.filter((x) => x !== f[0]), 3), expl: `${cap(f[0])} to ${f[1]}.` };
+    }),
+    SQ(1, "Forma wypukła czy wklęsła?", ["wypukła (wzniesienie)", "wklęsła (obniżenie)"], TFORMS.map((f) => [f[0], f[2] === "wypukła" ? 0 : 1]), 4, listExpl),
+    O(1, "Jak nazywamy obszar, na którym dominują płaskie tereny?", "równinny", ["górzysty", "wklęsły", "kotlinowy"], "Na równinie nie ma wyraźnych wzniesień ani obniżeń."),
+    O(2, "Aura maszeruje wzdłuż rzeki wąskim, podłużnym obniżeniem, a z obu stron ma wzniesienia. Gdzie jest?", "w dolinie", ["w kotlinie", "na równinie", "na wzgórzu"], "Dolina to podłużne obniżenie, w którego dnie zwykle płynie rzeka."),
+    O(2, "Wokół Aury, aż po horyzont, jest płasko jak na stole. Gdzie jest?", "na równinie", ["w dolinie", "w kotlinie", "na górze"], "Brak wzniesień i obniżeń – to obszar równinny."),
+    O(2, "Aura stoi w rozległym obniżeniu otoczonym wzniesieniami ze wszystkich stron, jak na dnie wielkiej miski. Gdzie jest?", "w kotlinie", ["w dolinie", "na równinie", "na pagórku"], "Kotlina to obniżony obszar otoczony terenami wyższymi niemal ze wszystkich stron."),
+    Ord(2, "Ułóż wzniesienia od najmniejszego do największego.", ["pagórek", "wzgórze", "góra"], "Pagórek – niewielkie, wzgórze – nieco większe, góra – wysoka i często stroma."),
+    O(3, "Ukształtowanie powierzchni Ziemi to:", "zróżnicowanie wysokości terenu", ["rodzaje roślin na danym terenie", "liczba budynków", "pogoda w danym miejscu"], "To jeden z podstawowych elementów krajobrazu."),
+    O(3, "Czym dolina różni się od kotliny?", "Dolina jest podłużna, zwykle z rzeką; kotlina jest otoczona wzniesieniami niemal ze wszystkich stron", ["Dolina jest wypukła, a kotlina wklęsła", "Niczym", "Kotlina jest zawsze mniejsza od pagórka"], "Obie są formami wklęsłymi, ale mają inny kształt.")
+  ],
+  typkraj: [
+    D(1, () => {
+      const k = P(KTYPES);
+      return { q: `Jaki to krajobraz? <b>${cap(k[1])}.</b>`, ok: k[0], bad: KTN.filter((x) => x !== k[0]).concat(["podwodny"]), expl: `Krajobraz ${k[0]}: ${k[1]}.` };
+    }),
+    SQ(2, "Jaki to krajobraz?", KTN, [["wysokie, ośnieżone szczyty bez ścieżek", 0], ["skalista wyspa daleko od ludzi", 0], ["górska łąka z wąską ścieżką", 1], ["las z leśną drogą", 1], ["stare miasto z kamienicami", 2], ["osiedle bloków", 2], ["kopalnia", 2], ["duże pole uprawne", 2]], 4, listExpl),
+    O(2, "Czy pole uprawne to krajobraz naturalny czy antropogeniczny?", "antropogeniczny, bo pole stworzył i uprawia człowiek", ["naturalny, bo rosną na nim rośliny", "pierwotny, bo jest płaskie", "naturalny, bo jest za miastem"], "Rośliny na polu posadził człowiek, więc to wytwór człowieka."),
+    O(3, "W którym krajobrazie dominują wytwory człowieka?", "antropogenicznym", ["pierwotnym", "naturalnym", "w żadnym"], "Antropogeniczny = przekształcony przez człowieka."),
+    O(3, "Na miejscu łąki zbudowano osiedle. Jak zmienił się krajobraz?", "Z naturalnego stał się antropogeniczny", ["Z antropogenicznego stał się pierwotny", "Nie zmienił się", "Stał się pierwotny"], "Przybyło wytworów człowieka, a ubyło elementów przyrody.")
+  ]
+});
+var ST = ["ciało stałe", "ciecz", "gaz"];
+var STEX = [["lód", 0], ["kamień", 0], ["drewno", 0], ["kostka do gry", 0], ["łyżka", 0], ["kubek", 0], ["karma w granulkach", 0], ["miska", 0], ["woda w misce", 1], ["sok", 1], ["olej", 1], ["mleko w kubku", 1], ["lawa z wulkanu", 1], ["herbata", 1], ["powietrze w pokoju", 2], ["para wodna", 2], ["hel w balonie", 2]];
+var STF = [["Zachowuje kształt i objętość.", 0], ["Po położeniu na stole zachowuje kształt.", 0], ["Nie zmienia objętości, ale łatwo zmienia kształt.", 1], ["Po chwili jej powierzchnia w naczyniu jest płaska i pozioma.", 1], ["Wypełnia całą dostępną przestrzeń.", 2], ["Daje się ścisnąć w zatkanej strzykawce.", 2], ["Nie zachowuje ani kształtu, ani objętości.", 2]];
+var DROB = [["Drobiny są blisko siebie, nie przemieszczają się, tylko lekko drgają.", 0], ["Drobiny są blisko siebie, ale łatwo się przemieszczają, ślizgając się po sobie.", 1], ["Drobiny są daleko od siebie, poruszają się bardzo szybko i odbijają się od siebie.", 2]];
+var PRZ = [["topnienie", "ciało stałe", "ciecz", "pobierane"], ["krzepnięcie", "ciecz", "ciało stałe", "oddawane"], ["parowanie", "ciecz", "gaz", "pobierane"], ["skraplanie", "gaz", "ciecz", "oddawane"]];
+var PRN = PRZ.map((p) => p[0]);
+var PRW = [["lód → ciekła woda", 0], ["ciekła woda → lód", 1], ["ciekła woda → para wodna", 2], ["para wodna → ciekła woda", 3]];
+var PREX = [["Bałwan w czasie odwilży zmienia się w kałużę.", 0], ["Lód na stawie wiosną znika.", 0], ["Lody na słońcu zamieniają się w słodką kałużę.", 0], ["Woda w zamrażarce zmienia się w kostki lodu.", 1], ["Lawa wypływająca z wulkanu stygnie i powstają skały.", 1], ["Armatki robią sztuczny śnieg na stoku.", 1], ["Kałuża po deszczu w końcu znika.", 2], ["Pranie schnie na sznurku.", 2], ["Mokry chodnik staje się suchy.", 2], ["Lustro w łazience pokrywa się wodą po gorącej kąpieli.", 3], ["Na zimnej butelce z lodówki pojawiają się kropelki.", 3], ["Zimą widzisz swój oddech jako chmurkę.", 3], ["Na pokrywce garnka z gotującą się wodą zbierają się krople.", 3]];
+var DISS = [["cukier", 0], ["glukoza", 0], ["mydło w płynie", 0], ["sól kuchenna", 0], ["sok malinowy", 0], ["nadmanganian potasu", 0], ["ałun", 0], ["kostka rosołowa", 0], ["proszek do prania", 0], ["olej", 1], ["piasek", 1], ["kreda", 1], ["ropa naftowa", 1], ["pieprz", 1]];
+var MIX = [["sok jabłkowy bez kawałków owoców", 0], ["spirytus salicylowy", 0], ["woda z solą", 0], ["ocet", 0], ["zaparzona herbata bez fusów", 0], ["woda mineralna", 0], ["powietrze", 0], ["stal", 0], ["złota obrączka", 0], ["klarowny sok malinowy", 0], ["kolorowe drażetki", 1], ["woda z kredą", 1], ["woda z olejem", 1], ["woda z piaskiem", 1], ["woda z pieprzem", 1], ["ryż z kaszą", 1], ["kompot z owocami", 1], ["musli", 1], ["mieszanka warzywna", 1], ["oliwa z ziołami", 1], ["beton", 1], ["sałatka owocowa", 1], ["płatki kukurydziane z mlekiem", 1], ["owsianka z rodzynkami", 1]];
+var METH = [["rozdzielanie mechaniczne", "wybieranie dłońmi dużych składników, np. drażetek lub koralików", 0], ["opadanie", "cięższe kawałki powoli opadają na dno naczynia, np. kreda w wodzie", 0], ["zlewanie", "zlewa się ciecz znad osadu na dnie, np. herbatę znad fusów", 0], ["sączenie (filtrowanie)", "ciało stałe zatrzymuje się na sączku (filtrze), np. kreda", 0], ["odparowywanie", "ciecz zmienia się w gaz i ulatuje, a ciało stałe zostaje, np. sól z solanki", 1], ["krystalizacja", "w mieszaninie powstają kryształki, np. ałun oddziela się od wody", 1]];
+var METN = METH.map((m) => m[0]);
+var METEX = [["wyjmujesz palcami zielone drażetki z miski", 0], ["oddzielasz suchy ryż od grochu", 0], ["odzyskujesz sól z wody morskiej", 4], ["odzyskujesz sól z płynu po ogórkach", 4], ["oddzielasz kredę od wody przez filtr do kawy", 3], ["zlewasz herbatę znad fusów na dnie kubka", 2], ["czekasz, aż piasek w słoiku z wodą osiądzie na dnie", 1], ["w ciepłej wodzie z ałunem po kilku dniach rosną kryształki", 5]];
+var CYCLE = ["Woda paruje z oceanów, jezior, gleby i roślin.", "Para wodna unosi się i wysoko w powietrzu ochładza.", "Para wodna skrapla się i tworzy chmury.", "Z chmur pada deszcz lub śnieg.", "Woda wsiąka w glebę i spływa rzekami do mórz i oceanów."];
+var WPROP = [["Czysta woda jest bezbarwna, przezroczysta i nie ma zapachu.", 0], ["1 litr ciekłej wody ma masę 1 kg.", 0], ["Woda wrze w temperaturze 100°C.", 0], ["Woda zamarza w temperaturze 0°C.", 0], ["Lód ma większą objętość niż woda, z której powstał.", 0], ["Woda jest doskonałym rozpuszczalnikiem.", 0], ["Woda to jedyna substancja, która występuje w przyrodzie w trzech stanach skupienia.", 0], ["Woda zamarza w temperaturze 100°C.", 1], ["Lód zajmuje mniej miejsca niż woda, z której powstał.", 1], ["Woda ma lekko słodki zapach.", 1], ["1 litr wody ma masę 10 kg.", 1], ["Woda paruje tylko wtedy, gdy się gotuje.", 1]];
+var TOP3 = [
+  { id: "stany", ch: 12, name: "Trzy stany skupienia", hint: "Ciało stałe – zachowuje kształt i objętość. Ciecz – zachowuje objętość, ale nie kształt. Gaz – nie zachowuje ani kształtu, ani objętości, można go ścisnąć." },
+  { id: "drobiny", ch: 12, name: "Drobiny materii", hint: "Ciało stałe: drobiny blisko, tylko drgają. Ciecz: blisko, ślizgają się po sobie. Gaz: daleko od siebie, szybko się poruszają i odbijają." },
+  { id: "przykst", ch: 12, name: "Jaki to stan skupienia?", hint: "Zadaj sobie pytania: czy ma własny kształt? Czy przyjmuje kształt naczynia? Czy rozchodzi się po całym pomieszczeniu?" },
+  { id: "topkrz", ch: 13, name: "Topnienie i krzepnięcie", hint: "Topnienie: ciało stałe → ciecz (ciepło pobierane). Krzepnięcie: ciecz → ciało stałe (ciepło oddawane). Woda krzepnie, a lód topi się w 0°C. Lód topnieje, a nie „rozpuszcza się”." },
+  { id: "parskr", ch: 13, name: "Parowanie i skraplanie", hint: "Parowanie: ciecz → gaz (ciepło pobierane). Skraplanie: gaz → ciecz (ciepło oddawane), np. na zimnej szybie. Para wodna jest niewidoczna – „chmurka” z czajnika to kropelki wody." },
+  { id: "przemw", ch: 13, name: "Przemiany wody wokół nas", hint: "Kałuża znika – parowanie. Lustro zaparowane – skraplanie. Sople – topnienie i krzepnięcie. Zamrażarka – krzepnięcie." },
+  { id: "rozp", ch: 14, name: "Co się rozpuszcza w wodzie?", hint: "Rozpuszczają się: cukier, sól, glukoza, mydło, sok. Nie rozpuszczają się: olej (pływa na wierzchu), piasek i kreda (opadają na dno). Rozpuszczone nie znika – jest równomiernie rozmieszczone w wodzie." },
+  { id: "przysp", ch: 14, name: "Jak przyspieszyć rozpuszczanie?", hint: "Trzy sposoby: mieszanie, podgrzewanie wody i rozdrobnienie (np. cukier puder zamiast grubych kryształków)." },
+  { id: "rozpzyc", ch: 14, name: "Rozpuszczanie na co dzień", hint: "Woda to rozpuszczalnik – to, w czym rozpuszczamy. Rozpuszczamy np. mydło przy myciu rąk, cukier w herbacie, sól w zupie, leki i zalewę do ogórków." },
+  { id: "mieszjn", ch: 15, name: "Mieszaniny jednorodne i niejednorodne", hint: "Mieszanina = co najmniej dwa składniki. Jednorodna – nie widać składników gołym okiem (sok bez kawałków, ocet, stal, powietrze). Niejednorodna – składniki widać (musli, kompot z owocami, woda z piaskiem)." },
+  { id: "rozdz", ch: 15, name: "Rozdzielanie mieszanin", hint: "Niejednorodne: rozdzielanie mechaniczne, opadanie, zlewanie, sączenie (filtrowanie). Jednorodne: odparowywanie, krystalizacja." },
+  { id: "wlwody", ch: 16, name: "Właściwości wody", hint: "Bezbarwna, przezroczysta, bez zapachu. 1 litr = 1 kg. Wrze w 100°C, zamarza w 0°C. Lód ma większą objętość niż woda. Doskonały rozpuszczalnik." },
+  { id: "obieg", ch: 17, name: "Obieg wody w przyrodzie", hint: "Parowanie → para unosi się i ochładza → skraplanie, powstają chmury → opady deszczu lub śniegu → woda wsiąka i spływa do mórz. Wszystko dzięki ciepłu Słońca." },
+  { id: "chmury", ch: 17, name: "Chmury, mgła, deszcz", hint: "Chmura to skupisko kropelek wody lub kryształków lodu, a nie para wodna. Mgła to chmura tuż nad ziemią. Małe krople deszczu mają kształt kuli, a nie łezki." },
+  { id: "slodka", ch: 17, name: "Woda słodka i lodowce", hint: "Woda słodka ma bardzo mało soli mineralnych: rzeki, jeziora, lodowce, woda pod ziemią. Większość wody na Ziemi jest słona (oceany). Topnienie lodowców zmniejsza zapasy słodkiej wody." }
+];
+Object.assign(B2, {
+  stany: [
+    D(1, () => {
+      const s = R(0, 2);
+      const d = [["zachowuje kształt i objętość"], ["nie zachowuje kształtu, ale zachowuje objętość"], ["nie zachowuje ani kształtu, ani objętości"]];
+      return { q: `Który stan skupienia <b>${d[s][0]}</b>?`, ok: ST[s], bad: ST.filter((_, i) => i !== s).concat(["żaden"]), expl: "Ciało stałe zachowuje kształt i objętość, ciecz tylko objętość, a gaz ani kształtu, ani objętości." };
+    }),
+    O(1, "Jakie są trzy podstawowe stany skupienia materii?", "ciało stałe, ciecz i gaz", ["lód, woda i para", "gorący, ciepły i zimny", "twardy, miękki i płynny"], "Formy, jakie przyjmuje materia, nazywamy stanami skupienia."),
+    O(1, "Materia to:", "wszystko, co nas otacza, np. powietrze, woda, meble, rośliny", ["tylko to, co jest twarde", "tylko woda", "tylko rzeczy zrobione przez człowieka"], "Twoje ciało też jest zbudowane z materii."),
+    SQ(2, "Którego stanu skupienia dotyczy zdanie?", ST, STF, 4, listExpl),
+    O(2, "W jakich jednostkach wyrażamy objętość?", "w litrach lub mililitrach", ["w kilogramach", "w metrach", "w stopniach Celsjusza"], "Objętość mówi o tym, ile przestrzeni zajmuje obiekt."),
+    O(2, "Co się dzieje z kształtem cieczy, gdy przelejesz ją do innego naczynia?", "Przyjmuje kształt nowego naczynia", ["Zostaje taki sam jak w starym naczyniu", "Ciecz znika", "Zamienia się w gaz"], "Ciecz nie zachowuje kształtu, ale zachowuje objętość."),
+    O(2, "Jak zachowuje się gaz w naczyniu?", "Rozchodzi się po całym naczyniu i dopasowuje do jego kształtu", ["Opada na dno", "Zachowuje własny kształt", "Zbiera się w jednym rogu"], "Jak dym ze zgaszonej świecy rozchodzi się po pokoju."),
+    SQ(3, "Którego stanu skupienia dotyczy zdanie?", ST, STF, 6, listExpl),
+    O(3, "Czy da się zmienić kształt ciała stałego?", "Tak, ale tylko działając dużą siłą", ["Nie, nigdy", "Tak, samo zmienia kształt w naczyniu", "Tak, wystarczy na nie dmuchnąć"], "Ciało stałe nie rozpływa się i nie da się go łatwo ścisnąć.")
+  ],
+  drobiny: [
+    D(1, () => {
+      const d = P(DROB);
+      return { q: `W którym stanie skupienia: <b>${d[0]}</b>`, ok: ST[d[1]], bad: ST.filter((_, i) => i !== d[1]).concat(["w żadnym"]), expl: `To ${ST[d[1]]}.` };
+    }),
+    O(1, "Z czego składa się materia?", "z drobin – bardzo małych, niewidocznych kulek", ["z kamieni", "z ziarenek piasku", "z kropli wody"], "Drobin nie można dostrzec gołym okiem."),
+    O(2, "W którym stanie skupienia odległości między drobinami są największe?", "w gazie – dlatego gaz można ścisnąć", ["w ciele stałym", "w cieczy", "wszędzie są takie same"], "Między drobinami powietrza jest sporo wolnego miejsca."),
+    O(2, "W którym stanie skupienia drobiny mają najmniej swobody?", "w ciele stałym – dlatego zachowuje kształt", ["w gazie", "w cieczy", "w każdym tak samo"], "Drobiny ciała stałego się nie przemieszczają, tylko lekko drgają."),
+    O(2, "Drobiny metalu cały czas stykają się ze sobą. W jakim stanie skupienia może być ten metal?", "w stanie stałym lub ciekłym", ["tylko w gazowym", "tylko w ciekłym", "w gazowym lub ciekłym"], "W ciele stałym i w cieczy drobiny są blisko siebie. W gazie są daleko."),
+    D(2, () => {
+      const x = P([["kulki są rozrzucone po całym pojemniku, daleko od siebie", 2], ["kulki leżą ciasno warstwą na dnie pojemnika", 1], ["kulki są zbite razem w jedną bryłkę", 0]]);
+      return { q: `Kulki to drobiny wody w zamkniętym pojemniku: <b>${x[0]}</b>. W jakim stanie jest woda?`, ok: ["lód (ciało stałe)", "ciekła woda (ciecz)", "para wodna (gaz)"][x[1]], bad: ["lód (ciało stałe)", "ciekła woda (ciecz)", "para wodna (gaz)"].filter((_, i) => i !== x[1]).concat(["nie da się ustalić"]), expl: "Bryłka – lód, warstwa na dnie – ciecz, kulki rozproszone po całym pojemniku – para wodna." };
+    }),
+    O(3, "Dlaczego swobodnie przechodzisz przez pokój pełen powietrza, ale nie przez ścianę?", "Drobiny powietrza są daleko od siebie i łatwo się rozsuwają, a drobiny ściany są ciasno upakowane", ["Bo powietrze nie jest materią", "Bo ściana jest cięższa", "Bo powietrze jest ciepłe"], "Gaz ma dużo wolnego miejsca między drobinami."),
+    O(3, "Dlaczego ciecz łatwo zmienia kształt?", "Bo jej drobiny łatwo się przemieszczają, ślizgając się po sobie", ["Bo jej drobiny są daleko od siebie", "Bo jej drobiny nie ruszają się", "Bo nie ma drobin"], "Ale drobiny cieczy są blisko siebie, dlatego trudno ją ścisnąć."),
+    SQ(3, "Dopasuj zachowanie drobin do stanu skupienia.", ST, DROB, 3, listExpl)
+  ],
+  przykst: [
+    SQ(1, "Ciało stałe, ciecz czy gaz?", ST, STEX, 4, listExpl),
+    D(1, () => {
+      const e = P(STEX);
+      return { q: `Jaki stan skupienia ma: <b>${e[0]}</b>?`, ok: ST[e[1]], bad: ST.filter((_, i) => i !== e[1]).concat(["żaden"]), expl: `${cap(e[0])} to ${ST[e[1]]}.` };
+    }),
+    SQ(2, "Ciało stałe, ciecz czy gaz?", ST, STEX, 6, listExpl),
+    O(2, "Jaka ciecz rzadziej spotykana w przyrodzie wydostaje się na powierzchnię Ziemi podczas wybuchu wulkanu?", "lawa", ["granit", "para wodna", "piasek"], "Lawa to gorąca, płynna masa skalna."),
+    O(2, "Lodowiec, morze i powietrze nad nimi to razem:", "ciało stałe, ciecz i gaz", ["trzy ciecze", "trzy gazy", "dwa ciała stałe i gaz"], "Lód i skały – ciała stałe, woda – ciecz, powietrze – gazy."),
+    O(3, "Gąbka w szklance dopasowała się do wnętrza. Czy jest cieczą?", "Nie, to ciało stałe – po wyjęciu wraca do swojego kształtu", ["Tak, bo zmieniła kształt", "Tak, bo nasiąka wodą", "To gaz"], "Doświadczenie: wyjmij gąbkę – zachowuje własny kształt, a ciecz by się rozlała."),
+    O(3, "Piasek przyjął kształt wnętrza słoika. Czy jest cieczą?", "Nie, każde ziarenko to ciało stałe – pod lupą widać, że ziarenka zachowują swój kształt", ["Tak, bo się przesypuje", "Tak, bo przyjmuje kształt naczynia", "To gaz"], "Ziarenka piasku to nie drobiny – drobin nie widać gołym okiem. Piasek na talerzu nie rozpłynie się w płaską warstwę.")
+  ],
+  topkrz: [
+    D(1, () => {
+      const p = P(PRZ.slice(0, 2));
+      return { q: `Jak nazywa się zmiana: <b>${p[1]} → ${p[2]}</b>?`, ok: p[0], bad: PRN.filter((x) => x !== p[0]), expl: `${cap(p[0])} to zmiana: ${p[1]} → ${p[2]}.` };
+    }),
+    O(1, "Mówimy, że lód:", "topnieje", ["rozpuszcza się", "paruje", "skrapla się"], "Topnienie to zmiana ciała stałego w ciecz. Rozpuszczanie to całkiem inny proces."),
+    O(1, "W jakiej temperaturze woda zamarza?", "0°C", ["100°C", "10°C", "-50°C"], "W tej samej temperaturze lód się topi."),
+    O(2, "Podczas topnienia ciepło jest:", "pobierane", ["oddawane", "niszczone", "niepotrzebne"], "Lód ogrzewa się od cieplejszego talerzyka i powietrza."),
+    O(2, "Podczas krzepnięcia ciepło jest:", "oddawane otoczeniu", ["pobierane z otoczenia", "wytwarzane z niczego", "zatrzymywane w środku"], "Woda o temperaturze 0°C, ochładzając się, zamienia się w lód."),
+    O(2, "Dlaczego kostka lodu na talerzyku się zmniejsza?", "Bo cieplejsze drobiny talerzyka i powietrza uderzają w nią i uwalniają drobiny lodu", ["Bo lód się rozpuszcza w powietrzu", "Bo talerzyk ją wchłania", "Bo lód paruje od razu w gaz"], "Uwolnione drobiny stają się cieczą."),
+    O(2, "Aura ulepiła bałwana, a potem było cieplej niż 0°C. Co się działo z bałwanem?", "Topniał – śnieg zmieniał się w ciekłą wodę", ["Krzepł", "Rósł", "Skraplał się"], "Powyżej 0°C lód i śnieg topnieją."),
+    O(3, "Co się dzieje z drobinami wody podczas krzepnięcia?", "Zwalniają, przestają się przemieszczać i „sczepiają się z sąsiadami”", ["Oddalają się od siebie", "Zaczynają szybciej latać", "Znikają"], "Tak powstaje ciało stałe – lód."),
+    O(3, "Skąd się biorą sople na dachu zimą?", "Śnieg na dachu topnieje, woda spływa i znów zamarza (krzepnie)", ["Woda skrapla się z chmur na dachu", "Śnieg rośnie w dół", "Sople przynosi wiatr"], "To po kolei topnienie i krzepnięcie."),
+    Ord(3, "Kostka lodu trafia do soku. Ułóż przygody drobiny wody.", ["ciekła woda w zamrażarce", "krzepnięcie – powstaje kostka lodu", "kostka wrzucona do soku na stole", "topnienie – drobina znów jest cieczą"], "Najpierw krzepnięcie w zamrażarce, potem topnienie w cieplejszym soku.")
+  ],
+  parskr: [
+    D(1, () => {
+      const p = P(PRZ.slice(2));
+      return { q: `Jak nazywa się zmiana: <b>${p[1]} → ${p[2]}</b>?`, ok: p[0], bad: PRN.filter((x) => x !== p[0]), expl: `${cap(p[0])} to zmiana: ${p[1]} → ${p[2]}.` };
+    }),
+    O(1, "Woda w stanie gazowym to:", "para wodna", ["lód", "mgła", "chmura"], "Para wodna jest przezroczysta i bezbarwna – nie widać jej."),
+    O(1, "Biała „chmurka” nad gotującym się czajnikiem to para wodna. Prawda czy fałsz?", "Fałsz – to mnóstwo maleńkich kropelek wody", ["Prawda", "Prawda, to gaz", "Fałsz – to dym"], "Para wodna jest niewidzialnym gazem."),
+    O(2, "Kiedy para wodna się skrapla?", "Gdy się ochładza, np. styka się z zimną powierzchnią", ["Gdy się ogrzewa", "Tylko w nocy", "Gdy wieje wiatr"], "Np. na pokrywce garnka albo na lusterku."),
+    O(2, "Co się dzieje z drobinami podczas parowania?", "Najszybsze drobiny „uciekają” z cieczy i swobodnie się unoszą", ["Łączą się w krople", "Przestają się ruszać", "Zbijają się w bryłkę"], "Stają się gazem."),
+    O(2, "Z czego robi się szybciej sucho: z talerza czy z probówki z tą samą ilością wody?", "z talerza, bo woda ma większą powierzchnię", ["z probówki", "tak samo", "z żadnego"], "Im większa powierzchnia wody, tym szybciej paruje."),
+    O(2, "Dlaczego zimą widzisz swój oddech?", "Ciepła para wodna z oddechu styka się z zimnym powietrzem i skrapla w kropelki", ["Bo oddech zamarza w lód", "Bo z ust leci dym", "Bo powietrze zimą jest kolorowe"], "To nie dym – to chmurka kropelek wody."),
+    O(3, "Od czego zależy szybkość parowania?", "od temperatury i od wielkości powierzchni cieczy", ["tylko od koloru naczynia", "od pory roku w kalendarzu", "od niczego, zawsze jest taka sama"], "Parowanie zachodzi cały czas, choć z różną szybkością."),
+    O(3, "Po gorącej kąpieli na lustrze pojawia się woda. Jakie przemiany zaszły?", "Woda wyparowała (parowanie), a para skropliła się na zimnym lustrze (skraplanie)", ["Lód stopniał", "Woda zamarzła", "Lustro się spociło od ciepła"], "Najpierw parowanie, potem skraplanie."),
+    O(3, "Podczas skraplania ciepło jest:", "oddawane – drobiny zwalniają i łączą się w krople", ["pobierane – drobiny przyspieszają", "niszczone", "pobierane – drobiny się oddalają"], "Parowanie pobiera ciepło, skraplanie je oddaje.")
+  ],
+  przemw: [
+    SQ(1, "Jaka to przemiana?", PRN, PREX, 4, listExpl),
+    D(1, () => {
+      const w = P(PRW);
+      return { q: `Jak nazywa się przemiana: <b>${w[0]}</b>?`, ok: PRN[w[1]], bad: PRN.filter((_, i) => i !== w[1]), expl: `${w[0]} – ${PRN[w[1]]}.` };
+    }),
+    SQ(2, "Jaka to przemiana?", PRN, PREX, 6, listExpl),
+    O(2, "Skąd się bierze woda na pajęczynie rankiem?", "Para wodna z powietrza skrapla się na chłodnej pajęczynie", ["Pająk ją przynosi", "Spada z chmur", "Wypływa z ziemi"], "Gdy noc jest ciepła lub powietrze suche, kropel nie ma."),
+    SQ(2, "Ciepło pobierane czy oddawane?", ["ciepło pobierane", "ciepło oddawane"], PRZ.map((p) => [p[0], p[3] === "pobierane" ? 0 : 1]), 4, "Topnienie i parowanie pobierają ciepło. Krzepnięcie i skraplanie oddają ciepło."),
+    O(2, "Do czego w odsalarniach wykorzystuje się parowanie i skraplanie?", "do otrzymania wody słodkiej i soli z wody słonej", ["do robienia lodu", "do produkcji szkła", "do suszenia prania"], "Woda wyparowuje i skrapla się już bez soli."),
+    O(3, "Lumo wstawił do zamrażarki pełny, zakręcony słoik wody. Rano słoik był pęknięty. Dlaczego?", "W niskiej temperaturze woda zamieniła się w lód, a lód ma większą objętość niż woda", ["Bo słoik był stary", "Bo woda zmniejszyła objętość", "Bo lód jest cięższy"], "Lód potrzebował więcej miejsca i rozsadził słoik."),
+    Ord(3, "Ułóż wędrówkę drobin wody z lodowca do kryształka lodu.", ["topnienie lodowca – woda trafia do rzeki", "parowanie – drobiny unoszą się nad rzeką", "skraplanie – drobiny łączą się w kroplę w chmurze", "krzepnięcie – kropla zmienia się w kryształek lodu"], "Topnienie → parowanie → skraplanie → krzepnięcie.")
+  ],
+  rozp: [
+    SQ(1, "Rozpuszcza się w wodzie czy nie?", ["rozpuszcza się", "nie rozpuszcza się"], DISS, 4, listExpl),
+    O(1, "Co się dzieje z olejem wlanym do wody?", "Nie rozpuszcza się i unosi się na powierzchni", ["Rozpuszcza się", "Opada na dno", "Zamienia się w gaz"], "Piasek też się nie rozpuszcza, ale opada na dno."),
+    O(2, "Rozpuszczanie w wodzie to:", "wymieszanie z wodą tak, że nie widać poszczególnych składników", ["zmiana ciała stałego w ciecz pod wpływem ciepła", "opadanie na dno", "zamarzanie wody"], "Rozpuszczony składnik nie znika – jest równomiernie rozmieszczony w wodzie."),
+    O(2, "Cukier rozpuścił się w herbacie. Czy zniknął?", "Nie, jest równomiernie rozmieszczony w wodzie – herbata jest słodka", ["Tak, zniknął całkowicie", "Tak, wyparował", "Nie, opadł na dno"], "Rozpuszczonego cukru nie widać, ale czuć go w smaku."),
+    O(2, "Kryształki nadmanganianu potasu wsypane do wody tworzą różowe ścieżki, a woda się barwi. Jaki wniosek?", "Nadmanganian potasu rozpuszcza się w wodzie samoczynnie, bez mieszania", ["Nie rozpuszcza się w wodzie", "Rozpuszcza się tylko w gorącej wodzie", "Zamienia wodę w gaz"], "Rozpuszczanie zachodzi bez pomocy, mieszanie tylko je przyspiesza."),
+    O(2, "Lumo wlał do wody łyżkę oleju i łyżeczkę soli i zamieszał. Co zobaczy?", "Sól się rozpuści, a olej zostanie na powierzchni", ["Oba się rozpuszczą", "Żadne się nie rozpuści", "Olej się rozpuści, a sól opadnie"], "Sól rozpuszcza się w wodzie, olej nie."),
+    O(3, "Po wypadku tankowca ropa naftowa tworzy na morzu plamy, a ptaki mają tłuste pióra. Czy ropa rozpuszcza się w wodzie?", "Nie – tworzy plamy na powierzchni, tak jak olej", ["Tak, bo jest cieczą", "Tak, ale powoli", "Nie, bo opada na dno"], "Gdyby się rozpuszczała, nie byłoby jej widać."),
+    SQ(3, "Rozpuszcza się w wodzie czy nie?", ["rozpuszcza się", "nie rozpuszcza się"], DISS, 6, listExpl)
+  ],
+  przysp: [
+    SQ(1, "Przyspiesza rozpuszczanie czy nie?", ["przyspiesza", "nie przyspiesza"], [["mieszanie", 0], ["podgrzanie wody", 0], ["rozdrobnienie (np. cukier puder)", 0], ["użycie zimnej wody", 1], ["grube kryształki", 1], ["pozostawienie bez ruszania", 1]], 4, "Mieszanie, podgrzewanie wody i rozdrobnienie przyspieszają rozpuszczanie."),
+    O(1, "Który cukier rozpuści się najszybciej?", "cukier puder", ["cukier o grubych kryształkach", "cukier w kostkach", "wszystkie tak samo"], "Im bardziej rozdrobniony, tym szybciej się rozpuszcza."),
+    O(1, "W której wodzie cukier rozpuści się szybciej?", "w ciepłej", ["w zimnej", "w lodowatej", "w obu tak samo"], "Wyższa temperatura przyspiesza rozpuszczanie."),
+    O(2, "Kot Darwin ma sól do kąpieli z małymi i z dużymi kryształkami. Która rozpuści się szybciej?", "z małymi kryształkami", ["z dużymi kryształkami", "obie tak samo", "żadna się nie rozpuści"], "Rozdrobnienie przyspiesza rozpuszczanie."),
+    O(2, "Dlaczego mieszana herbata szybko staje się słodka?", "Mieszanie przyspiesza rozpuszczanie cukru", ["Bo łyżeczka jest słodka", "Bo mieszanie dodaje cukru", "Bo herbata stygnie"], "Bez mieszania cukier też się rozpuści, ale dużo wolniej."),
+    O(2, "Aura wsypała tyle samo żelatyny do gorącej i do zimnej wody. W którym naczyniu szybciej przestało być widać kryształki?", "w gorącej wodzie", ["w zimnej wodzie", "w obu jednocześnie", "w żadnym"], "Wyższa temperatura przyspiesza rozpuszczanie."),
+    D(3, () => {
+      return { q: "W szklance A jest zimna woda i cukier w kostkach (bez mieszania), a w szklance B – ciepła woda, cukier puder i intensywne mieszanie. Gdzie cukier rozpuści się szybciej?", ok: "w szklance B – ciepła woda, rozdrobniony cukier i mieszanie", bad: ["w szklance A – bo kostki są większe", "w obu tak samo", "w szklance A – bo woda jest zimna"], expl: "Trzy powody: wyższa temperatura, rozdrobnienie i mieszanie." };
+    }),
+    Ord(3, "Zaplanuj doświadczenie: jak szybko rozpuszcza się sól w wodzie o różnych temperaturach?", ["Nalej tyle samo zimnej wody do jednej szklanki i ciepłej do drugiej.", "Wsyp do obu po tyle samo soli.", "Mieszaj obie szklanki jednocześnie, tak samo.", "Sprawdź, w której szklance szybciej znikną kryształki."], "Zmieniamy tylko temperaturę wody – reszta musi być taka sama.")
+  ],
+  rozpzyc: [
+    O(1, "Rozpuszczalnik to:", "to, w czym rozpuszczamy, np. woda", ["to, co rozpuszczamy, np. cukier", "łyżeczka do mieszania", "rodzaj kryształka"], "Rozpuszczalnika jest zwykle więcej niż rozpuszczanego składnika."),
+    SQ(1, "Rozpuszczalnik czy produkt rozpuszczany?", ["rozpuszczalnik", "produkt rozpuszczany"], [["woda w herbacie", 0], ["woda w zupie", 0], ["cukier w herbacie", 1], ["sól w zupie", 1], ["kostka rosołowa", 1], ["proszek do prania", 1]], 4, "Woda to rozpuszczalnik. Cukier, sól, kostka i proszek to produkty rozpuszczane."),
+    O(2, "Co rozpuszczamy przygotowując zalewę do ogórków konserwowych?", "sól, cukier i ocet w wodzie", ["piasek w wodzie", "olej w wodzie", "kredę w wodzie"], "Woda jest rozpuszczalnikiem w kuchni."),
+    O(2, "Jak roślina dostaje sole mineralne z gleby?", "Sole rozpuszczają się w wodzie, a woda przenosi je przez korzenie", ["Roślina je zjada liśćmi", "Sole spadają z deszczem na liście", "Roślina ich nie potrzebuje"], "Dzięki temu roślina otrzymuje to, czego potrzebuje do wzrostu."),
+    O(2, "Kiedy rozpuszczasz mydło w wodzie?", "podczas mycia rąk", ["podczas jedzenia", "podczas spania", "podczas czytania"], "Przy kąpieli rozpuszczasz też żel lub płyn do kąpieli."),
+    O(3, "Dlaczego niektóre leki i witaminy rozpuszcza się w wodzie przed wypiciem?", "Bo tak trzeba je przyjmować – woda jest rozpuszczalnikiem", ["Żeby zmieniły kolor", "Żeby zniknęły", "Bo w wodzie przestają działać"], "Wiele preparatów trzeba przed spożyciem rozpuścić w wodzie.")
+  ],
+  mieszjn: [
+    SQ(1, "Mieszanina jednorodna czy niejednorodna?", ["jednorodna", "niejednorodna"], MIX, 4, listExpl),
+    O(1, "Mieszanina powstaje, gdy połączysz:", "co najmniej dwa różne składniki", ["tylko dwie ciecze", "jeden składnik z samym sobą", "tylko ciała stałe"], "Np. wodę i cukier."),
+    O(1, "Jak sprawdzić, czy produkt ze sklepu jest mieszaniną?", "Przeczytać skład na etykiecie – czy jest więcej niż jeden składnik", ["Powąchać go", "Sprawdzić cenę", "Zważyć go"], "Np. budyń czekoladowy ma wiele składników."),
+    O(2, "Mieszanina jednorodna to taka, w której:", "nie widać składników gołym okiem", ["widać każdy składnik", "jest tylko jeden składnik", "składniki opadają na dno"], "Np. sok bez kawałków owoców, ocet, woda z solą."),
+    SQ(2, "Mieszanina jednorodna czy niejednorodna?", ["jednorodna", "niejednorodna"], MIX, 6, listExpl),
+    SQ(2, "W jakim stanie jest ta mieszanina jednorodna?", ["ciekła", "gazowa", "stała"], [["woda mineralna", 0], ["ocet", 0], ["powietrze", 1], ["stal", 2], ["mosiądz", 2]], 4, "Mieszaniny jednorodne bywają ciekłe (woda mineralna), gazowe (powietrze) i stałe (stal, mosiądz)."),
+    O(2, "Kolorowe drażetki po wymieszaniu:", "nadal są widoczne – to mieszanina niejednorodna", ["łączą się w jedną drażetkę", "tworzą mieszaninę jednorodną", "znikają"], "Sos jogurtowy z sokiem z cytryny, solą i miodem jest za to jednorodny."),
+    O(3, "Aura zmiksowała zupę z dyni na jednolity krem. Darwin mówi, że to mieszanina jednorodna. Ma rację?", "Tak – po zmiksowaniu nie widać już osobnych składników", ["Nie – dynia to jeden składnik", "Nie – zupy zawsze są niejednorodne", "Nie – to w ogóle nie jest mieszanina"], "Przed zmiksowaniem kawałki warzyw było widać, po zmiksowaniu – już nie."),
+    O(3, "Stal to:", "mieszanina jednorodna żelaza i węgla", ["czysty metal", "mieszanina niejednorodna", "gaz"], "Beton to z kolei mieszanina niejednorodna – widać kruszywo i pęcherzyki powietrza.")
+  ],
+  rozdz: [
+    D(1, () => {
+      const m = P(METH);
+      return { q: `Jak nazywa się ten sposób rozdzielania? <b>${cap(m[1])}.</b>`, ok: m[0], bad: pickN(METN.filter((x) => x !== m[0]), 3), expl: `${cap(m[0])}: ${m[1]}.` };
+    }),
+    SQ(1, "Którą metodę stosujemy do mieszanin…", ["niejednorodnych", "jednorodnych"], METH.map((m) => [m[0], m[2]]), 4, "Niejednorodne: mechanicznie, opadanie, zlewanie, sączenie. Jednorodne: odparowywanie, krystalizacja."),
+    D(2, () => {
+      const e = P(METEX);
+      return { q: `Jaką metodę stosujesz? <b>${cap(e[0])}.</b>`, ok: METN[e[1]], bad: pickN(METN.filter((_, i) => i !== e[1]), 3), expl: `To ${METN[e[1]]}: ${METH[e[1]][1]}.` };
+    }),
+    O(2, "Jak odzyskać sól z solanki (wody z solą)?", "odparować wodę – sól zostanie w naczyniu", ["przelać przez sączek", "wybrać sól palcami", "poczekać, aż opadnie"], "Solanka to mieszanina jednorodna, więc sączek nie pomoże."),
+    O(2, "Rozdzielanie mieszaniny to:", "odzyskiwanie składników, z których została stworzona", ["mieszanie nowych składników", "gotowanie", "zamrażanie"], "Sposób dobiera się do tego, czy mieszanina jest jednorodna, czy niejednorodna."),
+    O(2, "Jak oddzielić zaparzoną herbatę od fusów?", "zlać herbatę znad fusów albo przesączyć przez sitko", ["odparować herbatę", "poczekać na krystalizację", "rozpuścić fusy"], "Herbata z fusami to mieszanina niejednorodna."),
+    O(2, "Darwin wsypał do garnka z wodą za dużo grochu i soli. Jak najłatwiej oddzielić groch?", "sączeniem (odcedzić na sitku) lub zlaniem wody", ["odparowaniem", "krystalizacją", "nie da się"], "Soli nie da się tak oddzielić – rozpuściła się, ale nie zniknęła. Można ją odzyskać, odparowując wodę."),
+    O(3, "Kredę zamieszano z wodą i przelano przez filtr do kawy. Co zostanie na filtrze, a co spłynie?", "Na filtrze kreda, do szklanki spłynie bezbarwna woda", ["Na filtrze woda, w szklance kreda", "Wszystko spłynie", "Wszystko zostanie na filtrze"], "Kreda nie rozpuszcza się w wodzie."),
+    Ord(3, "Odzyskaj czysty piasek z mieszaniny piasku i soli kuchennej.", ["Wsyp mieszaninę do wody i zamieszaj – sól się rozpuści.", "Przelej wszystko przez sączek.", "Piasek zostanie na sączku.", "Wysusz piasek."], "Sól rozpuszcza się w wodzie, a piasek nie – dlatego zatrzyma się na sączku."),
+    O(3, "Nerki działają jak:", "filtry, które oddzielają składniki odżywcze od szkodliwych odpadów", ["magnes", "zamrażarka", "mieszadło"], "Co minutę oczyszczają około 1 litra krwi.")
+  ],
+  wlwody: [
+    SQ(1, "Prawda czy fałsz?", ["prawda", "fałsz"], WPROP, 4, "Woda: bezbarwna, przezroczysta, bez zapachu; 1 l = 1 kg; wrze w 100°C; zamarza w 0°C; lód ma większą objętość; doskonały rozpuszczalnik."),
+    O(1, "W jakiej temperaturze woda wrze?", "100°C", ["0°C", "50°C", "37°C"], "A zamarza w 0°C."),
+    NM(2, () => {
+      const l = R(2, 9);
+      return { q: `Ile kilogramów waży ${l} litrów ciekłej wody?`, fields: [F("", l, "n", { unit: "kg" })], expl: `1 litr wody ma masę 1 kg, więc ${l} l = ${l} kg.` };
+    }),
+    O(2, "Która substancja występuje w przyrodzie we wszystkich trzech stanach skupienia?", "woda", ["olej", "piasek", "powietrze"], "Lód, ciekła woda i para wodna."),
+    O(2, "Do czego przydaje się to, że woda cały czas paruje?", "do chłodzenia roślin, ludzi i zwierząt w czasie upałów", ["do ogrzewania domów", "do zamrażania jedzenia", "do niczego"], "Np. pot parując, chłodzi skórę."),
+    SQ(3, "Prawda czy fałsz?", ["prawda", "fałsz"], WPROP, 6, "Woda: bezbarwna, przezroczysta, bez zapachu; 1 l = 1 kg; wrze w 100°C; zamarza w 0°C; lód ma większą objętość; doskonały rozpuszczalnik."),
+    O(3, "Dlaczego mówi się, że bez wody nie byłoby życia?", "Wszystkie organizmy potrzebują wody, a woda rozpuszcza i przenosi potrzebne im substancje", ["Bo woda jest niebieska", "Bo woda jest ciężka", "To nieprawda"], "Woda jest fundamentem życia.")
+  ],
+  obieg: [
+    Ord(1, "Ułóż etapy obiegu wody w przyrodzie.", CYCLE.slice(0, 4), "Parowanie → unoszenie i ochładzanie → skraplanie (chmury) → opady."),
+    O(1, "Co w przyrodzie działa jak palnik pod czajnikiem i sprawia, że woda szybciej paruje?", "Słońce", ["pokrywa lodowa", "Księżyc", "wiatr"], "Bez ciepła Słońca woda zamarzłaby i nie byłoby parowania."),
+    O(1, "Obieg wody w przyrodzie to:", "ciągły ruch wody, która paruje, skrapla się, krzepnie i topnieje", ["zamarzanie rzek zimą", "tylko padanie deszczu", "płynięcie wody w kranie"], "Od milionów lat wody na Ziemi jest prawie tyle samo, ale zmienia stan i miejsce."),
+    Ord(2, "Ułóż wszystkie etapy obiegu wody.", CYCLE, "Parowanie → unoszenie się i ochładzanie → skraplanie i chmury → opady → spływ do mórz."),
+    O(2, "Woda, która wyparowała z oceanu, może do niego wrócić. Jak?", "spadając jako deszcz lub śnieg i spływając rzekami", ["nie może wrócić", "tylko przez kran", "tylko jako lód"], "Cykl zaczyna się od nowa."),
+    O(2, "W słoiku z gorącą wodą przykrytym talerzykiem na spodzie talerzyka zbierają się krople i spadają. Co to pokazuje?", "jak powstaje deszcz – para skrapla się na zimnej powierzchni", ["jak powstaje lód", "jak rozpuszcza się sól", "jak działa kompas"], "Gorąca woda paruje, para skrapla się, a krople spadają."),
+    O(2, "Która plama wody wyschnie najszybciej?", "w słońcu i przy przeciągu", ["w cieniu bez przeciągu", "w lodówce", "wszystkie tak samo"], "Im cieplej i bardziej wietrznie, tym szybciej woda paruje."),
+    O(3, "Roślinę przykryto torebką foliową. Po kilku godzinach w torebce są kropelki. Skąd?", "Roślina wydziela parę wodną („poci się”), która skrapla się na torebce", ["Woda przeszła przez folię z zewnątrz", "To deszcz", "Folia się topi"], "Dużo pary wodnej powstaje, gdy woda paruje z drzew i roślin."),
+    O(3, "Skąd bierze się woda, która paruje z drzew?", "Korzenie pobierają ją z gleby", ["Drzewo ją wytwarza z powietrza", "Przynoszą ją ptaki", "Tylko z deszczu padającego na liście"], "Woda z deszczu wsiąka w glebę, a korzenie ją pobierają."),
+    O(3, "Śnieg spadł na zbocze w Tatrach. Jak trafi do Morza Bałtyckiego?", "Stopnieje, spłynie potokami do rzek, a rzekami (np. Wisłą) do Bałtyku", ["Od razu wyparuje do morza", "Zostanie na zawsze w górach", "Przeleci z wiatrem"], "Spływ wody to etap obiegu wody.")
+  ],
+  chmury: [
+    O(1, "Z czego składa się chmura?", "z kropelek wody lub kryształków lodu", ["z pary wodnej", "z dymu", "z waty"], "Para wodna jest niewidzialnym gazem – chmurę widzimy, bo to kropelki."),
+    O(1, "Mgła to:", "chmura tuż nad ziemią", ["dym z kominów", "para wodna", "opad deszczu"], "Zatrzymało ją cieplejsze powietrze, które działa jak niewidzialny sufit."),
+    SQ(1, "W jakim stanie skupienia spada woda?", ["ciecz", "ciało stałe"], [["deszcz", 0], ["mżawka", 0], ["grad", 1], ["śnieg", 1]], 4, "Deszcz – ciecz. Grad i śnieg – ciało stałe."),
+    O(2, "Lumo w górach wszedł w chmurę i złapał jej porcję do słoika. Co jest w słoiku?", "małe kropelki wody lub kryształki lodu", ["tylko para wodna (gaz)", "tylko powietrze", "śnieg"], "Chmura to skupisko kropelek wody lub kryształków lodu."),
+    O(2, "Kiedy z chmury pada deszcz?", "gdy kropelki połączą się w większą kroplę – zbyt ciężką dla powietrza", ["gdy chmura się ogrzeje", "gdy wieje wiatr", "zawsze w nocy"], "Podobnie zbyt ciężkie płatki śniegu opadają."),
+    O(2, "Jaki kształt mają spadające krople deszczu?", "małe – kuli, a większe są spłaszczone od dołu jak bułka", ["łezki", "sześcianu", "gwiazdki"], "Kształt łezki to mit."),
+    O(3, "Chmury to para wodna. Prawda czy fałsz?", "Fałsz – para wodna jest niewidoczna, a chmura to kropelki wody lub kryształki lodu", ["Prawda", "Prawda, ale tylko latem", "Fałsz – chmury to dym"], "To częsty mit."),
+    O(3, "Jak powstaje mgła?", "gdy woda przechodzi z gazu w ciecz tuż przy powierzchni ziemi", ["gdy woda zamarza w powietrzu", "gdy wieje silny wiatr", "gdy pada deszcz"], "Mgła to skroplona para wodna nad ziemią.")
+  ],
+  slodka: [
+    O(1, "Woda słodka to:", "naturalna woda o bardzo niskiej zawartości soli mineralnych", ["woda z cukrem", "woda z oceanu", "woda z kranu z sokiem"], "Jest niezbędna do produkcji wody pitnej."),
+    SQ(1, "Woda słodka czy słona?", ["słodka", "słona"], [["rzeka", 0], ["jezioro", 0], ["lodowiec", 0], ["woda pod ziemią", 0], ["ocean", 1], ["morze", 1]], 4, "Większość wody na Ziemi jest w słonych oceanach."),
+    O(1, "Gdzie jest większość wody na Ziemi?", "w słonych oceanach", ["w rzekach", "w lodówkach", "w chmurach"], "Woda słodka to tylko niewielki ułamek."),
+    SQ(2, "Skutek topnienia lodowców czy przyczyna suszy?", ["skutek topnienia lodowców", "przyczyna suszy"], [["podnoszenie się poziomu mórz", 0], ["zmniejszanie się zapasów słodkiej wody", 0], ["powodzie w rzekach zasilanych lodowcem", 0], ["wycinanie lasów", 1], ["osuszanie terenów podmokłych", 1], ["betonowanie powierzchni", 1]], 4, "Lodowce topią się, bo rośnie temperatura. Susze nasila wycinka lasów, osuszanie i betonowanie."),
+    O(2, "Klimat to:", "całokształt zjawisk pogodowych na danym obszarze w ciągu wielu lat", ["pogoda w danym momencie", "temperatura wody w kranie", "rodzaj chmury"], "Np. w Polsce zimy są lekko mroźne, a lata ciepłe."),
+    O(2, "Dlaczego lasy są ważne dla wody?", "Zatrzymują wodę jak gąbka", ["Wypijają całą wodę", "Zamieniają wodę w lód", "Nie mają związku z wodą"], "Wycinka lasów zmniejsza nawodnienie ziemi."),
+    O(3, "Co dzieje się z rzeką zasilaną przez lodowiec, gdy lód całkiem zniknie?", "Najpierw były powodzie, a potem rzeka wysycha", ["Rzeka będzie zawsze pełna", "Rzeka zamarznie", "Nic się nie zmieni"], "Lodowiec był magazynem słodkiej wody."),
+    O(3, "Ile osób na świecie nie ma łatwego dostępu do czystej wody słodkiej?", "co czwarta", ["nikt", "co setna", "wszyscy"], "Dlatego trzeba oszczędzać wodę.")
+  ]
+});
+TOPICS2.push(...TOP_K, ...TOP3);
+for (const t of [...TOP_K, ...TOP3])
+  T2[t.id] = t;
 var data_default2 = { TOPICS: TOPICS2, T: T2, CHAPTERS: CHAPTERS2, B: B2 };
 
 // content/english/data.js
@@ -5271,9 +5540,10 @@ var SUBJECTS = [
   { id: "hist", name: "Historia", icon: "\uD83C\uDFFA", desc: "Źródła, czas, wieki, kalendarz", dzialy: dzialy("his", data_default, [
     { id: "his-r1", name: "Rozdział I: Historia i czas", pages: "str. 8–34", chapters: [1, 2, 3, 4, 5] }
   ]) },
-  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Badanie przyrody, rośliny, zwierzęta, grzyby, skały", dzialy: dzialy("prz", data_default2, [
+  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Rośliny, zwierzęta, skały, krajobraz, stany skupienia, woda", dzialy: dzialy("prz", data_default2, [
     { id: "prz-d1", name: "I. Warsztat przyrodnika i kierunki świata", pages: "str. 10–40", chapters: [1, 2, 3, 4, 5] },
-    { id: "prz-d2", name: "II. W terenie i najbliższym otoczeniu", pages: "str. 41–77", tentative: "Lekcja „Krajobraz wokół nas” na razie tylko ze str. 76–77 – czekamy na dalsze strony.", chapters: [6, 7, 8, 9, 10, 11] }
+    { id: "prz-d2", name: "II. W terenie i najbliższym otoczeniu", pages: "str. 41–83", tentative: "Brak zdjęć str. 80–81 (rodzaje krajobrazu) i 84–89 – część zadań o krajobrazie pierwotnym, naturalnym i antropogenicznym ułożona bez tych stron.", chapters: [6, 7, 8, 9, 10, 11] },
+    { id: "prz-d3", name: "III. Materia i woda", pages: "str. 90–132", tentative: "Nazwa działu robocza. Brak zdjęć str. 84–89 i 116–123 – lekcja „Właściwości wody” ułożona z podsumowania działu (str. 131).", chapters: [12, 13, 14, 15, 16, 17] }
   ]) }
 ];
 

@@ -41,8 +41,9 @@ export const SUBJECTS: Subject[] = [
   { id: 'hist', name: 'Historia', icon: '🏺', desc: 'Źródła, czas, wieki, kalendarz', dzialy: dzialy('his', hist, [
     { id: 'his-r1', name: 'Rozdział I: Historia i czas', pages: 'str. 8–34', chapters: [1, 2, 3, 4, 5] },
   ]) },
-  { id: 'przyroda', name: 'Przyroda', icon: '🌿', desc: 'Badanie przyrody, rośliny, zwierzęta, grzyby, skały', dzialy: dzialy('prz', przyroda, [
+  { id: 'przyroda', name: 'Przyroda', icon: '🌿', desc: 'Rośliny, zwierzęta, skały, krajobraz, stany skupienia, woda', dzialy: dzialy('prz', przyroda, [
     { id: 'prz-d1', name: 'I. Warsztat przyrodnika i kierunki świata', pages: 'str. 10–40', chapters: [1, 2, 3, 4, 5] },
-    { id: 'prz-d2', name: 'II. W terenie i najbliższym otoczeniu', pages: 'str. 41–77', tentative: 'Lekcja „Krajobraz wokół nas” na razie tylko ze str. 76–77 – czekamy na dalsze strony.', chapters: [6, 7, 8, 9, 10, 11] },
+    { id: 'prz-d2', name: 'II. W terenie i najbliższym otoczeniu', pages: 'str. 41–83', tentative: 'Brak zdjęć str. 80–81 (rodzaje krajobrazu) i 84–89 – część zadań o krajobrazie pierwotnym, naturalnym i antropogenicznym ułożona bez tych stron.', chapters: [6, 7, 8, 9, 10, 11] },
+    { id: 'prz-d3', name: 'III. Materia i woda', pages: 'str. 90–132', tentative: 'Nazwa działu robocza. Brak zdjęć str. 84–89 i 116–123 – lekcja „Właściwości wody” ułożona z podsumowania działu (str. 131).', chapters: [12, 13, 14, 15, 16, 17] },
   ]) },
 ];

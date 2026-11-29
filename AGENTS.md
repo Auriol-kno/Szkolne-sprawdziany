@@ -115,6 +115,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-29: **Przyroda – dział II „W terenie i najbliższym otoczeniu” (str. 41–77)** ze zdjęć podręcznika. Lekcje `ch` 6–11: II.1 Rośliny naszej okolicy, II.2 Zwierzęta naszej okolicy (z atlasem s. 52–53), II.3 Grzyby kapeluszowe, II.4 Niebezpieczne rośliny, grzyby i zwierzęta (z pierwszą pomocą i kodeksem grzybiarza), II.5 Skały najbliższej okolicy, II.6 Krajobraz wokół nas. 20 nowych umiejętności (`bioroz`, `drzew`, `iglaste`, `zarod`, `slady`, `bezkr`, `kreg`, `atlas`, `grzyby`, `budgrz`, `pozgrz`, `trujrosl`, `niebzw`, `pomoc`, `grzybobr`, `skaly`, `powst`, `rodz`, `zast`, `krajob`) z zadaniami „Czas na zadania” z książki. Dział I dostał zakres str. 10–40 (strona 40 „Biuro tropicieli przyrody” była już w zadaniach). **Brakuje stron od 78** (dalsza część lekcji „Krajobraz wokół nas”) – dział II ma `tentative`.
 
+- 2026-11-29: **Przyroda – dokończony krajobraz (str. 78–83) i dział III „Materia i woda” (str. 90–132).** Lekcja II.6: nowe umiejętności `ukszt` (formy terenu) i `typkraj` (krajobraz pierwotny/naturalny/antropogeniczny – str. 80–81 brak na zdjęciach, ułożone z zadań str. 82–83), dodatkowe zadania w `krajob`. Dział III (`prz-d3`, lekcje `ch` 12–17): stany skupienia (`stany`, `drobiny`, `przykst`), przemiany wody (`topkrz`, `parskr`, `przemw`), rozpuszczanie (`rozp`, `przysp`, `rozpzyc`), mieszaniny (`mieszjn`, `rozdz`), właściwości wody (`wlwody` – **wstępne, z podsumowania str. 131**, bo brak str. 116–123), krążenie wody (`obieg`, `chmury`, `slodka`). Zadania z „Czasu na zadania” i „Biura tropicieli” (str. 132). Nazwa działu III robocza (brak str. 84–89 ze stroną tytułową). Następny dział: IV „Planeta Ziemia” (od str. 133).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
@@ -133,7 +135,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 ## Plan (kolejne etapy)
 
 1. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: działy I–II (str. 10–77) zrobione 29.11, dalej od str. 78. (Angielski z książki – zrobione 28.11.)
+2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: działy I–III (str. 10–132) zrobione 29.11; brakuje zdjęć str. 80–81, 84–89, 116–123; dalej dział IV od str. 133. (Angielski z książki – zrobione 28.11.)
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.
