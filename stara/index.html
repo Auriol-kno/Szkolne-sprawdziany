@@ -3210,7 +3210,7 @@ const TOPICS=[
 const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 const CHAPTERS={1:'1. Przyroda wokół nas',2:'2. Jak zostać dobrym obserwatorem',3:'3. Jak zostać dobrym badaczem',4:'4. Kierunki świata',5:'5. Kodeks przyrodnika',
  6:'II.1. Rośliny naszej okolicy',7:'II.2. Zwierzęta naszej okolicy',8:'II.3. Grzyby kapeluszowe',9:'II.4. Niebezpieczne rośliny, grzyby i zwierzęta',10:'II.5. Skały najbliższej okolicy',11:'II.6. Krajobraz wokół nas',
- 12:'III.1. Stany skupienia materii',13:'III.2. Przemiany wody',14:'III.3. Rozpuszczamy w wodzie',15:'III.4. Mieszamy, rozdzielamy',16:'III.5. Właściwości wody',17:'III.6. Krążenie wody w przyrodzie',
+ 12:'III.1. Lód, kałuża, para wodna',13:'III.2. Przemiany wody',14:'III.3. Rozpuszczamy w wodzie',15:'III.4. Mieszamy, rozdzielamy',16:'III.5. Badamy wodę',17:'III.6. Krążenie wody w przyrodzie',
  18:'IV.1. Ziemia, globus, kontynenty i oceany',19:'IV.2. Szkic, plan i mapa',20:'IV.3. Wysokość terenu na mapie',21:'IV.4. Wody na Ziemi i w Polsce',22:'IV.5. Krajobrazy Polski',23:'IV.6. Pogoda',
  24:'V.1. Życie w wodzie i na lądzie',25:'V.2. Łąka',26:'V.3. Las',27:'V.4. Rzeka Wisła',
  28:'VI.1. W mieście i na wsi',29:'VI.2. Uprawy i hodowle',30:'VI.3. Co warto jeść?',31:'VI.4. Dlaczego segregujemy śmieci?'};
@@ -4446,6 +4446,43 @@ recykl:[
 ]});
 TOPICS.push(...TOP5,...TOP6);for(const t of [...TOP5,...TOP6])T[t.id]=t;
 
+/* ---------- str. 80–81, 86, 116–123 ---------- */
+B.typkraj.push(
+ O(1,'Krajobraz antropogeniczny to krajobraz:','utworzony przez ludzi',['bez śladów człowieka','pustynny','podwodny'],'Powstał, gdy ludzie wycinali lasy, budowali osady, drogi i zakłady przemysłowe.'),
+ O(2,'Pustynia to przykład krajobrazu:','pierwotnego',['naturalnego','antropogenicznego','miejskiego'],'Krajobraz pierwotny prawie nie występuje już na Ziemi – mogą to być niektóre pustynie, niezdobyte góry lub obszary w głębi lasów.'),
+ O(2,'Jakim krajobrazem cechuje się większość lasów i obszarów górskich?','naturalnym',['pierwotnym','antropogenicznym','żadnym'],'Człowiek zmienił je niewiele – np. wyciął lub zasadził drzewa, wytyczył szlaki.'),
+ SQ(2,'Jak człowiek zmienia krajobraz?',['zmiana wprowadzona przez człowieka','element przyrody'],[['tereny zabudowane zamiast lasów i łąk',0],['drogi i linie kolejowe',0],['szlaki turystyczne i schroniska w górach',0],['banery reklamowe',0],['jezioro w dolinie',1],['skaliste szczyty',1],['trawy na łące',1]],5,'Człowiek buduje osiedla, drogi, schroniska, wytycza szlaki i stawia banery.'),
+ O(3,'Jakie mogą być negatywne skutki przekształcania krajobrazu przez człowieka?','zniszczenie przyrody, zanieczyszczenia i odpady',['więcej dzikich zwierząt','czystsze powietrze','więcej lasów'],'Często przekształcanie krajobrazu szkodzi środowisku.'),
+ O(3,'Na zdjęciu: góry, łąka, jezioro, a na pierwszym planie kilka domków i ścieżka. Jaki to krajobraz?','naturalny – dominuje przyroda, ale są nieliczne elementy antropogeniczne',['pierwotny','antropogeniczny','miejski'],'Przykład z podręcznika (str. 81).'),
+ O(3,'Na zdjęciu: rzeka, a za nią dźwigi budowlane i wysokie bloki. Jaki to krajobraz?','antropogeniczny – dominują wytwory człowieka',['pierwotny','naturalny','pustynny'],'Dźwigi i bloki to elementy stworzone przez człowieka.')
+);
+B.drzew.push(SQ(3,'Biuro tropicieli: do której grupy należy okaz Aury?',['drzewo','roślina zielna','krzew'],[['potężny, wysoki, twardy pień i rozłożysta korona',0],['rośnie nisko, łodyga miękka i zielona, obumiera na zimę',1],['zamiast pnia ma dużo twardych gałęzi wyrastających z ziemi',2]],3,'Pień i korona – drzewo. Miękka zielona łodyga – roślina zielna. Gałęzie od ziemi bez pnia – krzew.'));
+B.slady.push(D(2,()=>{const x=P([['Obgryzione szyszki, gniazdo na gałęzi drzewa, rudy ogon mignął wśród gałęzi.','wiewiórka pospolita'],['Gniazdo ulepione z błota pod dachem domu, głośne ćwierkanie.','jaskółka dymówka']]);return{q:`Kto zostawił te ślady? <b>${x[0]}</b>`,ok:x[1],bad:['wiewiórka pospolita','jaskółka dymówka','jeż europejski','lis pospolity'].filter(y=>y!==x[1]).slice(0,3),expl:'Wiewiórka zjada nasiona z szyszek i gniazduje na drzewach. Jaskółka dymówka lepi gniazda z błota na budynkach.'}}));
+B.grzybobr.push(O(3,'Lumo zajrzał pod kapelusz grzyba: białe blaszki i pochwa przy trzonie. Natychmiast cofnął rękę. Dlaczego?','To cechy muchomora – grzyb może być śmiertelnie trujący',['Bo grzyb był za mały','Bo grzyb był pod ochroną','Bo bał się ślimaków'],'Zbieramy tylko grzyby z rurkami. Pochwa przy trzonie to znak muchomora zielonawego.'));
+B.rodz.push(D(3,()=>{const x=P([['czarna, z odciśniętymi liśćmi paproci','węgiel kamienny'],['biała, z odciskiem muszli na powierzchni','wapień']]);return{q:`Kot Darwin znalazł skałę: <b>${x[0]}</b>. Co to za skała?`,ok:x[1],bad:['granit','marmur','glina','węgiel kamienny','wapień'].filter(y=>y!==x[1]).slice(0,3),expl:'Węgiel kamienny i wapień to skały osadowe.'}}));
+B.krajob.push(SQ(3,'Wieś Lumo: przyroda czy wytwór człowieka?',['przyroda','wytwór człowieka'],[['strumień',0],['bociany',0],['lasy',0],['wysokie góry',0],['domy i sklep',1],['most',1],['słupy energetyczne',1],['piaszczyste drogi',1],['pola uprawne',1]],6,listExpl));
+B.wlwody.push(
+ SQ(1,'Które określenia opisują czystą wodę?',['czysta woda','nie'],[['bezwonna',0],['przezroczysta',0],['bezbarwna',0],['zielona',1],['mętna',1],['o zapachu chloru',1]],4,'Czysta woda jest bezbarwna, przezroczysta i bezwonna. Kolor, zapach czy mętność oznaczają dodatkowe składniki.'),
+ O(1,'Która woda była w doświadczeniu jednocześnie bezbarwna, przezroczysta i bez zapachu?','destylowana',['z kałuży','ze stawu','mineralna'],'Woda destylowana jest czysta.'),
+ O(2,'Dlaczego woda z rzeki była lekko brązowa i mętna?','Niesie drobinki piasku i mułu, a może też zawierać gnijące rośliny',['Bo rzeka jest głęboka','Bo woda w rzece jest słona','Bo rzeka płynie szybko'],'Przykład ze str. 118.'),
+ O(2,'Co jest lżejsze: porcja wody czy porcja lodu o tej samej objętości?','lód – dlatego pływa po wodzie',['woda','oba ważą tyle samo','zależy od koloru'],'Po zamrożeniu masa się nie zmienia, ale objętość rośnie.'),
+ O(2,'Butelkę z wodą zważono, zamrożono i zważono znowu. Co się zmieniło?','Objętość wzrosła, a masa została taka sama',['Masa wzrosła','Masa zmalała','Nic się nie zmieniło'],'Doświadczenie „Ile waży woda?” (str. 116).'),
+ O(2,'Woda w czajniku zaczęła bulgotać przy 100°C. Co pokazywał termometr przy dalszym gotowaniu?','nadal 100°C – temperatura przestała rosnąć',['coraz więcej','mniej niż 100°C','0°C'],'Woda paruje wtedy tak intensywnie, że mimo podgrzewania jej temperatura nie rośnie.'),
+ O(2,'Jaką temperaturę ma mieszanina topniejącego lodu i wody?','0°C',['100°C','−18°C','22°C'],'Podczas topnienia temperatura nie wzrastała.'),
+ O(2,'Od jakiej temperatury ciekła woda paruje?','już od 0°C – im cieplej, tym szybciej',['tylko od 100°C','tylko od 50°C','nigdy nie paruje'],'Powyżej temperatury wrzenia woda występuje już tylko w stanie gazowym.'),
+ O(3,'Lumo gotuje zupę, termometr pokazuje 100°C. Zwiększył moc palnika. Czy zupa będzie gorętsza?','Nie – szybciej tylko paruje',['Tak, o 50°C','Tak, zawsze rośnie','Zupa zamarznie'],'Przykład ze str. 119.'),
+ O(3,'W jakiej temperaturze wrze woda na Mount Everest?','około 70°C – niższej niż 100°C',['około 140°C','dokładnie 100°C','0°C'],'Wysoko w górach woda wrze w niższej temperaturze, głęboko pod ziemią – w wyższej.'),
+ O(3,'Truskawki z zamrażarki (−18°C) leżą w kuchni (22°C). Co się z nimi stanie?','Ogrzeją się do 0°C, rozmrożą (lód się stopi), a potem ogrzeją do temperatury kuchni',['Zostaną zamrożone','Od razu wyparują','Ogrzeją się do 100°C'],'Truskawki składają się głównie z wody.'),
+ O(3,'Lumo włożył wodę o temperaturze 20°C do zamrażarki (−18°C). Co się stanie?','Ostygnie do 0°C, zamarznie (zwiększy objętość), a lód ochłodzi się do −18°C',['Woda się zagotuje','Zamarznie od razu w 20°C','Objętość zmaleje'],'Krzepnięcie wody następuje w 0°C.'),
+ SQ(3,'Stan skupienia wody w opadach i osadach:',['ciecz (0°C lub więcej)','ciało stałe (0°C lub mniej)'],[['deszcz',0],['mżawka',0],['rosa',0],['śnieg',1],['szron',1],['grad',1]],5,'Deszcz, mżawka i rosa to ciecz. Śnieg, szron i grad to ciało stałe.'),
+ SQ(3,'Dobre czy złe skutki parowania i zamarzania?',['pomaga','szkodzi'],[['pot paruje i chłodzi ciało',0],['pies chłodzi się, wysuwając język',0],['suszone owoce się nie psują',0],['lód na stawie chroni ryby jak termos',0],['śnieg jak kołdra chroni rośliny',0],['zamarzająca woda rozrywa komórki roślin',1],['lód rozsadza rury i asfalt',1],['brak wody – roślina więdnie i usycha',1]],5,'Parowanie chłodzi i suszy, lód izoluje staw. Ale zamarzająca woda zwiększa objętość i niszczy.'),
+ O(3,'Dlaczego zimą na asfalcie przybywa dziur?','Woda w szczelinach zamarza, zwiększa objętość i rozsadza asfalt',['Bo asfalt topi się na mrozie','Bo jeździ mniej samochodów','Bo śnieg jest ciężki'],'Zadanie 12 ze str. 123.'),
+ O(3,'Dlaczego rolnicy martwią się, gdy zimą jest mróz, a nie ma śniegu?','Śnieg działa jak kołdra – bez niego zboże ozime może przemarznąć',['Bo nie ma czym podlać pól','Bo śnieg nawozi glebę','Nie martwią się'],'Zadanie 8 ze str. 123.'),
+ O(3,'Dlaczego staw zimą nie zamarza do dna?','Lód pływa na powierzchni i izoluje głębszą wodę od mrozu',['Bo ryby ogrzewają wodę','Bo woda na dnie jest słona','Zawsze zamarza do dna'],'Dzięki temu ryby przeżywają zimę.'),
+ O(3,'Dlaczego w upalny dzień pies wysuwa język i szybko oddycha?','Chłodzi się dzięki parowaniu wody z języka i dróg oddechowych',['Bo jest głodny','Bo jest zmęczony bieganiem','Bo chce się bawić'],'Str. 120.')
+);
+T.wlwody.name='Badamy wodę';
+T.wlwody.hint='Czysta woda: bezbarwna, przezroczysta, bez zapachu. 1 litr = 1 kg. Lód ma większą objętość niż woda, a mniejszą masę przy tej samej objętości – pływa. Wrze w 100°C (w górach niżej), topnieje i krzepnie w 0°C. Paruje już od 0°C.';
 
 return{id:'przyroda',key:'prz4-v1',name:'Przyroda',icon:'🌿',eyebrow:'Przyroda kl. 4 · działy I–VI, str. 10–236',topicsTitle:'Tematy z podręcznika',desc:'Obserwacje, rośliny, zwierzęta, grzyby, skały',TOPICS,T,CHAPTERS,B};
 })();

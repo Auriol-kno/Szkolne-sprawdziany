@@ -119,6 +119,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-29: **Przyroda – cały podręcznik (działy I–VI, str. 10–236).** Nazwy działów wg „Arkusza samooceny” (str. 254–255): I. Spotkania z przyrodą, II. W terenie i najbliższym otoczeniu, III. Materia i jej przemiany, IV. Planeta Ziemia (`prz-d4`, `ch` 18–23), V. Środowisko życia organizmów (`prz-d5`, `ch` 24–27), VI. Człowiek w środowisku (`prz-d6`, `ch` 28–31). Nazwy lekcji IV i V robocze. **Brakujące zdjęcia: str. 80–81, 84–89, 116–123.** „Festiwal przyrody” (str. 237–252) nie zamieniony na zadania.
 
+- 2026-11-29: Przyroda – dosłane str. 80–81, 84–95, 116–123: zadania o typach krajobrazu (`typkraj`), Biuro tropicieli działu II (str. 86), lekcja III.5 „Badamy wodę” (`wlwody`, z doświadczeniami i „Czasem na zadania” str. 122–123). Zdjęcia podręcznika przyrody kompletne (str. 10–255), usunięte oznaczenia „wstępne” w działach II i III.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
@@ -137,7 +139,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 ## Plan (kolejne etapy)
 
 1. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: cały podręcznik (działy I–VI) zrobiony 29.11; brakuje zdjęć str. 80–81, 84–89, 116–123. (Angielski z książki – zrobione 28.11.)
+2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: cały podręcznik (działy I–VI) zrobiony 29.11; zdjęcia kompletne. (Angielski z książki – zrobione 28.11.)
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.
