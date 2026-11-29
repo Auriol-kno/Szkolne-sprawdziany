@@ -111,6 +111,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-28: **Moduł matematyki: zakładka „Szkolne” scalona z „Sprawdzian”.** Nawigacja: Start, Trening, Sprawdzian, Ciekawe, Postępy. Widok „Sprawdziany” = najpierw grupa **„📝 Sprawdziany ze szkoły”** (`schoolSection()` w `src/math_app.html` – **tu dodajemy karty nowych sprawdzianów z klasy** z oryginałem i wariantami), niżej „✏️ Próbny sprawdzian” (wybór działów). `VIEW==='school'` bez otwartego testu pokazuje ten sam widok, nawigacja podświetla „Sprawdzian”; „Wróć do listy” z testu szkolnego wraca tutaj.
 
+- 2026-11-29: Karteczki ucznia przy lekcjach: przy każdej lekcji w planie przycisk z ikoną karteczki → żółte pole „nie zapomnij…” (zapis od razu, Enter = zapisz, Esc = anuluj, max 300 znaków). Klucz `dzień-nr-przedmiot` (`lessonKey`, `LNOTES` w `content/plan.ts`), localStorage `sprawdziany-lnotes` (trafia do kopii, raportu i arkusza .xlsx). Dni z karteczkami mają kropkę na przycisku dnia. Górny pasek: stały układ (siatka) – przycisk Wstecz jest ikoną 44×44 z zarezerwowanym miejscem (`visibility:hidden` na starcie), nazwa w jednej linii z wielokropkiem, więc menu nie przeskakuje przy przejściu między ekranami.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

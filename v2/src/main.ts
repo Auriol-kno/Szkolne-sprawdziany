@@ -1,7 +1,7 @@
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
-import { PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, savePlan, resetPlan, planEdited } from '../content/plan';
+import { PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited } from '../content/plan';
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
@@ -29,6 +29,7 @@ let SCH: School | null = null;
 let CONFIRM = false;
 let SETTINGS = false;
 let PDAY = todayIdx();
+let NEDIT: string | null = null; // klucz lekcji, przy której edytujemy karteczkę
 let BK = '', BKTXT = '', BKPASTE = false;
 
 /* ---------- pomocnicze ---------- */
@@ -85,20 +86,29 @@ const ico = (d: string, px = 22) => `<svg class="ico" aria-hidden="true" width="
 const WDAY = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
 const MONTH = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 /** plan lekcji na ekranie startowym: przedmioty z ćwiczeniami są kolorowe i mają przycisk „Ćwicz” */
+const NOTE_IC = 'M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 12h4';
 function vPlan(): string {
   const today = todayIdx(), we = isWeekend();
-  const les = PLAN[PDAY].map(([n, k, room, who]) => {
-    const p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
-    const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>`;
-    return p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+  const les = PLAN[PDAY].map(l => {
+    const [n, k, room, who] = l, p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
+    const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
+    const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>
+      <button class="les-nb${note ? ' has' : ''}" data-act="lnote" data-v="${key}" aria-label="${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button>`;
+    const row = p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+    const below = editing ? `<div class="lnote-ed"><label class="lnote-l" for="lnote-in">Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}</label>
+        <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza">${esc(note || '')}</textarea>
+        <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${note ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń karteczkę</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`
+      : note ? `<button class="lnote" data-act="lnote" data-v="${key}" aria-label="Karteczka: ${esc(note)}. Dotknij, aby zmienić">${esc(note)}</button>` : '';
+    return `<div class="les-w">${row}${below}</div>`;
   }).join('');
   const ex = EXTRAS[PDAY];
   return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
-    <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}">${d}</button>`).join('')}</div>
+    <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}">${d}${nn ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div>
     <div class="les-list">${les}</div>
-    <p class="plan-key"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia w aplikacji</p>
+    <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join('')}</div></div>` : ''}</section>`;
 }
+const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
 function vHub(): string {
   const st = streakDays(), now = new Date();
   return `<section class="hello"><span class="eyebrow">${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]} · kl. 4f</span><h1>Cześć, ${esc(S.name)}!</h1>
@@ -381,6 +391,7 @@ function buildReport() {
     'ustawienia aplikacji': {
       'wygląd': look ? look.name : getLook(), 'tryb': (MODES.find(m => m[0] === getMode()) || ['', ''])[1],
       'plan lekcji': planEdited() ? 'zmieniony w Ustawieniach' : 'ze zdjęcia',
+      'karteczki przy lekcjach': notesInPlan().map(([d, l, t]) => `${DAYS[d]}, lekcja ${l[0]} (${PSUBJ[l[1]].name}): ${t}`),
       'żółte karteczki': EXTRAS.map((d, i) => d.length ? `${DAYS[i]}: ${d.map(x => x.join(' ')).join('; ')}` : '').filter(Boolean),
       'ostatnia kopia': lastBackup() ? dt(lastBackup()!) : 'pierwsza',
     },
@@ -436,7 +447,8 @@ function buildXlsx(): Blob {
   for (const sj of SUBJECTS) for (const d of sj.dzialy) for (const t of d.schoolTests || []) for (const k of VARIANTS) { const v = S.school[`${t.id}/${k}`]; if (v != null) school.push([sj.name, t.title, variantName(k), v]); }
   // 6. ustawienia
   const set: Cell[][] = [['Ustawienie', 'Wartość'], ['Wygląd', look ? look.name : getLook()], ['Tryb', (MODES.find(x => x[0] === getMode()) || ['', ''])[1]], ['Plan lekcji', planEdited() ? 'zmieniony w Ustawieniach' : 'ze zdjęcia'],
-    ['Ostatnia kopia', lastBackup() ? dt(lastBackup()!) : '—'], ...EXTRAS.flatMap((d, i) => d.map(x => [`Karteczka – ${DAYS[i]}`, x.join(' ')] as Cell[]))];
+    ['Ostatnia kopia', lastBackup() ? dt(lastBackup()!) : '—'], ...EXTRAS.flatMap((d, i) => d.map(x => [`Karteczka – ${DAYS[i]}`, x.join(' ')] as Cell[])),
+    ...notesInPlan().map(([d, l, t]) => [`Karteczka przy lekcji – ${DAYS[d]}, ${l[0]}. ${PSUBJ[l[1]].name}`, t] as Cell[])];
   const bytes = makeXlsx([
     { name: 'Podsumowanie', cols: [40, 24], rows: sum },
     { name: 'Historia', cols: [11, 8, 12, 28, 18, 34, 8, 7, 10, 10, 13, 15, 12], rows: hist },
@@ -515,7 +527,11 @@ function act(a: string, el: HTMLElement) {
   const vals = () => RUN!.vals[ns];
   switch (a) {
     case 'go': go(v as View); break;
-    case 'pday': PDAY = +v; render(); break;
+    case 'pday': PDAY = +v; NEDIT = null; render(); break;
+    case 'lnote': NEDIT = NEDIT === v ? null : v; render(); if (NEDIT) { const t = document.getElementById('lnote-in') as HTMLTextAreaElement | null; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
+    case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || ''); NEDIT = null; render(); break;
+    case 'lnote-del': setNote(v, ''); NEDIT = null; render(); break;
+    case 'lnote-cancel': NEDIT = null; render(); break;
     case 'settings': SETTINGS = !SETTINGS; SEND = { msg: '', copied: false, show: false }; RCONF = false; renderSettings(); break;
     case 'settings-close': SETTINGS = false; PRESET = false; PED = -1; render(); break;
     case 'ped': PED = +v; PRESET = false; renderSettings(); break;
@@ -597,6 +613,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }
+  if ((e.target as HTMLElement).id === 'lnote-in') { if (e.key === 'Escape') { NEDIT = null; render(); } else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); act('lnote-save', document.querySelector('[data-act="lnote-save"]') as HTMLElement); } return; }
   const el = e.target as HTMLInputElement; if (e.key !== 'Enter' || el.tagName !== 'INPUT') return;
   const all = [...document.querySelectorAll('#main input:not([disabled]),#main select:not([disabled])')] as HTMLElement[];
   const ix = all.indexOf(el); e.preventDefault();
@@ -608,6 +625,7 @@ const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookS
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 migrateLegacy();
 loadPlan();
+loadNotes();
 applyAll();
 loadDraft();
 render();

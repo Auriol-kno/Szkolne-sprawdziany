@@ -170,3 +170,26 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 /* opisy w Ustawieniach: zwykły tekst (nie żółte karteczki z planu) */
 .drawer .set-sec .note{min-width:0;background:none;border:0;box-shadow:none;transform:none;padding:0;margin:0;max-width:none;font-family:inherit;font-size:.92rem;line-height:1.45;color:var(--muted)}
 .drawer .set-sec .note::before,.drawer .set-sec .note::after{display:none}
+/* górny pasek: stały układ – przycisk Wstecz ma zawsze zarezerwowane miejsce, nazwa w jednej linii */
+html .top-in{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+html .top .back{grid-column:1;width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+html .top .back[hidden]{display:flex;visibility:hidden}
+html .top .brand{grid-column:2;min-width:0;margin:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6;height:1.6em}
+html .top .nav{grid-column:3}
+@media (max-width:620px){html .top-in{grid-template-columns:44px minmax(0,1fr)}html .top .nav{grid-column:1/-1;width:100%}}
+/* karteczki ucznia przy lekcjach */
+.les-w{display:flex;flex-direction:column;gap:6px}
+.les-nb{flex:none;width:44px;height:44px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
+.les.on .les-nb{color:var(--c);border-color:var(--c)}
+html .plan .les-nb.has{background:#FFE45E;border:2px solid #8A6D00;color:#3D3000}
+.lnote{align-self:flex-end;width:calc(100% - 52px);text-align:left;background:#FFF3A8;color:#26323A;border:0;border-radius:4px;padding:8px 14px 10px;font-family:var(--hand);font-size:1.35rem;font-weight:700;line-height:1.15;box-shadow:0 4px 10px rgba(0,0,0,.15);transform:rotate(-.6deg);white-space:pre-wrap;overflow-wrap:anywhere}
+.lnote-ed{align-self:flex-end;width:calc(100% - 52px);background:#FFF3A8;color:#26323A;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.lnote-l{font-weight:800;font-size:.85rem;color:#26323A}
+.lnote-in{width:100%;box-sizing:border-box;font-family:var(--hand);font-size:1.4rem;font-weight:700;line-height:1.2;color:#26323A;background:#FFFBD6;border:2px solid #8A6D00;border-radius:6px;padding:6px 8px;resize:vertical}
+.lnote-in::placeholder{color:#6B5E1F}
+.lnote-ed .ghost,.lnote-ed .soft{color:#26323A;border-color:#26323A;background:#FFFBD6}
+.days button{position:relative}
+.days .dot{position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#FFD23F;border:2px solid currentColor}
+.key-nb{display:inline-flex;vertical-align:middle}
+@media (max-width:420px){.les-nb{width:40px;height:40px}.lnote,.lnote-ed{width:100%}}
+.plan-key{flex-wrap:wrap;gap:6px 16px}.plan-key .pk{display:inline-flex;align-items:center;gap:8px}

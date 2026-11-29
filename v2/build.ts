@@ -28,7 +28,7 @@ ${css}
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <button class="back" id="back" data-act="back" hidden>◀ Wstecz</button>
+  <button class="back" id="back" data-act="back" aria-label="Wstecz" title="Wstecz" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="brand" id="brand"></div>
   <nav class="nav" id="nav" aria-label="Widoki">
     <button data-act="go" data-v="hub">Przedmioty</button>

@@ -100,3 +100,19 @@ export function nextLessonDay(subj: string, d = new Date()): number | null {
   for (let i = 0; i < 5; i++) { const di = (start + i) % 5; if (PLAN[di].some(l => PSUBJ[l[1]].subj === subj)) return di; }
   return null;
 }
+
+/* ---------- karteczki ucznia przy lekcjach („nie zapomnij…”) ---------- */
+const NOTES_KEY = 'sprawdziany-lnotes';
+/** klucz lekcji: dzień-numer-przedmiot (gdy w planie zmieni się przedmiot, karteczka nie przechodzi na inny) */
+export const lessonKey = (day: number, l: Lesson) => `${day}-${l[0]}-${l[1]}`;
+export let LNOTES: Record<string, string> = {};
+export function loadNotes() {
+  try { const d = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null'); if (d && d.v === 1 && d.notes && typeof d.notes === 'object') LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === 'string' && (t as string).trim()) as [string, string][]); } catch { /* */ }
+}
+export function setNote(key: string, text: string) {
+  const t = text.trim().slice(0, 300);
+  if (t) LNOTES[key] = t; else delete LNOTES[key];
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES })); } catch { /* */ }
+}
+/** karteczki, które pasują do obecnego planu: [dzień, lekcja, tekst] */
+export const notesInPlan = (): [number, Lesson, string][] => PLAN.flatMap((day, di) => day.filter(l => LNOTES[lessonKey(di, l)]).map(l => [di, l, LNOTES[lessonKey(di, l)]] as [number, Lesson, string]));

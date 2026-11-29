@@ -470,12 +470,35 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 /* opisy w Ustawieniach: zwykły tekst (nie żółte karteczki z planu) */
 .drawer .set-sec .note{min-width:0;background:none;border:0;box-shadow:none;transform:none;padding:0;margin:0;max-width:none;font-family:inherit;font-size:.92rem;line-height:1.45;color:var(--muted)}
 .drawer .set-sec .note::before,.drawer .set-sec .note::after{display:none}
+/* górny pasek: stały układ – przycisk Wstecz ma zawsze zarezerwowane miejsce, nazwa w jednej linii */
+html .top-in{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+html .top .back{grid-column:1;width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+html .top .back[hidden]{display:flex;visibility:hidden}
+html .top .brand{grid-column:2;min-width:0;margin:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6;height:1.6em}
+html .top .nav{grid-column:3}
+@media (max-width:620px){html .top-in{grid-template-columns:44px minmax(0,1fr)}html .top .nav{grid-column:1/-1;width:100%}}
+/* karteczki ucznia przy lekcjach */
+.les-w{display:flex;flex-direction:column;gap:6px}
+.les-nb{flex:none;width:44px;height:44px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0}
+.les.on .les-nb{color:var(--c);border-color:var(--c)}
+html .plan .les-nb.has{background:#FFE45E;border:2px solid #8A6D00;color:#3D3000}
+.lnote{align-self:flex-end;width:calc(100% - 52px);text-align:left;background:#FFF3A8;color:#26323A;border:0;border-radius:4px;padding:8px 14px 10px;font-family:var(--hand);font-size:1.35rem;font-weight:700;line-height:1.15;box-shadow:0 4px 10px rgba(0,0,0,.15);transform:rotate(-.6deg);white-space:pre-wrap;overflow-wrap:anywhere}
+.lnote-ed{align-self:flex-end;width:calc(100% - 52px);background:#FFF3A8;color:#26323A;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.lnote-l{font-weight:800;font-size:.85rem;color:#26323A}
+.lnote-in{width:100%;box-sizing:border-box;font-family:var(--hand);font-size:1.4rem;font-weight:700;line-height:1.2;color:#26323A;background:#FFFBD6;border:2px solid #8A6D00;border-radius:6px;padding:6px 8px;resize:vertical}
+.lnote-in::placeholder{color:#6B5E1F}
+.lnote-ed .ghost,.lnote-ed .soft{color:#26323A;border-color:#26323A;background:#FFFBD6}
+.days button{position:relative}
+.days .dot{position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#FFD23F;border:2px solid currentColor}
+.key-nb{display:inline-flex;vertical-align:middle}
+@media (max-width:420px){.les-nb{width:40px;height:40px}.lnote,.lnote-ed{width:100%}}
+.plan-key{flex-wrap:wrap;gap:6px 16px}.plan-key .pk{display:inline-flex;align-items:center;gap:8px}
 
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <button class="back" id="back" data-act="back" hidden>◀ Wstecz</button>
+  <button class="back" id="back" data-act="back" aria-label="Wstecz" title="Wstecz" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="brand" id="brand"></div>
   <nav class="nav" id="nav" aria-label="Widoki">
     <button data-act="go" data-v="hub">Przedmioty</button>
@@ -4977,6 +5000,27 @@ function nextLessonDay(subj, d = new Date) {
   }
   return null;
 }
+var NOTES_KEY = "sprawdziany-lnotes";
+var lessonKey = (day, l) => `${day}-${l[0]}-${l[1]}`;
+var LNOTES = {};
+function loadNotes() {
+  try {
+    const d = JSON.parse(localStorage.getItem(NOTES_KEY) || "null");
+    if (d && d.v === 1 && d.notes && typeof d.notes === "object")
+      LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === "string" && t.trim()));
+  } catch {}
+}
+function setNote(key, text) {
+  const t = text.trim().slice(0, 300);
+  if (t)
+    LNOTES[key] = t;
+  else
+    delete LNOTES[key];
+  try {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES }));
+  } catch {}
+}
+var notesInPlan = () => PLAN2.flatMap((day, di) => day.filter((l) => LNOTES[lessonKey(di, l)]).map((l) => [di, l, LNOTES[lessonKey(di, l)]]));
 
 // src/core/store.ts
 var KEY = "sprawdziany-v2";
@@ -5884,6 +5928,7 @@ var SCH = null;
 var CONFIRM = false;
 var SETTINGS = false;
 var PDAY = todayIdx();
+var NEDIT = null;
 var BK = "";
 var BKTXT = "";
 var BKPASTE = false;
@@ -5978,20 +6023,31 @@ function qBody(q, ns, v, locked, show) {
 var ico = (d, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 var WDAY = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"];
 var MONTH = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+var NOTE_IC = "M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 12h4";
 function vPlan() {
   const today = todayIdx(), we = isWeekend();
-  const les = PLAN2[PDAY].map(([n, k, room, who]) => {
-    const p = PSUBJ[k], where = [room, who].filter(Boolean).join(" · ");
-    const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>`;
-    return p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+  const les = PLAN2[PDAY].map((l) => {
+    const [n, k, room, who] = l, p = PSUBJ[k], where = [room, who].filter(Boolean).join(" · ");
+    const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
+    const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>
+      <button class="les-nb${note ? " has" : ""}" data-act="lnote" data-v="${key}" aria-label="${note ? "Zmień karteczkę" : "Dodaj karteczkę"}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button>`;
+    const row = p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+    const below = editing ? `<div class="lnote-ed"><label class="lnote-l" for="lnote-in">Karteczka – ${p.name}, ${DAYS2[PDAY].toLowerCase()}</label>
+        <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza">${esc(note || "")}</textarea>
+        <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${note ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń karteczkę</button>` : ""}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>` : note ? `<button class="lnote" data-act="lnote" data-v="${key}" aria-label="Karteczka: ${esc(note)}. Dotknij, aby zmienić">${esc(note)}</button>` : "";
+    return `<div class="les-w">${row}${below}</div>`;
   }).join("");
   const ex = EXTRAS[PDAY];
   return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS2[PDAY]}${PDAY === today && !we ? " · dziś" : ""}</span></div>
-    <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => `<button class="${i === PDAY ? "on" : ""}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS2[i]}">${d}</button>`).join("")}</div>
+    <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => {
+    const nn = noteCount(i);
+    return `<button class="${i === PDAY ? "on" : ""}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS2[i]}${nn ? `, karteczki: ${nn}` : ""}">${d}${nn ? '<i class="dot" aria-hidden="true"></i>' : ""}</button>`;
+  }).join("")}</div>
     <div class="les-list">${les}</div>
-    <p class="plan-key"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia w aplikacji</p>
+    <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join("")}</div></div>` : ""}</section>`;
 }
+var noteCount = (day) => notesInPlan().filter((x) => x[0] === day).length;
 function vHub() {
   const st = streakDays(), now = new Date;
   return `<section class="hello"><span class="eyebrow">${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]} · kl. 4f</span><h1>Cześć, ${esc(S.name)}!</h1>
@@ -6457,6 +6513,7 @@ function buildReport() {
       "wygląd": look ? look.name : getLook(),
       tryb: (MODES.find((m) => m[0] === getMode()) || ["", ""])[1],
       "plan lekcji": planEdited() ? "zmieniony w Ustawieniach" : "ze zdjęcia",
+      "karteczki przy lekcjach": notesInPlan().map(([d, l, t]) => `${DAYS2[d]}, lekcja ${l[0]} (${PSUBJ[l[1]].name}): ${t}`),
       "żółte karteczki": EXTRAS.map((d, i) => d.length ? `${DAYS2[i]}: ${d.map((x) => x.join(" ")).join("; ")}` : "").filter(Boolean),
       "ostatnia kopia": lastBackup() ? dt(lastBackup()) : "pierwsza"
     },
@@ -6589,7 +6646,8 @@ function buildXlsx() {
     ["Tryb", (MODES.find((x) => x[0] === getMode()) || ["", ""])[1]],
     ["Plan lekcji", planEdited() ? "zmieniony w Ustawieniach" : "ze zdjęcia"],
     ["Ostatnia kopia", lastBackup() ? dt(lastBackup()) : "—"],
-    ...EXTRAS.flatMap((d, i) => d.map((x) => [`Karteczka – ${DAYS2[i]}`, x.join(" ")]))
+    ...EXTRAS.flatMap((d, i) => d.map((x) => [`Karteczka – ${DAYS2[i]}`, x.join(" ")])),
+    ...notesInPlan().map(([d, l, t]) => [`Karteczka przy lekcji – ${DAYS2[d]}, ${l[0]}. ${PSUBJ[l[1]].name}`, t])
   ];
   const bytes = makeXlsx([
     { name: "Podsumowanie", cols: [40, 24], rows: sum },
@@ -6684,6 +6742,32 @@ function act(a, el) {
       break;
     case "pday":
       PDAY = +v;
+      NEDIT = null;
+      render();
+      break;
+    case "lnote":
+      NEDIT = NEDIT === v ? null : v;
+      render();
+      if (NEDIT) {
+        const t = document.getElementById("lnote-in");
+        if (t) {
+          t.focus();
+          t.setSelectionRange(t.value.length, t.value.length);
+        }
+      }
+      break;
+    case "lnote-save":
+      setNote(v, document.getElementById("lnote-in")?.value || "");
+      NEDIT = null;
+      render();
+      break;
+    case "lnote-del":
+      setNote(v, "");
+      NEDIT = null;
+      render();
+      break;
+    case "lnote-cancel":
+      NEDIT = null;
       render();
       break;
     case "settings":
@@ -7017,6 +7101,16 @@ document.addEventListener("keydown", (e) => {
     render();
     return;
   }
+  if (e.target.id === "lnote-in") {
+    if (e.key === "Escape") {
+      NEDIT = null;
+      render();
+    } else if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      act("lnote-save", document.querySelector('[data-act="lnote-save"]'));
+    }
+    return;
+  }
   const el = e.target;
   if (e.key !== "Enter" || el.tagName !== "INPUT")
     return;
@@ -7040,6 +7134,7 @@ addEventListener("message", (e) => {
 });
 migrateLegacy();
 loadPlan();
+loadNotes();
 applyAll();
 loadDraft();
 render();
