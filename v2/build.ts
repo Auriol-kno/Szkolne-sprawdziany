@@ -45,7 +45,7 @@ ${js}
 </body>
 </html>
 `;
-/* główny adres (/) = nowa wersja; /v2/ przekierowuje na /, stara wersja jest w /stara/ (build.py) */
+/* główny adres (/) = nowa wersja; /v2/ przekierowuje na / */
 writeFileSync('../index.html', page(''));
 writeFileSync('./index.html', `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><title>Szkolne sprawdziany</title></head><body><script>location.replace('../'+location.hash)</script><a href="../">Przejdź do aplikacji</a></body></html>\n`);
 console.log('index.html', page('').length, 'B');

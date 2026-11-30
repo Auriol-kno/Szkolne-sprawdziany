@@ -60,6 +60,8 @@ export interface Subject {
   name: string;
   icon: string;
   desc: string;
+  /** podręcznik, z którego jest materiał */
+  book?: string;
   dzialy: Dzial[];
 }
 

@@ -494,6 +494,41 @@ html .plan .les-nb.has{background:#FFE45E;border:2px solid #8A6D00;color:#3D3000
 @media (max-width:420px){.les-nb{width:40px;height:40px}.lnote,.lnote-ed{width:100%}}
 .plan-key{flex-wrap:wrap;gap:6px 16px}.plan-key .pk{display:inline-flex;align-items:center;gap:8px}
 
+/* sprawdzian ze zdjęcia */
+.pt-steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:14px}
+.pt-steps li>b{display:inline-block;margin-bottom:6px}
+.pt-steps small{color:var(--muted)}
+.pt-steps select{border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--fg);min-height:40px;max-width:100%}
+.pt-note{width:100%;margin-top:8px}
+.mat-tw{display:flex;flex-direction:column;gap:6px}
+.mat-pr{gap:6px}.mat-pr .soft{font-size:.85rem;padding:6px 10px}
+
+/* arkusz do druku */
+#print-root:empty{display:none}
+body.printing #print-root{position:fixed;inset:0;z-index:100;overflow:auto;background:#e9e9e9;padding:16px}
+body.printing{overflow:hidden}
+.pr-bar{position:sticky;top:0;display:flex;gap:10px;justify-content:center;padding:8px;background:#e9e9e9;z-index:1}
+.pr-sheet,.pr-key{max-width:800px;margin:0 auto 16px;background:#fff;color:#000;padding:32px 40px;font:15px/1.5 'Nunito',system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.pr-head{display:flex;flex-direction:column;gap:10px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:16px}
+.pr-head b{font-size:1.3rem;display:block}.pr-head small{color:#444}
+.pr-ln{display:inline-block;min-width:6em;border-bottom:1px solid #000;height:1.1em;vertical-align:baseline}
+.pr-ln.long{min-width:14em}
+.pr-task{break-inside:avoid;margin-bottom:18px}
+.pr-task p{margin:0 0 4px}.pr-pts{color:#444;font-size:.9rem}
+.pr-q{margin-bottom:6px}
+.pr-fields{display:flex;flex-direction:column;gap:8px;padding-left:12px}
+.pr-fields.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+.pr-opt{display:inline-block;margin-right:14px}
+.pr-sum{text-align:right;font-weight:800;margin-top:20px}
+.pr-key h3{margin-top:0}.pr-key{break-before:page}
+@media print{
+  body.printing>*:not(#print-root){display:none!important}
+  body.printing #print-root{position:static;overflow:visible;background:#fff;padding:0}
+  .no-print{display:none!important}
+  .pr-sheet,.pr-key{box-shadow:none;max-width:none;margin:0;padding:0}
+  @page{margin:14mm}
+}
+
 </style>
 </head>
 <body>
@@ -3604,6 +3639,721 @@ var B = {
     NM(3, () => ({ q: "Kalendarz gregoriański „połknął” dni, by naprawić czas.", fields: [F("Ile dni pominięto w październiku 1582 roku? (od 5 do 14 października)", 10, "n", { unit: "dni" }), F("Co ile lat w kalendarzu juliańskim dodawano jeden dzień?", 4, "n", { unit: "lat" })], expl: "Pominięto 10 dni. W kalendarzu juliańskim co cztery lata dodawano 29 lutego, czyli rok przestępny ma 366 dni." }))
   ]
 };
+var CH_R2 = { 10: "II.1 Mieszkamy w Polsce", 11: "Tajemnice: Jak zmieniało się godło Polski?", 12: "II.2 Moja mała ojczyzna", 13: "II.3 Historia mojej okolicy", 14: "II.4 Jak korzystać z mapy historycznej?", 15: "Rozdział II – sprawdź wiedzę" };
+var TOPICS_R2 = [
+  { id: "wspol", ch: 10, name: "Wspólnoty, państwo, naród, ojczyzna", hint: "Wspólnota – grupa osób połączonych zwyczajami, zasadami i poczuciem więzi. Małe: rodzina, grupa koleżeńska, klasa. Duże: wspólnota państwowa (obywatele państwa) i naród (wspólny język, historia, kultura, tradycja). Ojczyzna – kraj uznawany za własny. Patriotyzm – miłość do ojczyzny. Polonia – Polacy za granicą (ok. 20 mln; w Polsce ok. 38 mln)." },
+  { id: "symbole", ch: 10, name: "Symbole narodowe", hint: "Godło – Orzeł Biały w koronie na czerwonym tle (najstarszy symbol). Barwy – biel (czystość zamiarów) i czerwień (waleczność, kolor krwi). Hymn – „Mazurek Dąbrowskiego”: powstał w 1797 r., słowa Józef Wybicki, hymnem od 1927 r. Flaga Unii Europejskiej – 12 złotych gwiazd na niebieskim tle." },
+  { id: "swieta", ch: 10, name: "Święta państwowe", hint: "11 listopada – Narodowe Święto Niepodległości (odzyskanie niepodległości w 1918). 3 maja – uchwalenie pierwszej konstytucji w 1791. 15 sierpnia – Święto Wojska Polskiego (Bitwa Warszawska 1920, zwycięstwo nad Rosją). Dzięki świętom pamiętamy o wydarzeniach i czujemy się częścią wspólnoty." },
+  { id: "godlo", ch: 11, name: "Dzieje polskiego godła", hint: "Legenda: Lech zobaczył białego orła na tle czerwonego nieba, nazwał miejsce Gniezno (od „gniazdo”). Piastowie wybrali orła; w 1295 Przemysł II dodał złotą koronę. Jagiellonowie – złote szpony, dziób, korona. Pod koniec XVIII w. Polska zniknęła z mapy – orzeł symbolem wszystkich Polaków. 1918 – wrócił jako godło. Po II wojnie odebrano mu koronę, odzyskał ją w 1989. Gryf – lew z orłem." },
+  { id: "malaOjcz", ch: 12, name: "Mała ojczyzna", hint: "Mała ojczyzna – miejsce, w którym się urodziłeś, wychowałeś lub mieszkasz: wieś, miasto, dzielnica, region. Małe ojczyzny różnią się krajobrazem, zabudową, uprawami, strojami, zwyczajami i mową (pyry/kartofle, na dwór/na pole, gwary, język kaszubski, mowa śląska). Kolędnicy: gwiazdor, śmierć, turoń." },
+  { id: "regiony", ch: 12, name: "Regiony Polski", hint: "Główne regiony: Wielkopolska (kolebka państwa, Gniezno), Małopolska (Kraków – druga stolica, pierwszy uniwersytet), Mazowsze (Warszawa stolicą od końca XVI w.), Pomorze (Gdańsk – największy port), Śląsk (węgiel, przemysł), Kujawy, Warmia i Mazury (jeziora, zamki krzyżackie), Podlasie (żubry, Puszcza Białowieska). Stolice: Gniezno → Kraków → Warszawa." },
+  { id: "stroje", ch: 12, name: "Stroje i tradycje regionalne", hint: "Strój krakowski: gorset, zapaska (fartuch), sukmana, czapka krakuska. Strój górali podhalańskich: cucha (kurta), ciupaga (laska), chusta, korale. Strój łowicki: wielobarwne pasy. Pobudka barbórkowa (Śląsk, św. Barbara – patronka górników). Czarne wesele (Kaszuby, torf)." },
+  { id: "okolica", ch: 13, name: "Jak poznać historię okolicy", hint: "Źródła: strona internetowa gminy, muzeum historyczne, skansen (muzeum pod gołym niebem), dom kultury, biblioteka. W terenie: rynek (najstarszy plac), nazwy ulic, pomniki, tablice pamiątkowe, murale, zabytkowe budynki. Bohaterowie regionalni (np. Antoni Abraham w Gdyni)." },
+  { id: "legZab", ch: 13, name: "Legendy i zabytki", hint: "Legenda łączy elementy prawdziwe i zmyślone. Z legend dowiadujemy się, co uznawano za dobre i złe, czego się bano i z czego śmiano, skąd pochodzą nazwy miejscowości. Smok Wawelski – prawdziwa tylko smocza jama. Legenda o Białymstoku (książę Gedymin). Zabytek – obiekt o wartości historycznej lub artystycznej, chroniony prawem (np. rotunda w Cieszynie)." },
+  { id: "mapa", ch: 14, name: "Mapa i jej elementy", hint: "Mapa historyczna pokazuje obszar w przeszłości. Elementy: tytuł (obszar i czas), legenda (znaczenie symboli), podziałka (skala). Znaki: linia ciągła – granica, strzałka – trasa wojsk, skrzyżowane miecze – bitwa, karta papieru – zawarcie umowy. Strony świata: N północ, S południe, E wschód, W zachód. Dzisiejsze mapy zwrócone na północ." },
+  { id: "plan", ch: 14, name: "Mapa a plan", hint: "Mapa – duży obszar w małej skali. Plan – mały obszar w dużej skali (duże przybliżenie), np. plan bitwy pod Grunwaldem (15 lipca 1410). Pierwsze plany polskich miast – ponad 400 lat temu (Poznań 1617)." },
+  { id: "sprR2", ch: 15, name: "Sprawdź wiedzę: ojczyzna", hint: "Naród, Polonia, ojczyzna, patriotyzm; święta 3 maja, 15 sierpnia, 11 listopada; hymn; regiony; mapa Łokietka: koronacja 1320, państwo z Wielkopolski i Małopolski, bitwa pod Płowcami 1331; mapa i plan." }
+];
+var REG = [["Wielkopolska", "kolebka państwa polskiego, tu leży Gniezno – pierwsza stolica"], ["Małopolska", "Kraków – druga stolica, siedziba królów i pierwszego uniwersytetu"], ["Mazowsze", "pod koniec XVI wieku Warszawa została jego stolicą i stolicą Polski"], ["Pomorze", "Gdańsk był przez setki lat największym polskim portem"], ["Śląsk", "dzięki złożom węgla miał duże znaczenie dla przemysłu"], ["Warmia i Mazury", "słyną z jezior i lasów, pamiątką po zakonie krzyżackim są zamki"], ["Podlasie", "miejsce spotkań kultur, tu żyją żubry"]];
+var SWI = [["11 listopada", "Narodowe Święto Niepodległości", "odzyskanie niepodległości w 1918 roku"], ["3 maja", "Święto Narodowe Trzeciego Maja", "uchwalenie pierwszej polskiej konstytucji w 1791 roku"], ["15 sierpnia", "Święto Wojska Polskiego", "zwycięstwo nad Rosją w Bitwie Warszawskiej w 1920 roku"]];
+var MAPZ = [["linia ciągła", "granica państwa"], ["strzałka", "trasa wyprawy lub działania wojsk"], ["skrzyżowane miecze", "miejsce bitwy"], ["karta papieru", "miejsce zawarcia umowy"]];
+var B_R2 = {
+  wspol: [
+    O(1, "Która z tych wspólnot jest mała?", "szkolna klasa", ["naród", "wspólnota państwowa", "Unia Europejska"], "Małe wspólnoty to rodzina, grupa koleżeńska, klasa – wszyscy się znają."),
+    O(1, "Ojczyzna to:", "kraj, który uznajemy za własny", ["tylko miasto, w którym mieszkamy", "każdy kraj w Europie", "miejsce urodzenia dziadków"], "Zwykle to kraj, w którym się urodziliśmy, ale ojczyzną może się stać też inny kraj."),
+    O(1, "Patriotyzm to:", "miłość i przywiązanie do własnej ojczyzny", ["miłość do własnej rodziny", "podróżowanie po świecie", "znajomość wielu języków"], "Patriota w razie potrzeby poświęca własne korzyści dla ojczyzny."),
+    O(1, "Jak nazywamy Polaków żyjących poza granicami Polski?", "Polonia", ["naród", "obywatele", "patrioci"], "Za granicą żyje około 20 milionów osób, które czują się Polakami."),
+    SQ(2, "Mała czy duża wspólnota?", ["mała wspólnota", "duża wspólnota"], [["rodzina", 0], ["grupa koleżeńska", 0], ["szkolna klasa", 0], ["naród", 1], ["wspólnota państwowa", 1]], 4, listExpl),
+    O(2, "Wspólnota, której członkowie nie znają się osobiście, ale łączy ich wspólny język, historia i kultura, to:", "naród", ["grupa koleżeńska", "wspólnota państwowa", "rodzina"], "Zadanie 1 ze „Sprawdź wiedzę” – odpowiedź D."),
+    O(2, "Z kogo składa się wspólnota państwowa?", "z mieszkańców państwa, którzy są jego obywatelami z urodzenia lub wyboru", ["tylko z osób mówiących po polsku", "tylko z rodziny i przyjaciół", "z wszystkich ludzi na świecie"], "Obywatele mają określone prawa i obowiązki."),
+    O(2, "Państwo to:", "ściśle określone terytorium, które zamieszkuje społeczność podległa władzy państwowej", ["grupa przyjaciół", "każde miasto", "zbiór legend"], "Definicja ze słowniczka."),
+    NM(2, () => ({ q: "Ilu Polaków – podaj liczby z podręcznika (w milionach).", fields: [F("Mieszka w Polsce (ok. … mln)", 38, "n", { unit: "mln" }), F("Żyje poza Polską (ok. … mln)", 20, "n", { unit: "mln" })], expl: "W Polsce ok. 38 mln, poza granicami ok. 20 mln." })),
+    O(3, "Co decyduje o przynależności do wspólnoty?", "nasze uczucie – należymy, kiedy czujemy się jej częścią", ["tylko miejsce urodzenia", "kolor oczu", "liczba znajomych"], "Tak mówi podręcznik."),
+    O(3, "Czy ojczyzna to zawsze kraj naszych przodków?", "nie, ojczyzną może stać się też kraj, w którym spędzamy większość życia lub którego kultura jest nam bliska", ["tak, zawsze", "tak, ale tylko dla Polonii", "nie, ojczyzna to zawsze kraj zagraniczny"], "Ojczyzna to kraj, który uznajemy za własny.")
+  ],
+  symbole: [
+    O(1, "Co znajduje się w godle Polski?", "orzeł", ["lew", "kogut", "smok"], "Orzeł Biały w koronie na czerwonym tle."),
+    O(1, "Które symbole narodowe ma każde państwo?", "godło, flagę i hymn", ["tylko flagę", "pomnik i zamek", "stolicę i rzekę"], "Symbole podkreślają odrębność państwa i wzmacniają więź mieszkańców."),
+    O(1, "Jak nazywa się hymn Polski?", "„Mazurek Dąbrowskiego”", ["„Oda do radości”", "„Rota”", "„Bogurodzica”"], "„Oda do radości” to hymn Unii Europejskiej."),
+    O(2, "Co oznacza biel w polskich barwach narodowych?", "czystość zamiarów", ["waleczność", "morze", "śnieg w górach"], "Czerwień oznacza waleczność (kolor krwi)."),
+    O(2, "Co oznacza czerwień w polskich barwach narodowych?", "waleczność (kolor krwi)", ["czystość zamiarów", "miłość do rodziny", "zachód słońca"], "Barwy nawiązują do kolorów godła."),
+    O(2, "Który polski symbol narodowy jest najstarszy?", "godło", ["hymn", "flaga Unii Europejskiej", "Święto Niepodległości"], "Orzeł jest symbolem Polski od czasów Piastów."),
+    NM(2, () => ({ q: "Hymn Polski – uzupełnij daty.", fields: [F("W którym roku powstała pieśń?", 1797, "n"), F("Od którego roku jest hymnem narodowym?", 1927, "n")], expl: "Pieśń powstała w 1797 r., hymnem jest od 1927 r." })),
+    O(2, "Kto napisał słowa „Mazurka Dąbrowskiego”?", "Józef Wybicki", ["Jan Henryk Dąbrowski", "Fryderyk Chopin", "Adam Mickiewicz"], "Napisał je do melodii mazurka – ludowego utworu o żywym tempie."),
+    SQ(3, "Które słowa pasują do hymnu? Dokończ.", ["…kiedy my żyjemy.", "…z ziemi włoskiej do Polski."], [["Jeszcze Polska nie zginęła…", 0], ["Marsz, marsz, Dąbrowski…", 1]], 2, "„Jeszcze Polska nie zginęła, kiedy my żyjemy. Marsz, marsz, Dąbrowski, z ziemi włoskiej do Polski.”"),
+    O(3, "Po co obok flagi Polski wieszamy flagę Unii Europejskiej?", "żeby pokazać, że Polska należy do tej wspólnoty", ["bo tak nakazuje hymn", "bo to flaga Warszawy", "bo Polska nie ma własnej flagi"], "UE to związek 27 państw. Flaga: 12 złotych gwiazd na niebieskim tle."),
+    O(3, "Dlaczego „Mazurek Dąbrowskiego” to pieśń wojskowa?", "powstał, by zagrzewać do walki o utraconą ojczyznę, i mówi o marszu i walce szablą", ["bo grali go tylko żołnierze rzymscy", "bo opowiada o morzu", "bo jest bardzo cichy"], "W tekście są słowa o marszu, szabli i przejściu Wisły i Warty.")
+  ],
+  swieta: [
+    D(1, () => {
+      const s = P(SWI);
+      return { q: `Co upamiętnia święto obchodzone <b>${s[0]}</b>?`, ok: s[2], bad: SWI.filter((x) => x !== s).map((x) => x[2]).concat(["założenie Rzymu w 753 roku p.n.e."]), expl: `${s[0]} – ${s[1]}: ${s[2]}.` };
+    }),
+    D(1, () => {
+      const s = P(SWI);
+      return { q: `Kiedy obchodzimy <b>${s[1]}</b>?`, ok: s[0], bad: SWI.filter((x) => x !== s).map((x) => x[0]).concat(["1 stycznia"]), expl: `${s[1]} – ${s[0]}.` };
+    }),
+    SQ(2, "Dobierz datę do wydarzenia.", SWI.map((s) => s[0]), [["odzyskanie niepodległości w 1918 roku", 0], ["uchwalenie konstytucji w 1791 roku", 1], ["Bitwa Warszawska w 1920 roku", 2]], 3, listExpl),
+    O(2, "Po co obchodzimy święta państwowe?", "żeby pamiętać o ważnych wydarzeniach i czuć się częścią wspólnoty", ["żeby nie chodzić do szkoły", "żeby kupować prezenty", "bez powodu"], "Oddajemy też cześć uczestnikom wydarzeń i zastanawiamy się nad ich znaczeniem."),
+    NM(3, () => ({ q: "Podaj lata wydarzeń upamiętnianych przez święta.", fields: [F("Konstytucja 3 maja – rok", 1791, "n"), F("Bitwa Warszawska – rok", 1920, "n"), F("Odzyskanie niepodległości – rok", 1918, "n")], expl: "1791, 1920, 1918." })),
+    OrdD(3, "Ułóż wydarzenia upamiętniane przez święta chronologicznie.", () => ({ steps: ["uchwalenie Konstytucji 3 maja (1791)", "odzyskanie niepodległości (1918)", "Bitwa Warszawska (1920)"], expl: "1791 → 1918 → 1920." })),
+    O(3, "Czy święta odgrywają podobną rolę co symbole narodowe?", "tak – jedne i drugie wzmacniają poczucie wspólnoty narodowej", ["nie, święta służą tylko do odpoczynku", "nie, symbole nie mają znaczenia", "tak, bo święta mają własną flagę"], "Symbole i święta budują więź z ojczyzną.")
+  ],
+  godlo: [
+    O(1, "Kto według legendy zobaczył białego orła nad gniazdem?", "Lech", ["Czech", "Rus", "Romulus"], "Trzej bracia – Lech, Czech i Rus – wędrowali przez puszczę."),
+    O(1, "Od jakiego słowa pochodzi nazwa Gniezna?", "gniazdo", ["gniew", "gnieść", "zgniły"], "Według legendy to najstarsza stolica Polski."),
+    O(1, "Czym jest gryf?", "mitycznym stworzeniem – skrzyżowaniem lwa z orłem", ["rodzajem korony", "rzymskim żołnierzem", "herbem Warszawy"], "Gryf jest dziś symbolem województwa pomorskiego."),
+    O(2, "Który władca w 1295 roku dodał orłowi złotą koronę?", "Przemysł II", ["Kazimierz Wielki", "Władysław Jagiełło", "Bolesław Chrobry"], "Orzeł stał się symbolem polskich królów, a potem godłem Polski."),
+    O(2, "Dlaczego władcy chętnie wybierali orła na swój znak?", "bo orzeł jest wielki, silny, rzadki i dostrzega wszystko na swoim terenie", ["bo orły były tanie", "bo orzeł żyje w morzu", "bo orzeł ma rogi"], "Każdy władca chciał być jak orzeł."),
+    O(2, "Jaki pierwszy ród rządził na ziemiach polskich?", "Piastowie", ["Jagiellonowie", "Habsburgowie", "Wazowie"], "Piastowie uznali orła za swój znak."),
+    Ord(2, "Ułóż zmiany wizerunku orła chronologicznie.", ["Piastowie umieszczają orła na pieczęciach", "Przemysł II dodaje złotą koronę (1295)", "Jagiellonowie: złote szpony, dziób i korona", "Orzeł wraca jako godło niepodległej Polski (1918)", "Orzeł odzyskuje koronę (1989)"], "Od Piastów, przez Jagiellonów, do 1918 i 1989 roku."),
+    O(3, "Jak zmienił się wizerunek godła w XX wieku?", "w 1918 orzeł wrócił jako godło, po II wojnie odebrano mu koronę, a w 1989 roku ją odzyskał", ["nigdy się nie zmieniał", "zamieniono go na gryfa", "w 1989 roku stracił koronę"], "Polacy pamiętali, jak powinien wyglądać orzeł."),
+    O(3, "Czym był orzeł dla Polaków, gdy Polska zniknęła z mapy pod koniec XVIII wieku?", "symbolem wszystkich Polaków – wieszano go potajemnie mimo zakazów", ["zakazanym ptakiem, o którym zapomniano", "herbem sąsiednich państw", "symbolem Unii Europejskiej"], "Ziemie Polski zagarnęły trzy sąsiednie państwa.")
+  ],
+  malaOjcz: [
+    O(1, "Mała ojczyzna to:", "miejsce, w którym się urodziłeś, wychowałeś lub mieszkasz", ["każde duże państwo", "tylko stolica kraju", "dom wakacyjny"], "Może to być wieś, miasto, dzielnica lub region."),
+    O(1, "Która tradycja jest związana z Bożym Narodzeniem na południu Polski?", "kolędowanie", ["pobudka barbórkowa", "czarne wesele", "wyścigi rydwanów"], "Kolędnicy wędrują od domu do domu."),
+    SQ(2, "Która postać kolędników?", ["gwiazdor", "śmierć", "turoń"], [["niesie gwiazdę betlejemską", 0], ["ma kosę i przypomina, że życie przemija", 1], ["rogate zwierzę, które płata figle", 2]], 3, listExpl),
+    SQ(2, "Która tradycja regionalna?", ["pobudka barbórkowa", "czarne wesele"], [["pochód orkiestry górniczej", 0], ["święto patronki górników – św. Barbary", 0], ["Śląsk", 0], ["zbieranie torfu na opał", 1], ["Kaszuby", 1]], 4, listExpl),
+    O(2, "W czym przejawiają się różnice między małymi ojczyznami?", "w krajobrazach, zabudowie, uprawach, strojach, zwyczajach i mowie", ["tylko w nazwie", "tylko w pogodzie", "nie ma żadnych różnic"], "Różnice możemy zobaczyć i usłyszeć."),
+    O(2, "Jak w niektórych regionach mówi się na ziemniaki?", "pyry", ["bulwy", "grule", "kartony"], "W innych mówi się „kartofle”."),
+    O(3, "Co sprawiło, że małe ojczyzny są takie różne?", "historia – losy części Polski układały się rozmaicie", ["przypadek", "tylko pogoda", "decyzja króla w XX wieku"], "Niektóre części długo należały do sąsiednich państw."),
+    O(3, "Jakim językiem posługują się mieszkańcy Kaszub?", "kaszubskim", ["śląskim", "łacińskim", "litewskim"], "Na Śląsku spotkamy mowę śląską.")
+  ],
+  regiony: [
+    D(1, () => {
+      const r = P(REG);
+      return { q: `Który region: <b>${r[1]}</b>?`, ok: r[0], bad: pickN(REG.filter((x) => x !== r).map((x) => x[0]), 3), expl: `${r[0]} – ${r[1]}.` };
+    }),
+    O(1, "Region to:", "duży obszar wyróżniający się krajobrazem, historią i zwyczajami mieszkańców", ["ulica w mieście", "jedna rodzina", "państwo w Afryce"], "Definicja z podręcznika."),
+    O(1, "Jakie zwierzę żyje w Puszczy Białowieskiej na Podlasiu?", "żubr", ["wielbłąd", "lew", "kangur"], "Żubr to największe zwierzę w Europie, które żyje na wolności."),
+    Ord(2, "Ułóż stolice Polski w kolejności, w jakiej nimi były.", ["Gniezno", "Kraków", "Warszawa"], "Gniezno, Kraków i Warszawa kolejno pełniły funkcję stolicy."),
+    D(2, () => {
+      const x = P([["Gniezno", "Wielkopolska"], ["Kraków", "Małopolska"], ["Warszawa", "Mazowsze"], ["Gdańsk", "Pomorze"], ["Białystok", "Podlasie"]]);
+      return { q: `W jakim regionie leży <b>${x[0]}</b>?`, ok: x[1], bad: pickN(["Wielkopolska", "Małopolska", "Mazowsze", "Pomorze", "Podlasie", "Śląsk"].filter((v) => v !== x[1]), 3), expl: `${x[0]} leży w regionie: ${x[1]}.` };
+    }),
+    O(2, "Którego regionu częścią są Kaszuby?", "Pomorza", ["Śląska", "Mazowsza", "Małopolski"], "Kaszuby leżą na Pomorzu (Pomorze Gdańskie)."),
+    SQ(3, "Mapa z zadania 6: litery A–D (odpowiedzi ze s. 152).", ["Pomorze", "Wielkopolska", "Małopolska", "Mazowsze"], [["A – na północy, nad morzem", 0], ["B – w środkowo-zachodniej Polsce", 1], ["C – na południowym wschodzie", 2], ["D – w środku, z Warszawą", 3]], 4, listExpl),
+    O(3, "Jaki region przez kilkaset lat był niezależny od Polski?", "Mazowsze", ["Małopolska", "Wielkopolska", "Kujawy"], "Pod koniec XVI wieku Warszawa została jego stolicą."),
+    O(3, "Kto budował swoje państwo na Warmii i Mazurach?", "zakon krzyżacki", ["Rzymianie", "Wandalowie", "Piastowie"], "Pamiątką po nim są liczne zamki.")
+  ],
+  stroje: [
+    SQ(1, "Który strój ludowy?", ["krakowski", "górali podhalańskich", "łowicki"], [["czapka krakuska", 0], ["zapaska (fartuch)", 0], ["ciupaga (laska)", 1], ["cucha (kurta)", 1], ["wielobarwne pasy", 2], ["kolorowe hafty na koszulach", 2]], 3, listExpl),
+    SQ(2, "Który strój ludowy?", ["krakowski", "górali podhalańskich", "łowicki"], [["czapka krakuska", 0], ["zapaska (fartuch)", 0], ["sukmana", 0], ["ciupaga (laska)", 1], ["cucha (kurta)", 1], ["chusta i korale", 1], ["wielobarwne pasy", 2], ["kolorowe hafty na koszulach", 2]], 6, listExpl),
+    O(2, "Który strój jest najbardziej znanym polskim strojem ludowym?", "krakowski", ["łowicki", "kaszubski", "góralski"], "Ważne elementy: gorset, zapaska, sukmana i czapka krakuska."),
+    O(3, "Co łączy różne stroje ludowe?", "są ważnym elementem tradycji regionalnej i mają charakterystyczne elementy i kolory", ["wszystkie są identyczne", "nosi się je tylko w szkole", "pochodzą z Rzymu"], "Różnią je kolory i elementy, łączy znaczenie dla tradycji.")
+  ],
+  okolica: [
+    O(1, "Skansen to:", "muzeum pod gołym niebem z zabytkami budownictwa ludowego", ["sklep z pamiątkami", "rodzaj mapy", "szkoła muzyczna"], "Definicja ze słowniczka."),
+    SQ(1, "Instytucja czy obiekt w terenie?", ["instytucja", "obiekt w terenie"], [["muzeum historyczne", 0], ["dom kultury", 0], ["biblioteka", 0], ["skansen", 0], ["pomnik", 1], ["mural", 1], ["nazwa ulicy", 1], ["tablica pamiątkowa", 1]], 5, listExpl),
+    O(2, "Czego zwykle dowiadujemy się z rynku miasta?", "prostokątny rynek wskazuje, że miejscowość założono w średniowieczu", ["ilu mieszkańców ma miasto", "kto był burmistrzem w 2020 roku", "jaka jest pogoda"], "Rynek to zwykle najstarszy plac miasta."),
+    O(2, "O czym informują nazwy ulic?", "gdzie znajdowały się dawniej ważne budynki, np. zamek, dworzec, pałac", ["o cenach w sklepach", "o godzinach otwarcia szkoły", "o niczym"], "Przykład: Duszniki-Zdrój."),
+    O(2, "Bohaterowie regionalni to:", "osoby zasłużone dla mieszkańców miejscowości lub regionu", ["tylko królowie", "postacie z bajek", "sportowcy z innych krajów"], "Np. Antoni Abraham działał na Pomorzu i Kaszubach, jego pomnik stoi w Gdyni."),
+    O(3, "Dlaczego murale są atrakcyjną formą upamiętniania?", "są duże, kolorowe i widoczne dla wszystkich przechodniów", ["bo są niewidoczne", "bo można je zabrać do domu", "bo są tylko w muzeach"], "Np. mural w Dusznikach upamiętnia pobyt Fryderyka Chopina w 1826 roku."),
+    O(3, "Co upamiętnia figura Matki Bożej w Dusznikach z 1725 roku?", "to, że miasto ominęła zaraza", ["bitwę pod Grunwaldem", "koronację króla", "powódź"], "Pomniki często upamiętniają ważne wydarzenia.")
+  ],
+  legZab: [
+    O(1, "Legenda to opowieść, w której:", "elementy prawdy mieszają się z fikcją", ["wszystko jest prawdziwe", "wszystko jest zmyślone", "występują tylko zwierzęta"], "W baśni wszystko jest zmyślone, a historia opisuje to, co prawdziwe."),
+    O(1, "Co jest prawdziwe w legendzie o Smoku Wawelskim?", "smocza jama u stóp Wawelu", ["smok", "szewc, który pokonał smoka", "owca z siarką"], "Reszta opowieści jest zmyślona."),
+    O(1, "Zabytek to:", "obiekt o szczególnej wartości historycznej lub artystycznej, chroniony prawem", ["każda nowa budowla", "tylko stary samochód", "wszystko, co kupiliśmy"], "Zabytkiem może być budynek i przedmiot."),
+    SQ(2, "Czego dowiadujemy się z legend?", ["z legend", "nie z legend"], [["co dawniej uznawano za dobre, a co za złe", 0], ["czego się obawiano i z czego śmiano", 0], ["skąd pochodzą nazwy miejscowości", 0], ["dokładnych dat bitew", 1], ["ile kosztował chleb", 1]], 4, listExpl),
+    O(2, "Jak według legendy powstała nazwa Białegostoku?", "książę Gedymin nazwał tak czysty, biały strumień (stok)", ["od białego orła", "od białego zamku", "od białych koni"], "Gedymin – władca Litwy (1275–1341) to postać prawdziwa."),
+    O(2, "Która z budowli jest jedną z najstarszych zachowanych w Polsce?", "rotunda w Cieszynie", ["Pałac Kultury", "Koloseum", "Wał Hadriana"], "Jej podobiznę znajdziesz na banknocie dwudziestozłotowym."),
+    O(3, "Dlaczego historycy niechętnie czerpią informacje z legend?", "bo w legendach prawda miesza się z fikcją, a główne postacie są zwykle zmyślone", ["bo legendy są zbyt krótkie", "bo legendy pisali Rzymianie", "bo legendy są zakazane"], "Legendy pomagają jednak zrozumieć dawnych mieszkańców."),
+    SQ(3, "Legenda o Białymstoku: prawdziwe czy zmyślone?", ["prawdopodobnie prawdziwe", "zmyślone lub niepewne"], [["książę Gedymin", 0], ["Puszcza Bielska", 0], ["granica z Mazowszem", 0], ["rozmowa księcia nad strumieniem", 1], ["polowanie na jelenia do wieczora", 1]], 4, listExpl)
+  ],
+  mapa: [
+    D(1, () => {
+      const z = P(MAPZ);
+      return { q: `Co zwykle oznacza na mapie <b>${z[0]}</b>?`, ok: z[1], bad: MAPZ.filter((x) => x !== z).map((x) => x[1]), expl: `${z[0]} – ${z[1]}.` };
+    }),
+    O(1, "Który element mapy wyjaśnia znaczenie znaków, kolorów i linii?", "legenda", ["tytuł", "podziałka", "róża wiatrów"], "Legenda to klucz do zrozumienia mapy."),
+    O(1, "Jaką literą oznacza się na mapie północ?", "N", ["S", "E", "W"], "N – north, S – south, E – east, W – west."),
+    SQ(2, "Który element mapy?", ["tytuł", "legenda", "podziałka"], [["mówi, jaki obszar i czas pokazuje mapa", 0], ["wyjaśnia znaczenie symboli", 1], ["informuje o skali mapy", 2]], 3, listExpl),
+    SQ(2, "Strony świata – dobierz literę.", ["północ", "południe", "wschód", "zachód"], [["N", 0], ["S", 1], ["E", 2], ["W", 3]], 4, listExpl),
+    O(2, "Dlaczego mapy zwraca się na północ?", "być może przez kompas (wskazuje biegun północny) lub autorytet geografa Ptolemeusza", ["bo na północy jest morze", "bo tak zdecydowali Rzymianie w 753 roku", "bo słońce wschodzi na północy"], "W średniowieczu na górze często był wschód."),
+    O(2, "Jak Babilończycy wyobrażali sobie Ziemię?", "jako koło, w którego środku leży ich miasto Babilon", ["jako prostokąt", "jako tarczę wypukłą", "jako kulę"], "Egipcjanie – prostokąt, Grecy – tarcza (koło wypukłe na środku)."),
+    SQ(3, "Jak w starożytności wyobrażano sobie kształt Ziemi?", ["koło z miastem w środku", "prostokąt", "tarcza wypukła na środku"], [["Babilończycy", 0], ["Egipcjanie", 1], ["Grecy", 2]], 3, listExpl),
+    O(3, "Na mapie „Polska za Kazimierza Wielkiego” ikonka korony przy Krakowie oznacza:", "miejsce koronacji Kazimierza Wielkiego w 1333 roku", ["miejsce bitwy", "stolicę zakonu krzyżackiego", "kopalnię złota"], "Informacje odczytujemy z legendy mapy."),
+    O(3, "Z których regionów składało się państwo Kazimierza Wielkiego w 1333 roku?", "z Wielkopolski i Małopolski", ["z Pomorza i Śląska", "z Mazowsza i Podlasia", "z Warmii i Mazur"], "Do końca rządów zajął m.in. Ruś Halicką."),
+    O(3, "Kiedy powstała najstarsza mapa całego państwa polskiego?", "150 lat po śmierci Kazimierza Wielkiego", ["za życia Kazimierza Wielkiego", "w starożytności", "w XX wieku"], "To mapa Bernarda Wapowskiego z 1526 roku, znana tylko we fragmentach.")
+  ],
+  plan: [
+    SQ(1, "Mapa czy plan?", ["mapa", "plan"], [["duży obszar w małej skali", 0], ["mały obszar w dużej skali", 1]], 2, "Zadanie 10: A – mapa, B – plan."),
+    O(1, "Co odróżnia plan od mapy?", "duża skala – plan pokazuje mały obszar w dużym przybliżeniu", ["plan nie ma legendy", "plan jest zawsze kolorowy", "plan pokazuje cały świat"], "Z planu korzystamy tak jak z mapy."),
+    O(2, "Po co historycy tworzą plany?", "żeby ukazać przebieg bitwy lub rozwój zabudowy miasta", ["żeby pokazać cały kontynent", "żeby narysować drzewo genealogiczne", "żeby zapisać daty"], "Np. plan bitwy pod Grunwaldem."),
+    O(2, "Kiedy odbyła się bitwa pod Grunwaldem?", "15 lipca 1410 roku", ["11 listopada 1918 roku", "3 maja 1791 roku", "15 sierpnia 1920 roku"], "Plan bitwy pokazuje położenie wojsk i ich ruchy."),
+    O(3, "Kiedy powstały pierwsze plany polskich miast?", "ponad 400 lat temu", ["ponad 4000 lat temu", "w XX wieku", "w starożytnym Rzymie"], "Np. plan Poznania z 1617 roku."),
+    O(3, "Z jakich elementów składają się mapa i plan?", "z tytułu, legendy i podziałki", ["tylko z rysunku", "z hymnu i godła", "z dat i nazwisk"], "Najważniejsze elementy są takie same.")
+  ],
+  sprR2: [
+    SQ(1, "Dobierz pojęcie do definicji (zadanie 2).", ["Polonia", "ojczyzna", "patriotyzm"], [["Polacy poza granicami Polski", 0], ["kraj uznawany za własny", 1], ["miłość i przywiązanie do swojego kraju", 2]], 3, listExpl),
+    SQ(2, "Co upamiętniają święta? (zadanie 3)", SWI.map((s) => s[0]), [["uchwalenie konstytucji w 1791 roku", 1], ["zwycięstwo w Bitwie Warszawskiej w 1920 roku", 2], ["odzyskanie niepodległości w 1918 roku", 0]], 3, listExpl),
+    SQ(2, "Co oznaczamy na mapie ikonami? (zadanie 9)", ["bitwy", "miejsca zawarcia umów"], [["skrzyżowane miecze ✕", 0], ["karta papieru", 1]], 2, listExpl),
+    NM(3, () => ({ q: "Mapa „Polska Władysława Łokietka w latach 1305–1333” (zadanie 8).", fields: [F("W którym roku Łokietek został koronowany?", 1320, "n"), F("Pod jaką miejscowością w 1331 roku doszło do bitwy? (pod …)", "Płowcami", "t", { alts: ["Plowcami", "Płowce", "pod Płowcami"] })], expl: "Koronacja w 1320 roku, bitwa pod Płowcami w 1331. W 1333 roku państwo składało się z Wielkopolski i Małopolski." })),
+    O(3, "Z jakich dwóch części składało się państwo Władysława Łokietka w 1333 roku?", "z Wielkopolski i Małopolski", ["z Pomorza i Mazowsza", "ze Śląska i Kujaw", "z Warmii i Podlasia"], "Zadanie 8B – odpowiedź z klucza."),
+    O(3, "Mała ojczyzna to (zadanie 5):", "miejsce, w którym żyjemy na co dzień, np. miasto, dzielnica lub wieś", ["cały kontynent", "kraj sąsiedni", "szkoła w innym mieście"], "Odpowiedź z klucza ze s. 152.")
+  ]
+};
+var CH_R3 = { 20: "III.1 Jak żyli pierwsi ludzie?", 21: "III.2 Pierwsze cywilizacje", 22: "III.3 W starożytnym Egipcie", 23: "III.4 Osiągnięcia starożytnych Egipcjan", 24: "Tajemnice: Jakie tajemnice kryje Dolina Królów?", 25: "III.5 Od hieroglifów do alfabetu", 26: "Rozdział III – sprawdź wiedzę" };
+var TOPICS_R3 = [
+  { id: "przodk", ch: 20, name: "Przodkowie człowieka", hint: "Australopitek – ok. 4 mln lat temu w Afryce, gałęzie i kamienie jako narzędzia. Człowiek zręczny (Homo habilis) – pierwsze kamienne narzędzia, dźwięki podobne do mowy. Człowiek wyprostowany (Homo erectus) – ogień, oszczep. Człowiek rozumny (Homo sapiens) – od ok. 300 tys. lat, łuk, żelazne narzędzia, osady. Pierwsi ludzie żyli we wschodniej Afryce; ostatnia zasiedlona – Ameryka Południowa (ok. 10 000 lat p.n.e.)." },
+  { id: "tryb", ch: 20, name: "Koczowniczy i osiadły tryb życia", hint: "Koczownicy: brak stałego domu, wędrówki za jedzeniem, jaskinie, zbieractwo, polowania w grupach, ogień (ciepło, światło, ochrona, pieczenie mięsa), malunki naskalne (do 50 tys. lat). Osiadli: rolnictwo (proso, jęczmień, pszenica), hodowla (kozy, owce), ziemianki z drewna i gliny, pierwszy chleb na rozgrzanym głazie." },
+  { id: "neolit", ch: 20, name: "Rewolucja neolityczna", hint: "Rewolucja neolityczna – przejście z koczowniczego na osiadły tryb życia, ok. 10 tysięcy lat p.n.e. Skutki: nadwyżki żywności, większe osady, pierwsze miasta i państwa. Żyzny Półksiężyc – styk Azji i Afryki; rzeki Tygrys, Eufrat, Nil. Pies udomowiony ok. 15 tys. lat temu, koty przy osadach. Najstarsze miasta: Jerycho (Izrael, od IX tysiąclecia p.n.e.) i Catal Höyük (Turcja)." },
+  { id: "sumer", ch: 21, name: "Mezopotamia i Sumerowie", hint: "Mezopotamia – między Tygrysem i Eufratem. Ok. 4 tysiące lat p.n.e. Sumerowie stworzyli miasta-państwa (np. Ur), z władcą-kapłanem, urzędnikami i kanałami nawadniającymi. Zikkurat – kilkupiętrowa świątynia schodkowa. Cywilizacja – społeczeństwo z miastami, pismem i państwem. Wynalazki: pismo (ok. 3400 p.n.e.), kalendarz (12 miesięcy), system sześćdziesiętny (60 minut), koło i żagiel." },
+  { id: "babil", ch: 21, name: "Babilonia i Hammurabi", hint: "Babilonia – potężne państwo w Mezopotamii w II tysiącleciu p.n.e., stolica Babilon nad Eufratem. Szczyt potęgi: XVIII w. p.n.e., król Hammurabi – kodeks Hammurabiego („oko za oko, ząb za ząb”, różne kary dla obywateli i niewolników). Babilończycy rozwinęli matematykę i astronomię, udoskonalili kalendarz, wprowadzili 7-dniowy tydzień. Brama Isztar z niebieskich cegieł." },
+  { id: "egipt", ch: 22, name: "Egipt darem Nilu", hint: "Państwo egipskie powstało ok. 3000 lat p.n.e. w północno-wschodniej Afryce nad Nilem (najdłuższa rzeka świata). Wylewy Nilu nanosiły żyzny muł – stąd „Egipt darem Nilu”. Dolny Egipt – przy ujściu (najwięcej ziemi uprawnej), Górny Egipt – na południu, głównie pustynia. Oazy na pustyni. W XV w. p.n.e. Egipt podporządkował Kanaan i Syrię. Upadek państwa: 30 r. p.n.e." },
+  { id: "egSpol", ch: 22, name: "Społeczeństwo Egiptu", hint: "Piramida społeczna od góry: faraon (władca uważany za boga, sędzia, kapłan, dowódca), kapłani (obrzędy, medycyna, nauka), urzędnicy (pisarze – czytali i pisali), rzemieślnicy i kupcy, żołnierze, chłopi (najliczniejsi, uprawa ziemi), niewolnicy (bez praw). Menes zjednoczył Egipt ok. 3000 p.n.e. Władczynie: Hatszepsut (XV w. p.n.e.), Nefertiti, Kleopatra VII – ostatnia." },
+  { id: "egOsi", ch: 23, name: "Osiągnięcia i wierzenia Egipcjan", hint: "Hieroglify (pismo), medycyna (operacje serca i mózgu), kalendarz 365 dni i 12 miesięcy, piramidy, świątynie i pałace. Politeizm – wiara w wielu bogów: Ra (słońce, głowa sokoła), Izyda (płodność, magia, lecznictwo), Ozyrys (śmierć, sąd zmarłych). Mumifikacja: usunięcie wnętrzności, balsamowanie, bandaże; sarkofag." },
+  { id: "piram", ch: 23, name: "Piramidy w Gizie", hint: "Piramidy – grobowce faraonów. Trzy największe w Gizie (III tysiąclecie p.n.e., ok. 2500 p.n.e.): Cheopsa, Chefrena, Mykerinosa. Budowniczowie nie znali koła. Kamienie z kamieniołomów (część spławiano Nilem), przycinane na placu budowy, wciągane rampami na saniach; nawet małe bloki ważyły 2,5 tony. Budowa trwała dziesięciolecia. Wielkie Muzeum Egipskie w Gizie (2025), szklana piramida przed Luwrem." },
+  { id: "tutan", ch: 24, name: "Dolina Królów i Tutanchamon", hint: "Od XVI do XI w. p.n.e. faraonów chowano w Dolinie Królów (koło Luksoru), w grobowcach wykutych w skale – ponad 60 grobowców (np. Ramzes II). Prawie wszystkie złupili złodzieje. W 1922 r. Howard Carter odkrył nienaruszony grób Tutanchamona (panował ok. 3300 lat temu): ponad 5 tys. przedmiotów, złoty sarkofag, maska z czystego złota ok. 10 kg. „Klątwa faraona” – legenda. Tutanchamon zmarł w wieku ok. 19 lat." },
+  { id: "pismo", ch: 25, name: "Rozwój pisma", hint: "Pismo obrazkowe: piktogramy (Sumerowie ok. 3400 p.n.e.), egipskie hieroglify (ponad 5 tys. znaków, odczytał Champollion w 1822). Pismo klinowe – uproszczone przez Sumerów, pisane trzciną na glinianych tabliczkach, używane ok. 2 tys. lat. Alfabet – Fenicjanie w XI w. p.n.e., 22 znaki (tylko spółgłoski); Grecy dodali samogłoski, Rzymianie stworzyli alfabet używany dziś. Dziś piktogramy: znaki drogowe, emotikonki." },
+  { id: "sprR3", ch: 26, name: "Sprawdź wiedzę: najdawniejsze dzieje", hint: "Fenicjanie – alfabet, Sumerowie – pismo klinowe, Egipcjanie – hieroglify, Babilończycy – kodeks Hammurabiego. Religia egipska była politeistyczna. Rewolucja neolityczna – przejście z koczowniczego na osiadły tryb życia, rozwój rolnictwa i hodowli na Żyznym Półksiężycu." }
+];
+var ANC = [["australopitek", "żył ok. 4 mln lat temu, jako narzędzi używał gałęzi i kamieni"], ["człowiek zręczny", "tworzył pierwsze proste kamienne narzędzia"], ["człowiek wyprostowany", "nauczył się używać ognia i wynalazł oszczep"], ["człowiek rozumny", "wynalazł łuk i żelazne narzędzia, stworzył osady i kulturę"]];
+var EGG = [["faraon", "władca uważany za boga, najwyższy sędzia i dowódca armii"], ["kapłani", "sprawowali obrzędy, zajmowali się medycyną i nauką"], ["urzędnicy", "potrafili czytać, pisać i prowadzić obliczenia"], ["rzemieślnicy", "wytwarzali narzędzia, ubrania i broń"], ["żołnierze", "bronili kraju i pilnowali posłuszeństwa"], ["chłopi", "najliczniejsi, uprawiali ziemię"], ["niewolnicy", "jeńcy wojenni bez żadnych praw"]];
+var LUDY = [["Sumerowie", "pismo klinowe, koło, system sześćdziesiętny"], ["Babilończycy", "kodeks Hammurabiego, tydzień siedmiodniowy"], ["Egipcjanie", "hieroglify, piramidy, mumifikacja"], ["Fenicjanie", "pierwszy alfabet"]];
+var B_R3 = {
+  przodk: [
+    O(1, "Na którym kontynencie żyli pierwsi ludzie?", "w Afryce", ["w Europie", "w Azji", "w Australii"], "Najstarsze siedliska człowieka rozumnego to wschodnia Afryka."),
+    O(1, "Od ilu lat na Ziemi żyje człowiek rozumny?", "od około 300 tysięcy lat", ["od około 3 tysięcy lat", "od około 30 lat", "od około 30 milionów lat"], "Nazywamy go Homo sapiens."),
+    D(1, () => {
+      const a = P(ANC);
+      return { q: `Który przodek człowieka: <b>${a[1]}</b>?`, ok: a[0], bad: ANC.filter((x) => x !== a).map((x) => x[0]), expl: `${a[0]} – ${a[1]}.` };
+    }),
+    Ord(2, "Ułóż przodków człowieka od najstarszego.", ANC.map((a) => a[0]), "Australopitek → człowiek zręczny → wyprostowany → rozumny."),
+    O(2, "Kto jako pierwszy nauczył się używać ognia?", "człowiek wyprostowany (Homo erectus)", ["australopitek", "człowiek zręczny", "człowiek rozumny"], "Wynalazł też oszczep."),
+    O(2, "Który kontynent został zasiedlony przez człowieka rozumnego jako ostatni?", "Ameryka Południowa (ok. 10 000 lat p.n.e.)", ["Europa", "Azja", "Afryka"], "Ludzie dotarli do Ameryki Północnej z Azji połączeniem lądowym."),
+    O(3, "Jak człowiek rozumny dotarł do Ameryki Północnej?", "z Azji, przez dawne połączenie lądowe", ["statkiem z Europy", "z Australii", "przez Afrykę"], "Dawniej wiele wysp i kontynentów łączyły pasy lądu."),
+    O(3, "Jak przodek człowieka porozumiewał się ze swoją grupą według podręcznika (człowiek zręczny)?", "dźwiękami przypominającymi mowę", ["pismem klinowym", "hieroglifami", "listami"], "Pismo pojawiło się dopiero ok. 3400 lat p.n.e.")
+  ],
+  tryb: [
+    SQ(1, "Koczowniczy czy osiadły tryb życia?", ["koczowniczy", "osiadły"], [["częste zmiany miejsca", 0], ["mieszkanie w jaskiniach", 0], ["zbieractwo", 0], ["polowania", 0], ["stałe miejsce zamieszkania", 1], ["budowanie osad", 1], ["rolnictwo", 1], ["hodowla zwierząt", 1]], 4, listExpl),
+    SQ(2, "Koczowniczy czy osiadły tryb życia?", ["koczowniczy", "osiadły"], [["częste zmiany miejsca", 0], ["mieszkanie w jaskiniach", 0], ["zbieractwo", 0], ["polowania", 0], ["stałe miejsce zamieszkania", 1], ["budowanie osad i ziemianek", 1], ["uprawa prosa, jęczmienia i pszenicy", 1], ["hodowla kóz i owiec", 1]], 6, listExpl),
+    O(1, "Koczownicy to ludzie, którzy:", "nie mieli stałych miejsc zamieszkania i wędrowali w poszukiwaniu jedzenia", ["mieszkali w miastach", "uprawiali pola przy domach", "budowali piramidy"], "Gdy kończyło się jedzenie, ruszali dalej."),
+    O(2, "Do czego służył ogień pierwszym ludziom?", "dawał ciepło i światło, odstraszał zwierzęta i pozwalał upiec mięso", ["tylko do zabawy", "do pisania", "do mierzenia czasu"], "Dzięki ogniowi mogli przenosić się w chłodniejsze rejony."),
+    O(2, "Czym były ziemianki?", "najstarszymi domami z drewna i gliny, częściowo zagłębionymi w ziemię", ["jaskiniami", "piramidami", "namiotami ze skór"], "Dachy kryto słomą lub trzciną."),
+    O(2, "Co przedstawiały prehistoryczne malunki w jaskiniach?", "zwierzęta i sceny polowań", ["mapy świata", "litery alfabetu", "portrety faraonów"], "Niektóre mają 50 tysięcy lat."),
+    Ord(3, "Ułóż etapy robienia pierwszego chleba.", ["ścieranie ziaren między dwoma kamieniami", "mieszanie mąki z wodą", "formowanie placków", "pieczenie na rozgrzanym głazie w ognisku"], "Tak powstały pierwsze chleby."),
+    O(3, "Dlaczego polowano najczęściej w grupach?", "wspólne działanie zwiększało szanse w starciu z większym zwierzęciem, np. turem", ["bo samemu nie wolno było jeść", "bo tak kazał faraon", "bo zwierzęta były małe"], "Przetrwanie grupy zależało od współpracy.")
+  ],
+  neolit: [
+    O(1, "Rewolucja neolityczna to:", "przejście człowieka z koczowniczego na osiadły tryb życia", ["wynalezienie pisma", "upadek Rzymu", "budowa piramid"], "Doszło do niej ok. 10 tysięcy lat p.n.e."),
+    O(1, "Kiedy doszło do rewolucji neolitycznej?", "około 10 tysięcy lat p.n.e.", ["około 300 tysięcy lat temu", "w 476 roku", "około 3400 lat p.n.e."], "Nazwa pochodzi od neolitu."),
+    O(1, "Które zwierzę udomowiono najwcześniej (ok. 15 tysięcy lat temu)?", "pies", ["kot", "koń", "krowa"], "Psy pomagały w polowaniach. Koty pojawiły się przy osadach rolników."),
+    SQ(2, "Rewolucja neolityczna: przyczyna, wydarzenie czy skutek?", ["przyczyna", "wydarzenie", "skutek"], [["ciągłe wędrówki w poszukiwaniu lepszych warunków", 0], ["rewolucja neolityczna ok. 10 tys. lat p.n.e.", 1], ["przejście na osiadły tryb życia", 2], ["rozwój rolnictwa", 2]], 4, listExpl),
+    O(2, "Jak nazywa się obszar na styku Azji i Afryki, gdzie narodziło się rolnictwo?", "Żyzny Półksiężyc", ["Mezopotamia Północna", "Dolina Królów", "Półwysep Apeniński"], "Nazwa pochodzi od kształtu obszaru przypominającego półksiężyc."),
+    O(2, "Jakie trzy wielkie rzeki płyną przez Żyzny Półksiężyc?", "Tygrys, Eufrat i Nil", ["Wisła, Odra i Warta", "Tyber, Ren i Dunaj", "Amazonka, Missisipi i Kongo"], "Dzięki rzekom gleby były żyzne."),
+    O(3, "Które miasto uchodzi za najstarsze zamieszkane miasto świata?", "Jerycho (dzisiejszy Izrael)", ["Rzym", "Ateny", "Kraków"], "Ludzie mieszkają tam od IX tysiąclecia p.n.e., czyli od 11 tysięcy lat."),
+    O(3, "Jak mieszkańcy Catal Höyük wchodzili do domów?", "przez otwory w dachach", ["przez drzwi od ulicy", "przez okna", "tunelem pod ziemią"], "Domy przylegały do siebie ścianami."),
+    O(3, "Dlaczego dzięki rolnictwu powstały miasta?", "nadwyżki żywności pozwalały osadom rosnąć, a części ludzi zająć się czymś innym niż zdobywanie jedzenia", ["bo rolnicy nie lubili wsi", "bo zakazano polowań", "bo ludzie przestali jeść"], "Z osad wyrosły miasta, a z miast – państwa.")
+  ],
+  sumer: [
+    O(1, "Między jakimi rzekami leży Mezopotamia?", "Tygrysem i Eufratem", ["Nilem i Kongiem", "Wisłą i Odrą", "Tybrem i Padem"], "Mezopotamia znaczy „kraina między rzekami”."),
+    O(1, "Kto założył najstarsze państwa?", "Sumerowie", ["Egipcjanie", "Grecy", "Rzymianie"], "Około 4 tysięcy lat p.n.e. w Mezopotamii."),
+    O(1, "Zikkurat to:", "kilkupiętrowa świątynia w kształcie schodkowej piramidy", ["grób faraona", "pałac cesarza", "rodzaj łodzi"], "Na szczycie zwykle stała kaplica bóstwa."),
+    SQ(2, "Wynalazki Sumerów – do czego służyły?", ["pismo", "kalendarz", "system sześćdziesiętny", "koło i żagiel"], [["zapisywanie informacji", 0], ["podział roku na 12 miesięcy", 1], ["godzina ma 60 minut", 2], ["wozy i statki", 3]], 4, listExpl),
+    O(2, "Cywilizacja to:", "rozwinięte społeczeństwo, które budowało miasta, posługiwało się pismem i stworzyło państwo", ["każda grupa koczowników", "rodzaj świątyni", "zbiór praw"], "Definicja ze słowniczka."),
+    O(2, "Kto zostawał władcą sumeryjskiego miasta-państwa?", "zwykle ten, kto kierował budową kanałów nawadniających", ["najmłodszy mieszkaniec", "zawsze kobieta", "ktoś wybrany losowo"], "Budowa kanałów wymagała dobrej organizacji."),
+    O(2, "Które wynalazki Sumerów ułatwiły liczenie czasu?", "kalendarz i system sześćdziesiętny", ["koło i żagiel", "pismo i żagiel", "zikkurat i pałac"], "Godzina ma 60 minut, minuta 60 sekund."),
+    O(3, "Jaką dodatkową funkcję pełnił zikkurat?", "był schronieniem dla ludności podczas wylewów rzek", ["był więzieniem", "był szkołą dla niewolników", "był portem"], "Sumerowie wierzyli, że każdym miastem opiekuje się inny bóg."),
+    O(3, "Które sumeryjskie miasto leżało w starożytności nad morzem?", "Ur", ["Babilon", "Niniwa", "Aszur"], "Dawny brzeg Zatoki Perskiej był w innym miejscu niż dziś.")
+  ],
+  babil: [
+    O(1, "Jak nazywała się stolica Babilonii?", "Babilon", ["Ur", "Memfis", "Rzym"], "Babilon leżał nad Eufratem."),
+    O(1, "Który król Babilonii kazał spisać zbiór praw?", "Hammurabi", ["Ramzes II", "Menes", "Juliusz Cezar"], "Zbiór nazwano kodeksem Hammurabiego."),
+    O(2, "Co oznacza zasada „oko za oko, ząb za ząb”?", "sprawca miał ponieść taką samą szkodę, jaką wyrządził", ["trzeba się zawsze przebaczać", "sąd nikogo nie karał", "kary płacono tylko złotem"], "Tak brzmiały np. przepisy 196 i 200 kodeksu."),
+    O(2, "Kto miał większe prawa według kodeksu Hammurabiego?", "obywatel", ["niewolnik", "każdy tyle samo", "tylko cudzoziemcy"], "Za oko niewolnika płacono połowę ceny, a za oko obywatela wybijano oko."),
+    O(2, "Kiedy przypadał szczyt potęgi Babilonii?", "w XVIII wieku p.n.e.", ["w I wieku n.e.", "w X wieku p.n.e.", "w V wieku n.e."], "Wtedy panował Hammurabi."),
+    O(2, "Jaki wynalazek Sumerów udoskonalili Babilończycy?", "kalendarz", ["koło", "żagiel", "alfabet"], "Wprowadzili też tydzień siedmiodniowy."),
+    O(3, "Czym była Brama Isztar?", "jedną z głównych bram Babilonu z cegieł pokrytych niebieskim szkliwem", ["grobowcem faraona", "sumeryjskim zikkuratem", "rzymskim łukiem triumfalnym"], "Zdobiły ją sylwetki byków i lwów."),
+    O(3, "Na jakiej rzece zbudowano Babilon?", "Eufrat", ["Nil", "Tygrys", "Jordan"], "Odpowiedź z mapy na s. 68.")
+  ],
+  egipt: [
+    O(1, "Nad jaką rzeką powstało państwo egipskie?", "Nil", ["Eufrat", "Tyber", "Wisła"], "Nil to najdłuższa rzeka na świecie."),
+    O(1, "Dlaczego Egipt nazwano darem Nilu?", "bo wylewy Nilu nanosiły żyzny muł i umożliwiały rolnictwo", ["bo Nil przynosił złoto", "bo faraon dostał Egipt w prezencie", "bo nad Nilem nie było pustyni"], "Narodziny, rozwój i potęga Egiptu wiązały się z rzeką."),
+    O(1, "Kiedy powstało państwo egipskie?", "około 3000 roku p.n.e.", ["w 753 roku p.n.e.", "około 10 tysięcy lat p.n.e.", "w 30 roku p.n.e."], "Upadło w 30 roku p.n.e."),
+    SQ(2, "Dolny czy Górny Egipt?", ["Dolny Egipt", "Górny Egipt"], [["przy ujściu Nilu do morza", 0], ["najwięcej terenów rolniczych", 0], ["rzeka dzieli się na odnogi", 0], ["południowa część kraju", 1], ["głównie pustynia", 1], ["wąski pas ziemi uprawnej wzdłuż Nilu", 1]], 4, listExpl),
+    O(2, "Czym są oazy?", "miejscami na pustyni z wodą i roślinnością", ["piramidami", "kanałami", "świątyniami"], "Odpoczywają w nich podróżnicy i kupcy."),
+    O(2, "Jakie krainy były podporządkowane Egiptowi w XV wieku p.n.e.?", "Kanaan i Syria", ["Grecja i Italia", "Mezopotamia i Persja", "Kartagina i Hiszpania"], "Odpowiedź z mapy na s. 71."),
+    O(3, "Jak Herodot oceniał pracę egipskich chłopów?", "uważał, że zbierają plony z najmniejszym trudem, bo rzeka sama nawadnia pola", ["uważał ją za najcięższą na świecie", "twierdził, że chłopi nie pracowali", "pisał, że w Egipcie nie było pól"], "Herodot był greckim autorem „Dziejów”."),
+    O(3, "Kiedy odkryto źródła Nilu?", "dopiero w XIX wieku", ["w starożytności", "w średniowieczu", "w XXI wieku"], "Starożytni Egipcjanie nie wiedzieli, gdzie Nil się zaczyna.")
+  ],
+  egSpol: [
+    D(1, () => {
+      const g = P(EGG);
+      return { q: `Która grupa w Egipcie: <b>${g[1]}</b>?`, ok: g[0], bad: pickN(EGG.filter((x) => x !== g).map((x) => x[0]), 3), expl: `${g[0]} – ${g[1]}.` };
+    }),
+    O(1, "Kto rządził starożytnym Egiptem?", "faraon", ["cesarz", "senat", "król Hammurabi"], "Poddani uważali faraona za jednego z bogów."),
+    Ord(2, "Ułóż grupy społeczne Egiptu od tej, która miała najwięcej praw.", ["faraon", "kapłani", "urzędnicy", "chłopi", "niewolnicy"], "Im wyżej w piramidzie, tym więcej praw."),
+    O(2, "Kim mogła zostać w Egipcie osoba, która potrafiła czytać i pisać?", "urzędnikiem (pisarzem)", ["niewolnikiem", "faraonem", "tylko chłopem"], "Urzędnicy pomagali faraonowi rządzić krajem."),
+    O(2, "Do której grupy należeli najlepiej wykształceni Egipcjanie?", "kapłani", ["rzemieślnicy", "urzędnicy", "żołnierze"], "Zajmowali się też medycyną i nauką."),
+    O(2, "Która grupa była najliczniejsza w Egipcie?", "chłopi", ["kapłani", "niewolnicy", "urzędnicy"], "Mieli jednak niewiele praw."),
+    O(3, "Kto był ostatnią władczynią Egiptu?", "Kleopatra VII", ["Nefertiti", "Hatszepsut", "Izyda"], "Żyła w I wieku p.n.e."),
+    O(3, "Kto zjednoczył Górny i Dolny Egipt ok. 3000 roku p.n.e.?", "Menes", ["Ramzes II", "Tutanchamon", "Cheops"], "Uznaje się go za pierwszego faraona."),
+    NM(3, () => ({ q: "Faraonowie – liczby z podręcznika.", fields: [F("Ilu mniej więcej władców rządziło Egiptem?", 170, "n"), F("Ile tysięcy lat istniało państwo egipskie (ponad …)?", 3, "n", { unit: "tys. lat" })], expl: "Ok. 170 władców, ponad 3 tysiące lat." }))
+  ],
+  egOsi: [
+    O(1, "Jak nazywa się pismo starożytnych Egipcjan?", "hieroglify", ["pismo klinowe", "alfabet", "emotikonki"], "Używali go do tekstów religijnych i ważnych dokumentów."),
+    O(1, "Politeizm to wiara w:", "wielu bogów", ["jednego Boga", "faraona jako jedynego boga", "siły natury bez bogów"], "Nazwa od greckich słów polis (wiele) i theos (bóg)."),
+    SQ(2, "Który bóg lub bogini Egipcjan?", ["Ra", "Izyda", "Ozyrys"], [["bóg słońca i stwórca świata", 0], ["przedstawiany z głową jastrzębia lub sokoła", 0], ["bogini płodności, magii i lecznictwa", 1], ["opiekunka rodzin i państwa", 1], ["bóg śmierci i sędzia zmarłych", 2], ["mąż Izydy", 2]], 4, listExpl),
+    O(2, "W jakim celu Egipcjanie wykonywali mumifikację?", "żeby uchronić ciało przed rozpadem, bo dusza potrzebowała go do życia wiecznego", ["żeby ciało było lżejsze", "dla zabawy", "żeby oszukać złodziei"], "Sąd Ozyrysa decydował, czy zmarły wejdzie do raju."),
+    Ord(2, "Ułóż etapy mumifikacji.", ["usunięcie wnętrzności", "balsamowanie ciała", "owijanie bandażami", "złożenie mumii w sarkofagu"], "Potem sarkofag umieszczano w piramidzie lub grobowcu."),
+    O(2, "Sarkofag to:", "bogato zdobiona trumna", ["rodzaj piramidy", "świątynia", "narzędzie do pisania"], "Mumię składano w sarkofagu."),
+    O(3, "Ile dni miał rok w kalendarzu egipskim?", "365", ["360", "354", "300"], "Rok dzielił się na 12 miesięcy."),
+    O(3, "Co potrafili egipscy lekarze?", "przeprowadzać skomplikowane operacje, m.in. serca i mózgu", ["robić szczepionki", "prześwietlać ciało", "nic, nie było lekarzy"], "Medycyna była jednym z osiągnięć Egipcjan.")
+  ],
+  piram: [
+    O(1, "Czym były piramidy?", "grobowcami faraonów", ["domami chłopów", "świątyniami Sumerów", "fortecami Rzymian"], "Największe zbudowano w Gizie."),
+    O(1, "Dla których faraonów zbudowano trzy największe piramidy w Gizie?", "Cheopsa, Chefrena i Mykerinosa", ["Ramzesa, Tutanchamona i Menesa", "Hammurabiego, Cezara i Oktawiana", "Nefertiti, Kleopatry i Hatszepsut"], "Powstały w III tysiącleciu p.n.e."),
+    Ord(2, "Ułóż etapy budowy Piramidy Cheopsa.", ["wydobycie kamieni w kamieniołomie", "transport kamieni, częściowo Nilem", "precyzyjne przycinanie bloków na placu budowy", "wciąganie bloków rampą na saniach"], "Tak powstawała piramida."),
+    O(2, "Czego nie znali twórcy piramid?", "koła", ["kamienia", "sań", "liny"], "Nie mieli więc wozów ani taczek."),
+    NM(2, () => ({ q: "Ile ważyły nawet najmniejsze bloki piramidy?", fields: [F("Masa w tonach (np. 2,5)", "2,5", "t", { alts: ["2.5", "2,5 t", "2,5 tony", "dwie i pół"] })], expl: "Nawet najmniejsze bloki ważyły dwie i pół tony." })),
+    O(3, "Kiedy wzniesiono piramidy w Gizie?", "około 2500 roku p.n.e. (III tysiąclecie p.n.e.)", ["w 753 roku p.n.e.", "w I wieku n.e.", "około 10 tysięcy lat p.n.e."], "Budowa każdej trwała dziesięciolecia."),
+    O(3, "Gdzie stoi szklana piramida wzorowana na Piramidzie Cheopsa?", "przed Muzeum Luwru w Paryżu", ["w Rzymie", "w Gdańsku", "w Gizie"], "Łączy tradycję z nowoczesnością."),
+    O(3, "Gdzie znajduje się Wielkie Muzeum Egipskie, otwarte w 2025 roku?", "w Gizie", ["w Paryżu", "w Rzymie", "w Atenach"], "Jest tam ponad 100 tysięcy eksponatów.")
+  ],
+  tutan: [
+    O(1, "Kto w 1922 roku odkrył grobowiec Tutanchamona?", "Howard Carter", ["Jean-François Champollion", "Herodot", "Hammurabi"], "Szukał go prawie dziesięć lat."),
+    O(1, "Gdzie chowano faraonów od XVI do XI wieku p.n.e.?", "w Dolinie Królów", ["w Gizie", "w Babilonie", "w Rzymie"], "Dolina leży na zachodnim brzegu Nilu, koło Luksoru."),
+    O(2, "Dlaczego grób Tutanchamona był tak ważnym odkryciem?", "był prawie nienaruszony – większość innych grobów złupili złodzieje", ["bo był największą piramidą", "bo leżał w Polsce", "bo był pusty"], "Znaleziono ponad pięć tysięcy przedmiotów."),
+    NM(2, () => ({ q: "Skarby Tutanchamona – liczby z podręcznika.", fields: [F("Ile mniej więcej kilogramów ważyła złota maska?", 10, "n", { unit: "kg" }), F("W którym roku odkryto grób?", 1922, "n"), F("Ile mniej więcej lat miał Tutanchamon, gdy zmarł?", 19, "n", { unit: "lat" })], expl: "Maska ok. 10 kg, odkrycie 1922, faraon zmarł w wieku ok. 19 lat." })),
+    O(2, "Czym była „klątwa faraona”?", "legendą o zemście za zakłócenie spokoju władcy", ["prawdziwą chorobą z piramid", "nazwą skarbu", "dokumentem faraona"], "Dziś naukowcy tłumaczą to zarodnikami pleśni, a większość odkrywców żyła długo."),
+    O(3, "Dlaczego faraonowie wybrali Dolinę Królów na miejsce spoczynku?", "grobowce wykute w skale miały być trudniejsze do odnalezienia dla złodziei", ["bo była najbliżej morza", "bo tam rósł las", "bo tam mieszkali Rzymianie"], "Nad doliną góruje wzgórze w kształcie piramidy."),
+    O(3, "Ile grobowców powstało w Dolinie Królów?", "ponad sześćdziesiąt", ["dwa", "ponad tysiąc", "dokładnie dwanaście"], "Spoczywał tam m.in. Ramzes II.")
+  ],
+  pismo: [
+    O(1, "Który lud wymyślił pierwsze pismo?", "Sumerowie", ["Egipcjanie", "Babilończycy", "Fenicjanie"], "Ok. 3400 lat p.n.e."),
+    O(1, "Piktogram to:", "znak pisma obrazkowego", ["litera alfabetu", "rodzaj tabliczki", "starożytna moneta"], "Dziś piktogramy to np. znaki drogowe i emotikonki."),
+    Ord(1, "Ułóż rodzaje pisma od najstarszego.", ["pismo obrazkowe", "pismo klinowe", "alfabet fenicki", "alfabet grecki z samogłoskami"], "Pismo upraszczało się przez tysiąclecia."),
+    SQ(2, "Pismo obrazkowe, klinowe czy alfabetyczne?", ["obrazkowe", "klinowe", "alfabetyczne"], [["sumeryjskie piktogramy", 0], ["egipskie hieroglify", 0], ["dzisiejsze emotikonki", 0], ["kreseczki zakończone trójkątem", 1], ["pisane trzciną na glinianych tabliczkach", 1], ["22 znaki Fenicjan", 2], ["każdej głosce odpowiada litera", 2]], 5, listExpl),
+    O(2, "Dlaczego pismo nazwano klinowym?", "bo kreseczki zakończone trójkątem przypominały klin", ["bo pisano je klinem z żelaza", "bo wymyślił je pan Klin", "bo pisano na drewnie"], "Pisano trzciną o trójkątnej końcówce."),
+    O(2, "Co dodali Grecy do alfabetu Fenicjan?", "samogłoski", ["spółgłoski", "cyfry", "piktogramy"], "Alfabet fenicki miał 22 znaki – tylko spółgłoski."),
+    O(2, "Kto odczytał hieroglify i kiedy?", "Jean-François Champollion w 1822 roku", ["Howard Carter w 1922 roku", "Herodot w starożytności", "Juliusz Cezar"], "Wcześniej umiejętność czytania hieroglifów zaginęła."),
+    SQ(3, "Wynalezienie pisma: przyczyna, wydarzenie czy skutek?", ["przyczyna", "wydarzenie", "skutek"], [["potrzeba utrwalania informacji", 0], ["ułatwienie handlu", 0], ["wynalezienie pisma ok. 3400 lat p.n.e.", 1], ["powstanie alfabetu", 2], ["rozwój cywilizacji", 2]], 4, listExpl),
+    O(3, "Jakie były wady pisma obrazkowego?", "miało tysiące znaków, trudno było rysować i nie zawsze dało się wyrazić precyzyjnie myśl", ["było za proste", "miało tylko 5 znaków", "nie dało się go zapisać"], "Np. słońce mogło oznaczać słońce, dzień, światło albo ciepło."),
+    O(3, "Skąd pochodzi słowo „alfabet”?", "od dwóch pierwszych liter greckiego alfabetu: alfa i beta", ["od imienia Fenicjanina Alfa", "od łacińskiego słowa „pismo”", "od nazwy miasta"], "Polskie słowo „abecadło” pochodzi od liter A, B, C, D.")
+  ],
+  sprR3: [
+    D(1, () => {
+      const l = P(LUDY);
+      return { q: `Który lud: <b>${l[1]}</b>?`, ok: l[0], bad: LUDY.filter((x) => x !== l).map((x) => x[0]), expl: `${l[0]} – ${l[1]}.` };
+    }),
+    SQ(2, "Kto jest twórcą? (zadanie 2)", ["Fenicjanie", "Sumerowie", "Egipcjanie", "Babilończycy"], [["alfabet", 0], ["pismo klinowe", 1], ["hieroglify", 2], ["kodeks Hammurabiego", 3]], 4, listExpl),
+    O(2, "Dlaczego religię Egipcjan nazywamy politeistyczną? (zadanie 4)", "bo wierzyli w wielu bogów", ["bo czcili jednego Boga", "bo nie mieli bogów", "bo wierzyli tylko w faraona"], "Odpowiedź z klucza ze s. 152."),
+    SQ(3, "Która grupa społeczna Egiptu? (zadanie 8)", ["chłopi", "kapłani", "rzemieślnicy"], [["uprawiali ziemię", 0], ["sprawowali obrzędy religijne", 1], ["wytwarzali narzędzia, ubrania i broń", 2]], 3, listExpl),
+    O(3, "Czym była rewolucja neolityczna i jakie miała skutki? (zadanie 6)", "przejściem z koczowniczego na osiadły tryb życia; na Żyznym Półksiężycu narodziło się rolnictwo i hodowla", ["wynalezieniem pisma i budową piramid", "upadkiem Rzymu", "powstaniem alfabetu"], "Odpowiedź z klucza ze s. 152.")
+  ]
+};
+var CH_R4 = { 30: "IV.1 Świat starożytnych Greków", 31: "IV.2 W starożytnych Atenach", 32: "IV.3 Osiągnięcia starożytnych Greków", 33: "IV.4 W greckim teatrze i na stadionie", 34: "Tajemnice: Kim byli najdzielniejsi z Greków?", 35: "Rozdział IV – sprawdź wiedzę" };
+var TOPICS_R4 = [
+  { id: "grGeo", ch: 30, name: "Grecja i polis", hint: "Grecja – górzysta kraina na południu Europy nad Morzem Egejskim, z wieloma wyspami (Kreta, Eubea, Rodos, Lesbos), łagodny klimat, mało ziemi uprawnej (zboże, oliwki, winorośl). Pierwsze plemiona – II tysiąclecie p.n.e. Grecy nazywali siebie Hellenami, a kraj Helladą. Polis – miasto-państwo (miasto i okoliczne wsie). Powstanie polis – VIII w. p.n.e. Największe: Ateny i Sparta. Góry były naturalnymi granicami, zatoki – dobre porty. Zjednoczona Grecja powstała w XIX wieku." },
+  { id: "grWsp", ch: 30, name: "Co łączyło Greków", hint: "Grecy nie stworzyli wspólnego państwa, ale łączyły ich: wspólny język (greka) i alfabet, kultura i sztuka, wspólna walka z obcym wrogiem (np. Persami), sport i religia." },
+  { id: "grBog", ch: 30, name: "Bogowie greccy", hint: "Politeizm. Bogowie mieszkali na Olimpie. Zeus – władca nieba i ziemi (pioruny, orzeł); Hera – żona Zeusa, opiekunka małżeństw (paw, granat); Atena – mądrość, rzemiosła, sprawiedliwa wojna; Apollo – piękno, sztuka, wróżby; Ares – wojna; Hefajstos – ogień i kowale; Afrodyta – miłość (gołąb, jabłko); Hermes – posłaniec bogów, handel; Posejdon – morza (trójząb); Hades – kraina zmarłych (pies Cerber)." },
+  { id: "grMity", ch: 30, name: "Mity i herosi", hint: "Mit – opowieść o bogach; mitologia – zbiór mitów. Mity wyjaśniały powstanie świata i zjawiska, uczyły postępowania. Heros – półbóg (jeden rodzic bóg, drugi człowiek), śmiertelny. Achilles – syn Tetydy, zanurzony w Styksie, słaby punkt: pięta („pięta achillesowa” – słaby punkt). Tezeusz – pokonał Minotaura w labiryncie na Krecie z pomocą Ariadny. Herakles – syn Zeusa, 12 prac. Amazonki – wojowniczki." },
+  { id: "ateny", ch: 31, name: "Ateny i demokracja", hint: "Ateny – najbogatsza i najludniejsza polis (V w. p.n.e.), silna armia, flota, handel przez port w Pireusie, ceramika (wazy, amfory). Demokracja („władza ludu”: demos – lud, kratos – władza) – obywatele (pełnoletni wolni mężczyźni, synowie Ateńczyków) decydowali na zgromadzeniu ludowym; decyzje większością głosów. Kobiety, niewolnicy i przybysze nie byli obywatelami. Perykles – mówca, polityk, dowódca, twórca demokracji. 490 p.n.e. – bitwa pod Maratonem, bieg ponad 42 km." },
+  { id: "atZycie", ch: 31, name: "Życie w Atenach: agora i Akropol", hint: "Ateny – ok. 100 tys. mieszkańców. Agora – główny plac: uroczystości, handel, dyskusje polityczne. Akropol – wzgórze nad miastem otoczone murami, świątynie z V–IV w. p.n.e.; schronienie w razie ataku. Partenon – największa świątynia, dla Ateny. Erechtejon – dla Ateny i Posejdona. Propyleje – brama. Posąg Ateny Fidiasza – ok. 7 m. Mury łączyły Ateny z Pireusem. Dziś w Polsce demokracja pośrednia – wybieramy posłów i senatorów." },
+  { id: "grSztuka", ch: 32, name: "Architektura i rzeźba", hint: "Grecy budowali teatry, gimnazjony (sale, szatnie, stadiony) i świątynie, najpierw z drewna, potem z kamienia (marmur). Elementy: kolumny (kolumnada) i tympanon (trójkątne pole z płaskorzeźbami). Świątynia Artemidy w Efezie (Artemizjon, VI w. p.n.e., 127 kolumn, został 1). Fidiasz – posągi Ateny i Zeusa w Olimpii (cud świata, ok. 435 p.n.e.); Myron (Dyskobol), Poliklet. Rzeźby – piękno, równowaga, proporcje." },
+  { id: "grFilo", ch: 32, name: "Filozofia i nauka", hint: "Filozofia – „umiłowanie mądrości”: jak powstał świat, jaki jest cel życia, czy jest życie po śmierci. Sokrates (V w. p.n.e., Ateny, „Wiem, że nic nie wiem”, „udawać Greka”), Platon (uczeń Sokratesa, świat materialny i duchowy), Arystoteles (uczeń Platona, opisał ponad 500 gatunków zwierząt). Pitagoras – matematyka, Hipokrates – ojciec medycyny („przede wszystkim nie szkodzić”, przysięga Hipokratesa), Archimedes – dźwignia." },
+  { id: "grTeatr", ch: 33, name: "Teatr grecki i Homer", hint: "Teatr narodził się ok. VI w. p.n.e. z uroczystości ku czci Dionizosa (Wielkie Dionizje); chór, potem aktorzy i dialogi. Tragedie (ważne problemy, klęska bohatera) i komedie (żartobliwe). Teatry na zboczach wzgórz; skene (od niej „scena”), widownia, chór; trzech aktorów w maskach i koturnach. Teatr w Epidauros (IV w. p.n.e., ponad 12 tys. widzów). Homer – „Iliada” (wojna trojańska, 10 lat, Achilles; koń trojański) i „Odyseja” (10-letni powrót Odyseusza na Itakę, Penelopa); eposy z VIII w. p.n.e." },
+  { id: "grSport", ch: 33, name: "Igrzyska olimpijskie", hint: "Sport kształtował ciało i charakter. Igrzyska w Olimpii ku czci Zeusa, co 4 lata, od 776 r. p.n.e. (początek rachuby czasu), olimpiada = 4 lata między igrzyskami, w czasie igrzysk przerywano wojny. Pięciobój: bieg (stadion 192 m), skok w dal z ciężarkami, rzut oszczepem, rzut dyskiem (6 kg), zapasy. Tylko mężczyźni; nagroda – wieniec z gałązek oliwnych. Zakazane w IV w. n.e.; nowożytne igrzyska od 1896 w Atenach." },
+  { id: "sparta", ch: 34, name: "Sparta i Termopile", hint: "Spartanie cenili sztukę wojenną, miasto bez murów. Hoplici – ciężkozbrojni wojownicy (hełm z brązu do 3 kg, włócznia, miecz, tarcza hoplon). Chłopcy od 7 lat w szkole wojskowej; „z tarczą albo na tarczy”. Spartanki ćwiczyły i umiały czytać, pisać i liczyć. 480 r. p.n.e. – Termopile: 300 Spartan z królem Leonidasem przez 3 dni powstrzymywało ponad 100 tys. Persów; wszyscy polegli. Przesmyk – wąskie przejście." },
+  { id: "sprR4", ch: 35, name: "Sprawdź wiedzę: Grecja", hint: "Polis, demokracja, agora, Akropol, Partenon; bogowie Olimpu; herosi; filozofowie; teatr (tragedia, komedia); Homer; igrzyska od 776 p.n.e.; Maraton 490 p.n.e., Termopile 480 p.n.e." }
+];
+var GRGODS = [["Zeus", "władca nieba i ziemi, jego atrybutem są pioruny"], ["Hera", "żona Zeusa, opiekunka małżeństw"], ["Atena", "bogini mądrości, rzemiosł i sprawiedliwej wojny"], ["Apollo", "bóg piękna, sztuki i wróżb"], ["Ares", "bóg wojny"], ["Hefajstos", "bóg ognia i kowali"], ["Afrodyta", "bogini miłości"], ["Hermes", "posłaniec bogów, bóg handlu"], ["Posejdon", "władca mórz i oceanów, ma trójząb"], ["Hades", "władca krainy zmarłych"]];
+var HEROS = [["Achilles", "zanurzony w rzece Styks, jego słabym punktem była pięta"], ["Tezeusz", "pokonał Minotaura w labiryncie na Krecie"], ["Herakles", "syn Zeusa, wykonał dwanaście trudnych prac"]];
+var FILO = [["Sokrates", "powtarzał: „Wiem, że nic nie wiem”"], ["Platon", "uczył, że ciało ulega rozpadowi, a dusza trwa wiecznie"], ["Arystoteles", "opisał ponad 500 gatunków zwierząt"], ["Hipokrates", "ojciec medycyny: „przede wszystkim nie szkodzić”"], ["Pitagoras", "opracował ważne wzory matematyczne"], ["Archimedes", "odkrył zasadę dźwigni"]];
+var GREV = [{ t: "pierwsze igrzyska olimpijskie", y: 776 }, { t: "bitwa pod Maratonem", y: 490 }, { t: "bitwa pod Termopilami", y: 480 }, { t: "wzniesienie posągu Zeusa w Olimpii", y: 435 }];
+var B_R4 = {
+  grGeo: [
+    O(1, "Nad jakim morzem leży Grecja?", "Morzem Egejskim", ["Morzem Bałtyckim", "Morzem Czerwonym", "Morzem Północnym"], "Grecja to górzysta kraina na południu Europy."),
+    O(1, "Jak Grecy nazywali siebie i swój kraj?", "Hellenami i Helladą", ["Rzymianami i Italią", "Sumerami i Mezopotamią", "Persami i Persją"], "Grecja to dawna Hellada."),
+    O(1, "Polis to:", "greckie miasto-państwo", ["grecki bóg", "rodzaj wazy", "plac w Rzymie"], "Składało się z miasta i okolicznych wsi."),
+    O(2, "Jakie były największe greckie polis?", "Ateny i Sparta", ["Rzym i Kartagina", "Ur i Babilon", "Memfis i Teby egipskie"], "Większość polis była niewielka."),
+    O(2, "Co uprawiano w Grecji na równinach i w dolinach?", "zboże, oliwki i winorośl", ["ryż i herbatę", "kawę i kakao", "ziemniaki i kukurydzę"], "W Grecji było mało urodzajnej ziemi."),
+    O(2, "Do czego służyły pasma górskie w Grecji?", "były naturalnymi granicami między polis i chroniły przed wrogami", ["tylko do wspinaczki", "do budowy piramid", "do uprawy zboża"], "Zatoki dobrze służyły jako porty."),
+    O(2, "Na jakim półwyspie leżą Sparta, Korynt i Olimpia?", "Peloponez", ["Apeniński", "Iberyjski", "Synaj"], "Odpowiedź z mapy na s. 91."),
+    O(3, "Kiedy powstała zjednoczona Grecja?", "w XIX wieku", ["w VIII wieku p.n.e.", "w 476 roku", "w 1918 roku"], "W starożytności Grecy nie stworzyli wspólnego państwa. Dziś Grecja należy do UE, stolicą są Ateny."),
+    D(3, () => {
+      const ok = P(["Kreta", "Eubea", "Rodos", "Lesbos"]);
+      return { q: "Która z tych wysp jest grecka?", ok, bad: ["Sycylia", "Cypr", "Sardynia"].slice(0, 3), expl: "Największe greckie wyspy to m.in. Kreta i Eubea." };
+    }),
+    O(3, "W jakim dzisiejszym państwie leżą starożytne miasta Efez i Milet?", "w Turcji", ["w Grecji", "we Włoszech", "w Egipcie"], "Grecy zamieszkiwali całe wybrzeże Morza Egejskiego.")
+  ],
+  grWsp: [
+    SQ(1, "Co łączyło starożytnych Greków?", ["łączyło Greków", "nie łączyło Greków"], [["wspólny język – greka", 0], ["ten sam alfabet", 0], ["wiara w tych samych bogów", 0], ["sport", 0], ["wspólne państwo", 1], ["jeden król dla całej Grecji", 1]], 4, listExpl),
+    O(2, "Dlaczego Grecy czuli się wspólnotą, choć żyli w różnych polis?", "łączył ich język, kultura, religia, sport i walka ze wspólnym wrogiem", ["bo mieli jednego cesarza", "bo mieszkali w jednym mieście", "bo płacili podatki Rzymowi"], "Mieli silne poczucie więzi i dumy."),
+    O(2, "Z jakim obcym ludem Grecy wspólnie walczyli?", "z Persami", ["z Rzymianami", "z Germanami", "z Egipcjanami"], "Małe polis często wojowały ze sobą, ale przeciw Persom walczyły razem."),
+    O(3, "Czym różni się krajobraz Grecji od krajobrazu Egiptu?", "Grecja jest górzysta, z zatokami i wyspami, bez wielkich rzek; Egipt to pustynia z doliną Nilu", ["niczym", "Grecja to pustynia", "w Egipcie są wysokie góry i wyspy"], "Zadanie przy zdjęciu na s. 90.")
+  ],
+  grBog: [
+    D(1, () => {
+      const g = P(GRGODS);
+      return { q: `Kim był w mitologii <b>${g[0]}</b>?`, ok: g[1], bad: pickN(GRGODS.filter((x) => x !== g).map((x) => x[1]), 3), expl: `${g[0]} – ${g[1]}.` };
+    }),
+    D(2, () => {
+      const g = P(GRGODS);
+      return { q: `Który bóg lub bogini: <b>${g[1]}</b>?`, ok: g[0], bad: pickN(GRGODS.filter((x) => x !== g).map((x) => x[0]), 3), expl: `${g[0]} – ${g[1]}.` };
+    }),
+    O(1, "Gdzie według Greków mieszkali bogowie?", "na Olimpie", ["na Akropolu", "w Delfach", "na Krecie"], "Na szczycie Olimpu był pałac Zeusa."),
+    O(1, "Atrybut to:", "charakterystyczny przedmiot lub ulubione zwierzę bóstwa", ["imię boga", "świątynia", "modlitwa"], "Np. pioruny Zeusa, trójząb Posejdona."),
+    O(2, "Kto tworzył parę najważniejszych greckich bogów?", "Zeus i Hera", ["Ares i Afrodyta", "Apollo i Atena", "Hades i Hermes"], "Hera była żoną Zeusa."),
+    O(2, "Do których bogów zwracał się o pomoc kupiec wypływający na morze?", "do Posejdona i Hermesa", ["do Aresa i Hadesa", "do Hefajstosa i Hery", "do Afrodyty i Apolla"], "Posejdon władał morzami, Hermes opiekował się kupcami."),
+    SQ(3, "Dobierz atrybut do boga.", ["Zeus", "Hera", "Posejdon", "Hades", "Afrodyta"], [["pioruny i orzeł", 0], ["paw i owoc granatu", 1], ["trójząb", 2], ["trójgłowy pies Cerber", 3], ["gołąb i jabłko", 4]], 4, listExpl),
+    O(3, "Jacy byli bracia Zeusa?", "Hades i Posejdon", ["Ares i Hefajstos", "Apollo i Hermes", "Achilles i Herakles"], "Tak mówią same bóstwa w podręczniku.")
+  ],
+  grMity: [
+    O(1, "Mit to:", "opowieść o życiu i czynach bogów", ["grecka świątynia", "rodzaj tańca", "zbiór praw"], "Zbiór mitów to mitologia."),
+    O(1, "Heros to:", "półbóg – jeden z jego rodziców był bogiem, a drugi człowiekiem", ["najwyższy z bogów", "grecki król", "aktor w teatrze"], "Herosi byli śmiertelni."),
+    D(2, () => {
+      const h = P(HEROS);
+      return { q: `Który heros: <b>${h[1]}</b>?`, ok: h[0], bad: HEROS.filter((x) => x !== h).map((x) => x[0]).concat(["Odyseusz"]), expl: `${h[0]} – ${h[1]}.` };
+    }),
+    O(2, "Co dziś oznacza wyrażenie „pięta achillesowa”?", "czyjś słaby punkt", ["bardzo szybki bieg", "ból nogi", "dużą odwagę"], "Pięta była jedynym słabym punktem Achillesa."),
+    O(2, "Do czego Grekom służyły mity?", "wyjaśniały pochodzenie świata i zjawisk oraz uczyły, jak postępować", ["były tylko zabawą", "służyły jako mapy", "były zbiorem praw miasta"], "Mity odgrywały ważną rolę w życiu Greków."),
+    O(3, "Kto pomógł Tezeuszowi wydostać się z labiryntu?", "księżniczka Ariadna", ["bogini Hera", "Achilles", "Penelopa"], "Tezeusz pokonał Minotaura – potwora o ludzkim ciele i głowie byka."),
+    O(3, "Kim były Amazonki?", "wojowniczkami z greckiej mitologii, świetnie strzelały z łuku i jeździły konno", ["boginiami morza", "kapłankami Zeusa", "spartańskimi królowymi"], "Zachowała się ich rzeźba autorstwa Polikleta.")
+  ],
+  ateny: [
+    O(1, "Demokracja w starożytnych Atenach to:", "sprawowanie władzy przez wszystkich obywateli", ["rządy jednego króla", "rządy kapłanów", "rządy cesarza"], "Słowo pochodzi od greckich demos (lud) i kratos (władza)."),
+    O(1, "Skąd pochodziło głównie bogactwo Ateńczyków?", "z handlu", ["z kopalni złota", "z łupów z Egiptu", "z podatków od Rzymian"], "Port w Pireusie przyjmował statki z towarami."),
+    O(1, "Kto jest uważany za twórcę demokracji ateńskiej?", "Perykles", ["Leonidas", "Sokrates", "Homer"], "Był mówcą, politykiem i dowódcą."),
+    SQ(2, "Kto miał prawa obywatelskie w Atenach?", ["obywatel", "nie był obywatelem"], [["pełnoletni wolny mężczyzna, syn Ateńczyków", 0], ["kobieta", 1], ["niewolnik", 1], ["przybysz z innej polis", 1]], 4, listExpl),
+    Ord(2, "Ułóż etapy obrad zgromadzenia ludowego.", ["obywatele spotykają się, żeby omówić sprawę", "każdy obywatel może zabrać głos", "głosowanie – decyduje większość głosów"], "Tak działało zgromadzenie ludowe w Atenach."),
+    O(2, "Kto zwyciężył w bitwie pod Maratonem w 490 roku p.n.e.?", "Ateńczycy", ["Persowie", "Spartanie", "Rzymianie"], "Posłaniec pobiegł do Aten z wieścią o zwycięstwie."),
+    NM(2, () => ({ q: "Bieg maratoński – ile kilometrów ma dziś ten dystans (ponad …)?", fields: [F("Dystans (km)", 42, "n", { unit: "km" })], expl: "Ponad 42 km – tyle dzieliło Maraton i Ateny." })),
+    O(3, "Czym różni się demokracja w dzisiejszej Polsce od ateńskiej?", "dziś obywatele wybierają posłów i senatorów, a prawa obywatelskie mają też kobiety", ["niczym", "dziś decyduje król", "dziś niewolnicy nie mogą głosować, a w Atenach mogli"], "W Atenach obywatele decydowali osobiście; dziś – pośrednio."),
+    O(3, "Jakie zalety demokracji zachwalał Perykles?", "władza opiera się na większości, każdy jest równy wobec prawa, a liczy się talent, nie pochodzenie", ["rządzi najbogatszy", "prawa nie obowiązują", "decyduje jeden człowiek"], "Fragment „Wojny peloponeskiej” Tukidydesa.")
+  ],
+  atZycie: [
+    O(1, "Czym była agora?", "głównym placem greckiego miasta", ["świątynią Ateny", "portem", "teatrem"], "Odbywały się na niej uroczystości, handel i dyskusje polityczne."),
+    O(1, "Akropol to:", "wzgórze górujące nad Atenami, ze świątyniami", ["plac targowy", "port Aten", "szkoła dla chłopców"], "Mógł też służyć jako twierdza."),
+    SQ(2, "Która budowla Akropolu?", ["Partenon", "Erechtejon", "Propyleje"], [["największa świątynia, poświęcona Atenie", 0], ["świątynia czci Ateny i Posejdona", 1], ["potężna brama na Akropol", 2]], 3, listExpl),
+    O(2, "Jak Ateńczycy zabezpieczyli miasto przed wrogami?", "zbudowali mury, które otaczały miasto i łączyły je z portem w Pireusie", ["zamieszkali w jaskiniach", "nie budowali żadnych umocnień", "przenieśli się do Egiptu"], "Nawet w czasie oblężenia mogli sprowadzać żywność i broń."),
+    O(2, "Ilu mniej więcej ludzi mieszkało w Atenach?", "około 100 tysięcy", ["około miliona", "około tysiąca", "około 10 milionów"], "Ateny były największym miastem Grecji."),
+    O(2, "Czego uczyły się ateńskie dziewczęta?", "prowadzenia gospodarstwa domowego pod okiem matek", ["walki w szkole wojskowej", "filozofii w szkole Platona", "rzutu dyskiem na igrzyskach"], "Chłopcy chodzili do szkół."),
+    O(3, "Kto wyrzeźbił posąg bogini Ateny na Akropolu?", "Fidiasz", ["Myron", "Homer", "Perykles"], "Posąg miał około 7 metrów."),
+    O(3, "Jaką uprawą zajmowali się Ateńczycy wokół miasta?", "winorośli i oliwek", ["ryżu", "bawełny", "ziemniaków"], "Wierzono, że uprawy drzew oliwnych nauczyła ich Atena.")
+  ],
+  grSztuka: [
+    O(1, "Gimnazjon to:", "zespół budowli do uprawiania sportu", ["szkoła filozofów", "świątynia Zeusa", "rodzaj teatru"], "Stadiony pochodzą ze starożytnej Grecji."),
+    O(1, "Tympanon to:", "trójkątne pole nad wejściem do świątyni, często z płaskorzeźbami", ["rodzaj kolumny", "grecka moneta", "instrument muzyczny"], "Kolumny podtrzymywały dach."),
+    O(1, "Kto jest uważany za najwybitniejszego rzeźbiarza Grecji?", "Fidiasz", ["Homer", "Perykles", "Sokrates"], "Autor posągów Ateny i Zeusa w Olimpii."),
+    O(2, "Z jakiego materiału Grecy budowali później świątynie?", "głównie z marmuru", ["z cegieł glinianych", "z betonu", "ze szkła"], "Najpierw budowano z drewna."),
+    O(2, "Która budowla grecka była zaliczana do siedmiu cudów świata?", "posąg Zeusa w Olimpii", ["Partenon", "teatr w Epidauros", "Wał Hadriana"], "Do cudów świata należał też Artemizjon w Efezie."),
+    O(2, "Po co tworzono greckie rzeźby?", "żeby oddać piękno, równowagę i proporcje", ["żeby straszyć wrogów", "tylko jako zabawki", "żeby zapisać prawo"], "Rzymianie chętnie je kopiowali."),
+    O(3, "Jaką rzeźbę stworzył Myron?", "„Dyskobol”", ["posąg Ateny", "Wilczyca kapitolińska", "Wielki Sfinks"], "Znamy ją z rzymskiej kopii."),
+    NM(3, () => ({ q: "Świątynia Artemidy w Efezie miała 127 kolumn. Ile zostało do dziś?", fields: [F("Liczba kolumn", 1, "n")], expl: "Zachowała się tylko jedna kolumna." }))
+  ],
+  grFilo: [
+    O(1, "Co oznacza słowo „filozofia”?", "umiłowanie mądrości", ["nauka o gwiazdach", "władza ludu", "miłość do sportu"], "Filozofowie szukali odpowiedzi na najważniejsze pytania."),
+    D(1, () => {
+      const f = P(FILO);
+      return { q: `Który uczony: <b>${f[1]}</b>?`, ok: f[0], bad: pickN(FILO.filter((x) => x !== f).map((x) => x[0]), 3), expl: `${f[0]} – ${f[1]}.` };
+    }),
+    Ord(2, "Ułóż filozofów od nauczyciela do ucznia.", ["Sokrates", "Platon", "Arystoteles"], "Platon był uczniem Sokratesa, a Arystoteles – Platona."),
+    O(2, "Kto dziś składa przysięgę Hipokratesa?", "lekarze", ["nauczyciele", "żołnierze", "sportowcy"], "Hipokrates uchodzi za ojca medycyny."),
+    O(2, "Co znaczy wyrażenie „udawać Greka”?", "udawać, że się czegoś nie wie lub nie rozumie", ["mówić po grecku", "być bardzo odważnym", "dobrze biegać"], "Pochodzi od Sokratesa, który celowo udawał niewiedzę."),
+    O(3, "Jakimi pytaniami zajmowali się filozofowie?", "jak powstał świat, jaki jest cel życia i czy istnieje życie po śmierci", ["ile kosztuje oliwa", "kto wygra igrzyska", "jak zbudować statek"], "Filozofia uczy krytycznego myślenia."),
+    O(3, "Co uważali już niektórzy greccy uczeni o kształcie Ziemi?", "że Ziemia jest okrągła", ["że Ziemia jest płaska jak stół", "że Ziemia jest sześcianem", "że Ziemi nie ma"], "Grecy fascynowali się astronomią.")
+  ],
+  grTeatr: [
+    O(1, "Z jakiej uroczystości narodził się teatr grecki?", "z Wielkich Dionizji – świąt ku czci boga wina Dionizosa", ["z igrzysk olimpijskich", "z pogrzebów faraonów", "z obrad zgromadzenia ludowego"], "Ok. VI wieku p.n.e."),
+    SQ(1, "Tragedia czy komedia?", ["tragedia", "komedia"], [["poruszała ważne problemy", 0], ["zwykle kończyła się klęską bohatera", 0], ["miała żartobliwy charakter", 1], ["ośmieszała wady obywateli", 1]], 4, listExpl),
+    O(2, "Jaką funkcję pełniła skene?", "była garderobą aktorów i magazynem rekwizytów, wieszano na niej dekoracje", ["była miejscem dla widzów", "była świątynią", "była szatnią sportowców"], "Od jej nazwy pochodzi słowo „scena”."),
+    O(2, "Co ułatwiało widzom oglądanie spektaklu?", "teatry budowano na zboczach wzgórz, więc każdy dobrze widział i słyszał", ["dawano im lornetki", "grano tylko w nocy", "aktorzy mówili przez mikrofony"], "Grecy znali matematykę i akustykę."),
+    O(2, "Ilu aktorów grało wszystkie role w spektaklu?", "trzech", ["jeden", "dziesięciu", "stu"], "Zmieniali maski i kostiumy."),
+    SQ(2, "„Iliada” czy „Odyseja”?", ["„Iliada”", "„Odyseja”"], [["wojna trojańska", 0], ["bohater Achilles", 0], ["powrót do domu trwał 10 lat", 1], ["wierna Penelopa czeka na Itace", 1]], 4, listExpl),
+    O(3, "Kto według tradycji był autorem „Iliady” i „Odysei”?", "Homer", ["Sokrates", "Fidiasz", "Perykles"], "Według tradycji był niewidomym poetą."),
+    O(3, "Czym był koń trojański?", "drewnianą konstrukcją, w której ukryli się greccy wojownicy", ["koniem Achillesa", "posągiem w Atenach", "nagrodą na igrzyskach"], "Trojanie wprowadzili go do miasta, a nocą Grecy otworzyli bramy."),
+    O(3, "Dlaczego tułaczka Odyseusza trwała tak długo?", "bo mściwy Posejdon mu nie przebaczał", ["bo zgubił mapę", "bo nie chciał wracać", "bo wygrał igrzyska"], "Fragment „Odysei” na s. 107."),
+    NM(3, () => ({ q: "Teatr w Epidauros – ile tysięcy widzów mieściła widownia (ponad …)?", fields: [F("Liczba tysięcy", 12, "n", { unit: "tys." })], expl: "Ponad 12 tysięcy osób." }))
+  ],
+  grSport: [
+    O(1, "Ku czci którego boga organizowano igrzyska w Olimpii?", "Zeusa", ["Aresa", "Apolla", "Posejdona"], "Olimpia leży na Peloponezie."),
+    O(1, "Co ile lat odbywały się igrzyska olimpijskie?", "co cztery lata", ["co roku", "co dziesięć lat", "co sto lat"], "Okres między igrzyskami to olimpiada."),
+    O(1, "Kiedy odbyły się pierwsze igrzyska olimpijskie?", "w 776 roku p.n.e.", ["w 1896 roku", "w 490 roku p.n.e.", "w 753 roku p.n.e."], "Grecy liczyli od nich czas."),
+    SQ(2, "Konkurencje pięcioboju – dobierz opis.", ["bieg", "skok w dal", "rzut dyskiem", "zapasy"], [["dystans jednego stadionu – 192 metry", 0], ["zawodnicy mieli ciężarki w rękach", 1], ["krążek ważył 6 kilogramów", 2], ["wygrywał ten, kto trzykrotnie powalił przeciwnika", 3]], 4, listExpl),
+    O(2, "Jaką nagrodę dostawali zwycięzcy igrzysk?", "wieniec z gałązek oliwnych", ["złoty medal", "koronę króla", "konia"], "Miasta dawały im też pieniądze, a poeci układali pieśni."),
+    O(2, "Kto mógł startować i oglądać igrzyska?", "tylko mężczyźni", ["wszyscy ludzie z całego świata", "tylko kobiety", "tylko niewolnicy"], "Na czas igrzysk Grecy przerywali wojny."),
+    SQ(3, "Igrzyska starożytne czy współczesne?", ["starożytne", "współczesne"], [["startowali tylko Grecy", 0], ["startowali tylko mężczyźni", 0], ["nagroda – wieniec oliwny", 0], ["startują kobiety i mężczyźni z całego świata", 1], ["m.in. siatkówka i kolarstwo", 1]], 4, listExpl),
+    O(3, "Gdzie i kiedy odbyły się pierwsze nowożytne igrzyska?", "w Atenach w 1896 roku", ["w Olimpii w 776 roku p.n.e.", "w Rzymie w 1920 roku", "w Paryżu w 1492 roku"], "Ogień olimpijski rozpala się w Olimpii.")
+  ],
+  sparta: [
+    O(1, "Kim byli hoplici?", "ciężkozbrojnymi greckimi wojownikami", ["greckimi aktorami", "kapłanami Zeusa", "rzymskimi gladiatorami"], "Nazwa od tarczy hoplon."),
+    O(1, "Co oznaczało hasło „z tarczą albo na tarczy”?", "wojownik wraca zwycięski albo poległy – nigdy się nie poddaje", ["że trzeba kupić nową tarczę", "że tarcze nosi się na plecach", "że wojna jest zabawą"], "Ucieczka z pola walki była hańbą."),
+    O(1, "W jakim wieku chłopcy w Sparcie opuszczali dom i szli do szkoły wojskowej?", "po siódmych urodzinach", ["po osiemnastych urodzinach", "w wieku 2 lat", "nigdy"], "Uczyli się walczyć, znosić głód, zimno i ból."),
+    O(2, "Dlaczego Sparty nie otaczał mur?", "Spartanie uważali, że ich murem są oni sami i ich tarcze", ["nie mieli kamieni", "zakazał tego Zeus", "mur zburzyli Persowie"], "Cenili odwagę ponad wszystko."),
+    O(2, "Kiedy odbyła się bitwa pod Termopilami?", "w 480 roku p.n.e.", ["w 490 roku p.n.e.", "w 776 roku p.n.e.", "w 476 roku n.e."], "Walczyło 300 Spartan przeciw ponad 100 tysiącom Persów."),
+    O(2, "Kto dowodził Spartanami pod Termopilami?", "król Leonidas", ["Perykles", "Achilles", "Juliusz Cezar"], "Wszyscy Spartanie polegli, ale zatrzymali wroga."),
+    O(2, "Przesmyk to:", "wąskie przejście pomiędzy dwiema przeszkodami trudnymi do przebycia", ["szeroka równina", "rodzaj tarczy", "grecka łódź"], "W przesmyku Persowie nie mogli wykorzystać przewagi liczebnej."),
+    NM(3, () => ({ q: "Termopile – liczby z podręcznika.", fields: [F("Ilu było Spartan?", 300, "n"), F("Przez ile dni stawiali opór?", 3, "n", { unit: "dni" })], expl: "300 Spartan przez trzy dni." })),
+    O(3, "Czego uczyły się Spartanki?", "ćwiczyły (biegały, rzucały dyskiem) oraz uczyły się czytać, pisać i liczyć", ["tylko gotowania", "walki w falandze", "nie uczyły się niczego"], "Zarządzały majątkiem, gdy mężczyźni byli na wojnie.")
+  ],
+  sprR4: [
+    D(1, () => {
+      const e = P(GREV);
+      return { q: `Kiedy: <b>${e.t}</b>?`, ok: `${e.y} rok p.n.e.`, bad: GREV.filter((x) => x !== e).map((x) => `${x.y} rok p.n.e.`), expl: `${e.t}: ${e.y} rok p.n.e.` };
+    }),
+    OrdD(2, "Ułóż wydarzenia z dziejów Grecji chronologicznie.", () => ({ steps: GREV.map((x) => `${x.t} (${x.y} p.n.e.)`), expl: "W p.n.e. większa liczba = wcześniej: 776, 490, 480, 435." })),
+    SQ(2, "Pojęcie – definicja.", ["polis", "agora", "Akropol", "demokracja"], [["miasto-państwo", 0], ["główny plac miasta", 1], ["wzgórze ze świątyniami nad Atenami", 2], ["władza ludu", 3]], 4, listExpl),
+    D(3, () => {
+      const e = P(GREV);
+      const c = cent(e.y);
+      return { q: `W którym wieku: <b>${e.t} (${e.y} p.n.e.)</b>?`, ok: toRoman(c) + " p.n.e.", bad: wnear(c, true), expl: `${e.y} → ${Math.floor(e.y / 100)} + 1 = ${c}, czyli ${toRoman(c)} wiek p.n.e.` };
+    }),
+    NM(3, () => ({ q: "Policz lata.", fields: [F("Ile lat minęło od bitwy pod Maratonem (490 p.n.e.) do bitwy pod Termopilami (480 p.n.e.)?", 10, "n", { unit: "lat" }), F("Ile lat minęło od pierwszych igrzysk (776 p.n.e.) do pierwszych nowożytnych (1896)?", 2671, "n", { unit: "lat" })], expl: "490 − 480 = 10. 776 + 1896 − 1 = 2671." }))
+  ]
+};
+var CH_R5 = { 50: "V.1 Jak powstało Cesarstwo Rzymskie?", 51: "Tajemnice: Dlaczego rzymskie legiony podbiły świat?", 52: "V.2 W starożytnym Rzymie", 53: "V.3 Dziedzictwo Cesarstwa Rzymskiego", 54: "V.4 Początki chrześcijaństwa", 55: "Rozdział V – sprawdź wiedzę" };
+var TOPICS_R5 = [
+  { id: "rzPocz", ch: 50, name: "Narodziny Rzymu", hint: "Rzym powstał na Półwyspie Apenińskim (w Italii). Według legendy założyli go w 753 roku p.n.e. bracia Romulus i Remus, synowie boga Marsa, wykarmieni przez wilczycę. Romulus zabił Remusa, a miasto nazwano od jego imienia Roma. Rzym leżał na siedmiu wzgórzach (np. Kapitol)." },
+  { id: "rzUstr", ch: 50, name: "Królestwo, republika, cesarstwo", hint: "Królestwo: Romulus i jeszcze sześciu królów; ostatniego wygnano. Republika: władza obywateli, senat decydował o wojnie i finansach, zgromadzenie ludowe wybierało urzędników. W I w. p.n.e. Juliusz Cezar zdobył ogromną władzę i zginął w 44 roku p.n.e. Potem Oktawian August został pierwszym cesarzem." },
+  { id: "rzImp", ch: 50, name: "Imperium i armia rzymska", hint: "Do połowy III w. p.n.e. Rzymianie zajęli Italię, potem pokonali Kartaginę (prowincja Afryka). Podbite ziemie to prowincje płacące podatki. Największy zasięg: II w. n.e., cały brzeg Morza Śródziemnego, Europa, Afryka i Azja. Armię tworzyły legiony (ok. 5 tysięcy legionistów)." },
+  { id: "rzUpad", ch: 50, name: "Kryzys i upadek cesarstwa", hint: "Przyczyny kryzysu: najazdy barbarzyńców (głównie Germanów), kryzys gospodarczy (wojny i podatki), rywalizacja o władzę. 395 r. n.e. – podział na cesarstwo zachodnie (stolica Rzym) i wschodnie (stolica Konstantynopol). 476 r. n.e. – upadek cesarstwa zachodniorzymskiego, symboliczny koniec starożytności. Wandalowie złupili Rzym w 455 r. – stąd słowo „wandalizm”." },
+  { id: "rzLeg", ch: 51, name: "Legiony rzymskie", hint: "Legion = 5000–6000 żołnierzy = 10 kohort; kohorta = 3 manipuły; manipuł = 2 centurie; centuria = 80–100 żołnierzy. Ekwipunek ważył ok. 35 kg. Kara: dziesiątkowanie. Oszczepy pilum, formacja „żółw” (testudo). Symbol legionu: sztandar ze złotym orłem i skrótem S.P.Q.R. (senat i lud rzymski). Legioniści budowali drogi, mosty i akwedukty." },
+  { id: "rzSpol", ch: 52, name: "Patrycjusze, plebejusze, niewolnicy", hint: "Patrycjusze: najbogatsi, z ważnych rodów, senatorowie i urzędnicy, mieszkali w willach. Plebejusze: wolni kupcy, rzemieślnicy, rolnicy, służyli w armii, uczestniczyli w zgromadzeniu ludowym, mieszkali w kamienicach. Niewolnicy: własność pana, bez praw i majątku. Patrycjusze i plebejusze byli obywatelami." },
+  { id: "rzMiasto", ch: 52, name: "Rzym – Wieczne Miasto", hint: "Rzym miał ok. miliona mieszkańców. Forum Romanum – główny plac (świątynie, senat, handel, rozmowy). Triumfy wodzów i łuki triumfalne. Koloseum – amfiteatr z I w. n.e. na 50 tysięcy widzów, walki gladiatorów. Circus Maximus – ok. 600 m, wyścigi rydwanów, do 250 tysięcy widzów. Termy – bezpłatne łaźnie publiczne." },
+  { id: "rzBog", ch: 52, name: "Bogowie Rzymian", hint: "Rzymianie wierzyli w wielu bogów, podobnych do greckich. Jowisz – władca bogów i nieba, pioruny. Junona – żona Jowisza, opiekunka rodzin. Minerwa – mądrość, rzemiosła, sprawiedliwa wojna. Mars – wojna. Neptun – morza, trójząb. Wróżbici przepowiadali przyszłość z lotu ptaków. Planety noszą imiona rzymskich bogów." },
+  { id: "rzRoman", ch: 53, name: "Romanizacja i łacina", hint: "Romanizacja – przyjmowanie języka, obyczajów i kultury rzymskiej przez mieszkańców imperium. Łacina stała się wspólnym językiem. Języki romańskie wywodzą się z łaciny: włoski, hiszpański, portugalski, francuski (mater → madre, mère). Z łaciny pochodzą słowa: lekcja, tablica, komputer, wakacje. Alfabet łaciński miał pierwotnie 23 litery." },
+  { id: "rzPrawo", ch: 53, name: "Prawo rzymskie", hint: "W V w. p.n.e. przepisy wyryto na dwunastu tablicach i ustawiono na Forum Romanum – prawo XII tablic. Każdy obywatel mógł je poznać. Prawo rzymskie stało się podstawą prawa w wielu państwach, także w Polsce. Zasady: „Prawo nie działa wstecz”, „Umów należy dotrzymywać”." },
+  { id: "rzSlady", ch: 53, name: "Ślady imperium: drogi i zabytki", hint: "Na ziemiach imperium jest dziś ponad 20 państw. Wał Hadriana (II w. n.e., Brytania, 117 km). Faktoria w Pruszczu Gdańskim – szlak bursztynowy. Akwedukt Pont du Gard (I w. p.n.e., Francja) – akwedukty doprowadzały wodę. Drogi z kamieni i żwiru, kamienie milowe; „Wszystkie drogi prowadzą do Rzymu”. Pompeje zniszczył wybuch Wezuwiusza 24 sierpnia 79 r. n.e." },
+  { id: "chrPocz", ch: 54, name: "Narodziny chrześcijaństwa", hint: "Palestynę zamieszkiwali Żydzi, wyznawcy judaizmu – monoteizmu (jeden Bóg, Jahwe). Rzymianie podbili ją w I w. p.n.e. Jezus z Nazaretu ok. 30 roku n.e. zaczął nauczać z apostołami (Dekalog i miłość do Boga i bliźnich). W 33 roku n.e. został ukrzyżowany. Wiara w jego zmartwychwstanie dała początek chrześcijaństwu." },
+  { id: "chrRozw", ch: 54, name: "Rozwój chrześcijaństwa w cesarstwie", hint: "Apostołowie, zwłaszcza Paweł z Tarsu, głosili nową wiarę. Wspólnoty – gminy, na czele biskup; pierwszym biskupem Rzymu był apostoł Piotr. Pierwsi chrześcijanie: głównie niewolnicy i plebejusze. Prześladowania (chrześcijanie nie oddawali czci cesarzom), spotkania w katakumbach, znak ryby. 313 r. – Konstantyn Wielki wydał edykt mediolański (wolność religijna). Pod koniec IV w. jedyna uznana religia. Do Polski – w X wieku." },
+  { id: "sprR5", ch: 55, name: "Sprawdź wiedzę: Rzym", hint: "Królestwo (VIII–VI w. p.n.e.), republika (do I w. p.n.e.), cesarstwo (od Oktawiana Augusta do 476 r.). Przyczyny upadku: najazdy barbarzyńców, kryzys, walka o władzę. Legioniści – ciężkozbrojna piechota. Łuk Konstantyna – brama triumfów, Koloseum – amfiteatr, akwedukt – woda z gór." }
+];
+var GODS = [["Jowisz", "władca bogów i nieba, władał piorunami"], ["Junona", "żona Jowisza, opiekunka rodzin, królowa nieba"], ["Minerwa", "bogini mądrości, rzemiosł i sprawiedliwej wojny"], ["Mars", "bóg wojny"], ["Neptun", "władca mórz, jego bronią był trójząb"]];
+var GRP = ["patrycjusze", "plebejusze", "niewolnicy"];
+var GRPX = [["najbogatsi obywatele z ważnych rodów", 0], ["zasiadali w senacie", 0], ["mieszkali w luksusowych willach", 0], ["spędzali czas na ucztach, jedząc w pozycji półleżącej", 0], ["kupcy, rzemieślnicy i rolnicy", 1], ["służyli w armii", 1], ["mieli prawo uczestniczyć w zgromadzeniu ludowym", 1], ["mieszkali w kamienicach", 1], ["należeli do swojego właściciela", 2], ["nie mieli majątku ani żadnych praw", 2], ["spali na podłodze w ciemnych, zimnych izbach", 2], ["podawali do stołu, śpiewali i tańczyli dla pana", 2]];
+var USTR = ["królestwo", "republika", "cesarstwo"];
+var USTRX = [["Pierwszym władcą był Romulus.", 0], ["Rządziło siedmiu królów, ostatniego wygnano.", 0], ["O wojnie i finansach decydował senat.", 1], ["Urzędników wybierało zgromadzenie ludowe.", 1], ["Władza należała do obywateli.", 1], ["Pierwszym władcą był Oktawian August.", 2], ["Władca nosił tytuł cezara.", 2], ["Władcy ograniczali rolę senatu i obywateli.", 2]];
+var RZEV = [{ t: "założenie Rzymu", y: 753, bc: 1 }, { t: "śmierć Juliusza Cezara", y: 44, bc: 1 }, { t: "zniszczenie Pompejów przez Wezuwiusza", y: 79, bc: 0 }, { t: "wydanie edyktu mediolańskiego", y: 313, bc: 0 }, { t: "podział cesarstwa na dwie części", y: 395, bc: 0 }, { t: "złupienie Rzymu przez Wandalów", y: 455, bc: 0 }, { t: "upadek cesarstwa zachodniorzymskiego", y: 476, bc: 0 }];
+var RZDATE = [["753 rok p.n.e.", "założenie Rzymu (według legendy)"], ["44 rok p.n.e.", "zamordowanie Juliusza Cezara"], ["33 rok n.e.", "ukrzyżowanie Jezusa"], ["79 rok n.e.", "wybuch Wezuwiusza i zniszczenie Pompejów"], ["313 rok n.e.", "edykt mediolański"], ["395 rok n.e.", "podział cesarstwa na dwie części"], ["476 rok n.e.", "upadek cesarstwa zachodniorzymskiego"]];
+var B_R5 = {
+  rzPocz: [
+    O(1, "Na jakim półwyspie powstało państwo rzymskie?", "na Półwyspie Apenińskim (w Italii)", ["na Półwyspie Bałkańskim", "na Półwyspie Iberyjskim", "na Półwyspie Skandynawskim"], "Rzym leży w Italii, czyli na Półwyspie Apenińskim."),
+    O(1, "Kiedy według legendy założono Rzym?", "w 753 roku p.n.e.", ["w 476 roku n.e.", "w 44 roku p.n.e.", "w 1 roku n.e."], "Od 753 roku p.n.e. liczono dzieje Rzymu."),
+    O(1, "Kto według legendy założył Rzym?", "bracia Romulus i Remus", ["Juliusz Cezar", "Oktawian August", "Konstantyn Wielki"], "Romulus i Remus byli synami boga wojny Marsa."),
+    O(1, "Kto według legendy uratował Romulusa i Remusa?", "wilczyca", ["niedźwiedzica", "orzeł", "koń"], "Później przygarnął ich pasterz. Rzeźba „Wilczyca kapitolińska” pokazuje wilczycę karmiącą bliźnięta."),
+    O(2, "Skąd pochodzi nazwa Rzym?", "od imienia założyciela miasta – Romulusa (Roma)", ["od nazwy rzeki Tyber", "od imienia boga Marsa", "od słowa „rzymski chleb”"], "Romulus zabił Remusa w kłótni o granice miasta, a miasto nazwano Roma."),
+    O(2, "Na ilu wzgórzach rozrosło się miasto Rzym?", "na siedmiu", ["na trzech", "na dwunastu", "na jednym"], "Jednym z siedmiu wzgórz jest Kapitol, gdzie stała najważniejsza świątynia."),
+    O(2, "Czym był Kapitol?", "jednym z siedmiu wzgórz Rzymu, z najważniejszą świątynią", ["domem cesarza w Konstantynopolu", "areną do walk gladiatorów", "nazwą rzymskiej monety"], "Dziś nazwę Kapitol nosi też siedziba parlamentu USA w Waszyngtonie."),
+    Ord(2, "Ułóż wydarzenia z legendy o założeniu Rzymu we właściwej kolejności.", ["Bliźnięta zostają wrzucone w koszu do Tybru", "Wilczyca ratuje chłopców", "Pasterz przygarnia bliźnięta", "Romulus i Remus postanawiają założyć miasto", "Romulus zabija Remusa, miasto dostaje nazwę Roma"], "Taką kolejność podaje legenda z podręcznika."),
+    O(3, "Z czego zasłynęło państwo rzymskie oprócz podbojów?", "z mądrego prawa i budownictwa, np. doskonałych dróg", ["z budowy piramid", "z wynalezienia pisma klinowego", "z demokracji ateńskiej"], "Podręcznik wymienia mądre prawo i budownictwo."),
+    NM(3, () => ({ q: "Rzym według legendy założono w 753 roku p.n.e. Ile to wiek?", fields: [F("Wiek założenia Rzymu", 8, "w", { unit: "wiek p.n.e.", ph: "np. VIII" })], expl: "753 → 7 + 1 = 8, czyli VIII wiek p.n.e." }))
+  ],
+  rzUstr: [
+    Ord(1, "Ułóż ustroje Rzymu od najdawniejszego.", ["królestwo", "republika", "cesarstwo"], "Najpierw królestwo, potem republika, a od Oktawiana Augusta cesarstwo."),
+    O(1, "Kto był pierwszym władcą Rzymu?", "Romulus", ["Juliusz Cezar", "Oktawian August", "Neptun"], "Po nim panowało jeszcze sześciu królów."),
+    O(1, "Kto był pierwszym rzymskim cesarzem?", "Oktawian August", ["Juliusz Cezar", "Romulus", "Konstantyn Wielki"], "Oktawian wygrał wojnę domową po śmierci Cezara i używał tytułu cezar."),
+    O(1, "Republika to ustrój, w którym:", "przedstawiciele na najwyższe urzędy są wybierani przez społeczeństwo na określony czas", ["rządzi król do śmierci", "władzę ma tylko cesarz", "rządzą kapłani"], "Definicja ze słowniczka podręcznika."),
+    SQ(2, "Królestwo, republika czy cesarstwo?", USTR, USTRX, 4, listExpl),
+    O(2, "Kto podejmował najważniejsze decyzje w republice rzymskiej, np. o wojnie i finansach?", "senat", ["niewolnicy", "cesarz", "wróżbici"], "O pozostałych sprawach i wyborze urzędników decydowało zgromadzenie ludowe."),
+    O(2, "Kto obradował na zgromadzeniu ludowym?", "wszyscy wolni mężczyźni będący obywatelami Rzymu", ["tylko senatorowie", "tylko niewolnicy", "wszystkie kobiety i dzieci"], "Obywatel to człowiek wolny, którego rodzice też byli obywatelami."),
+    O(2, "Kiedy zamordowano Juliusza Cezara?", "w 44 roku p.n.e.", ["w 753 roku p.n.e.", "w 476 roku n.e.", "w 313 roku n.e."], "Zamordowali go zwolennicy republiki, bo zdobył prawie nieograniczoną władzę."),
+    O(2, "Jaki kalendarz wprowadził Juliusz Cezar?", "juliański", ["gregoriański", "egipski", "księżycowy"], "Kalendarz nazwano od jego imienia."),
+    O(3, "Jak zdobywano głosy w senacie?", "senatorowie stawali po lewej lub prawej stronie linii na podłodze", ["rzucali monetą", "pisali listy do cesarza", "ten, kto krzyczał najgłośniej, wygrywał"], "Niezdecydowanych czasem siłą przeciągano na jedną ze stron."),
+    O(3, "Czym różni się senat w republice rzymskiej od senatu w dzisiejszej Polsce?", "w Rzymie senatorami byli mężczyźni z najbogatszych rodów, a w Polsce może kandydować każdy obywatel, który ma 30 lat", ["niczym się nie różnią", "w Polsce senatorów wybiera król", "w Rzymie senatorami mogły być tylko kobiety"], "Senat RP to izba wyższa parlamentu, zasiada w nim 100 senatorów."),
+    O(3, "Jak brzmi polski odpowiednik słowa „republika”?", "rzeczpospolita", ["królestwo", "cesarstwo", "senat"], "Oznacza, że władza należy do wszystkich obywateli."),
+    O(3, "Dlaczego Juliusz Cezar miał wrogów wśród zwolenników republiki?", "bo zdobył prawie nieograniczoną władzę w państwie", ["bo przegrał wszystkie wojny", "bo był niewolnikiem", "bo zlikwidował kalendarz"], "W 44 roku p.n.e. został zamordowany.")
+  ],
+  rzImp: [
+    O(1, "Prowincja to:", "terytorium podbite przez państwo rzymskie, którego mieszkańcy płacili podatki Rzymowi", ["dzielnica Rzymu", "rzymska świątynia", "oddział wojska"], "Np. po zniszczeniu Kartaginy powstała prowincja Afryka."),
+    O(1, "Jak nazywał się główny oddział armii rzymskiej?", "legion", ["falanga", "hoplita", "gmina"], "Legion liczył około 5 tysięcy ciężkozbrojnych żołnierzy piechoty, czyli legionistów."),
+    O(1, "W którym wieku Cesarstwo Rzymskie osiągnęło największe rozmiary?", "w II wieku n.e.", ["w VIII wieku p.n.e.", "w V wieku n.e.", "w X wieku n.e."], "Było to najrozleglejsze imperium w dziejach Europy."),
+    O(2, "Z jakim bogatym miastem w północnej Afryce walczyli Rzymianie?", "z Kartaginą", ["z Atenami", "z Babilonem", "z Aleksandrią"], "Po trzech wojnach Kartagina została zniszczona."),
+    O(2, "Na jakich kontynentach leżało Cesarstwo Rzymskie w II wieku n.e.?", "w Europie, Afryce i Azji", ["tylko w Europie", "w Europie i Ameryce", "w Azji i Australii"], "Rzymianie opanowali całe wybrzeże Morza Śródziemnego."),
+    O(2, "Wokół jakiego morza leżały ziemie imperium?", "Morza Śródziemnego", ["Morza Bałtyckiego", "Morza Północnego", "Morza Czarnego"], "Do końca II w. n.e. Rzymianie opanowali całe wybrzeże Morza Śródziemnego."),
+    SQ(2, "Element wyposażenia legionisty: do ochrony czy do walki?", ["chronił przed ciosami", "służył do walki"], [["hełm", 0], ["pancerz z metalowych płytek", 0], ["tarcza z drewna obszyta skórą", 0], ["oszczep", 1], ["miecz", 1]], 4, listExpl),
+    O(2, "Do czego służyła katapulta?", "do burzenia murów atakowanych miast", ["do noszenia wody", "do mierzenia czasu", "do budowy dróg"], "Była rodzajem machiny oblężniczej."),
+    O(3, "W którym okresie Rzymianie podbili Egipt?", "w okresie republiki", ["w okresie królestwa", "po upadku cesarstwa", "w średniowieczu"], "Na mapie podręcznika Egipt jest wśród obszarów zdobytych w okresie republiki."),
+    D(3, () => {
+      const x = P([["Hiszpania", "Hiszpania"], ["Italia", "Włochy"], ["Brytania", "Wielka Brytania"], ["Galia", "Francja"], ["Macedonia", "Macedonia Północna"]]);
+      return { q: `Jak nazywa się dziś państwo, które leży na terenie rzymskiej prowincji <b>${x[0]}</b>?`, ok: x[1], bad: pickN(["Hiszpania", "Włochy", "Wielka Brytania", "Francja", "Macedonia Północna", "Polska", "Egipt"].filter((v) => v !== x[1]), 3), expl: `Prowincja ${x[0]} leżała na terenie dzisiejszego państwa: ${x[1]}.` };
+    }),
+    O(3, "Na czym polegała przewaga armii rzymskiej?", "na wyszkoleniu i doskonałym uzbrojeniu legionistów", ["na liczbie słoni", "tylko na liczbie żołnierzy", "na tym, że walczyli w nocy"], "Podręcznik: o skuteczności decydowało wyszkolenie i uzbrojenie.")
+  ],
+  rzUpad: [
+    O(1, "Kogo Rzymianie nazywali barbarzyńcą?", "przedstawiciela innej cywilizacji", ["rzymskiego senatora", "gladiatora", "kupca z Rzymu"], "Ziemie imperium najeżdżały plemiona barbarzyńców, głównie Germanów."),
+    O(1, "Kiedy upadło cesarstwo zachodniorzymskie?", "w 476 roku n.e.", ["w 753 roku p.n.e.", "w 395 roku n.e.", "w 313 roku n.e."], "Barbarzyński wódz pozbawił władzy ostatniego cesarza Rzymu."),
+    O(1, "Upadek cesarstwa zachodniorzymskiego w 476 roku uznaje się za symboliczny koniec:", "starożytności", ["średniowiecza", "nowożytności", "prehistorii"], "Po starożytności zaczyna się średniowiecze."),
+    SQ(2, "Która przyczyna kryzysu Cesarstwa Rzymskiego?", ["najazdy barbarzyńców", "kryzys gospodarczy", "rywalizacja o władzę"], [["Germanie plądrowali ziemie i niszczyli miasta.", 0], ["Plemiona z terenów Niemiec i Belgii napadały na imperium.", 0], ["Wojny wymagały pieniędzy, więc rosły podatki.", 1], ["Wysokie podatki prowadziły do buntów mieszkańców.", 1], ["Dowódcy z legionami walczyli o władzę.", 2], ["Dochodziło do wojen domowych i zabójstw cesarzy.", 2]], 3, listExpl),
+    O(2, "Co stało się w 395 roku n.e.?", "cesarstwo zostało podzielone na dwie części", ["założono Rzym", "wydano edykt mediolański", "zginął Juliusz Cezar"], "Powstało cesarstwo zachodniorzymskie i wschodniorzymskie."),
+    SQ(2, "Która stolica?", ["Rzym", "Konstantynopol"], [["stolica cesarstwa zachodniorzymskiego", 0], ["miasto zdobyte przez Wandalów w 455 roku", 0], ["stolica cesarstwa wschodniorzymskiego", 1]], 3, listExpl),
+    O(2, "Skąd się wzięło słowo „wandalizm”?", "od plemienia Wandalów, które w 455 roku złupiło i niszczyło Rzym", ["od imienia cesarza", "od nazwy rzymskiej monety", "od łacińskiego słowa „wanna”"], "Wandalizm to bezmyślne niszczenie cudzej własności."),
+    O(2, "W którym wieku upadł Rzym (476 rok)?", "V", ["IV", "VI", "XV"], "476 → 4 + 1 = 5, czyli V wiek."),
+    O(3, "Dlaczego wojny prowadzone przez Cesarstwo Rzymskie były przyczyną jego kryzysu?", "bo wymagały pieniędzy, a rosnące podatki prowadziły do buntów", ["bo cesarstwo zawsze przegrywało", "bo legioniści nie umieli walczyć", "bo wojny zakazał senat"], "Koszty wojen ponosiło społeczeństwo."),
+    O(3, "Jakie były skutki upadku cesarstwa zachodniorzymskiego?", "symboliczny koniec starożytności i upadek znaczenia Rzymu", ["początek republiki rzymskiej", "założenie Rzymu", "wynalezienie pisma"], "Tak podaje schemat przyczyn i skutków z podręcznika."),
+    NM(3, () => ({ q: "Policz lata (pamiętaj o braku roku zerowego).", fields: [F("Ile lat minęło od założenia Rzymu (753 p.n.e.) do upadku cesarstwa zachodniorzymskiego (476 n.e.)?", 1228, "n", { unit: "lat" }), F("Ile lat minęło od podziału cesarstwa (395) do jego upadku na zachodzie (476)?", 81, "n", { unit: "lat" })], expl: "753 + 476 − 1 = 1228. 476 − 395 = 81." })),
+    O(3, "Ilu cesarzy rządziło jednocześnie po podziale imperium w 395 roku?", "czterech (po dwóch w każdej połowie)", ["jeden", "dwóch", "dwunastu"], "Każdą połową rządziło dwóch cesarzy, razem aż czterech.")
+  ],
+  rzLeg: [
+    O(1, "Na wojskach jakiego ludu wzorowano rzymskie oddziały?", "Greków", ["Egipcjan", "Germanów", "Wandalów"], "Greków uważano za najlepszych wojowników."),
+    O(1, "Ile mniej więcej ważył cały ekwipunek legionisty?", "około 35 kilogramów", ["około 3 kilogramów", "około 100 kilogramów", "około 1 kilograma"], "Legionista niósł też jedzenie na kilka dni."),
+    O(1, "Jak nazywała się formacja, w której żołnierze tworzyli skorupę z tarcz?", "żółw (testudo)", ["jeż", "orzeł", "wilczyca"], "Testudo po łacinie znaczy „żółw”."),
+    O(1, "Co było najważniejszym symbolem legionu?", "sztandar ze złotym orłem", ["złoty wieniec laurowy", "zielona flaga z rybą", "trójząb Neptuna"], "Utratę sztandaru uważano za hańbę."),
+    Ord(2, "Ułóż oddziały armii rzymskiej od największego do najmniejszego.", ["legion", "kohorta", "manipuł", "centuria"], "Legion = 10 kohort, kohorta = 3 manipuły, manipuł = 2 centurie."),
+    NM(2, () => ({ q: "Uzupełnij, z czego składał się legion.", fields: [F("1 legion = ile kohort?", 10, "n"), F("1 kohorta = ile manipułów?", 3, "n"), F("1 manipuł = ile centurii?", 2, "n")], expl: "Legion: 10 kohort, 30 manipułów, 60 centurii." })),
+    O(2, "Co oznaczał skrót S.P.Q.R.?", "senat i lud rzymski", ["siedem wzgórz Rzymu", "stolica prowincji", "straż pałacowa"], "Przypominał legionistom, w czyim imieniu walczą."),
+    O(2, "Czyim atrybutem był orzeł na sztandarze legionu?", "boga Jowisza", ["bogini Junony", "boga Neptuna", "cesarza Konstantyna"], "Orzeł był atrybutem Jowisza."),
+    O(2, "Czym była kara dziesiątkowania?", "co dziesiąty żołnierz z oddziału, który złamał przepisy lub uciekł, był karany śmiercią", ["co dziesiąty żołnierz dostawał nagrodę", "żołnierze płacili dziesięć monet", "oddział maszerował dziesięć dni bez jedzenia"], "Legioniści wspólnie zwyciężali i wspólnie ponosili kary."),
+    O(2, "Co robili legioniści w czasie pokoju?", "budowali drogi, mosty i akwedukty", ["odpoczywali w termach przez cały rok", "zostawali niewolnikami", "pisali kroniki"], "Wiele miast, np. Wiedeń, powstało w miejscu rzymskich obozów."),
+    O(3, "Dlaczego formację nazwano „żółwiem”?", "bo żołnierze z tarczami z przodu i nad głowami przypominali pancernego żółwia", ["bo maszerowali bardzo powoli", "bo malowali tarcze na zielono", "bo jedli żółwie"], "Skorupa z tarcz była bardzo wytrzymała."),
+    O(3, "Jak nazywały się krótkie oszczepy, które przebijały tarcze wrogów?", "pilum", ["testudo", "legio", "denar"], "Rzucano je z pierwszego szeregu przed atakiem."),
+    O(3, "Co robili rzymscy dowódcy przed bitwą?", "wysyłali zwiadowców i badali teren", ["zawsze atakowali od razu", "wysyłali listy do Greków", "czekali na deszcz"], "Dobierali strategię do warunków, czasem udawali odwrót."),
+    D(3, () => {
+      const n = P([6, 10, 3, 9, 12, 4]);
+      return { q: `Na sztandarze legionu jest napis <b>LEGIO ${toRoman(n)}</b>. Który to legion?`, ok: String(n), bad: near(n), expl: `${toRoman(n)} = ${n}.` };
+    })
+  ],
+  rzSpol: [
+    O(1, "Na jakie trzy grupy dzieliło się społeczeństwo rzymskie?", "patrycjuszy, plebejuszy i niewolników", ["faraonów, kapłanów i chłopów", "obywateli, metojków i niewolników", "królów, rycerzy i chłopów"], "Patrycjusze i plebejusze byli wolni i byli obywatelami."),
+    SQ(1, "Patrycjusze, plebejusze czy niewolnicy?", GRP, GRPX, 3, listExpl),
+    SQ(2, "Patrycjusze, plebejusze czy niewolnicy?", GRP, GRPX, 5, listExpl),
+    O(2, "Ilu ludzi mieszkało w Rzymie w czasach Juliusza Cezara?", "około miliona", ["około tysiąca", "około 20 tysięcy", "około 100 milionów"], "Rzym był wtedy największym miastem na świecie."),
+    O(2, "W czym mieszkali plebejusze w miastach?", "w piętrowych kamienicach", ["w willach z wewnętrznymi podwórzami", "w namiotach", "w piramidach"], "Bogatsi mieszkali na niższych piętrach, najbiedniejsi na poddaszach lub pod schodami."),
+    O(2, "Czym jest uczta?", "wystawnym przyjęciem", ["walką gladiatorów", "zgromadzeniem ludowym", "rodzajem kary"], "Patrycjusze jedli zwykle w pozycji półleżącej."),
+    SQ(3, "Patrycjusze, plebejusze czy niewolnicy?", GRP, GRPX, 7, listExpl),
+    O(3, "Co według Seneki groziło niewolnikom, którzy podczas uczty kichnęli albo zakaszlali?", "kara chłosty", ["nagroda", "wolność", "udział w uczcie"], "Seneka opisał, jak źle patrycjusze traktowali niewolników."),
+    O(3, "Kim był Seneka?", "rzymskim filozofem", ["cesarzem", "gladiatorem", "bogiem wojny"], "Pisał „Listy moralne do Lucyliusza”.")
+  ],
+  rzMiasto: [
+    O(1, "Dlaczego Rzym nazywano Wiecznym Miastem?", "mieszkańcy wierzyli, że będzie trwać zawsze", ["bo miał wieczny ogień", "bo nigdy nie padał tam deszcz", "bo założył go bóg"], "Rzymianie byli dumni ze swojego miasta."),
+    O(1, "Czym było Forum Romanum?", "głównym placem Rzymu", ["areną dla gladiatorów", "łaźnią publiczną", "torem dla rydwanów"], "Były tam świątynie i siedziba senatu; handlowano, modlono się i rozmawiano o polityce."),
+    O(1, "Czym były termy?", "publicznymi łaźniami", ["świątyniami", "targowiskami", "koszarami"], "Wstęp był bezpłatny; można było się wykąpać, spotkać z przyjaciółmi i uprawiać sport."),
+    SQ(2, "Które miejsce w Rzymie?", ["Koloseum", "Circus Maximus", "Forum Romanum", "termy"], [["walki gladiatorów", 0], ["amfiteatr na 50 tysięcy widzów", 0], ["wyścigi rydwanów", 1], ["arena długa na około 600 metrów", 1], ["siedziba senatu i świątynie", 2], ["handel i rozmowy o polityce", 2], ["kąpiele i spotkania z przyjaciółmi", 3], ["bezpłatne łaźnie", 3]], 4, listExpl),
+    O(2, "Kim byli gladiatorzy?", "jeńcami, niewolnikami lub skazańcami, którzy walczyli na arenie na śmierć i życie", ["senatorami", "kapłanami Jowisza", "kupcami z prowincji"], "Najważniejsze walki odbywały się w Koloseum."),
+    O(2, "Czym był łuk triumfalny?", "ozdobną bramą, przez którą zwycięski wódz przejeżdżał na czele wojsk", ["bronią legionisty", "częścią akweduktu", "instrumentem muzycznym"], "Triumfy wodzów i cesarzy po zwycięskich wojnach były ważnym wydarzeniem."),
+    NM(2, () => ({ q: "Rozrywki w Rzymie – podaj liczby z podręcznika.", fields: [F("Ilu widzów mieściło Koloseum?", 50000, "n", { unit: "widzów" }), F("Ilu ludzi mogło oglądać wyścigi w Circus Maximus?", 250000, "n", { unit: "ludzi" })], expl: "Koloseum – nawet 50 tysięcy widzów, Circus Maximus – nawet 250 tysięcy." })),
+    O(2, "W którym wieku powstało Koloseum?", "w I wieku n.e.", ["w VIII wieku p.n.e.", "w V wieku n.e.", "w XV wieku"], "Stoi w Rzymie do dziś."),
+    O(3, "Jakie najmniejsze państwo świata leży w Rzymie?", "Watykan", ["Monako", "Malta", "San Marino"], "Współczesny Rzym jest stolicą Włoch."),
+    O(3, "Ilu mieszkańców ma dziś Rzym?", "ponad 4 miliony – cztery razy więcej niż na początku naszej ery", ["około tysiąca", "tyle samo co w starożytności", "około 50 tysięcy"], "Co roku przyjeżdżają tam dziesiątki milionów turystów."),
+    O(3, "Do czego dziś służą Koloseum i Forum Romanum?", "są atrakcjami turystycznymi", ["odbywają się tam walki gladiatorów", "obraduje tam rzymski senat", "mieszkają tam patrycjusze"], "Nie pełnią już takich funkcji jak w starożytności.")
+  ],
+  rzBog: [
+    O(1, "W ilu bogów wierzyli Rzymianie?", "w wielu bogów", ["w jednego Boga", "nie wierzyli w żadnych bogów", "w dwóch bogów"], "Tak jak większość ludów starożytnych."),
+    D(1, () => {
+      const g = P(GODS);
+      return { q: `Kim był w wierzeniach Rzymian bóg lub bogini <b>${g[0]}</b>?`, ok: g[1], bad: GODS.filter((x) => x !== g).map((x) => x[1]).slice(0, 3), expl: `${g[0]} – ${g[1]}.` };
+    }),
+    D(2, () => {
+      const g = P(GODS);
+      return { q: `Który bóg lub bogini: <b>${g[1]}</b>?`, ok: g[0], bad: GODS.filter((x) => x !== g).map((x) => x[0]).slice(0, 3), expl: `${g[0]} – ${g[1]}.` };
+    }),
+    O(2, "Która religia najsilniej wpłynęła na wierzenia Rzymian?", "religia grecka", ["religia egipska", "judaizm", "religia Sumerów"], "Rzymianie wyobrażali sobie bogów podobnie jak Grecy."),
+    O(2, "Na podstawie czego wróżbici przepowiadali przyszłość?", "lotu ptaków, odgłosów zwierząt lub snów", ["tylko gwiazd", "monet", "pogody w Grecji"], "Rzymianie przypisywali wróżbom duże znaczenie."),
+    O(2, "Co Rzymianie czcili na początku?", "słońce, księżyc i siły przyrody", ["tylko cesarza", "jednego Boga", "faraona"], "Wierzyli też, że czuwają nad nimi duchy przodków."),
+    O(3, "Skąd się wzięły nazwy niektórych planet, np. Mars, Jowisz, Neptun?", "od imion rzymskich bogów", ["od imion cesarzy", "od nazw miast", "od nazw rzek"], "Planety znane w starożytności Rzymianie nazwali tak jak swoich bogów."),
+    O(3, "W czym religia Rzymian przypominała wierzenia Greków?", "Rzymianie też wierzyli w wielu bogów i wyobrażali ich podobnie", ["wierzyli w jednego Boga", "nie mieli świątyń", "czcili faraona"], "Rzymianie przejmowali wierzenia podbitych ludów, najbardziej grecką religię."),
+    SQ(3, "Rzymski bóg czy grecki bóg?", ["rzymski", "grecki"], [["Jowisz", 0], ["Neptun", 0], ["Minerwa", 0], ["Zeus", 1], ["Posejdon", 1], ["Ares", 1]], 4, (ch, c) => listExpl(ch, c) + " Zeus odpowiada Jowiszowi, Posejdon – Neptunowi, Ares – Marsowi.")
+  ],
+  rzRoman: [
+    O(1, "Czym była romanizacja?", "przyjmowaniem języka, obyczajów i kultury rzymskiej przez mieszkańców cesarstwa", ["budową rzymskich dróg", "wojną z barbarzyńcami", "nauką greckiego"], "Mieszkańcy prowincji upodobnili się do Rzymian."),
+    O(1, "Jakim językiem posługiwali się Rzymianie?", "łaciną", ["greką", "hieroglifami", "germańskim"], "Łacina stała się wspólnym językiem różnych ludów."),
+    D(1, () => {
+      const ok = P(["włoski", "hiszpański", "francuski", "portugalski"]);
+      return { q: "Który z tych języków jest językiem romańskim (wywodzi się z łaciny)?", ok, bad: ["polski", "niemiecki", "angielski"], expl: "Języki romańskie to m.in. włoski, hiszpański, portugalski i francuski." };
+    }),
+    SQ(2, "Język romański czy nie?", ["romański", "nie romański"], [["włoski", 0], ["hiszpański", 0], ["francuski", 0], ["portugalski", 0], ["polski", 1], ["niemiecki", 1], ["angielski", 1]], 5, listExpl),
+    O(2, "Jak po łacinie brzmi słowo „matka”?", "mater", ["madre", "mère", "mama"], "Po włosku, hiszpańsku i portugalsku madre, po francusku mère."),
+    O(2, "Które z tych polskich słów pochodzi z łaciny?", "lekcja", ["chleb", "dom", "woda"], "Z łaciny pochodzą m.in. lekcja, tablica, komputer i wakacje."),
+    O(2, "Ile liter miał pierwotnie alfabet łaciński?", "23", ["33", "10", "50"], "Później dodawano kolejne, np. polskie ą, ę, ł."),
+    O(3, "Dlaczego znajomość łaciny ułatwia naukę języków romańskich?", "bo wiele słów w tych językach brzmi podobnie jak łacińskie pierwowzory", ["bo łacina to język angielski", "bo języki romańskie nie mają słów", "bo Rzymianie wymyślili alfabet polski"], "Przykład: mater → madre, mère."),
+    O(3, "Jakie były skutki romanizacji?", "mieszkańcy prowincji używali łaciny, przyjmowali rzymskie obyczaje, broń, ubiory i ozdoby", ["wszyscy mieszkańcy prowincji opuścili swoje domy", "zakazano używania łaciny", "Rzymianie zaczęli mówić po germańsku"], "Skutki romanizacji widać do dziś."),
+    O(3, "Na jakim obiekcie z Rzymu wzorowano amfiteatr w Al-Dżamm w Tunezji?", "na Koloseum", ["na Forum Romanum", "na Wale Hadriana", "na Partenonie"], "To przykład budowli z prowincji wzorowanej na rzymskiej.")
+  ],
+  rzPrawo: [
+    O(1, "Jak nazywał się zbiór przepisów spisany przez Rzymian w V wieku p.n.e.?", "prawo XII tablic", ["kodeks Hammurabiego", "Dekalog", "edykt mediolański"], "Przepisy wyryto na dwunastu tablicach i ustawiono na Forum Romanum."),
+    O(1, "Gdzie ustawiono tablice z prawem?", "na Forum Romanum", ["w Koloseum", "w Konstantynopolu", "w termach"], "Dzięki temu każdy obywatel mógł poznać prawo."),
+    O(2, "Dlaczego prawo rzymskie zostało spisane na tablicach?", "bo przepisów było tak dużo, że nie dało się ich zapamiętać", ["bo nie było papieru", "bo cesarz lubił kamienie", "bo kazali tak Grecy"], "Wcześniej zasady nie były spisywane."),
+    O(2, "Która zasada przetrwała z prawa rzymskiego do dziś?", "„Umów należy dotrzymywać”", ["„Oko za oko, ząb za ząb”", "„Silniejszy ma zawsze rację”", "„Prawo działa tylko w Rzymie”"], "Przetrwała też zasada „Prawo nie działa wstecz”."),
+    O(2, "Kto dziś musi poznać prawo rzymskie na studiach?", "każdy przyszły prawnik", ["każdy lekarz", "tylko archeolodzy", "nikt"], "Prawo rzymskie stało się podstawą prawa w wielu państwach, także w Polsce."),
+    O(3, "W jakim przypadku według prawa XII tablic Rzymianin mógł popaść w niewolę?", "gdy nie spłacił długu w ciągu 30 dni", ["gdy kupił konia", "gdy poszedł do term", "gdy wyjechał z Rzymu"], "Tablica III: po 30 dniach można było przymusowo zniewolić dłużnika."),
+    O(3, "Czego zakazywała Tablica XI?", "małżeństw między patrycjuszami a plebejuszami", ["jedzenia na ucztach", "budowania dróg", "posiadania niewolników"], "To przykład przepisu, który dziś uznalibyśmy za niesprawiedliwy."),
+    O(3, "Jakie kary przewidywało prawo XII tablic za złamanie kości człowiekowi wolnemu?", "300 monet (a niewolnikowi – 150)", ["nic", "10 monet", "wygnanie z Rzymu na zawsze"], "Za kość niewolnika płacono mniej – niewolnicy mieli mniej praw.")
+  ],
+  rzSlady: [
+    O(1, "Co oznacza powiedzenie „Wszystkie drogi prowadzą do Rzymu”?", "najważniejsze rzymskie drogi zbiegały się w stolicy państwa", ["że Rzym jest na końcu świata", "że w Rzymie nie było dróg", "że każdy musi mieszkać w Rzymie"], "Sieć dróg liczyła tysiące kilometrów."),
+    O(1, "Do czego służyły akwedukty?", "doprowadzały wodę z górskich źródeł do miast", ["do walk gladiatorów", "do obrony granic", "do wyścigów rydwanów"], "Akwedukt Pont du Gard we Francji jest jednym z największych zachowanych."),
+    O(1, "Co wskazywały kamienie milowe?", "odległość od Rzymu", ["godzinę", "granicę prowincji", "drogę do świątyni"], "Stały przy rzymskich drogach."),
+    SQ(2, "Który zabytek?", ["Wał Hadriana", "Faktoria w Pruszczu Gdańskim", "Pont du Gard"], [["fortyfikacja w Brytanii z II wieku n.e.", 0], ["bronił granicy przed plemionami ze Szkocji", 0], ["osada przy szlaku bursztynowym", 1], ["zrekonstruowana osada w Polsce", 1], ["akwedukt z I wieku p.n.e.", 2], ["ma prawie 50 metrów wysokości", 2]], 4, listExpl),
+    O(2, "Dlaczego rzymscy kupcy przybywali na ziemie dzisiejszej Polski?", "żeby kupować bursztyn", ["żeby kupować złoto", "żeby budować piramidy", "żeby szukać niewolników do Koloseum"], "Przez nasze ziemie biegł szlak bursztynowy."),
+    O(2, "Co umożliwiały rzymskie drogi?", "szybkie przemieszczanie się armii i przewożenie towarów", ["tylko spacery cesarza", "wyścigi rydwanów", "obronę przed powodzią"], "Ułatwiały też tłumienie buntów w prowincjach."),
+    O(2, "Co zniszczyło Pompeje w 79 roku n.e.?", "wybuch wulkanu Wezuwiusz", ["najazd Wandalów", "trzęsienie ziemi w Grecji", "powódź na Tybrze"], "Miasto pokryła kilkumetrowa warstwa pyłu i lawy."),
+    O(3, "Dlaczego zabytki Pompejów zachowały się do dziś?", "gorący popiół doskonale zakonserwował budowle, przedmioty i ciała", ["bo Rzymianie je odbudowali", "bo zbudowano je z żelaza", "bo nikt tam nie mieszkał"], "Pompeje odkryto dopiero w połowie XVIII wieku."),
+    NM(3, () => ({ q: "Wał Hadriana – podaj liczby z podręcznika.", fields: [F("Długość wału", 117, "n", { unit: "km" }), F("Wysokość wału (w metrach)", 5, "n")], expl: "Wał miał 117 km długości i 5 m wysokości." })),
+    O(3, "Ile państw leży dziś na ziemiach dawnego Cesarstwa Rzymskiego?", "ponad dwadzieścia", ["jedno", "pięć", "ponad sto"], "Leżą w Europie, północnej Afryce i na Bliskim Wschodzie."),
+    Ord(3, "Ułóż etapy budowy rzymskiej drogi.", ["usunięcie warstwy ziemi", "układanie kamieni różnej wielkości", "dosypywanie żwiru i ostatniej warstwy"], "Robotnicy najpierw usuwali ziemię, potem układali warstwami kamienie i żwir.")
+  ],
+  chrPocz: [
+    O(1, "Kto zamieszkiwał Palestynę?", "Żydzi", ["Grecy", "Germanie", "Egipcjanie"], "Ich religią był judaizm."),
+    O(1, "Monoteizm to wiara w:", "jednego Boga", ["wielu bogów", "siły przyrody", "cesarza"], "Żydzi nazywali Boga Jahwe. Wiara w wielu bogów to politeizm."),
+    O(1, "Kim byli apostołowie?", "uczniami Jezusa z Nazaretu, którzy upowszechniali jego nauki", ["rzymskimi senatorami", "gladiatorami", "żydowskimi królami"], "Jezus wraz z apostołami przemierzał Palestynę."),
+    O(1, "Czym jest Dekalog?", "dziesięcioma przykazaniami Bożymi", ["zbiorem praw rzymskich", "listą cesarzy", "rodzajem świątyni"], "Obowiązują wyznawców judaizmu i chrześcijaństwa."),
+    O(2, "Kiedy Jezus z Nazaretu rozpoczął nauczanie?", "około 30 roku n.e.", ["w 753 roku p.n.e.", "w 313 roku n.e.", "w 476 roku n.e."], "Trzy lata później został skazany na ukrzyżowanie."),
+    O(2, "W którym roku ukrzyżowano Jezusa?", "33 n.e.", ["30 p.n.e.", "313 n.e.", "44 p.n.e."], "Został oskarżony przed władzami rzymskimi."),
+    O(2, "Co głosił Jezus oprócz wypełniania Dekalogu?", "że najważniejsza jest miłość do Boga i bliźnich", ["że trzeba czcić cesarza jak boga", "że należy budować piramidy", "że najważniejsze jest bogactwo"], "Obiecywał też zbawienie tym, którzy uwierzą."),
+    O(2, "Kiedy Rzymianie podbili Palestynę?", "w I wieku p.n.e.", ["w VIII wieku p.n.e.", "w V wieku n.e.", "w X wieku n.e."], "Palestyna była jedną z prowincji imperium."),
+    SQ(3, "Judaizm czy wierzenia Rzymian?", ["judaizm", "wierzenia Rzymian"], [["wiara w jednego Boga Jahwe", 0], ["monoteizm", 0], ["oczekiwanie na Mesjasza", 0], ["wiara w wielu bogów", 1], ["politeizm", 1], ["Jowisz władcą bogów", 1]], 4, listExpl),
+    O(3, "Co stało się podstawą nowej religii – chrześcijaństwa?", "wiara w pokonanie śmierci przez Jezusa (zmartwychwstanie)", ["zbiór praw XII tablic", "wiara w bogów greckich", "edykt mediolański"], "Apostołowie ogłosili, że ich mistrz zmartwychwstał."),
+    O(3, "Dlaczego chrześcijanie nazywają wyznawców judaizmu „starszymi braćmi w wierze”?", "bo chrześcijaństwo wyrosło z judaizmu i obie religie wierzą w jednego Boga", ["bo Żydzi byli starsi od Rzymian", "bo tak nakazał cesarz", "bo obie religie czczą Jowisza"], "Jezus i apostołowie byli Żydami, a Dekalog obowiązuje obie religie.")
+  ],
+  chrRozw: [
+    O(1, "Kto odbył najwięcej podróży, głosząc chrześcijaństwo?", "Paweł z Tarsu", ["Juliusz Cezar", "Romulus", "Konstantyn Wielki"], "Początkowo prześladował chrześcijan, ale się nawrócił."),
+    O(1, "Jak nazywano pierwsze wspólnoty chrześcijan?", "gminy", ["legiony", "prowincje", "termy"], "Na czele każdej gminy stał biskup."),
+    O(1, "Kto według tradycji był pierwszym biskupem Rzymu?", "apostoł Piotr", ["Paweł z Tarsu", "Oktawian August", "Seneka"], "Chrześcijaństwo szybko dotarło do stolicy imperium."),
+    O(1, "Jaki znak był symbolem chrześcijan w czasach prześladowań?", "ryba", ["orzeł", "wilczyca", "trójząb"], "Po grecku „ryba” składa się z pierwszych liter słów: Jezus Chrystus Boga Syn Zbawiciel."),
+    O(2, "Kim byli pierwsi chrześcijanie w Rzymie?", "głównie niewolnicy i plebejusze", ["tylko cesarze", "tylko senatorowie", "legioniści z Germanii"], "Jezus głosił, że wszyscy są równi przed Bogiem."),
+    O(2, "Dlaczego Rzymianie prześladowali chrześcijan?", "bo chrześcijanie nie oddawali boskiej czci cesarzom i bano się gniewu bogów", ["bo chrześcijanie nie płacili za termy", "bo chrześcijanie budowali drogi", "bo chrześcijanie mówili po grecku"], "Rzymianie bali się, że doprowadzi to do upadku państwa."),
+    O(2, "Gdzie spotykali się chrześcijanie w czasach prześladowań?", "w katakumbach, czyli podziemnych korytarzach", ["w Koloseum", "w senacie", "w willach patrycjuszy"], "W katakumbach chowano też zmarłych."),
+    O(2, "Kto wydał edykt mediolański i kiedy?", "cesarz Konstantyn Wielki w 313 roku", ["Juliusz Cezar w 44 roku p.n.e.", "Oktawian August w 1 roku n.e.", "Romulus w 753 roku p.n.e."], "Edykt zapewnił wolność religijną."),
+    O(2, "Wolność religijna to:", "swoboda wyznawania dowolnej religii i prawo do zmiany wiary", ["obowiązek czczenia cesarza", "zakaz wszystkich religii", "wiara w wielu bogów"], "Definicja ze słowniczka."),
+    SQ(3, "Edykt mediolański: przyczyna, wydarzenie czy skutek?", ["przyczyna", "wydarzenie", "skutek"], [["wzrost znaczenia chrześcijaństwa w cesarstwie", 0], ["Konstantyn Wielki wydaje edykt w 313 roku", 1], ["koniec prześladowań chrześcijan", 2], ["rozwój chrześcijaństwa", 2]], 4, listExpl),
+    O(3, "Kiedy chrześcijaństwo stało się jedyną religią uznawaną w Cesarstwie Rzymskim?", "pod koniec IV wieku", ["w I wieku p.n.e.", "w X wieku", "w XV wieku"], "Po edykcie chrześcijanami zostawali coraz częściej patrycjusze, a nawet cesarze."),
+    O(3, "Kiedy chrześcijaństwo dotarło na ziemie dzisiejszej Polski?", "w X wieku", ["w I wieku", "w 313 roku", "w XVIII wieku"], "Dowiesz się o tym w klasie 5."),
+    O(3, "Dlaczego pierwsze gminy chrześcijańskie powstawały głównie w miastach portowych?", "bo apostołowie podróżowali po Morzu Śródziemnym i tam spotykali wielu ludzi", ["bo w miastach portowych nie było Rzymian", "bo chrześcijanie byli rybakami", "bo cesarz tak nakazał"], "Pierwsze gminy powstawały nad Morzem Śródziemnym, a w I wieku n.e. także w Rzymie."),
+    NM(3, () => ({ q: "Policz lata.", fields: [F("Ile lat minęło od ukrzyżowania Jezusa (33) do edyktu mediolańskiego (313)?", 280, "n", { unit: "lat" }), F("W którym wieku wydano edykt mediolański?", 4, "w", { unit: "wiek", ph: "np. IV" })], expl: "313 − 33 = 280 (prawie trzy wieki). 313 → 3 + 1 = IV wiek." }))
+  ],
+  sprR5: [
+    SQ(1, "Który etap dziejów Rzymu? (wieki na osi czasu)", USTR, [["VIII–VI wiek p.n.e.", 0], ["V–I wiek p.n.e.", 1], ["I–V wiek n.e.", 2]], 3, "Królestwo – VIII–VI w. p.n.e., republika – V–I w. p.n.e., cesarstwo – I–V w. n.e."),
+    O(1, "Żołnierze ciężkozbrojnej piechoty w armii starożytnego Rzymu to:", "legioniści", ["hoplici", "senatorowie", "gladiatorzy"], "Hoplici to żołnierze greccy."),
+    D(1, () => {
+      const p = P(RZDATE);
+      return { q: `Co wydarzyło się w <b>${p[0]}</b>?`, ok: p[1], bad: pickN(RZDATE.filter((x) => x !== p).map((x) => x[1]), 3), expl: `${p[0]}: ${p[1]}.` };
+    }),
+    D(2, () => {
+      const p = P(RZDATE);
+      return { q: `Kiedy: <b>${p[1]}</b>?`, ok: p[0], bad: pickN(RZDATE.filter((x) => x !== p).map((x) => x[0]), 3), expl: `${p[1][0].toUpperCase() + p[1].slice(1)}: ${p[0]}.` };
+    }),
+    OrdD(2, "Ułóż wydarzenia z dziejów Rzymu chronologicznie.", () => {
+      const e = pickN(RZEV, 4).sort((a, b) => (a.bc ? -a.y : a.y) - (b.bc ? -b.y : b.y));
+      return { steps: e.map((x) => `${x.t} (${x.y} ${x.bc ? "p.n.e." : "n.e."})`), expl: "Pamiętaj: w p.n.e. większa liczba oznacza wcześniejszy rok." };
+    }),
+    SQ(2, "Kto to mówi? (zadanie 6 ze s. 145)", ["Paweł z Tarsu", "Juliusz Cezar"], [["W I wieku n.e. nawróciłem się na chrześcijaństwo.", 0], ["Głosiłem nauki Chrystusa podczas podróży po imperium.", 0], ["Wprowadziłem w Rzymie nowy kalendarz.", 1], ["Zginąłem z rąk spiskowców w 44 roku p.n.e.", 1]], 4, listExpl),
+    SQ(2, "Który zabytek i jaka funkcja? (zadania 5 i 8)", ["łuk triumfalny", "amfiteatr (Koloseum)", "akwedukt"], [["brama, przez którą wjeżdżał zwycięski wódz", 0], ["Łuk Konstantyna Wielkiego", 0], ["walki gladiatorów", 1], ["widownia na 50 tysięcy osób", 1], ["doprowadzał wodę z gór do miasta", 2], ["Pont du Gard", 2]], 5, listExpl),
+    SQ(3, "Która grupa społeczna? (zadanie 7)", GRP, [["Zajmowali się rolnictwem, rzemiosłem i handlem. Byli wolni.", 1], ["Mieli prawo uczestniczyć w zgromadzeniu ludowym.", 1], ["Należeli do właściciela i nie decydowali o swoim losie.", 2], ["Byli członkami najbogatszych rodów i sprawowali najważniejsze urzędy.", 0]], 4, listExpl),
+    D(3, () => {
+      const e = P(RZEV);
+      const c = cent(e.y);
+      return { q: `W którym wieku: <b>${e.t} (${e.y} ${e.bc ? "p.n.e." : "n.e."})</b>?`, ok: toRoman(c) + (e.bc ? " p.n.e." : ""), bad: wnear(c, !!e.bc), expl: `${e.y} → ${Math.floor(e.y / 100)} + 1 = ${c}, czyli ${toRoman(c)} wiek${e.bc ? " p.n.e." : ""}.` };
+    }),
+    O(3, "Które dwie przyczyny upadku cesarstwa zachodniorzymskiego podaje podręcznik?", "najazdy barbarzyńców i rywalizacja o władzę cesarską", ["wybuch Wezuwiusza i powódź", "wynalezienie druku i odkrycie Ameryki", "budowa Koloseum i term"], "Do tego dochodził kryzys gospodarczy.")
+  ]
+};
+TOPICS.push(...TOPICS_R2);
+Object.assign(CHAPTERS, CH_R2);
+Object.assign(B, B_R2);
+TOPICS.push(...TOPICS_R3);
+Object.assign(CHAPTERS, CH_R3);
+Object.assign(B, B_R3);
+TOPICS.push(...TOPICS_R4);
+Object.assign(CHAPTERS, CH_R4);
+Object.assign(B, B_R4);
+TOPICS.push(...TOPICS_R5);
+Object.assign(CHAPTERS, CH_R5);
+Object.assign(B, B_R5);
+for (const t of TOPICS)
+  T[t.id] = t;
 var data_default = { TOPICS, T, CHAPTERS, B };
 
 // content/przyroda/data.js
@@ -6132,8 +6882,8 @@ function dzialy(prefix, data, defs) {
   }));
 }
 var SUBJECTS = [
-  { id: "math", name: "Matematyka", icon: "\uD83D\uDD22", desc: "Działy z podręcznika, sprawdziany z klasy, Kangur", dzialy: mathDzialy },
-  { id: "english", name: "Angielski", icon: "\uD83D\uDCAC", desc: "Unit 0–8: słówka, gramatyka, godziny, dialogi", dzialy: dzialy("ang", data_default3, [
+  { id: "math", name: "Matematyka", icon: "\uD83D\uDD22", desc: "Działy z podręcznika, sprawdziany z klasy, Kangur", book: "Podręcznik do matematyki kl. 4 – str. 10–274 (cały, z odpowiedziami)", dzialy: mathDzialy },
+  { id: "english", name: "Angielski", icon: "\uD83D\uDCAC", desc: "Unit 0–8: słówka, gramatyka, godziny, dialogi", book: "Podręcznik do angielskiego kl. 4 – Unit 0–8, str. 4–124", dzialy: dzialy("ang", data_default3, [
     { id: "ang-u0", name: data_default3.CHAPTERS[1], chapters: [1] },
     { id: "ang-u1", name: data_default3.CHAPTERS[2], chapters: [2] },
     { id: "ang-u2", name: data_default3.CHAPTERS[3], chapters: [3] },
@@ -6144,10 +6894,14 @@ var SUBJECTS = [
     { id: "ang-u7", name: data_default3.CHAPTERS[8], chapters: [8] },
     { id: "ang-u8", name: data_default3.CHAPTERS[9], chapters: [9] }
   ]) },
-  { id: "hist", name: "Historia", icon: "\uD83C\uDFFA", desc: "Źródła, czas, wieki, kalendarz", dzialy: dzialy("his", data_default, [
-    { id: "his-r1", name: "Rozdział I: Historia i czas", pages: "str. 8–34", chapters: [1, 2, 3, 4, 5] }
+  { id: "hist", name: "Historia", icon: "\uD83C\uDFFA", desc: "Rozdziały I–V: czas, ojczyzna, Egipt, Grecja, Rzym", book: "Podręcznik do historii kl. 4 – rozdziały I–V, str. 8–152 (cały, z odpowiedziami do testów)", dzialy: dzialy("his", data_default, [
+    { id: "his-r1", name: "Rozdział I: Historia i czas", pages: "str. 8–34", chapters: [1, 2, 3, 4, 5] },
+    { id: "his-r2", name: "Rozdział II: Mała i duża ojczyzna", pages: "str. 35–58", chapters: [10, 11, 12, 13, 14, 15] },
+    { id: "his-r3", name: "Rozdział III: Z najdawniejszych dziejów", pages: "str. 59–88", chapters: [20, 21, 22, 23, 24, 25, 26] },
+    { id: "his-r4", name: "Rozdział IV: Starożytna Grecja", pages: "str. 89–116", chapters: [30, 31, 32, 33, 34, 35] },
+    { id: "his-r5", name: "Rozdział V: Dzieje starożytnego Rzymu", pages: "str. 117–146", chapters: [50, 51, 52, 53, 54, 55] }
   ]) },
-  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Cały podręcznik: działy I–VI", dzialy: dzialy("prz", data_default2, [
+  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Cały podręcznik: działy I–VI", book: "Podręcznik do przyrody kl. 4 – działy I–VI, str. 10–255 (cały)", dzialy: dzialy("prz", data_default2, [
     { id: "prz-d1", name: "I. Spotkania z przyrodą", pages: "str. 10–40", chapters: [1, 2, 3, 4, 5] },
     { id: "prz-d2", name: "II. W terenie i najbliższym otoczeniu", pages: "str. 41–86", chapters: [6, 7, 8, 9, 10, 11] },
     { id: "prz-d3", name: "III. Materia i jej przemiany", pages: "str. 87–132", chapters: [12, 13, 14, 15, 16, 17] },
@@ -7177,6 +7931,186 @@ function makeXlsx(sheets) {
   return zip(files);
 }
 
+// src/core/mytests.ts
+var MY_KEY = "sprawdziany-mytests";
+function loadMy() {
+  try {
+    const a = JSON.parse(localStorage.getItem(MY_KEY) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+function saveMy(a) {
+  try {
+    localStorage.setItem(MY_KEY, JSON.stringify(a));
+  } catch {}
+}
+function deleteMy(id) {
+  saveMy(loadMy().filter((t) => t.id !== id));
+}
+var KINDS = ["n", "w", "pair", "sel", "r", "time", "t"];
+var maxOf = (tasks) => Math.round(tasks.reduce((a, t) => a + t.pts, 0) * 10) / 10;
+function cleanTasks(raw, where, skills) {
+  if (!Array.isArray(raw) || !raw.length)
+    throw new Error(`${where}: brak listy zadań.`);
+  return raw.map((t, i) => {
+    const n = i + 1;
+    if (!t || typeof t.q !== "string")
+      throw new Error(`${where}, zadanie ${n}: brak treści „q”.`);
+    if (!Array.isArray(t.f) || !t.f.length)
+      throw new Error(`${where}, zadanie ${n}: brak pól odpowiedzi „f”.`);
+    const pts = Number(t.pts) > 0 ? Number(t.pts) : t.f.length;
+    const f = t.f.map((fd, j) => {
+      const k = KINDS.includes(fd?.k) ? fd.k : "t";
+      let a = fd?.a;
+      if (k === "n" || k === "time")
+        a = Number(String(a).replace(/[\s,]/g, ""));
+      if (k === "pair")
+        a = (Array.isArray(a) ? a : [0, 0]).map(Number);
+      if (k === "r")
+        a = String(a).toUpperCase();
+      if (k === "w" || k === "t" || k === "sel")
+        a = String(a ?? "");
+      if ((k === "n" || k === "time") && !Number.isFinite(a))
+        throw new Error(`${where}, zadanie ${n}, pole ${j + 1}: odpowiedź nie jest liczbą.`);
+      if (k === "sel" && (!Array.isArray(fd.o) || !fd.o.map(String).includes(a)))
+        throw new Error(`${where}, zadanie ${n}, pole ${j + 1}: odpowiedzi nie ma wśród opcji „o”.`);
+      if (k === "pair" && !(Array.isArray(fd.u) && fd.u.length === 2))
+        fd.u = ["", ""];
+      const out = { l: String(fd.l ?? ""), k, a, pts: Number(fd.pts) > 0 ? Number(fd.pts) : pts / t.f.length };
+      for (const x of ["pre", "post"])
+        if (fd[x])
+          out[x] = String(fd[x]);
+      if (fd.u)
+        out.u = fd.u;
+      if (Array.isArray(fd.o))
+        out.o = fd.o.map(String);
+      if (Array.isArray(fd.alt))
+        out.alt = fd.alt.map(String);
+      if (fd.skill && skills.has(fd.skill))
+        out.skill = fd.skill;
+      return out;
+    });
+    const sum = f.reduce((s, x) => s + x.pts, 0);
+    if (Math.abs(sum - pts) > 0.01)
+      f.forEach((x) => x.pts = x.pts * pts / sum);
+    const task = { n, pts, q: t.q, f, ex: String(t.ex || "") };
+    if (t.grid)
+      task.grid = true;
+    const sk = (Array.isArray(t.skills) ? t.skills : []).filter((x) => skills.has(x));
+    if (sk.length)
+      task.skills = sk;
+    return task;
+  });
+}
+function importAI(text, subj, dz) {
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const src = (m ? m[1] : text).trim();
+  const s = src.slice(src.indexOf("{"), src.lastIndexOf("}") + 1);
+  let j;
+  try {
+    j = JSON.parse(s);
+  } catch {
+    throw new Error("To nie jest poprawny JSON. Skopiuj całą odpowiedź AI (blok z kodem).");
+  }
+  const skills = new Set(dz.lessons.flatMap((l) => l.skills.map((k) => k.id)));
+  const v = j.variants || {};
+  const variants = {};
+  variants.orig = cleanTasks(v.orig || j.tasks, "Oryginał", skills);
+  for (const k of ["v1", "v2", "v3", "v4", "v5"])
+    if (v[k])
+      variants[k] = cleanTasks(v[k], variantName(k), skills);
+  const t = { id: "my-" + Date.now().toString(36), subj: subj.id, dzial: dz.id, title: String(j.title || "Sprawdzian ze zdjęcia"), info: String(j.info || ""), date: String(j.date || new Date().toISOString().slice(0, 10)), added: new Date().toISOString(), variants };
+  const all = loadMy();
+  all.push(t);
+  saveMy(all);
+  return t;
+}
+function tasksOf(t, variant) {
+  const vs = Object.keys(t.variants).filter((k) => k !== "orig");
+  if (variant === "orig" || !vs.length)
+    return t.variants.orig;
+  if (variant === "rand") {
+    const n = t.variants.orig.length;
+    return Array.from({ length: n }, (_, i) => {
+      const pool = vs.map((k) => t.variants[k][i]).filter(Boolean);
+      return { ...pool[Math.floor(Math.random() * pool.length)] || t.variants.orig[i], n: i + 1 };
+    });
+  }
+  if (t.variants[variant])
+    return t.variants[variant];
+  const i = (+variant.slice(1) - 1) % vs.length;
+  return t.variants[vs[i]];
+}
+function toSchoolTest(t) {
+  return { id: t.id, title: "\uD83D\uDCF8 " + t.title, info: t.info || "dodany ze zdjęcia", date: t.date, max: maxOf(t.variants.orig), build: (v) => ({ tasks: tasksOf(t, v) }) };
+}
+function attachMy(subjects) {
+  for (const s of subjects)
+    for (const d of s.dzialy)
+      d.schoolTests = (d.schoolTests || []).filter((x) => !x.id.startsWith("my-"));
+  for (const t of loadMy()) {
+    const d = subjects.find((s) => s.id === t.subj)?.dzialy.find((x) => x.id === t.dzial);
+    if (d)
+      d.schoolTests.push(toSchoolTest(t));
+  }
+}
+function aiPrompt(subj, dz, note) {
+  const skills = dz.lessons.flatMap((l) => l.skills.map((k) => `- ${k.id}: ${k.name}`)).join(`
+`);
+  return `Jesteś nauczycielem przedmiotu „${subj.name}” w 4 klasie szkoły podstawowej w Polsce.
+W załącznikach są zdjęcia sprawdzianu ucznia (dział: „${dz.name}”${dz.pages ? `, ${dz.pages}` : ""}).${note ? `
+Uwagi rodzica: ${note}` : ""}
+
+Zadanie:
+1. Odczytaj DOKŁADNIE wszystkie polecenia ze zdjęć (oryginał). Pomiń odpowiedzi, skreślenia i oceny wpisane przez ucznia lub nauczyciela – chodzi o czysty arkusz.
+2. Ustal poprawne odpowiedzi do każdego zadania.
+3. Ułóż 5 wariantów (v1–v5): te same typy zadań i ten sam poziom trudności, ale inne liczby, przykłady lub pytania z tego samego zakresu.
+4. Zwróć WYŁĄCZNIE jeden blok \`\`\`json w formacie poniżej, bez komentarzy.
+
+Format:
+{
+  "title": "krótki tytuł sprawdzianu",
+  "info": "np. grupa A, 12 zadań",
+  "date": "RRRR-MM-DD (data ze sprawdzianu, jeśli widać)",
+  "variants": {
+    "orig": [ZADANIE, ...],
+    "v1": [...], "v2": [...], "v3": [...], "v4": [...], "v5": [...]
+  }
+}
+ZADANIE = { "pts": punkty, "q": "treść polecenia (może zawierać <b>, <i>, <br>)", "f": [POLE, ...], "ex": "krótkie wyjaśnienie poprawnej odpowiedzi dla dziecka", "skills": ["id umiejętności"] }
+POLE = { "l": "etykieta, np. a)", "pre": "tekst przed polem (opcjonalnie)", "post": "tekst po polu (opcjonalnie)", "k": RODZAJ, "a": odpowiedź }
+RODZAJ:
+- "n" – liczba całkowita (a: 125, opcjonalnie "u": "cm")
+- "t" – krótki tekst (a: "słowo", "alt": ["inna poprawna forma"])
+- "sel" – wybór z listy (a: "poprawna opcja", "o": ["opcja 1", "opcja 2", ...]) – używaj dla zadań A/B/C/D, prawda/fałsz, przyporządkowania
+- "r" – liczba rzymska (a: "XIV"), "w" – wiek (a: "XV"), "time" – godzina w minutach od północy (a: 495 = 8:15)
+- "pair" – dwie liczby, np. zł i gr (a: [12, 50], "u": ["zł", "gr"])
+Każdy wariant musi mieć tyle samo zadań co oryginał, w tej samej kolejności. Zadania otwarte (opisz, wyjaśnij) zamień na "sel" z czterema odpowiedziami albo na "t" z krótką odpowiedzią.
+Umiejętności (pole "skills") wybieraj z listy:
+${skills || "- (brak – pomiń pole skills)"}`;
+}
+function blank2(fd) {
+  const ln = '<span class="pr-ln"></span>';
+  if (fd.k === "pair") {
+    const u = fd.u;
+    return `${ln} ${u[0]} ${ln} ${u[1]}`;
+  }
+  if (fd.k === "sel")
+    return fd.o.map((o) => `<span class="pr-opt">☐ ${esc(o)}</span>`).join(" ");
+  return ln + (fd.u && fd.k === "n" ? " " + fd.u : "");
+}
+function printHTML(t, variant, key, name) {
+  const tasks = "variants" in t ? tasksOf(t, variant) : t.build(variant).tasks;
+  const max = Math.round(tasks.reduce((a, x) => a + x.pts, 0) * 10) / 10;
+  const head = `<header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ""))}</b><small>${variant === "orig" ? "Arkusz do poprawy" : variantName(variant)}</small></div><div class="pr-who">Imię i nazwisko: <span class="pr-ln long">${esc(name)}</span> Data: <span class="pr-ln"></span></div></header>`;
+  const body = tasks.map((q, i) => `<section class="pr-task"><p><b>Zadanie ${i + 1}.</b> <span class="pr-pts">(…… / ${spts(q.pts)} p.)</span></p><div class="pr-q">${q.q}</div>
+    <div class="pr-fields${q.grid ? " grid" : ""}">${q.f.map((fd) => `<div class="pr-f">${fd.l} ${fd.pre || ""} ${blank2(fd)} ${fd.post || ""}</div>`).join("")}</div></section>`).join("");
+  const ans = key ? `<section class="pr-key"><h3>Odpowiedzi (dla rodzica)</h3><ol>${tasks.map((q) => `<li>${q.f.map((fd) => `${fd.l} <b>${esc(ansText(fd))}</b>`).join(" · ")}</li>`).join("")}</ol></section>` : "";
+  return `<div class="pr-sheet">${head}${body}<p class="pr-sum">Razem: …… / ${spts(max)} p.</p></div>${ans}`;
+}
+
 // src/main.ts
 var $ = (s) => document.querySelector(s);
 var VIEW = "hub";
@@ -7918,6 +8852,80 @@ function buildXlsx() {
   ]);
   return new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
+var PT = { subj: "math", dz: "", note: "", photos: [], step: 0, msg: "", err: "", del: "" };
+var PRINT = null;
+var ptSubj = () => SUBJECTS.find((s) => s.id === PT.subj);
+var ptDz = () => ptSubj().dzialy.find((d) => d.id === PT.dz) || ptSubj().dzialy[0];
+function vPhotoTest() {
+  const s = ptSubj(), d = ptDz();
+  return `<section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCF8</span>Sprawdzian ze zdjęcia</h2>
+    <p class="note">Zrób zdjęcia sprawdzianu, który Franek przyniósł ze szkoły. Sztuczna inteligencja (np. Claude albo ChatGPT) odczyta z nich pytania i przygotuje czysty arkusz do poprawy (te same pytania, bez odpowiedzi i ocen), 5 wariantów z innymi liczbami i pytaniami oraz klucz odpowiedzi. Sprawdzian pojawi się w aplikacji do ćwiczenia i do druku.</p>
+    <ol class="pt-steps">
+      <li><b>Przedmiot i dział</b><div class="row"><select data-pt="subj">${SUBJECTS.map((x) => `<option value="${x.id}"${x.id === s.id ? " selected" : ""}>${x.icon} ${x.name}</option>`).join("")}</select>
+        <select data-pt="dz">${s.dzialy.map((x) => `<option value="${x.id}"${x.id === d.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div></li>
+      <li><b>Zdjęcia sprawdzianu</b> <small>(każda strona osobno, prosto i ostro)</small>
+        <div class="row"><button class="ghost" data-act="pt-pick">\uD83D\uDCF7 Dodaj zdjęcia</button>${PT.photos.length ? `<span class="note">${PT.photos.length} ${plural(PT.photos.length, "zdjęcie", "zdjęcia", "zdjęć")}</span><button class="soft" data-act="pt-clear">Usuń</button>` : ""}</div>
+        <input type="file" id="pt-file" accept="image/*" multiple hidden>
+        <input class="name-in pt-note" data-pt="note" value="${esc(PT.note)}" placeholder="Uwagi (np. grupa A, data) – opcjonalnie"></li>
+      <li><b>Wyślij do AI</b> <small>– otworzy się okno udostępniania: wybierz aplikację Claude (lub inną AI) i wyślij. Polecenie jest już w treści.</small>
+        <div class="row"><button class="primary" data-act="pt-share"${PT.photos.length ? "" : " disabled"}>\uD83E\uDD16 Wyślij zdjęcia do AI</button><button class="soft" data-act="pt-copy">\uD83D\uDCCB Kopiuj polecenie</button></div>
+        <p class="note">Jeśli telefon nie umie wysłać zdjęć razem z tekstem: skopiuj polecenie, otwórz czat z AI, wklej je i dołącz zdjęcia.</p></li>
+      <li><b>Wklej odpowiedź AI</b> <small>– skopiuj cały blok kodu z odpowiedzi</small>
+        <textarea id="pt-in" class="bk-in" rows="4" placeholder="{ &quot;title&quot;: … }"></textarea>
+        <div class="row"><button class="primary" data-act="pt-save">\uD83D\uDCBE Zapisz sprawdzian</button></div></li>
+    </ol>
+    ${PT.msg ? `<p class="okmsg">${esc(PT.msg)}</p>` : ""}${PT.err ? `<p class="warn">${esc(PT.err)}</p>` : ""}</section>`;
+}
+function ptShare() {
+  const text = aiPrompt(ptSubj(), ptDz(), PT.note);
+  const data = { title: "Sprawdzian do przepisania", text, files: PT.photos };
+  if (navigator.canShare && navigator.canShare(data))
+    navigator.share(data).then(() => {
+      PT.msg = "Wysłano. Gdy AI odpowie, skopiuj blok kodu i wklej go w kroku 4.";
+      PT.err = "";
+      renderSettings();
+    }, () => {});
+  else {
+    ptCopy();
+    PT.err = "Ten telefon nie wyśle zdjęć z tekstem. Skopiowałem polecenie – wklej je w czacie z AI i dołącz zdjęcia.";
+    renderSettings();
+  }
+}
+function ptCopy() {
+  try {
+    navigator.clipboard.writeText(aiPrompt(ptSubj(), ptDz(), PT.note)).then(() => {
+      PT.msg = "Skopiowano polecenie dla AI.";
+      renderSettings();
+    });
+  } catch {}
+}
+function findTest(id) {
+  for (const s of SUBJECTS)
+    for (const d of s.dzialy)
+      for (const t of d.schoolTests || [])
+        if (t.id === id)
+          return t;
+  return null;
+}
+function openPrint(id, v) {
+  const t = findTest(id);
+  if (!t)
+    return;
+  PRINT = `<div class="pr-bar no-print"><button class="primary" data-act="print-go">\uD83D\uDDA8 Drukuj / zapisz PDF</button><button class="ghost" data-act="print-close">Zamknij</button></div>${printHTML(t, v, true, "")}`;
+  renderPrint();
+}
+function renderPrint() {
+  let el = document.getElementById("print-root");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "print-root";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = PRINT || "";
+  document.body.classList.toggle("printing", !!PRINT);
+  if (PRINT)
+    el.scrollTop = 0;
+}
 function vSettings() {
   const cur = getLook();
   const tests = SUBJECTS.flatMap((s) => s.dzialy.flatMap((d) => (d.schoolTests || []).map((t) => ({ s, d, t }))));
@@ -7945,10 +8953,12 @@ function vSettings() {
         <b>${l.name}${cur === l.id ? " ✓" : ""}</b><small>${l.desc}</small></button>`).join("")}</div></section>
     ${vPlanEdit()}
     <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDA</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
-      ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</section>
-    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany z klasy</h2>
-      ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString("pl-PL")} · ${t.info}</small></span></button>`).join("") : '<p class="note">Jeszcze żadnego.</p>'}</section>
-    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDD58</span>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
+      ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">\uD83D\uDCD6 ${s.book}</p>` : ""}<ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</section>
+    ${vPhotoTest()}
+    <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany z klasy</h2>
+      <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. \uD83D\uDDA8 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
+      ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString("pl-PL")} · ${t.info}</small></span></button>
+        <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">\uD83D\uDDA8 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">\uD83D\uDDA8 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">\uD83D\uDDA8 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">\uD83D\uDDA8 Losowy</button>${t.id.startsWith("my-") ? `<button class="soft" data-act="my-del" data-t="${t.id}">\uD83D\uDDD1</button>` : ""}</div></div>`).join("") : '<p class="note">Jeszcze żadnego.</p>'}</section>
     <p class="made">Made by tomek.kno</p>
   </aside>`;
 }
@@ -8300,6 +9310,57 @@ function act(a, el) {
       reset();
       location.reload();
       break;
+    case "pt-pick":
+      document.getElementById("pt-file").click();
+      break;
+    case "pt-clear":
+      PT.photos = [];
+      PT.msg = "";
+      renderSettings();
+      break;
+    case "pt-share":
+      ptShare();
+      break;
+    case "pt-copy":
+      ptCopy();
+      break;
+    case "pt-save": {
+      const ta = document.getElementById("pt-in");
+      try {
+        const t = importAI(ta?.value || "", ptSubj(), ptDz());
+        attachMy(SUBJECTS);
+        PT.msg = `Zapisano „${t.title}” (${Object.keys(t.variants).length - 1} wariantów). Jest w dziale „${ptDz().name}” i na liście „Sprawdziany z klasy” poniżej.`;
+        PT.err = "";
+        PT.photos = [];
+      } catch (e) {
+        PT.err = e.message;
+        PT.msg = "";
+      }
+      renderSettings();
+      break;
+    }
+    case "my-del":
+      if (PT.del === el.dataset.t) {
+        deleteMy(el.dataset.t);
+        attachMy(SUBJECTS);
+        PT.del = "";
+        PT.msg = "Usunięto sprawdzian.";
+      } else {
+        PT.del = el.dataset.t;
+        PT.msg = "Stuknij \uD83D\uDDD1 jeszcze raz, żeby usunąć.";
+      }
+      renderSettings();
+      break;
+    case "print":
+      openPrint(el.dataset.t, v);
+      break;
+    case "print-go":
+      print();
+      break;
+    case "print-close":
+      PRINT = null;
+      renderPrint();
+      break;
   }
 }
 document.addEventListener("click", (e) => {
@@ -8346,6 +9407,22 @@ document.addEventListener("change", (e) => {
       planField(el, true);
     return;
   }
+  if (el.id === "pt-file" && el.files?.length) {
+    PT.photos.push(...Array.from(el.files));
+    PT.msg = "";
+    el.value = "";
+    renderSettings();
+    return;
+  }
+  if (el.dataset.pt) {
+    const k = el.dataset.pt;
+    PT[k] = el.value;
+    if (k === "subj")
+      PT.dz = "";
+    if (k !== "note")
+      renderSettings();
+    return;
+  }
   if (el.id === "bk-file" && el.files?.[0]) {
     const f = el.files[0];
     f.text().then(doRestore);
@@ -8353,6 +9430,11 @@ document.addEventListener("change", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && PRINT) {
+    PRINT = null;
+    renderPrint();
+    return;
+  }
   if (e.key === "Escape" && SETTINGS) {
     SETTINGS = false;
     PRESET = false;
@@ -8392,6 +9474,7 @@ addEventListener("message", (e) => {
   }
 });
 migrateLegacy();
+attachMy(SUBJECTS);
 loadPlan();
 loadNotes();
 applyAll();

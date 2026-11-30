@@ -7,19 +7,14 @@ Język interfejsu i treści: **polski** (angielski tylko w zadaniach z angielski
 Repo: `Auriol-kno/Szkolne-sprawdziany`, gałąź `main`, publikacja przez GitHub Pages (https://auriol-kno.github.io/Szkolne-sprawdziany/):
 - **`/` → `index.html` = aplikacja (nowa wersja, źródła w `v2/`)** – z tego adresu korzysta telefon ucznia (ikona na ekranie)
 - `/v2/` → przekierowanie na `/` (stary link)
-- `/stara/` → `stara/index.html` = poprzednia wersja (generuje `build.py`)
-Wszystkie adresy mają to samo origin, więc dzielą localStorage (wyniki).
+- `/stara/` → przekierowanie na `/` (stara wersja usunięta 30.11.2026)
+Oba adresy mają to samo origin, więc dzielą localStorage (wyniki).
 
 ## Struktura katalogów
 
 ```
 index.html              APLIKACJA – plik WYGENEROWANY przez v2/build.ts, nie edytuj ręcznie
-stara/index.html        stara wersja – WYGENEROWANA przez build.py
-build.py                skleja stara/index.html z src/ i v2/content/ (łatki tekstowe na silniku – kruche, patrz niżej)
-test2.js                test starej wersji (node test2.js)
-src/historia-engine.html  silnik starej wersji (Historia/Przyroda/Angielski)
 src/math_app.html         moduł matematyki (osobna aplikacja, osadzana w <iframe srcdoc>), też zakładka „Szkolne”
-src/common_*.js           wspólne funkcje starej wersji
 v2/
   index.html            przekierowanie na / (generuje build.ts)
   build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
@@ -30,10 +25,11 @@ v2/
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
   src/core/store.ts     postępy (localStorage 'sprawdziany-v2'), poziomy trudności
   src/core/school.ts    sprawdzanie i rysowanie sprawdzianów szkolnych
+  src/core/mytests.ts   sprawdziany ze zdjęć (rodzic → AI → JSON): polecenie dla AI, import, warianty, arkusz do druku; localStorage 'sprawdziany-mytests'
   src/core/backup.ts    kopia zapasowa / synchronizacja (eksport/import JSON)
   src/legacy.css        style przejęte ze starej wersji, src/app.css – style v2
   content/index.ts      lista przedmiotów i PODZIAŁ NA DZIAŁY
-  content/<przedmiot>/data.js   umiejętności (TOPICS), lekcje (CHAPTERS), generatory (B) – czyta je też stara wersja
+  content/<przedmiot>/data.js   umiejętności (TOPICS), lekcje (CHAPTERS), generatory (B)
   content/math/index.ts         działy matematyki (zadania wciąż w src/math_app.html)
   content/math/sprawdziany/*.ts sprawdziany z klasy (oryginał + warianty)
   tests/content.test.ts bun test – treść i klucze sprawdzianów
@@ -55,12 +51,11 @@ v2/
 2. Nowe umiejętności/generatory dopisz w `v2/content/<przedmiot>/data.js` (nowe `ch` = nowa lekcja, dopisz nazwę w `CHAPTERS`).
 3. Przypisz lekcje do działu w `v2/content/index.ts`.
 4. Sprawdzian ze zdjęć: nowy plik w `v2/content/<przedmiot>/sprawdziany/` wg wzoru `math/sprawdziany/systemy-zapisywania-liczb-2026-11-23.ts`, dodaj do `schoolTests` działu. Zapisz w komentarzu, czego nie było widać na zdjęciu.
-5. Zbuduj i przetestuj obie wersje (poniżej), commit, push na `main`.
+5. Zbuduj i przetestuj (poniżej), commit, push na `main`.
 
 ## Budowanie i testy
 
 ```sh
-python3 build.py && node test2.js                       # stara wersja → stara/index.html
 cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja → index.html (i przekierowanie v2/index.html)
 ```
 Testy v2 uruchamiają każdy generator 150× (unikalne odpowiedzi, poprawny klucz, brak NaN/undefined) i sprawdzają, że klucz każdego wariantu sprawdzianu szkolnego daje maksimum punktów.
@@ -73,13 +68,13 @@ W środowisku bez sieci nie da się instalować pakietów – projekt nie ma zal
 - `sprawdziany-look`, `sprawdziany-mode` – wygląd i tryb
 - `sprawdziany-backup-prev` – stan sprzed ostatniego wczytania kopii (przycisk „Cofnij”)
 - `sprawdziany-migrated-legacy` – znacznik jednorazowego przeniesienia postępów ze starej wersji (`migrateLegacy()` w store.ts)
-- stara wersja: `lid4-v1` (matematyka), `hist4-v1`, `prz4-v1`, `ang4-v1`, `school-tests-v1`, `subj-order-v2`
+- `sprawdziany-mytests` – sprawdziany dodane ze zdjęć (przez AI)
+- dawne klucze: `lid4-v1` (matematyka – nadal używany przez moduł), `hist4-v1`, `prz4-v1`, `ang4-v1`, `school-tests-v1`, `subj-order-v2`
 Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-sprawdziany', format:1, date, data}`). Zmieniając format danych, podnieś `FORMAT` i dodaj migrację w `store.ts`/`backup.ts` – nie kasuj starych kluczy.
 
 ## Pułapki
 
 - `index.html` i `v2/index.html` są generowane – edytuj źródła i przebuduj.
-- `build.py` podmienia fragmenty silnika dokładnym tekstem (`rep(...)` z `assert`). Zmiana w `historia-engine.html` może zepsuć łatkę – build to zgłosi.
 - Moduł matematyki to osobny dokument w iframe; ma własne `data-theme` (light/dark). Wygląd v2 wstrzykuje do niego CSS wariantów (`looksCSS()`), w wariancie „obecny” zostawia mu własne kolory.
 - W `math_app.html` w treści skryptów nie może wystąpić `</script` (moduł jest wklejany jako tekst).
 - Zadanie 7 sprawdzianu z 23.11 miało ucięte polecenie – przyjęto „Ile waży słoik z miodem?”.
@@ -121,6 +116,10 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-11-29: Przyroda – dosłane str. 80–81, 84–95, 116–123: zadania o typach krajobrazu (`typkraj`), Biuro tropicieli działu II (str. 86), lekcja III.5 „Badamy wodę” (`wlwody`, z doświadczeniami i „Czasem na zadania” str. 122–123). Zdjęcia podręcznika przyrody kompletne (str. 10–255), usunięte oznaczenia „wstępne” w działach II i III.
 
+- 2026-11-30: **Historia – cały podręcznik (rozdziały I–V, str. 8–152)**. Nowe działy `his-r2` (II. Mała i duża ojczyzna, str. 35–58, `ch` 10–15), `his-r3` (III. Z najdawniejszych dziejów, str. 59–88, `ch` 20–26), `his-r4` (IV. Starożytna Grecja, str. 89–116, `ch` 30–35), `his-r5` (V. Dzieje starożytnego Rzymu, str. 117–146, `ch` 50–55); każdy z lekcją „sprawdź wiedzę” wg testów z podręcznika i klucza ze str. 152. Treść w `v2/content/hist/data.js` (sekcja „DALSZE ROZDZIAŁY”). Zdjęcia kompletne.
+- 2026-11-30: **Stara wersja usunięta** (`stara/`, `build.py`, `test2.js`, `src/historia-engine.html`, `src/common_*.js`); `/stara/` przekierowuje na `/`. Klucze `hist4-v1` itd. zostają tylko do jednorazowej migracji.
+- 2026-11-30: **Sprawdzian ze zdjęcia** (Ustawienia): przedmiot + dział → zdjęcia → „Wyślij do AI” (Udostępnij: zdjęcia + polecenie `aiPrompt`) → wklejony JSON (`importAI`, walidacja) → sprawdzian z klasy z oryginałem i v1–v5 (brakujące warianty cyklicznie, „Losowy” miesza zadania z wariantów). Każdy sprawdzian z klasy (też wbudowane) ma przyciski 🖨: czysty arkusz, wariant 1/2, losowy – widok `#print-root` + `@media print`, klucz odpowiedzi na osobnej stronie. Materiały pokazują podręcznik (`Subject.book`) – **tytuły i wydawnictwa podręczników do uzupełnienia przez rodzica**.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
@@ -139,7 +138,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 ## Plan (kolejne etapy)
 
 1. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-2. Ustalić działy Historii ze spisu treści podręcznika (czekamy na zdjęcia od rodzica). Przyroda: cały podręcznik (działy I–VI) zrobiony 29.11; zdjęcia kompletne. (Angielski z książki – zrobione 28.11.)
+2. Historia – zrobiona cała (30.11). Przyroda: cały podręcznik (działy I–VI) zrobiony 29.11; zdjęcia kompletne. (Angielski z książki – zrobione 28.11.)
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.

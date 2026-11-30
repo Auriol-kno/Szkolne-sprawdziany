@@ -8,6 +8,7 @@ import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResu
 import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, type Mode } from './themes';
 import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
+import { aiPrompt, attachMy, deleteMy, importAI, loadMy, printHTML } from './core/mytests';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -460,6 +461,51 @@ function buildXlsx(): Blob {
   return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
+/* ---------- sprawdzian ze zdjęcia (AI) ---------- */
+let PT = { subj: 'math', dz: '', note: '', photos: [] as File[], step: 0, msg: '', err: '', del: '' };
+let PRINT: string | null = null;
+const ptSubj = () => SUBJECTS.find(s => s.id === PT.subj)!;
+const ptDz = () => ptSubj().dzialy.find(d => d.id === PT.dz) || ptSubj().dzialy[0];
+function vPhotoTest(): string {
+  const s = ptSubj(), d = ptDz();
+  return `<section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📸</span>Sprawdzian ze zdjęcia</h2>
+    <p class="note">Zrób zdjęcia sprawdzianu, który Franek przyniósł ze szkoły. Sztuczna inteligencja (np. Claude albo ChatGPT) odczyta z nich pytania i przygotuje czysty arkusz do poprawy (te same pytania, bez odpowiedzi i ocen), 5 wariantów z innymi liczbami i pytaniami oraz klucz odpowiedzi. Sprawdzian pojawi się w aplikacji do ćwiczenia i do druku.</p>
+    <ol class="pt-steps">
+      <li><b>Przedmiot i dział</b><div class="row"><select data-pt="subj">${SUBJECTS.map(x => `<option value="${x.id}"${x.id === s.id ? ' selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select>
+        <select data-pt="dz">${s.dzialy.map(x => `<option value="${x.id}"${x.id === d.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div></li>
+      <li><b>Zdjęcia sprawdzianu</b> <small>(każda strona osobno, prosto i ostro)</small>
+        <div class="row"><button class="ghost" data-act="pt-pick">📷 Dodaj zdjęcia</button>${PT.photos.length ? `<span class="note">${PT.photos.length} ${plural(PT.photos.length, 'zdjęcie', 'zdjęcia', 'zdjęć')}</span><button class="soft" data-act="pt-clear">Usuń</button>` : ''}</div>
+        <input type="file" id="pt-file" accept="image/*" multiple hidden>
+        <input class="name-in pt-note" data-pt="note" value="${esc(PT.note)}" placeholder="Uwagi (np. grupa A, data) – opcjonalnie"></li>
+      <li><b>Wyślij do AI</b> <small>– otworzy się okno udostępniania: wybierz aplikację Claude (lub inną AI) i wyślij. Polecenie jest już w treści.</small>
+        <div class="row"><button class="primary" data-act="pt-share"${PT.photos.length ? '' : ' disabled'}>🤖 Wyślij zdjęcia do AI</button><button class="soft" data-act="pt-copy">📋 Kopiuj polecenie</button></div>
+        <p class="note">Jeśli telefon nie umie wysłać zdjęć razem z tekstem: skopiuj polecenie, otwórz czat z AI, wklej je i dołącz zdjęcia.</p></li>
+      <li><b>Wklej odpowiedź AI</b> <small>– skopiuj cały blok kodu z odpowiedzi</small>
+        <textarea id="pt-in" class="bk-in" rows="4" placeholder="{ &quot;title&quot;: … }"></textarea>
+        <div class="row"><button class="primary" data-act="pt-save">💾 Zapisz sprawdzian</button></div></li>
+    </ol>
+    ${PT.msg ? `<p class="okmsg">${esc(PT.msg)}</p>` : ''}${PT.err ? `<p class="warn">${esc(PT.err)}</p>` : ''}</section>`;
+}
+function ptShare() {
+  const text = aiPrompt(ptSubj(), ptDz(), PT.note);
+  const data: ShareData = { title: 'Sprawdzian do przepisania', text, files: PT.photos };
+  if (navigator.canShare && navigator.canShare(data)) navigator.share(data).then(() => { PT.msg = 'Wysłano. Gdy AI odpowie, skopiuj blok kodu i wklej go w kroku 4.'; PT.err = ''; renderSettings(); }, () => {});
+  else { ptCopy(); PT.err = 'Ten telefon nie wyśle zdjęć z tekstem. Skopiowałem polecenie – wklej je w czacie z AI i dołącz zdjęcia.'; renderSettings(); }
+}
+function ptCopy() { try { navigator.clipboard.writeText(aiPrompt(ptSubj(), ptDz(), PT.note)).then(() => { PT.msg = 'Skopiowano polecenie dla AI.'; renderSettings(); }); } catch { /* */ } }
+function findTest(id: string) { for (const s of SUBJECTS) for (const d of s.dzialy) for (const t of d.schoolTests || []) if (t.id === id) return t; return null; }
+function openPrint(id: string, v: string) {
+  const t = findTest(id); if (!t) return;
+  PRINT = `<div class="pr-bar no-print"><button class="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button class="ghost" data-act="print-close">Zamknij</button></div>${printHTML(t, v, true, '')}`;
+  renderPrint();
+}
+function renderPrint() {
+  let el = document.getElementById('print-root');
+  if (!el) { el = document.createElement('div'); el.id = 'print-root'; document.body.appendChild(el); }
+  el.innerHTML = PRINT || ''; document.body.classList.toggle('printing', !!PRINT);
+  if (PRINT) el.scrollTop = 0;
+}
+
 /* ---------- ustawienia (panel z prawej) ---------- */
 
 function vSettings(): string {
@@ -489,10 +535,12 @@ function vSettings(): string {
         <b>${l.name}${cur === l.id ? ' ✓' : ''}</b><small>${l.desc}</small></button>`).join('')}</div></section>
     ${vPlanEdit()}
     <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📚</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
-      ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b><ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</section>
-    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</h2>
-      ${tests.length ? tests.map(({ s, d, t }) => `<button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</section>
-    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">🕘</span>Stara wersja</h2><p class="note">Poprzedni wygląd aplikacji jest nadal dostępny (te same wyniki matematyki).</p><a class="soft" href="stara/">Otwórz starą wersję</a></section>
+      ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">📖 ${s.book}</p>` : ''}<ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</section>
+    ${vPhotoTest()}
+    <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</h2>
+      <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
+      ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
+        <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">🖨 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">🖨 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">🖨 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">🖨 Losowy</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</section>
     <p class="made">Made by tomek.kno</p>
   </aside>`;
 }
@@ -591,6 +639,17 @@ function act(a: string, el: HTMLElement) {
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
+    case 'pt-pick': (document.getElementById('pt-file') as HTMLInputElement).click(); break;
+    case 'pt-clear': PT.photos = []; PT.msg = ''; renderSettings(); break;
+    case 'pt-share': ptShare(); break;
+    case 'pt-copy': ptCopy(); break;
+    case 'pt-save': { const ta = document.getElementById('pt-in') as HTMLTextAreaElement;
+      try { const t = importAI(ta?.value || '', ptSubj(), ptDz()); attachMy(SUBJECTS); PT.msg = `Zapisano „${t.title}” (${Object.keys(t.variants).length - 1} wariantów). Jest w dziale „${ptDz().name}” i na liście „Sprawdziany z klasy” poniżej.`; PT.err = ''; PT.photos = []; }
+      catch (e) { PT.err = (e as Error).message; PT.msg = ''; } renderSettings(); break; }
+    case 'my-del': if (PT.del === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); PT.del = ''; PT.msg = 'Usunięto sprawdzian.'; } else { PT.del = el.dataset.t!; PT.msg = 'Stuknij 🗑 jeszcze raz, żeby usunąć.'; } renderSettings(); break;
+    case 'print': openPrint(el.dataset.t!, v); break;
+    case 'print-go': print(); break;
+    case 'print-close': PRINT = null; renderPrint(); break;
   }
 }
 
@@ -609,9 +668,12 @@ document.addEventListener('change', e => {
   const el = e.target as HTMLInputElement;
   if (el.dataset.sf != null && SCH) { SCH.vals[el.dataset.sf] = el.value; saveDraft(); }
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
+  if (el.id === 'pt-file' && el.files?.length) { PT.photos.push(...Array.from(el.files)); PT.msg = ''; el.value = ''; renderSettings(); return; }
+  if (el.dataset.pt) { const k = el.dataset.pt as 'subj' | 'dz' | 'note'; PT[k] = el.value; if (k === 'subj') PT.dz = ''; if (k !== 'note') renderSettings(); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }
   if ((e.target as HTMLElement).id === 'lnote-in') { if (e.key === 'Escape') { NEDIT = null; render(); } else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); act('lnote-save', document.querySelector('[data-act="lnote-save"]') as HTMLElement); } return; }
   const el = e.target as HTMLInputElement; if (e.key !== 'Enter' || el.tagName !== 'INPUT') return;
@@ -624,6 +686,7 @@ document.addEventListener('keydown', e => {
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 migrateLegacy();
+attachMy(SUBJECTS);
 loadPlan();
 loadNotes();
 applyAll();
