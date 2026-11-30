@@ -51,6 +51,8 @@ export interface Dzial {
   tentative?: string;
   lessons: Lesson[];
   schoolTests?: SchoolTest[];
+  /** gry do działu (content/games.ts) */
+  games?: import('./games').GameDef[];
   /** dział obsługiwany jeszcze przez starszy moduł (matematyka przed migracją) */
   legacy?: { module: 'math'; chapter: string };
 }

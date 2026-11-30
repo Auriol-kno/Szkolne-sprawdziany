@@ -260,4 +260,5 @@ u8g:[
  G(2,[["Jen ___ (not lubi) rock climbing.","doesn't like",["don't like","doesn't likes","not like"]],["Lian ___ rock climbing. (lubi)","likes",["like","liking","is like"]],["Alex hates ___ wet.","getting",["get","geting","gets"]],["___ you like cycling? Yes, I do.","Do",["Does","Are","Is"]]]),
  BL(2,[["I don't like getting wet.","Nie lubię moknąć."],["What do you like doing?","Co lubisz robić?"],["She is a good friend. I like her.","Ona jest dobrą przyjaciółką. Lubię ją."],["Where does she live?","Gdzie ona mieszka?"],["We love playing volleyball.","Uwielbiamy grać w siatkówkę."],["How many sports do you do?","Ile sportów uprawiasz?"]])
 ]};
-export default {TOPICS,T,CHAPTERS,B};
+const VOC={0:[...CLASS,...COLOURS],1:[...FAMILY,...U1X],2:[...CLOTHES,...U2X],3:[...ROOMS,...FURN],4:[...FACE,...PERS],5:[...ACTION],6:[...DAILY],7:[...WILD,...PETS,...U7X],8:[...SPORTS.map(x=>[x[0],x[1]]),...WEATHER,...HEALTH]};
+export default {VOC,TOPICS,T,CHAPTERS,B};

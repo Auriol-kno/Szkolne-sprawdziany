@@ -3,18 +3,21 @@
 import { SUBJECTS } from '../content/index';
 import { PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited } from '../content/plan';
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
-import { S, acc, addSession, record, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
+import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
 import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, type Mode } from './themes';
 import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
+import { mountGame, stopGames, type GameDef } from './core/games';
+import { addExam, delExam, loadExams, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { aiPrompt, attachMy, deleteMy, importAI, loadMy, printHTML } from './core/mytests';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math';
+type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game';
+let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
 let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
@@ -95,7 +98,8 @@ function vPlan(): string {
     const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
     const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>
       <button class="les-nb${note ? ' has' : ''}" data-act="lnote" data-v="${key}" aria-label="${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button>`;
-    const row = p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+ const exHere = p.subj ? upcoming(p.subj).find(e => e.date === planDate(PDAY)) : null;
+    const row = p.subj ? `<div class="les on${exHere ? ' has-ex' : ''}" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button>${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ''}</div>` : `<div class="les">${t}</div>`;
     const below = editing ? `<div class="lnote-ed"><label class="lnote-l" for="lnote-in">Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}</label>
         <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza">${esc(note || '')}</textarea>
         <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${note ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń karteczkę</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`
@@ -109,6 +113,8 @@ function vPlan(): string {
     <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join('')}</div></div>` : ''}</section>`;
 }
+/** data dnia PDAY w bieżącym tygodniu (w weekend – w następnym) */
+function planDate(day: number): string { const d = new Date(); const wd = (d.getDay() + 6) % 7; const mon = new Date(d); mon.setDate(d.getDate() - wd + (wd > 4 ? 7 : 0)); mon.setDate(mon.getDate() + day); return ymd(mon); }
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
 function vHub(): string {
   const st = streakDays(), now = new Date();
@@ -118,15 +124,78 @@ function vHub(): string {
   ${vPlan()}
   <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
     <div class="subj-grid">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
-    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}">
-      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>
+    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
+      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>${examBadge(s.id)}
       <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · 📝 ${tests}` : ''}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ''}</span>
       ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ''}</button>`; }).join('')}</div></section>`;
 }
+/* ---------- gry ---------- */
+const gKey = (d: Dzial, g: GameDef) => `${d.id}/${g.id}`;
+const gamesPlayed = (d: Dzial) => (d.games || []).map(g => [g, S.games[gKey(d, g)]] as const).filter(([, st]) => !!st);
+function vGames(d: Dzial): string {
+  if (!d.games?.length) return '';
+  return `<section class="stack"><h2>🎮 Gry</h2><div class="gm-grid">${d.games.map(g => { const st = S.games[gKey(d, g)]; const stars = st ? (st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0) : 0;
+    return `<button class="gm" data-act="game" data-v="${g.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
+      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : 'jeszcze nie grane'}</span>${bar(st ? st.best : null)}</span></button>`; }).join('')}</div></section>`;
+}
+function startGame() {
+  const root = document.getElementById('game-root'); if (!root || !GAME) return;
+  const g = GAME, d = DZ, subj = SUBJ;
+  mountGame(root, g, d, (pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }, () => S.games[gKey(d, g)]?.best ?? null);
+}
+document.addEventListener('game-exit', () => { GAME = null; go('dzial'); });
+
+/* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
+let EXF: { subj: string; date: string; where: string } | null = null, EXMSG = '', EXDEL = '';
+const CAL = { open: false, y: 2026, m: 0, sel: '' };
+const subjOf = (id: string) => SUBJECTS.find(s => s.id === id);
+const dzName = (e: Exam) => subjOf(e.subj)?.dzialy.find(d => d.id === e.dz)?.name || '';
+function examBadge(subj: string): string { const e = upcoming(subj)[0]; return e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : ''; }
+function dzExam(dz: string, long = false): string { const e = upcoming().find(x => x.dz === dz); if (!e) return ''; return long ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian z tego działu: <b>${shortDate(e.date)}</b> (${whenTxt(e.date)})${e.note ? ' · ' + esc(e.note) : ''}</p>` : `<span class="ex-tag"><b>!</b> ${shortDate(e.date)}</span>`; }
+function exForm(where: string, subj: string, date: string): string {
+  const s = subjOf(subj)!;
+  return `<div class="ex-form">${where === 'cal' ? `<label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${SUBJECTS.map(x => `<option value="${x.id}"${x.id === subj ? ' selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select>` : ''}
+    <label class="ex-l" for="ex-date">Data sprawdzianu</label><input type="date" id="ex-date" value="${date}" min="${todayYmd()}">
+    <label class="ex-l" for="ex-dz">Z czego</label><select id="ex-dz"><option value="">— cały przedmiot / inne —</option>${s.dzialy.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
+    <label class="ex-l" for="ex-note">Notatka (opcjonalnie)</label><input id="ex-note" maxlength="120" placeholder="np. str. 60–77, kartkówka, grupa A">
+    ${EXMSG ? `<p class="warn">${EXMSG}</p>` : ''}<div class="row"><button class="primary" data-act="ex-save">Zapisz sprawdzian</button><button class="ghost" data-act="ex-cancel">Anuluj</button></div></div>`;
+}
+function exRow(e: Exam, withSubj: boolean): string {
+  const s = subjOf(e.subj);
+  return `<div class="ex-row"><b class="ex-i">!</b><span class="ex-t"><b>${withSubj ? `${s?.icon || ''} ${s?.name || e.subj} · ` : ''}${shortDate(e.date)}</b> <small>${whenTxt(e.date)}</small>${dzName(e) || e.note ? `<small>${esc(dzName(e))}${dzName(e) && e.note ? ' · ' : ''}${esc(e.note)}</small>` : ''}</span>
+    <button class="soft" data-act="ex-del" data-v="${e.id}" aria-label="Usuń sprawdzian">${EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>`;
+}
+function vExams(subj: string): string {
+  const list = upcoming(subj), open = EXF && EXF.where === 'subject';
+  return `<section class="card ex-card"><div class="ex-h"><h2><b class="ex-i">!</b> Zapowiedziane sprawdziany</h2>${open ? '' : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject">＋ Dodaj</button>`}</div>
+    ${list.length ? list.map(e => exRow(e, false)).join('') : open ? '' : '<p class="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>'}
+    ${open ? exForm('subject', subj, EXF!.date) : ''}</section>`;
+}
+function renderCal() {
+  let el = document.getElementById('cal-root'); if (!el) { el = document.createElement('div'); el.id = 'cal-root'; document.body.appendChild(el); }
+  const n = upcoming().length, b = document.getElementById('calb-n'); if (b) { b.hidden = !n; b.textContent = String(n); }
+  if (!CAL.open) { el.innerHTML = ''; document.body.classList.remove('cal-open'); return; }
+  document.body.classList.add('cal-open');
+  const MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+  const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
+  const cells: string[] = []; for (let i = 0; i < lead; i++) cells.push('<span class="cal-c empty"></span>');
+  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k);
+    cells.push(`<button class="cal-c${ex.length ? ' ex' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${ex.length ? ', sprawdzian: ' + ex.map(e => subjOf(e.subj)?.name).join(', ') : ''}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map(e => `<i title="${esc(subjOf(e.subj)?.name || '')}">${subjOf(e.subj)?.icon || ''}</i>`).join('')}</span><span class="cal-bang">!</span>` : ''}</button>`); }
+  const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
+  const formOpen = EXF && EXF.where === 'cal';
+  el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz sprawdzianów">
+    <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
+    <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Tego dnia nie ma sprawdzianu.</p>'}
+      ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel) : CAL.sel >= t ? `<button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal">＋ Dodaj sprawdzian na ten dzień</button>` : ''}` : ''}</div>
+    ${upcoming().length ? `<div class="cal-next"><h3>Najbliższe</h3>${upcoming().slice(0, 5).map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
+}
+
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
+  ${vExams(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
-    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian z klasy' : ''}</small>${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>`;
+    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian z klasy' : ''}${d.games?.length ? ` · 🎮 ${d.games.length} ${plural(d.games.length, 'gra', 'gry', 'gier')}` : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>`;
 }
 function skillChip(sk: Skill, act: boolean): string {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
@@ -137,7 +206,8 @@ function vDzial(): string {
   const tests = d.schoolTests || [];
   const best = (t: SchoolTest, k: string) => S.school[`${t.id}/${k}`];
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · dział${d.pages ? ' · ' + d.pages : ''}</span><h1>${d.name}</h1>
-    ${d.tentative ? `<p class="note">⚠ ${d.tentative}</p>` : ''}</section>
+    ${d.tentative ? `<p class="note">⚠ ${d.tentative}</p>` : ''}${dzExam(d.id, true)}</section>
+  ${vGames(d)}
   ${can ? `<section class="modes"><button class="mode" data-act="dtrain"><span class="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map(s => s.name).join(' · ')}</small></button>` : ''}</section>` : ''}
@@ -220,11 +290,11 @@ function gradeSchoolNow() {
 }
 
 function vProgress(): string {
-  const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian z klasy', quiz: 'Kartkówka' };
+  const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian z klasy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
-  ${SUBJECTS.map(s => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter(d => !d.legacy || d.schoolTests?.length).map(d => { const m = mastery(s.id, skillsOf(d));
-    return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>`; }).join('')}</section>`).join('')}
+  ${SUBJECTS.map(s => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
+    return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join('')}</section>`).join('')}
   <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>`;
 }
 
@@ -370,7 +440,7 @@ function vStudent(): string {
 }
 
 /* ---------- czytelny raport w pliku kopii (dla rodzica) ---------- */
-const MODE_PL: Record<string, string> = { train: 'trening', test: 'sprawdzian', school: 'sprawdzian z klasy', quiz: 'kartkówka', weak: 'słabe strony' };
+const MODE_PL: Record<string, string> = { train: 'trening', test: 'sprawdzian', school: 'sprawdzian z klasy', quiz: 'kartkówka', weak: 'słabe strony', game: 'gra' };
 const dt = (d: number | string) => new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
 const pctS = (a: number | null) => a == null ? 'jeszcze nie ćwiczone' : Math.round(a * 100) + '%';
 function buildReport() {
@@ -554,17 +624,19 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial' };
+const PARENT: Record<View, View> = { hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'dzial' };
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'progress';
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   $('#back').hidden = VIEW === 'hub';
   $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic">📚</span> Szkolne sprawdziany <small>kl. 4</small>';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', (b as HTMLElement).dataset.v === VIEW));
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath();
+  if (VIEW === 'game' && GAME) startGame(); else stopGames();
+  renderCal();
   renderSettings();
   saveDraft();
 }
@@ -639,6 +711,17 @@ function act(a: string, el: HTMLElement) {
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
+    case 'game': GAME = DZ.games?.find(g => g.id === v) || null; if (GAME) go('game'); break;
+    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); EXF = null; } renderCal(); break;
+    case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
+    case 'cal-m': CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;
+    case 'cal-day': CAL.sel = v; EXF = null; renderCal(); break;
+    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject' }; if (EXF.where === 'cal') renderCal(); else render(); break;
+    case 'ex-cancel': { const w = EXF?.where; EXF = null; if (w === 'cal') renderCal(); else render(); break; }
+    case 'ex-save': { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value || '';
+      const date = q('ex-date'), subj = q('ex-subj') || EXF?.subj || SUBJ.id; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { EXMSG = 'Wybierz datę sprawdzianu.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
+      addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120) }); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
+    case 'ex-del': if (EXDEL === v) { delExam(v); EXDEL = ''; } else EXDEL = v; render(); renderCal(); break;
     case 'pt-pick': (document.getElementById('pt-file') as HTMLInputElement).click(); break;
     case 'pt-clear': PT.photos = []; PT.msg = ''; renderSettings(); break;
     case 'pt-share': ptShare(); break;
@@ -669,10 +752,12 @@ document.addEventListener('change', e => {
   if (el.dataset.sf != null && SCH) { SCH.vals[el.dataset.sf] = el.value; saveDraft(); }
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
   if (el.id === 'pt-file' && el.files?.length) { PT.photos.push(...Array.from(el.files)); PT.msg = ''; el.value = ''; renderSettings(); return; }
+  if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
   if (el.dataset.pt) { const k = el.dataset.pt as 'subj' | 'dz' | 'note'; PT[k] = el.value; if (k === 'subj') PT.dz = ''; if (k !== 'note') renderSettings(); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && CAL.open) { CAL.open = false; EXF = null; renderCal(); return; }
   if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }
   if ((e.target as HTMLElement).id === 'lnote-in') { if (e.key === 'Escape') { NEDIT = null; render(); } else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); act('lnote-save', document.querySelector('[data-act="lnote-save"]') as HTMLElement); } return; }

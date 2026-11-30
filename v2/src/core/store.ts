@@ -2,11 +2,12 @@
 import { today } from './kit';
 
 export interface SkillStat { recent: number[]; level: 1 | 2 | 3; streak: number; n: number }
-export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
-export interface Store { v: 2; name: string; skills: Record<string, SkillStat>; sessions: Session[]; days: string[]; school: Record<string, number> }
+export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz' | 'game'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
+export interface Store { v: 2; name: string; skills: Record<string, SkillStat>; sessions: Session[]; days: string[]; school: Record<string, number>; games: Record<string, GameStat> }
+export interface GameStat { plays: number; best: number; last: number; d: number }
 
 const KEY = 'sprawdziany-v2';
-const blank = (): Store => ({ v: 2, name: 'Franek', skills: {}, sessions: [], days: [], school: {} });
+const blank = (): Store => ({ v: 2, name: 'Franek', skills: {}, sessions: [], days: [], school: {}, games: {} });
 
 export function load(): Store {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 2) return Object.assign(blank(), s); } catch { /* brak zapisu */ }
@@ -67,4 +68,11 @@ export function migrateLegacy() {
     if (n) save();
     localStorage.setItem(FLAG, new Date().toISOString());
   } catch { /* uszkodzone stare dane – pomijamy */ }
+}
+
+/** wynik gry (procent); klucz `${dział}/${gra}` */
+export function recordGame(key: string, pct: number) {
+  const g = S.games[key] || { plays: 0, best: 0, last: 0, d: 0 };
+  S.games[key] = { plays: g.plays + 1, best: Math.max(g.best, pct), last: pct, d: Date.now() };
+  const t = today(); if (!S.days.includes(t)) S.days.push(t); save();
 }

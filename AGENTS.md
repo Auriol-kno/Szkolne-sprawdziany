@@ -25,6 +25,9 @@ v2/
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
   src/core/store.ts     postępy (localStorage 'sprawdziany-v2'), poziomy trudności
   src/core/school.ts    sprawdzanie i rysowanie sprawdzianów szkolnych
+  src/core/games.ts     GRY: 14 silników (karty, pojedynek, pizza, ogród, sklepik, maszyna systemów, własny system, quiz z nagrodą, memory, sortownia, kolejność, wisielec, zegar, bingo); powłoka mountGame (atrybut data-g)
+  src/core/exams.ts     zapowiedziane sprawdziany (localStorage 'sprawdziany-exams')
+  content/games.ts      które gry są w którym dziale + dane gier (oś czasu, bogowie, postacie, tropy, termometr)
   src/core/mytests.ts   sprawdziany ze zdjęć (rodzic → AI → JSON): polecenie dla AI, import, warianty, arkusz do druku; localStorage 'sprawdziany-mytests'
   src/core/backup.ts    kopia zapasowa / synchronizacja (eksport/import JSON)
   src/legacy.css        style przejęte ze starej wersji, src/app.css – style v2
@@ -119,6 +122,9 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-11-30: **Historia – cały podręcznik (rozdziały I–V, str. 8–152)**. Nowe działy `his-r2` (II. Mała i duża ojczyzna, str. 35–58, `ch` 10–15), `his-r3` (III. Z najdawniejszych dziejów, str. 59–88, `ch` 20–26), `his-r4` (IV. Starożytna Grecja, str. 89–116, `ch` 30–35), `his-r5` (V. Dzieje starożytnego Rzymu, str. 117–146, `ch` 50–55); każdy z lekcją „sprawdź wiedzę” wg testów z podręcznika i klucza ze str. 152. Treść w `v2/content/hist/data.js` (sekcja „DALSZE ROZDZIAŁY”). Zdjęcia kompletne.
 - 2026-11-30: **Stara wersja usunięta** (`stara/`, `build.py`, `test2.js`, `src/historia-engine.html`, `src/common_*.js`); `/stara/` przekierowuje na `/`. Klucze `hist4-v1` itd. zostają tylko do jednorazowej migracji.
 - 2026-11-30: **Sprawdzian ze zdjęcia** (Ustawienia): przedmiot + dział → zdjęcia → „Wyślij do AI” (Udostępnij: zdjęcia + polecenie `aiPrompt`) → wklejony JSON (`importAI`, walidacja) → sprawdzian z klasy z oryginałem i v1–v5 (brakujące warianty cyklicznie, „Losowy” miesza zadania z wariantów). Każdy sprawdzian z klasy (też wbudowane) ma przyciski 🖨: czysty arkusz, wariant 1/2, losowy – widok `#print-root` + `@media print`, klucz odpowiedzi na osobnej stronie. Materiały pokazują podręcznik (`Subject.book`) – **tytuły i wydawnictwa podręczników do uzupełnienia przez rodzica**.
+
+- 2026-11-30: **Gry w działach** (`content/games.ts`, `src/core/games.ts`): Matematyka – Systemy zapisywania liczb: Karty z kropkami (10↔2), Pojedynek robotów (10↔2 na czas), Wybuchające kropki, Kantor u kosmitów, Liczydło z przeskokiem, Własny system plemienia, Paczkowanie, Sklepik z resztą; Ułamki zwykłe: Pizzeria; Pola figur: Ogród z kratek. Historia: Oś czasu (r1, r4, r5), Mapa Wapowskiego (r2), Zbuduj piramidę + Memory Egipt (r3), Memory bogów i Kto to powiedział? (r4, r5). Przyroda: Sortownia (działy z zadaniami „sort”), Wyścig z czasem (każdy dział), Tropiciel (d2), Termometr i Obieg wody (d3). Angielski: Wisielec, Memory, Bingo (każdy Unit, słówka `VOC` z data.js), Ułóż zdanie (Unity z zadaniami „order”), Zegar (Unit 6). Wynik gry: `S.games['dział/gra']` (`recordGame`: zagrania, najlepszy %, ostatni) + sesja `mode:'game'`; kafelki „🎮 Gry” z gwiazdkami w dziale, gry w Postępach, w raporcie i arkuszu. Test `tests/games.test.ts` gra losowo w każdą grę 15×.
+- 2026-11-30: **Zapowiedziane sprawdziany**: w przedmiocie karta „! Zapowiedziane sprawdziany” (data, dział, notatka), czerwony wykrzyknik z datą na kafelku przedmiotu, przy dziale i przy lekcji w planie (w tym tygodniu). Ikona kalendarza w pasku (z liczbą nadchodzących) → duży kalendarz miesiąca z zaznaczonymi dniami i ikonami przedmiotów, dodawanie na wybrany dzień.
 
 ## Zasady od rodzica (obowiązkowe)
 

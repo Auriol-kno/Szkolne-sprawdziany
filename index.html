@@ -529,6 +529,173 @@ body.printing{overflow:hidden}
   @page{margin:14mm}
 }
 
+/* ---------- gry ---------- */
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.gm{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:14px;padding:12px;min-height:44px}
+.gm:hover{border-color:var(--ink)}
+.gm-ic{font-size:30px;line-height:1;flex:none}
+.gm-b{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.gm-b small{color:var(--muted);font-size:.85rem}
+.gm-st{font-size:.82rem;font-weight:800;color:var(--fg)}
+.gm-stars{color:var(--ink);letter-spacing:1px}
+.pg-games{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
+.pg-g{font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--fg)}
+.pg-g small{color:var(--muted)}
+.g-wrap,.g-end{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.g-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.g-top b{font-family:var(--display);font-size:1.15rem;margin-right:auto}
+.g-prog{flex:1 1 120px;height:12px;background:var(--card);border:2px solid var(--fg);border-radius:99px;overflow:hidden;max-width:220px;box-sizing:border-box}
+.g-prog i{display:block;height:100%;background:var(--ink)}
+.g-cnt,.g-score{font-weight:800;font-variant-numeric:tabular-nums}
+.g-task{margin:0;font-size:1.08rem;font-weight:700;text-align:center}
+.g-q{font-size:1.12rem;font-weight:700;text-align:center;line-height:1.45}
+.g-big{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,12vw,3.6rem);line-height:1;text-align:center;color:var(--ink);letter-spacing:.04em}
+.g-big small{font-size:1rem;color:var(--muted);margin-left:6px}
+.g-big.sym,.g-disp.sym{letter-spacing:.2em}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.g-btn{min-height:48px;border:2px solid var(--fg);border-radius:12px;background:var(--card);color:var(--fg);font-weight:800;font-size:1.05rem;padding:8px 12px}
+.g-btn.pri{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.g-btn.soft{border-color:var(--line)}
+.g-btn.ok{background:#1D7A4C;border-color:#1D7A4C;color:#fff}
+.g-btn.bad{background:#B3261E;border-color:#B3261E;color:#fff}
+.g-btn:disabled{opacity:1;cursor:default}
+.g-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.g-acts .g-btn{min-width:150px}
+.g-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g-opts.col{grid-template-columns:1fr}
+.g-opts .g-btn{font-size:1.15rem}
+.g-opts.col .g-btn{text-align:left;font-size:1rem}
+.g-fb{border-radius:12px;padding:10px 14px;font-weight:600;border:2px solid}
+.g-fb.ok{background:#E3F4E9;border-color:#1D7A4C;color:#0F3D24}
+.g-fb.bad{background:#FBE6E3;border-color:#B3261E;color:#5C120E}
+.g-sum,.g-note{margin:0;text-align:center;font-weight:700}
+.g-note{font-size:.85rem;color:var(--muted);font-weight:600}
+.g-ph{color:var(--muted)}
+.g-disp{min-height:56px;border:2px solid var(--fg);border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:2rem;color:var(--fg)}
+.g-disp small{font-size:1rem;margin-left:6px}
+.g-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.g-pad .g-btn{font-size:1.3rem}
+.g-cards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.g-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;min-height:140px;border:3px solid var(--fg);border-radius:12px;background:repeating-linear-gradient(45deg,var(--card) 0 8px,transparent 8px 16px),var(--card);color:var(--fg)}
+.g-card.on{background:#FFD23F;color:#1B1B1B;border-color:#1B1B1B;box-shadow:3px 3px 0 #1B1B1B}
+.g-card small{font-weight:800}
+.g-card b{font-family:var(--display);font-size:1.6rem}
+.g-dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;flex:1;padding:0 2px}
+.g-dots i{width:7px;height:7px;border-radius:50%;background:#1B1B1B}
+.g-card:disabled{cursor:default}
+.g-duel{display:flex;justify-content:space-between;align-items:center;font-weight:800;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.g-timer{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.g-timer.low{color:#B3261E}
+.g-pizza{width:min(220px,70vw);margin:0 auto;display:block}
+.g-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-weight:800;line-height:1.05;margin:0 3px}
+.g-frac i{display:block;width:100%;min-width:14px;height:2px;background:currentColor;margin:2px 0}
+.g-grid{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:3px;max-width:360px;margin:0 auto;width:100%}
+.g-cell{aspect-ratio:1;border:2px solid var(--fg);border-radius:4px;background:var(--card);padding:0;min-height:30px}
+.g-cell.on{background:#4FAF6E}
+.g-receipt{border:2px dashed var(--fg);border-radius:10px;padding:10px 14px;background:var(--card);max-width:320px;margin:0 auto;width:100%;box-sizing:border-box}
+.g-receipt div{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.g-badge{align-self:center;background:var(--ink);color:var(--on-ink);border-radius:999px;padding:4px 14px;font-weight:800}
+.g-boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.g-box{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 3px;min-height:150px;border:3px solid var(--fg);border-radius:12px;background:var(--card);color:var(--fg)}
+.g-box small{font-weight:800;font-size:.72rem;text-align:center;color:var(--muted)}
+.g-box b{font-family:var(--display);font-size:1.6rem}
+.g-box.full{background:#FFE0D3;border-color:#B3261E;color:#1B1B1B;animation:g-shake .6s ease-in-out infinite alternate}
+.g-box.full small{color:#5C120E}
+.g-box:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){.g-box.full{animation:none}}
+@keyframes g-shake{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.g-items{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-content:center;flex:1}
+.g-items i{width:7px;height:7px;border-radius:50%;background:#E2571B}
+.g-items i.coin{width:13px;height:13px;background:#E8B04A;border:2px solid #1B1B1B;box-sizing:border-box}
+.g-items i.bead{width:16px;height:8px;border-radius:4px;background:#2D6CDF}
+.g-items i.pack{width:9px;height:9px;border-radius:2px;background:#C27C2C}
+.g-legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.g-legend span{border:2px solid var(--fg);border-radius:10px;padding:4px 10px;background:var(--card);font-weight:800}
+.g-legend b{font-size:1.3rem}
+.g-btn.sym{font-size:1.6rem}
+.g-pyr{display:flex;flex-direction:column;align-items:center;gap:3px}
+.g-pyr div{display:flex;gap:3px}
+.g-pyr i{width:34px;height:18px;border:2px dashed var(--fg);background:var(--card);border-radius:2px}
+.g-pyr i.on{border-style:solid}
+.g-pyr i.on{background:#E8B04A}
+.g-map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:300px;margin:0 auto;width:100%}
+.g-map i{aspect-ratio:1.3;border:2px solid var(--fg);background:#3A3A3A}
+.g-map i.on{background:#D9C08A}
+.g-thermo{display:flex;align-items:center;justify-content:center;gap:12px}
+.g-tube{width:22px;height:120px;border:3px solid var(--fg);border-radius:12px;background:var(--card);display:flex;align-items:flex-end;overflow:hidden}
+.g-tube i{display:block;width:100%;background:#E2571B}
+.g-thermo b{font-family:var(--display);font-size:1.8rem}
+.g-mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:560px){.g-mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.g-mc{min-height:76px;border:3px solid var(--fg);border-radius:12px;background:var(--ink);color:var(--on-ink);font-weight:800;font-size:1rem;padding:4px}
+.g-mc.up{background:var(--card);color:var(--fg)}
+.g-mc.ok{background:#E3F4E9;color:#0F3D24;border-color:#1D7A4C}
+.g-mc:disabled{cursor:default}
+.g-item{align-self:center;font-family:var(--display);font-weight:800;font-size:1.5rem;text-align:center;border:3px solid var(--fg);border-radius:14px;background:var(--card);padding:12px 18px}
+.g-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.g-btn.bin{min-height:64px;border-style:dashed}
+.g-seq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+.g-seq li{display:flex;align-items:center;gap:8px;min-height:50px;border:2px dashed var(--line);border-radius:12px;padding:4px 8px;counter-increment:s}
+.g-seq li::before{content:counter(s);font-family:var(--display);font-weight:800;color:var(--ink);width:1.4em}
+.g-seq li.full{border-style:solid;border-color:var(--fg)}
+.g-seq li.ok{border-color:#1D7A4C;background:#E3F4E9;color:#0F3D24}
+.g-seq li.bad{border-color:#B3261E;background:#FBE6E3;color:#5C120E}
+.g-seq .g-btn.step{border:0;background:transparent;min-height:40px;text-align:left;color:inherit;flex:1}
+.g-pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;border-top:2px dashed var(--line);padding-top:10px}
+.g-word{font-family:ui-monospace,Menlo,monospace;font-size:1.8rem;font-weight:800;text-align:center;letter-spacing:.08em;word-break:break-word}
+.g-kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.g-kb .g-btn{min-height:44px;padding:4px;font-size:1.1rem}
+.g-kb .g-btn:disabled:not(.ok){opacity:.35}
+.g-clock{width:min(200px,60vw);margin:0 auto;display:block}
+.g-set{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;font-weight:800;max-width:320px;margin:0 auto;width:100%}
+.g-bingo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.g-bingo .g-btn{min-height:70px;font-size:1rem}
+.g-end{text-align:center;align-items:center}
+.g-stars{font-size:3rem;color:var(--ink);letter-spacing:6px}
+.g-res{font-size:1.1rem;font-weight:700;margin:0}
+
+/* ---------- zapowiedziane sprawdziany ---------- */
+.ex-i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#D7261E;color:#fff;font-weight:900;font-size:16px;flex:none}
+.ex-badge{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;background:#D7261E;color:#fff;border-radius:999px;padding:2px 9px 2px 3px;font-weight:800;font-size:.8rem;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ex-badge b{width:18px;height:18px;border-radius:50%;background:#fff;color:#D7261E;display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+.subj{position:relative}
+.ex-tag{display:inline-flex;align-items:center;gap:4px;background:#D7261E;color:#fff;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.8rem;align-self:flex-start}
+.ex-line{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-weight:700;flex-wrap:wrap}
+.ex-card{display:flex;flex-direction:column;gap:8px;border-color:#D7261E}
+.ex-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ex-h h2{display:flex;align-items:center;gap:8px;font-size:1.15rem;margin:0}
+.ex-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ex-row:last-of-type{border-bottom:0}
+.ex-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.ex-t small{color:var(--muted)}
+.ex-form{display:flex;flex-direction:column;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:10px}
+.ex-l{font-weight:800;font-size:.9rem}
+.ex-form input,.ex-form select{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--card);color:var(--fg);font:inherit}
+.les.has-ex{box-shadow:inset 0 0 0 3px #D7261E}
+.les-ex{margin-left:4px}
+.calb{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.calb-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#D7261E;color:#fff;font-size:.75rem;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
+.calb-n[hidden]{display:none}
+html .top .nav{grid-template-columns:repeat(3,auto) 48px}
+@media (max-width:620px){html .top .nav{grid-template-columns:repeat(3,1fr) 48px}}
+#cal-root .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60}
+.cal{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--paper,var(--card));color:var(--fg);border:3px solid var(--fg);border-radius:18px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.cal-top{display:grid;grid-template-columns:44px 1fr 44px 44px;align-items:center;gap:6px;text-align:center}
+.cal-top b{font-family:var(--display);font-size:1.4rem}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-w{text-align:center;font-weight:800;font-size:.8rem;color:var(--muted)}
+.cal-c{position:relative;aspect-ratio:1;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
+.cal-c.empty{border:0;background:transparent}
+.cal-c b{font-size:1rem}
+.cal-c.today{border-color:var(--ink);border-width:3px}
+.cal-c.sel{outline:3px solid var(--ink);outline-offset:1px}
+.cal-c.ex{background:#FFE3DF;border-color:#D7261E;color:#1B1B1B}
+.cal-ex{display:flex;gap:1px;font-size:.75rem;line-height:1}
+.cal-bang{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#D7261E;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.cal-day h3,.cal-next h3{margin:0 0 4px;font-size:1.05rem}
+.cal-day{display:flex;flex-direction:column;gap:8px}
+body.cal-open{overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -539,6 +706,7 @@ body.printing{overflow:hidden}
     <button data-act="go" data-v="hub">Przedmioty</button>
     <button data-act="go" data-v="progress">Postępy</button>
     <button data-act="settings" class="gear" aria-label="Ustawienia">⚙️ Ustawienia</button>
+    <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz sprawdzianów"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="calb-n" id="calb-n" hidden></span></button>
   </nav>
 </div></header>
 <main id="main"></main>
@@ -6488,7 +6656,8 @@ var B3 = {
     BL(2, [["I don't like getting wet.", "Nie lubię moknąć."], ["What do you like doing?", "Co lubisz robić?"], ["She is a good friend. I like her.", "Ona jest dobrą przyjaciółką. Lubię ją."], ["Where does she live?", "Gdzie ona mieszka?"], ["We love playing volleyball.", "Uwielbiamy grać w siatkówkę."], ["How many sports do you do?", "Ile sportów uprawiasz?"]])
   ]
 };
-var data_default3 = { TOPICS: TOPICS3, T: T3, CHAPTERS: CHAPTERS3, B: B3 };
+var VOC = { 0: [...CLASS, ...COLOURS], 1: [...FAMILY, ...U1X], 2: [...CLOTHES, ...U2X], 3: [...ROOMS, ...FURN], 4: [...FACE, ...PERS], 5: [...ACTION], 6: [...DAILY], 7: [...WILD, ...PETS, ...U7X], 8: [...SPORTS.map((x) => [x[0], x[1]]), ...WEATHER2, ...HEALTH] };
+var data_default3 = { VOC, TOPICS: TOPICS3, T: T3, CHAPTERS: CHAPTERS3, B: B3 };
 
 // content/math/sprawdziany/systemy-zapisywania-liczb-2026-11-23.ts
 var sfmt = (n) => Number(n).toLocaleString("pl-PL");
@@ -6867,6 +7036,158 @@ var mathDzialy = CH.map(([id, name, pages]) => ({
   schoolTests: id === "c2" ? [systemyLiczb] : []
 }));
 
+// content/games.ts
+var EV_ALL = [
+  { t: "wynalezienie pisma", y: -3400 },
+  { t: "powstanie państwa egipskiego", y: -3000 },
+  { t: "budowa piramid w Gizie", y: -2500 },
+  { t: "Hammurabi rządzi Babilonią", y: -1750 },
+  { t: "pierwsze igrzyska olimpijskie", y: -776 },
+  { t: "założenie Rzymu", y: -753 },
+  { t: "bitwa pod Maratonem", y: -490 },
+  { t: "śmierć Juliusza Cezara", y: -44 },
+  { t: "ukrzyżowanie Jezusa", y: 33 },
+  { t: "edykt mediolański", y: 313 },
+  { t: "upadek Rzymu", y: 476 },
+  { t: "koronacja Władysława Łokietka", y: 1320 },
+  { t: "bitwa pod Grunwaldem", y: 1410 },
+  { t: "odkrycie Ameryki", y: 1492 },
+  { t: "Konstytucja 3 maja", y: 1791 },
+  { t: "odzyskanie niepodległości", y: 1918 },
+  { t: "Bitwa Warszawska", y: 1920 }
+];
+var EV_GR = [
+  { t: "pierwsze igrzyska olimpijskie", y: -776 },
+  { t: "powstanie greckich polis", y: -750 },
+  { t: "narodziny teatru greckiego", y: -550 },
+  { t: "ukończenie świątyni Artemidy w Efezie", y: -560 },
+  { t: "bitwa pod Maratonem", y: -490 },
+  { t: "bitwa pod Termopilami", y: -480 },
+  { t: "posąg Zeusa w Olimpii", y: -435 },
+  { t: "pierwsze nowożytne igrzyska w Atenach", y: 1896 }
+];
+var EV_RZ = [
+  { t: "założenie Rzymu", y: -753 },
+  { t: "spisanie prawa XII tablic", y: -450 },
+  { t: "śmierć Juliusza Cezara", y: -44 },
+  { t: "ukrzyżowanie Jezusa", y: 33 },
+  { t: "wybuch Wezuwiusza – Pompeje", y: 79 },
+  { t: "edykt mediolański", y: 313 },
+  { t: "podział cesarstwa", y: 395 },
+  { t: "Wandalowie łupią Rzym", y: 455 },
+  { t: "upadek cesarstwa zachodniorzymskiego", y: 476 }
+];
+var GODS_GR = [["Zeus", "pioruny i orzeł"], ["Hera", "paw i granat"], ["Posejdon", "trójząb"], ["Hades", "pies Cerber"], ["Afrodyta", "gołąb i jabłko"], ["Atena", "mądrość i rzemiosła"], ["Apollo", "sztuka i wróżby"], ["Ares", "wojna"], ["Hefajstos", "ogień i kowale"], ["Hermes", "posłaniec i handel"]];
+var GODS_GR_RZ = [["Zeus", "Jowisz"], ["Hera", "Junona"], ["Atena", "Minerwa"], ["Ares", "Mars"], ["Posejdon", "Neptun"], ["Afrodyta", "Wenus"], ["Hermes", "Merkury"]];
+var GODS_EG = [["Ra", "bóg słońca"], ["Izyda", "bogini magii i lecznictwa"], ["Ozyrys", "bóg śmierci i sędzia zmarłych"]];
+var who = (items, q) => items.map(([a, ok]) => ({ q: q(a), ok, bad: items.filter((x) => x[1] !== ok).map((x) => x[1]).sort(() => Math.random() - 0.5).slice(0, 3) }));
+var WHO_GR = who([
+  ["„Wiem, że nic nie wiem.”", "Sokrates"],
+  ["„Przede wszystkim nie szkodzić.”", "Hipokrates"],
+  ["Byłem twórcą demokracji ateńskiej i świetnym mówcą.", "Perykles"],
+  ["Z 300 Spartanami broniłem Termopil.", "Leonidas"],
+  ["Napisałem „Iliadę” i „Odyseję”.", "Homer"],
+  ["Wyrzeźbiłem posąg Zeusa w Olimpii.", "Fidiasz"],
+  ["Opisałem ponad 500 gatunków zwierząt.", "Arystoteles"],
+  ["Byłem uczniem Sokratesa. Ciało przemija, dusza trwa.", "Platon"],
+  ["Odkryłem zasadę dźwigni.", "Archimedes"]
+], (a) => `Kto to mógł powiedzieć?<br><b>${a}</b>`);
+var WHO_RZ = who([
+  ["Wprowadziłem nowy kalendarz i zginąłem w 44 roku p.n.e.", "Juliusz Cezar"],
+  ["Byłem pierwszym cesarzem rzymskim.", "Oktawian August"],
+  ["Według legendy założyłem Rzym.", "Romulus"],
+  ["W 313 roku wydałem edykt mediolański.", "Konstantyn Wielki"],
+  ["Głosiłem chrześcijaństwo w podróżach po imperium.", "Paweł z Tarsu"],
+  ["Kazałem spisać kodeks praw w Babilonie.", "Hammurabi"],
+  ["Byłam ostatnią władczynią Egiptu.", "Kleopatra VII"],
+  ["Zjednoczyłem Górny i Dolny Egipt.", "Menes"],
+  ["Opisałem cięższą dolę rzymskich niewolników.", "Seneka"]
+], (a) => `Kto to mógł powiedzieć?<br><b>${a}</b>`);
+var TRACKS = who([
+  ["Ślady łap z pazurami w jednej linii, jak u psa, ale węższe. Rude futro.", "lis"],
+  ["Ślady racic w kształcie serca, zwierzę skubie pędy drzew.", "sarna"],
+  ["Zryta ziemia w lesie i ślady racic z dodatkowymi palcami.", "dzik"],
+  ["Rozłupane szyszki pod świerkiem, ogryzione w spiralę.", "wiewiórka"],
+  ["Kopczyki świeżej ziemi na łące.", "kret"],
+  ["Dziuple i stukanie w pień drzewa.", "dzięcioł"],
+  ["Ścięte drzewa przy rzece, pnie ogryzione w szpic.", "bóbr"],
+  ["Wypluwki z sierścią i kośćmi pod drzewem, pohukiwanie nocą.", "sowa"],
+  ["Duże, długie tylne łapy odciśnięte przed przednimi na śniegu.", "zając"]
+], (a) => `Czyj to ślad?<br><b>${a}</b>`);
+var THERMO = [
+  { q: "Woda ma −10°C. W jakim jest stanie?", ok: "stałym (lód)", bad: ["ciekłym", "gazowym"], t: -10 },
+  { q: "Woda ma 20°C. W jakim jest stanie?", ok: "ciekłym", bad: ["stałym (lód)", "gazowym"], t: 20 },
+  { q: "Woda ma 100°C i bulgocze. Co się dzieje?", ok: "wrze i zamienia się w parę wodną", bad: ["zamarza", "topnieje"], t: 100 },
+  { q: "Lód ogrzewasz do 0°C. Co się z nim dzieje?", ok: "topnieje", bad: ["paruje", "skrapla się"], t: 0 },
+  { q: "Woda ochładza się do 0°C. Co się dzieje?", ok: "krzepnie (zamarza)", bad: ["wrze", "paruje"], t: 0 },
+  { q: "Para wodna dotyka zimnej szyby (5°C). Co widzisz?", ok: "skraplanie – krople na szybie", bad: ["topnienie", "krzepnięcie"], t: 5 },
+  { q: "W stanie stałym drobiny są…", ok: "ciasno ułożone i drgają w miejscu", bad: ["daleko od siebie i szybko się poruszają", "swobodnie się przesuwają"], t: -15 },
+  { q: "W stanie gazowym drobiny są…", ok: "daleko od siebie i szybko się poruszają", bad: ["ciasno ułożone", "nieruchome"], t: 110 },
+  { q: "Mokre pranie schnie latem na sznurku (25°C). To…", ok: "parowanie", bad: ["wrzenie", "skraplanie"], t: 25 },
+  { q: "Zimą na szybie powstają lodowe kwiaty (−5°C). To…", ok: "zamiana pary wodnej w lód (resublimacja)", bad: ["topnienie", "parowanie"], t: -5 }
+];
+var CYCLES = [
+  { q: "Ułóż obieg wody w przyrodzie, zaczynając od morza.", steps: ["woda w morzu paruje", "para wodna unosi się do góry", "para skrapla się w chmury", "z chmur pada deszcz lub śnieg", "woda spływa rzekami do morza"] },
+  { q: "Ułóż przemiany wody od lodu do pary.", steps: ["lód", "topnienie", "woda", "parowanie", "para wodna"] },
+  { q: "Ułóż przemiany wody od pary do lodu.", steps: ["para wodna", "skraplanie", "woda", "krzepnięcie", "lód"] }
+];
+var G2 = (id, icon, name, desc, engine, cfg) => ({ id, icon, name, desc, engine, cfg });
+var sysGames = [
+  G2("kropki", "\uD83C\uDCCF", "Karty z kropkami", "Przeliczaj 10 → 2 (odkrywasz karty) i 2 → 10 (liczysz kropki).", "cards", { n: 8 }),
+  G2("roboty", "\uD83E\uDD16", "Pojedynek robotów", "Na czas, na zmianę: dwójkowy → dziesiątkowy i odwrotnie. Pokonaj robota!", "duel", { n: 10 }),
+  G2("wybuchy", "\uD83D\uDCA5", "Wybuchające kropki", "Gdy w pudełku jest za dużo kropek, wybuchają w 1 kropkę po lewej. Maszyny 1←2, 1←3, 1←10.", "machine", { skin: "dots", bases: [2, 3, 2, 5, 10, 2] }),
+  G2("kantor", "\uD83E\uDE99", "Kantor u kosmitów", "Wymieniaj monety po kursie planety: Dwójkowo, Trójkowo, Piątkowo.", "machine", { skin: "coins", bases: [2, 3, 5, 2, 4, 3] }),
+  G2("liczydlo", "\uD83E\uDDEE", "Liczydło z przeskokiem", "Pełny pręt spada i podbija pręt wyżej – jak licznik w samochodzie.", "machine", { skin: "abacus", bases: [4, 3, 5, 2, 6, 10] }),
+  G2("plemie", "\uD83D\uDDFF", "Własny system plemienia", "Liczby zapisane znakami ○ △ ◇ – plemię liczy po 3, 4 albo 5.", "ownsys", {}),
+  G2("paczki", "\uD83D\uDCE6", "Paczkowanie w magazynie", "Pakuj cukierki do woreczków, pudeł i skrzyń – po 2, a potem po 10.", "machine", { skin: "packs", bases: [2, 2, 3, 10, 2, 10] }),
+  G2("sklepik", "\uD83D\uDED2", "Sklepik z resztą", "Złote i grosze, gramy i kilogramy, wydawanie reszty.", "shop", {})
+];
+var VOC2 = data_default3.VOC;
+function attachGames(subjects) {
+  const dz = (s, d) => subjects.find((x) => x.id === s)?.dzialy.find((x) => x.id === d);
+  const add = (s, d, ...g) => {
+    const x = dz(s, d);
+    if (x)
+      x.games = [...x.games || [], ...g];
+  };
+  add("math", "mat-c2", ...sysGames);
+  add("math", "mat-c5", G2("pizza", "\uD83C\uDF55", "Pizzeria ułamków", "Nakładaj części pizzy, dodawaj ułamki i odczytuj, ile zostało.", "pizza", {}));
+  add("math", "mat-c7", G2("ogrod", "\uD83C\uDF31", "Ogród z kratek", "Pole i obwód grządek: policz kratki albo zamaluj prostokąt.", "garden", {}));
+  add("hist", "his-r1", G2("os", "\uD83D\uDCC5", "Oś czasu", "Ułóż wydarzenia od najdawniejszego. Uwaga na lata p.n.e.!", "order", { events: EV_ALL, q: "Ułóż wydarzenia od najdawniejszego." }));
+  add("hist", "his-r2", G2("mapa", "\uD83D\uDDFA️", "Mapa Wapowskiego", "Za każdą dobrą odpowiedź odkrywasz fragment najstarszej mapy Polski.", "quiz", { skin: "map", n: 12 }));
+  add("hist", "his-r3", G2("piramida", "\uD83D\uDD3A", "Zbuduj piramidę", "Każda dobra odpowiedź to blok kamienia. Zbuduj piramidę z 10 bloków!", "quiz", { skin: "pyramid", n: 10 }), G2("bogowie-eg", "\uD83C\uDCCF", "Memory: bogowie Egiptu i Mezopotamia", "Pary: bóg i jego rola, wynalazek i lud.", "memory", { pairs: [...GODS_EG, ["Sumerowie", "pismo klinowe"], ["Fenicjanie", "alfabet"], ["Hammurabi", "kodeks praw"], ["Egipcjanie", "hieroglify"]], hint: "kto i co" }));
+  add("hist", "his-r4", G2("bogowie", "\uD83C\uDCCF", "Memory bogów", "Pary: grecki bóg i jego atrybut.", "memory", { pairs: GODS_GR, hint: "bóg i jego atrybut" }), G2("kto", "\uD83D\uDCAC", "Kto to powiedział?", "Rozpoznaj sławnych Greków po słowach i czynach.", "quiz", { items: WHO_GR, n: 9 }), G2("os-gr", "\uD83D\uDCC5", "Oś czasu Grecji", "Igrzyska, Maraton, Termopile – ułóż je po kolei.", "order", { events: EV_GR }));
+  add("hist", "his-r5", G2("bogowie-rz", "\uD83C\uDCCF", "Memory: Grecy i Rzymianie", "Pary: bóg grecki i jego rzymski odpowiednik.", "memory", { pairs: GODS_GR_RZ, hint: "bóg grecki i rzymski" }), G2("kto-rz", "\uD83D\uDCAC", "Kto to powiedział?", "Cezar, August, Konstantyn, Kleopatra – rozpoznaj postacie.", "quiz", { items: WHO_RZ, n: 9 }), G2("os-rz", "\uD83D\uDCC5", "Oś czasu Rzymu", "Od założenia Rzymu do upadku cesarstwa.", "order", { events: EV_RZ }));
+  for (const d of subjects.find((s) => s.id === "przyroda")?.dzialy || []) {
+    const hasSort = d.lessons.some((l) => l.skills.some((k) => k.gens.some((g) => {
+      try {
+        return g.f().type === "sort";
+      } catch {
+        return false;
+      }
+    })));
+    if (hasSort)
+      add("przyroda", d.id, G2("sortownia", "\uD83D\uDDD1️", "Sortownia", "Wrzucaj rzeczy do właściwych koszy.", "sort", {}));
+    add("przyroda", d.id, G2("wyscig", "⏱️", "Wyścig z czasem", "Minuta na jak najwięcej dobrych odpowiedzi z tego działu.", "quiz", { skin: "race", sec: 60 }));
+  }
+  add("przyroda", "prz-d2", G2("tropiciel", "\uD83D\uDC3E", "Tropiciel", "Po śladach i tropach odgadnij, jakie to zwierzę.", "quiz", { items: TRACKS, n: 9 }));
+  add("przyroda", "prz-d3", G2("termometr", "\uD83C\uDF21️", "Termometr", "Temperatura zmienia wodę: lód, woda, para. Co się dzieje?", "quiz", { skin: "thermo", items: THERMO, n: 10 }), G2("obieg", "\uD83D\uDCA7", "Obieg wody", "Ułóż etapy obiegu wody i przemian w kółko.", "order", { cycles: CYCLES, n: 3 }));
+  (subjects.find((s) => s.id === "english")?.dzialy || []).forEach((d, u) => {
+    const voc = VOC2[u] || [];
+    add("english", d.id, G2("wisielec", "\uD83D\uDD24", "Wisielec", "Zgadnij słówko z tego Unitu po literce.", "hangman", { voc }), G2("memory", "\uD83C\uDCCF", "Memory", "Pary: słowo angielskie i polskie.", "memory", { pairs: voc.filter((x, i, a) => a.findIndex((y) => y[1] === x[1]) === i && x[0].length < 18), hint: "angielski i polski" }), G2("bingo", "\uD83C\uDFAF", "Bingo", "Znajdź słowo na planszy – trzy w linii to BINGO!", "bingo", { voc }));
+    if (d.lessons.some((l) => l.skills.some((k) => k.gens.some((g) => {
+      try {
+        return g.f().type === "order";
+      } catch {
+        return false;
+      }
+    }))))
+      add("english", d.id, G2("zdania", "\uD83E\uDDE9", "Ułóż zdanie", "Wyrazy w rozsypce – ułóż poprawne zdanie.", "order", { n: 6 }));
+    if (u === 6)
+      add("english", d.id, G2("zegar", "\uD83D\uDD52", "Zegar", "Godziny po angielsku: odczytaj i ustaw wskazówki.", "clock", {}));
+  });
+}
+
 // content/index.ts
 function dzialy(prefix, data, defs) {
   return defs.map((d) => ({
@@ -6910,6 +7231,7 @@ var SUBJECTS = [
     { id: "prz-d6", name: "VI. Człowiek w środowisku", pages: "str. 209–236", chapters: [28, 29, 30, 31] }
   ]) }
 ];
+attachGames(SUBJECTS);
 
 // content/plan.ts
 var ICONS = {
@@ -7037,7 +7359,7 @@ var notesInPlan = () => PLAN2.flatMap((day, di) => day.filter((l) => LNOTES[less
 
 // src/core/store.ts
 var KEY = "sprawdziany-v2";
-var blank = () => ({ v: 2, name: "Franek", skills: {}, sessions: [], days: [], school: {} });
+var blank = () => ({ v: 2, name: "Franek", skills: {}, sessions: [], days: [], school: {}, games: {} });
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -7149,6 +7471,14 @@ function migrateLegacy() {
       save();
     localStorage.setItem(FLAG, new Date().toISOString());
   } catch {}
+}
+function recordGame(key, pct) {
+  const g = S.games[key] || { plays: 0, best: 0, last: 0, d: 0 };
+  S.games[key] = { plays: g.plays + 1, best: Math.max(g.best, pct), last: pct, d: Date.now() };
+  const t = today();
+  if (!S.days.includes(t))
+    S.days.push(t);
+  save();
 }
 
 // src/core/school.ts
@@ -7931,6 +8261,980 @@ function makeXlsx(sheets) {
   return zip(files);
 }
 
+// src/core/games.ts
+var R2 = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+var P2 = (a) => a[Math.floor(Math.random() * a.length)];
+var shuffle2 = (a) => {
+  a = a.slice();
+  for (let i = a.length - 1;i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+var esc3 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var btn = (g, v, label, cls = "", extra = "") => `<button class="g-btn ${cls}" data-g="${g}" data-v="${esc3(v)}"${extra}>${label}</button>`;
+var nextBtn = (last) => `<div class="g-acts">${btn("next", "", last ? "Zobacz wynik" : "Dalej →", "pri")}</div>`;
+var fbBox = (fb) => fb ? `<div class="g-fb ${fb.ok ? "ok" : "bad"}" role="status"><b>${fb.ok ? "Dobrze!" : "Jeszcze nie."}</b> ${fb.msg}</div>` : "";
+var pad2 = (val, keys = "1234567890", unit = "") => `<div class="g-disp" aria-live="polite">${esc3(val) || '<span class="g-ph">?</span>'}${unit ? ` <small>${unit}</small>` : ""}</div>
+  <div class="g-pad">${keys.split("").map((k) => btn("k", k, k)).join("")}${btn("k", "del", "⌫", "soft", ' aria-label="Usuń"')}${btn("ok", "", "OK", "pri")}</div>`;
+var typeKey = (cur, v, max = 8) => v === "del" ? cur.slice(0, -1) : cur.length < max ? cur + v : cur;
+var toBase = (n, b, len) => {
+  const d = [];
+  for (let i = 0;i < len; i++) {
+    d.unshift(n % b);
+    n = Math.floor(n / b);
+  }
+  return d;
+};
+var opts4 = (ok, spread, min = 0, max = 1e9) => {
+  const s = new Set([ok]);
+  let g = 0;
+  while (s.size < 4 && g++ < 200) {
+    const d = ok + P2(spread);
+    if (d >= min && d <= max)
+      s.add(d);
+  }
+  let k = 1;
+  while (s.size < 4)
+    s.add(ok + spread.length + k++);
+  return shuffle2([...s]);
+};
+function base(total) {
+  return { total, done: 0, score: 0, over: false, fb: null };
+}
+function cards(cfg) {
+  const bits = cfg?.bits || 5, vals = Array.from({ length: bits }, (_, i) => 2 ** (bits - 1 - i));
+  const st = { ...base(cfg?.n || 8), lit: [], t: 0, mode: "bin", opts: [], pick: -1 };
+  const round = () => {
+    st.t = R2(1, 2 ** bits - 1);
+    st.mode = st.done % 2 ? "dec" : "bin";
+    st.lit = st.mode === "dec" ? vals.map((v) => st.t & v ? 1 : 0) : vals.map(() => 0);
+    st.opts = opts4(st.t, [-1, 1, -2, 2, 4, -4, 8, -8], 1, 2 ** bits - 1);
+    st.pick = -1;
+    st.fb = null;
+  };
+  round();
+  const sum = () => vals.reduce((a, v, i) => a + (st.lit[i] ? v : 0), 0);
+  const expl = () => vals.filter((_, i) => st.lit[i]).join(" + ") || "0";
+  return Object.assign(st, {
+    view() {
+      const dec = st.mode === "dec";
+      const cs = vals.map((v, i) => `<button class="g-card${st.lit[i] ? " on" : ""}" data-g="flip" data-v="${i}"${dec || st.fb ? " disabled" : ""} aria-label="Karta ${v}, ${st.lit[i] ? "odkryta" : "zakryta"}"><small>${v}</small><span class="g-dots">${st.lit[i] ? "<i></i>".repeat(v) : ""}</span><b>${st.lit[i]}</b></button>`).join("");
+      return `<p class="g-task">${dec ? "Ile kropek razem? Zamień na system dziesiątkowy." : "Odkryj karty, żeby kropek było tyle, ile pokazuje liczba."}</p>
+        <div class="g-big ${dec ? "blue" : ""}">${dec ? st.lit.join("") : st.t}<small>${dec ? "(2)" : "(10)"}</small></div>
+        <div class="g-cards" style="--n:${bits}">${cs}</div>
+        ${dec ? `<div class="g-opts">${st.opts.map((o) => btn("pick", o, String(o), st.fb ? o === st.t ? "ok" : o === st.pick ? "bad" : "" : "")).join("")}</div>` : `<p class="g-sum">Suma kropek: <b>${sum()}</b> · zapis: <b class="mono">${st.lit.join("")}</b></p>${st.fb ? "" : `<div class="g-acts">${btn("check", "", "Sprawdź", "pri")}</div>`}`}
+        ${fbBox(st.fb)}${st.fb ? nextBtn(st.done + 1 >= st.total) : ""}`;
+    },
+    on(a, v) {
+      if (a === "flip")
+        st.lit[+v] = st.lit[+v] ? 0 : 1;
+      else if (a === "check" || a === "pick") {
+        if (a === "pick")
+          st.pick = +v;
+        const ok = a === "pick" ? +v === st.t : sum() === st.t;
+        if (a === "check" && !ok) {
+          const want = vals.map((x) => st.t & x ? 1 : 0);
+          st.fb = { ok, msg: `${st.t} = ${vals.filter((_, i) => want[i]).join(" + ")}, czyli <b class="mono">${want.join("")}</b>.` };
+        } else
+          st.fb = { ok, msg: `${st.lit.join("")} → ${expl()} = <b>${st.t}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+function duel(cfg) {
+  const st = { ...base(cfg?.n || 10), t: 0, mode: "dec", val: "", robot: 0, left: cfg?.sec || 150, next: R2(8, 12) };
+  const round = () => {
+    st.t = R2(2, 31);
+    st.mode = st.done % 2 ? "bin" : "dec";
+    st.val = "";
+    st.fb = null;
+  };
+  round();
+  return Object.assign(st, {
+    view() {
+      const bin = st.t.toString(2), askDec = st.mode === "dec";
+      return `<div class="g-duel"><span>Ty <b>${st.score}</b></span><span class="g-timer${st.left < 20 ? " low" : ""}">${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, "0")}</span><span>Robot <b>${st.robot}</b></span></div>
+        <p class="g-task">${askDec ? "Robot mówi liczbę dwójkową. Ile to dziesiątkowo?" : "Robot mówi liczbę dziesiątkową. Zapisz ją dwójkowo."}</p>
+        <div class="g-big ${askDec ? "blue" : ""}">${askDec ? bin : st.t}<small>${askDec ? "(2)" : "(10)"}</small></div>
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : pad2(st.val, askDec ? "1234567890" : "10")}`;
+    },
+    on(a, v) {
+      if (a === "k")
+        st.val = typeKey(st.val, v);
+      else if (a === "ok" && st.val) {
+        const bin = st.t.toString(2), ok = st.mode === "dec" ? +st.val === st.t : st.val.replace(/^0+/, "") === bin;
+        const w = bin.split("").map((b, i) => b === "1" ? 2 ** (bin.length - 1 - i) : 0).filter(Boolean).join(" + ");
+        st.fb = { ok, msg: `${bin} (2) = ${w} = <b>${st.t}</b> (10).` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    },
+    tick() {
+      if (st.over)
+        return;
+      st.left--;
+      if (--st.next <= 0) {
+        st.robot = Math.min(st.total, st.robot + 1);
+        st.next = R2(9, 14);
+      }
+      if (st.left <= 0)
+        st.over = true;
+    },
+    result() {
+      return st.score > st.robot ? `Wygrana z robotem ${st.score} : ${st.robot}!` : st.score === st.robot ? `Remis ${st.score} : ${st.robot}.` : `Robot wygrał ${st.robot} : ${st.score}. Spróbuj jeszcze raz!`;
+    }
+  });
+}
+function pizzaSvg(n, on, eaten, click) {
+  const c = 80, r = 72;
+  let s = "";
+  for (let i = 0;i < n; i++) {
+    const a0 = i / n * 2 * Math.PI - Math.PI / 2, a1 = (i + 1) / n * 2 * Math.PI - Math.PI / 2;
+    const x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+    const d = n === 1 ? `M${c} ${c - r}A${r} ${r} 0 1 1 ${c - 0.01} ${c - r}Z` : `M${c} ${c}L${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${1 / n > 0.5 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z`;
+    const fill = eaten ? eaten[i] ? "#F3EEDF" : "#F2B64B" : on[i] ? "#E2571B" : "#F7E2B0";
+    s += `<path d="${d}" fill="${fill}" stroke="#1B1B1B" stroke-width="3"${click ? ` data-g="sl" data-v="${i}" style="cursor:pointer"` : ""}/>`;
+  }
+  return `<svg class="g-pizza" viewBox="0 0 160 160" role="img" aria-label="Pizza podzielona na ${n} kawałków">${s}</svg>`;
+}
+function pizza(cfg) {
+  const st = { ...base(cfg?.n || 8), b: 4, a: 1, c: 0, kind: "put", lit: [], eaten: [], opts: [], pick: "" };
+  const round = () => {
+    st.b = P2([2, 3, 4, 5, 6, 8]);
+    st.kind = ["put", "left", "sum"][st.done % 3];
+    st.fb = null;
+    st.pick = "";
+    st.a = R2(1, st.b - 1);
+    st.c = st.kind === "sum" ? R2(1, Math.max(1, st.b - st.a)) : 0;
+    if (st.a + st.c > st.b)
+      st.c = st.b - st.a;
+    st.lit = Array(st.b).fill(false);
+    st.eaten = Array(st.b).fill(false);
+    shuffle2([...Array(st.b).keys()]).slice(0, st.a).forEach((i) => st.eaten[i] = true);
+    const left = st.b - st.a;
+    st.opts = shuffle2([...new Set([`${left}/${st.b}`, `${st.a}/${st.b}`, `${left}/${st.b + 1 > 8 ? st.b - 1 : st.b + 1}`, `${st.b}/${left}`, `1/${st.b}`])]).slice(0, 4);
+    if (!st.opts.includes(`${left}/${st.b}`))
+      st.opts[0] = `${left}/${st.b}`;
+  };
+  round();
+  const cnt = () => st.lit.filter(Boolean).length;
+  const frac = (a, b) => `<span class="g-frac"><b>${a}</b><i></i><b>${b}</b></span>`;
+  return Object.assign(st, {
+    view() {
+      if (st.kind === "left")
+        return `<p class="g-task">Goście zjedli część pizzy. Jaka część <b>została</b>?</p>${pizzaSvg(st.b, [], st.eaten, false)}
+        <div class="g-opts">${st.opts.map((o) => btn("pick", o, frac(+o.split("/")[0], +o.split("/")[1]), st.fb ? o === `${st.b - st.a}/${st.b}` ? "ok" : o === st.pick ? "bad" : "" : "")).join("")}</div>${fbBox(st.fb)}${st.fb ? nextBtn(st.done + 1 >= st.total) : ""}`;
+      const want = st.kind === "sum" ? `${frac(st.a, st.b)} + ${frac(st.c, st.b)}` : frac(st.a, st.b);
+      return `<p class="g-task">Zamówienie: nałóż na talerz ${want} pizzy. Stukaj kawałki.</p>${pizzaSvg(st.b, st.lit, null, !st.fb)}
+        <p class="g-sum">Na talerzu: ${frac(cnt(), st.b)}</p>${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : `<div class="g-acts">${btn("check", "", "Podaj klientowi", "pri")}</div>`}`;
+    },
+    on(a, v) {
+      if (a === "sl")
+        st.lit[+v] = !st.lit[+v];
+      else if (a === "check") {
+        const want = st.a + st.c, ok = cnt() === want;
+        st.fb = { ok, msg: st.kind === "sum" ? `${st.a}/${st.b} + ${st.c}/${st.b} = <b>${want}/${st.b}</b> – dodajesz liczniki, mianownik zostaje.` : `${st.a}/${st.b} to ${st.a} z ${st.b} równych kawałków.` };
+        if (ok)
+          st.score++;
+      } else if (a === "pick") {
+        st.pick = v;
+        const ok = v === `${st.b - st.a}/${st.b}`;
+        st.fb = { ok, msg: `Pizza miała ${st.b} kawałków, zjedzono ${st.a}, zostało <b>${st.b - st.a}/${st.b}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+function garden(cfg) {
+  const W = 8, H = 6;
+  const st = { ...base(cfg?.n || 8), kind: "area", w: 3, h: 2, x: 0, y: 0, cells: new Set, val: "" };
+  const round = () => {
+    st.kind = ["area", "per", "paint"][st.done % 3];
+    st.w = R2(2, 6);
+    st.h = R2(2, 5);
+    st.x = R2(0, W - st.w);
+    st.y = R2(0, H - st.h);
+    st.cells = new Set;
+    st.val = "";
+    st.fb = null;
+  };
+  round();
+  const inRect = (i) => {
+    const x = i % W, y = Math.floor(i / W);
+    return x >= st.x && x < st.x + st.w && y >= st.y && y < st.y + st.h;
+  };
+  return Object.assign(st, {
+    view() {
+      const paint = st.kind === "paint";
+      const g = Array.from({ length: W * H }, (_, i) => paint ? `<button class="g-cell${st.cells.has(i) ? " on" : ""}" data-g="cell" data-v="${i}"${st.fb ? " disabled" : ""} aria-label="kratka ${i % W + 1}, ${Math.floor(i / W) + 1}"></button>` : `<span class="g-cell${inRect(i) ? " on" : ""}"></span>`).join("");
+      const task = st.kind === "area" ? "Ile kratek ma pole tej grządki?" : st.kind === "per" ? "Jaki obwód ma ta grządka? (bok kratki = 1)" : `Zamaluj prostokątną grządkę o polu <b>${st.w * st.h}</b> kratek i obwodzie <b>${2 * (st.w + st.h)}</b>.`;
+      return `<p class="g-task">${task}</p><div class="g-grid" style="--w:${W}">${g}</div>
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : paint ? `<p class="g-sum">Zamalowane: <b>${st.cells.size}</b></p><div class="g-acts">${btn("clear", "", "Wyczyść", "soft")}${btn("check", "", "Sprawdź", "pri")}</div>` : pad2(st.val)}`;
+    },
+    on(a, v) {
+      if (a === "cell") {
+        const i = +v;
+        st.cells.has(i) ? st.cells.delete(i) : st.cells.add(i);
+      } else if (a === "clear")
+        st.cells.clear();
+      else if (a === "k")
+        st.val = typeKey(st.val, v, 3);
+      else if (a === "ok" && st.val) {
+        const want = st.kind === "area" ? st.w * st.h : 2 * (st.w + st.h), ok = +st.val === want;
+        st.fb = { ok, msg: st.kind === "area" ? `${st.w} · ${st.h} = <b>${want}</b> kratek.` : `${st.w} + ${st.h} + ${st.w} + ${st.h} = <b>${want}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "check") {
+        const xs = [...st.cells].map((i) => i % W), ys = [...st.cells].map((i) => Math.floor(i / W));
+        const w = xs.length ? Math.max(...xs) - Math.min(...xs) + 1 : 0, h = ys.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0;
+        const rect = st.cells.size === w * h && w > 0, ok = rect && w * h === st.w * st.h && 2 * (w + h) === 2 * (st.w + st.h);
+        st.fb = { ok, msg: ok ? `Prostokąt ${w} × ${h}: pole ${w * h}, obwód ${2 * (w + h)}.` : `Szukany prostokąt to <b>${st.w} × ${st.h}</b> (pole ${st.w * st.h}, obwód ${2 * (st.w + st.h)}).${rect ? "" : " Zamalowane kratki muszą tworzyć pełny prostokąt."}` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+var GOODS = [["chleb", 450], ["mleko", 320], ["jabłka", 590], ["jogurt", 260], ["zeszyt", 380], ["długopis", 250], ["banan", 140], ["sok", 470], ["bułka", 90], ["ser", 830], ["czekolada", 560], ["woda", 199]];
+var zl = (g) => `${Math.floor(g / 100)},${String(g % 100).padStart(2, "0")} zł`;
+function shop(cfg) {
+  const st = { ...base(cfg?.n || 8), kind: "sum", items: [], pay: 0, want: 0, val: "", txt: "" };
+  const round = () => {
+    st.kind = ["sum", "change", "kg"][st.done % 3];
+    st.val = "";
+    st.fb = null;
+    if (st.kind === "kg") {
+      const g = P2([100, 200, 300, 400, 500, 250, 750]), pk = P2([10, 12, 16, 20, 24, 30, 40]);
+      st.want = Math.round(pk * 100 * g / 1000);
+      st.txt = `Ser kosztuje <b>${pk} zł za 1 kg</b>. Ile zapłacisz za <b>${g} g</b>?`;
+      st.items = [];
+      return;
+    }
+    st.items = shuffle2(GOODS).slice(0, st.kind === "sum" ? R2(2, 3) : 2);
+    const tot = st.items.reduce((a, x) => a + x[1], 0);
+    if (st.kind === "sum") {
+      st.want = tot;
+      st.txt = "Ile razem kosztują zakupy?";
+    } else {
+      st.pay = [1000, 2000, 5000].find((p) => p > tot);
+      st.want = st.pay - tot;
+      st.txt = `Płacisz banknotem <b>${st.pay / 100} zł</b>. Ile reszty dostaniesz?`;
+    }
+  };
+  round();
+  const parse = (s) => {
+    const [a, b = ""] = s.split(",");
+    return (+a || 0) * 100 + +(b + "00").slice(0, 2);
+  };
+  return Object.assign(st, {
+    view() {
+      const list = st.items.length ? `<div class="g-receipt">${st.items.map(([n, p]) => `<div><span>${n}</span><b>${zl(p)}</b></div>`).join("")}</div>` : "";
+      return `<p class="g-task">${st.txt}</p>${list}${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : pad2(st.val, "1234567890,", "zł")}<p class="g-note">Grosze wpisz po przecinku, np. 7,50.</p>`;
+    },
+    on(a, v) {
+      if (a === "k") {
+        if (v === "," && st.val.includes(","))
+          return;
+        const c = typeKey(st.val, v, 7);
+        if (/,\d{3}/.test(c))
+          return;
+        st.val = c;
+      } else if (a === "ok" && st.val) {
+        const ok = parse(st.val) === st.want, tot = st.items.reduce((s, x) => s + x[1], 0);
+        st.fb = { ok, msg: st.kind === "sum" ? `${st.items.map((x) => zl(x[1])).join(" + ")} = <b>${zl(st.want)}</b>.` : st.kind === "change" ? `Zakupy: ${zl(tot)}. ${st.pay / 100} zł − ${zl(tot)} = <b>${zl(st.want)}</b>.` : `1 kg = 1000 g. Policz, jaka to część kilograma, i pomnóż: <b>${zl(st.want)}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+var SKINS = {
+  dots: { unit: "kropki", places: ["", "", "", ""], verb: "Stuknij pudełko, w którym jest za dużo kropek – wybuchną i zrobią 1 kropkę po lewej." },
+  coins: { unit: "monety", places: ["złota", "srebrna", "miedziana", "drobna"], verb: "Stuknij stos, w którym jest za dużo monet – kantor wymieni je na 1 monetę o większej wartości." },
+  abacus: { unit: "koraliki", places: ["", "", "", ""], verb: "Stuknij pełny pręt – koraliki spadną, a na pręcie wyżej przybędzie 1." },
+  packs: { unit: "cukierki", places: ["skrzynie", "pudła", "woreczki", "luzem"], verb: "Stuknij miejsce, w którym jest za dużo – zapakujesz je do 1 większej paczki." }
+};
+var PLANETS = { 2: "Dwójkowo", 3: "Trójkowo", 4: "Czwórkowo", 5: "Piątkowo", 10: "Ziemia" };
+function machine(cfg) {
+  const skin = SKINS[cfg?.skin || "dots"], bases = cfg?.bases || [2, 3, 2, 5, 10, 2], cols = 4;
+  const st = { ...base(cfg?.n || 6), b: 2, n: 0, box: [], kind: "build", val: "", moves: 0 };
+  const round = () => {
+    st.b = bases[st.done % bases.length];
+    st.kind = st.done % 2 ? "read" : "build";
+    st.val = "";
+    st.fb = null;
+    st.moves = 0;
+    st.n = st.b === 10 ? R2(11, 39) : R2(st.b + 1, Math.min(st.b ** cols - 1, st.b === 2 ? 15 : st.b === 3 ? 26 : 40));
+    st.box = st.kind === "build" ? [0, 0, 0, st.n] : toBase(st.n, st.b, cols);
+  };
+  round();
+  const stable = () => st.box.every((x) => x < st.b);
+  const pv = (i) => st.b ** (cols - 1 - i);
+  const items = (k) => {
+    if (cfg?.skin === "coins")
+      return Array.from({ length: k }, () => `<i class="coin"></i>`).join("");
+    if (cfg?.skin === "abacus")
+      return Array.from({ length: k }, () => `<i class="bead"></i>`).join("");
+    if (cfg?.skin === "packs")
+      return Array.from({ length: k }, () => `<i class="pack"></i>`).join("");
+    return Array.from({ length: k }, () => "<i></i>").join("");
+  };
+  return Object.assign(st, {
+    view() {
+      const build = st.kind === "build";
+      const boxes = st.box.map((k, i) => `<button class="g-box ${cfg?.skin || "dots"}${k >= st.b ? " full" : ""}" data-g="ex" data-v="${i}"${!build || st.fb || k < st.b || i === 0 ? " disabled" : ""} aria-label="${skin.places[i] || "miejsce " + pv(i)}: ${k}">
+        <small>${skin.places[i] ? skin.places[i] + " · " : ""}×${pv(i)}</small><span class="g-items">${items(k)}</span><b>${k}</b></button>`).join("");
+      const head = cfg?.skin === "coins" ? `Planeta ${PLANETS[st.b] || st.b}: kurs ${st.b} za 1` : `Maszyna 1 ← ${st.b}`;
+      const task = build ? stable() ? `Gotowe! Odczytaj liczbę od lewej (bez zer na początku).` : `Masz <b>${st.n}</b> ${skin.unit}. ${skin.verb}` : `Ile ${skin.unit} razem, gdy policzysz wszystko po jednym?`;
+      return `<div class="g-badge">${head}</div><p class="g-task">${task}</p><div class="g-boxes">${boxes}</div>
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : build ? stable() ? pad2(st.val, st.b === 10 ? "1234567890" : "0123456789".slice(0, st.b)) : "" : pad2(st.val)}`;
+    },
+    on(a, v) {
+      if (a === "ex") {
+        const i = +v;
+        if (st.box[i] >= st.b && i > 0) {
+          st.box[i] -= st.b;
+          st.box[i - 1]++;
+          st.moves++;
+        }
+      } else if (a === "k")
+        st.val = typeKey(st.val, v, 5);
+      else if (a === "ok" && st.val) {
+        const digits = toBase(st.n, st.b, cols).join("").replace(/^0+/, "");
+        const ok = st.kind === "build" ? st.val.replace(/^0+/, "") === digits : +st.val === st.n;
+        const w = toBase(st.n, st.b, cols).map((d, i) => d ? `${d}·${pv(i)}` : "").filter(Boolean).join(" + ");
+        st.fb = { ok, msg: `${st.n} w systemie o podstawie ${st.b} to <b class="mono">${digits}</b>, bo ${w} = ${st.n}.` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+var SYM = ["○", "△", "◇", "☆", "□"];
+function ownsys(cfg) {
+  const bases = cfg?.bases || [3, 3, 4, 4, 5, 5, 3, 4];
+  const st = { ...base(cfg?.n || 8), b: 3, n: 0, kind: "write", val: "", opts: [], pick: -1 };
+  const round = () => {
+    st.b = bases[st.done % bases.length];
+    st.kind = st.done % 2 ? "read" : "write";
+    st.n = R2(st.b, st.b ** 3 - 1 > 40 ? 40 : st.b ** 3 - 1);
+    st.val = "";
+    st.fb = null;
+    st.pick = -1;
+    st.opts = opts4(st.n, [-1, 1, -st.b, st.b, 2, -2], 1, 99);
+  };
+  round();
+  const enc = (n) => n.toString(st.b).split("").map((d) => SYM[+d]).join("");
+  return Object.assign(st, {
+    view() {
+      const legend = `<div class="g-legend">${SYM.slice(0, st.b).map((s, i) => `<span><b>${s}</b> = ${i}</span>`).join("")}</div><p class="g-note">Plemię liczy po <b>${st.b}</b>: miejsca od prawej znaczą 1, ${st.b}, ${st.b * st.b}.</p>`;
+      if (st.kind === "read")
+        return `${legend}<p class="g-task">Ile to jest?</p><div class="g-big sym">${enc(st.n)}</div>
+        <div class="g-opts">${st.opts.map((o) => btn("pick", o, String(o), st.fb ? o === st.n ? "ok" : o === st.pick ? "bad" : "" : "")).join("")}</div>${fbBox(st.fb)}${st.fb ? nextBtn(st.done + 1 >= st.total) : ""}`;
+      return `${legend}<p class="g-task">Zapisz znakami plemienia liczbę <b>${st.n}</b>.</p><div class="g-disp sym">${esc3(st.val) || '<span class="g-ph">?</span>'}</div>
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : `<div class="g-pad">${SYM.slice(0, st.b).map((s) => btn("k", s, s, "sym")).join("")}${btn("k", "del", "⌫", "soft", ' aria-label="Usuń"')}${btn("ok", "", "OK", "pri")}</div>`}`;
+    },
+    on(a, v) {
+      if (a === "k")
+        st.val = v === "del" ? [...st.val].slice(0, -1).join("") : [...st.val].length < 5 ? st.val + v : st.val;
+      else if (a === "ok" && st.val) {
+        const ok = st.val.replace(new RegExp("^" + SYM[0] + "+"), "") === enc(st.n);
+        st.fb = { ok, msg: `${st.n} = ${st.n.toString(st.b).split("").map((d, i, arr) => `${d}·${st.b ** (arr.length - 1 - i)}`).join(" + ")} → <b>${enc(st.n)}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "pick") {
+        st.pick = +v;
+        const ok = +v === st.n;
+        st.fb = { ok, msg: `${enc(st.n)} = ${st.n.toString(st.b).split("").map((d, i, arr) => `${d}·${st.b ** (arr.length - 1 - i)}`).join(" + ")} = <b>${st.n}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+function itemsFromGens(dz, skills, n = 40) {
+  const gens = dz.lessons.flatMap((l) => l.skills).filter((s) => !skills || skills.includes(s.id)).flatMap((s) => s.gens);
+  const out = [];
+  const seen = new Set;
+  let g = 0;
+  while (out.length < n && g++ < n * 8 && gens.length) {
+    const q = P2(gens).f();
+    if (q.type !== "one" || !q.opts || seen.has(q.html))
+      continue;
+    if (/<div class="tree"|<svg/.test(q.html))
+      continue;
+    seen.add(q.html);
+    const ok = q.opts[q.fields[0].ans];
+    out.push({ q: q.html, ok, bad: q.opts.filter((o) => o !== ok), ex: q.expl });
+  }
+  return out;
+}
+function quiz(cfg, dz) {
+  const skinName = cfg?.skin || "plain", race = skinName === "race";
+  let pool = cfg?.items ? shuffle2(cfg.items) : itemsFromGens(dz, cfg?.skills);
+  const st = { ...base(race ? 999 : Math.min(cfg?.n || 10, pool.length || 1)), i: 0, cur: null, opts: [], pick: "", left: cfg?.sec || 60, answered: 0 };
+  const round = () => {
+    if (st.i >= pool.length) {
+      pool = cfg?.items ? shuffle2(cfg.items) : itemsFromGens(dz, cfg?.skills);
+      st.i = 0;
+    }
+    st.cur = pool[st.i++] || { q: "Brak pytań", ok: "OK", bad: ["–"] };
+    st.opts = shuffle2([st.cur.ok, ...st.cur.bad.slice(0, 3)]);
+    st.pick = "";
+    st.fb = null;
+  };
+  round();
+  const reward = () => {
+    const tot = race ? 10 : st.total;
+    if (skinName === "pyramid") {
+      let rows = "", k = 0;
+      for (let r = 1;r <= 4; r++) {
+        rows += `<div>${Array.from({ length: r }, () => `<i class="${k++ >= 10 - st.score ? "on" : ""}"></i>`).join("")}</div>`;
+      }
+      return `<div class="g-pyr" aria-label="Piramida: ${st.score} z 10 bloków">${rows}</div>`;
+    }
+    if (skinName === "map")
+      return `<div class="g-map" aria-label="Mapa: ${st.score} z ${tot} fragmentów">${Array.from({ length: tot }, (_, i) => `<i class="${i < st.score ? "on" : ""}"></i>`).join("")}</div>`;
+    if (skinName === "thermo" && st.cur?.t != null) {
+      const p = Math.max(5, Math.min(95, (st.cur.t + 20) / 1.4));
+      return `<div class="g-thermo"><span class="g-tube"><i style="height:${p}%"></i></span><b>${st.cur.t}°C</b></div>`;
+    }
+    if (race)
+      return `<div class="g-duel"><span>Dobrze: <b>${st.score}</b></span><span class="g-timer${st.left < 10 ? " low" : ""}">0:${String(st.left).padStart(2, "0")}</span><span>Odpowiedzi: <b>${st.answered}</b></span></div>`;
+    return "";
+  };
+  return Object.assign(st, {
+    view() {
+      const c = st.cur;
+      return `${reward()}<div class="g-q">${c.q}</div><div class="g-opts col">${st.opts.map((o) => btn("pick", o, o, st.fb ? o === c.ok ? "ok" : o === st.pick ? "bad" : "" : "", st.fb ? " disabled" : "")).join("")}</div>
+        ${race ? "" : fbBox(st.fb) + (st.fb ? nextBtn(st.done + 1 >= st.total) : "")}`;
+    },
+    on(a, v) {
+      if (a === "pick" && !st.fb) {
+        st.pick = v;
+        const ok = v === st.cur.ok;
+        st.answered++;
+        if (ok)
+          st.score++;
+        if (race) {
+          round();
+          return;
+        }
+        st.fb = { ok, msg: st.cur.ex || `Poprawna odpowiedź: <b>${st.cur.ok}</b>.` };
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    },
+    tick: race ? () => {
+      if (st.over)
+        return;
+      if (--st.left <= 0) {
+        st.over = true;
+        st.total = 10;
+        st.score = Math.min(st.score, 10);
+      }
+    } : undefined,
+    result() {
+      return race ? `W minutę: ${st.score} dobrych odpowiedzi na ${st.answered}.` : skinName === "pyramid" ? `Piramida: ${st.score} z ${st.total} bloków.` : skinName === "map" ? `Mapa: ${st.score} z ${st.total} fragmentów.` : "";
+    }
+  });
+}
+function memory(cfg) {
+  const pairs = shuffle2(cfg?.pairs || []).slice(0, cfg?.k || 6);
+  const cardsArr = shuffle2(pairs.flatMap((p, i) => [{ t: p[0], p: i }, { t: p[1], p: i }]));
+  const st = { ...base(pairs.length), open: [], found: new Set, moves: 0, lock: false };
+  return Object.assign(st, {
+    view() {
+      return `<p class="g-task">Odkryj dwie karty. Szukaj par: ${esc3(cfg?.hint || "które do siebie pasują")}.</p><div class="g-mem">${cardsArr.map((c, i) => {
+        const up = st.open.includes(i) || st.found.has(c.p);
+        return `<button class="g-mc${up ? " up" : ""}${st.found.has(c.p) ? " ok" : ""}" data-g="mc" data-v="${i}"${up ? " disabled" : ""} aria-label="${up ? esc3(c.t) : "Zakryta karta"}">${up ? esc3(c.t) : "?"}</button>`;
+      }).join("")}</div>
+        <p class="g-sum">Ruchy: <b>${st.moves}</b> · pary: <b>${st.found.size}</b> / ${pairs.length}</p>${st.open.length === 2 ? `<div class="g-acts">${btn("hide", "", "Zakryj", "pri")}</div>` : ""}`;
+    },
+    on(a, v) {
+      if (a === "mc" && st.open.length < 2) {
+        st.open.push(+v);
+        if (st.open.length === 2) {
+          st.moves++;
+          const [x, y] = st.open;
+          if (cardsArr[x].p === cardsArr[y].p) {
+            st.found.add(cardsArr[x].p);
+            st.open = [];
+            st.done = st.found.size;
+            if (st.found.size === pairs.length) {
+              st.over = true;
+              st.score = Math.round(pairs.length * Math.min(1, (pairs.length + 2) / st.moves));
+            }
+          }
+        }
+      } else if (a === "hide")
+        st.open = [];
+    },
+    result() {
+      return `Wszystkie pary w ${st.moves} ruchach.`;
+    }
+  });
+}
+function sorter(cfg, dz) {
+  const gens = dz.lessons.flatMap((l) => l.skills).filter((s) => !cfg?.skills || cfg.skills.includes(s.id)).flatMap((s) => s.gens);
+  const rounds = cfg?.sets ? cfg.sets.map((s) => ({ cats: s.cats, items: shuffle2(s.items).slice(0, 6) })) : [];
+  for (let g = 0;rounds.length < 2 && g < 200 && gens.length; g++) {
+    const q = P2(gens).f();
+    if (q.type === "sort" && q.cats && !rounds.some((r) => r.cats.join() === q.cats.join()))
+      rounds.push({ cats: q.cats, items: q.fields.map((f) => [f.item, f.ans]) });
+  }
+  const all = rounds.flatMap((r, ri) => r.items.map((it) => ({ ri, it })));
+  const st = { ...base(all.length || 1), last: null };
+  return Object.assign(st, {
+    view() {
+      const cur = all[st.done];
+      if (!cur)
+        return "<p>Brak zadań do sortowania w tym dziale.</p>";
+      const r = rounds[cur.ri];
+      return `<p class="g-task">Do którego kosza?</p><div class="g-item">${cur.it[0]}</div><div class="g-bins">${r.cats.map((c, i) => btn("bin", i, c, "bin")).join("")}</div>
+        ${st.last ? `<div class="g-fb ${st.last.ok ? "ok" : "bad"}"><b>${st.last.ok ? "Dobrze!" : "Nie."}</b> ${st.last.item} → ${st.last.cat}</div>` : ""}<p class="g-sum">${st.done + 1} / ${all.length}</p>`;
+    },
+    on(a, v) {
+      if (a !== "bin")
+        return;
+      const cur = all[st.done];
+      if (!cur) {
+        st.over = true;
+        return;
+      }
+      const ok = +v === cur.it[1];
+      if (ok)
+        st.score++;
+      st.last = { ok, item: cur.it[0], cat: rounds[cur.ri].cats[cur.it[1]] };
+      st.done++;
+      if (st.done >= all.length)
+        st.over = true;
+    }
+  });
+}
+function order(cfg, dz) {
+  const make = () => {
+    if (cfg?.events) {
+      const e = shuffle2(cfg.events).slice(0, cfg.k || 4).sort((a, b) => a.y - b.y);
+      const lab = (y) => y < 0 ? `${-y} p.n.e.` : `${y}`;
+      return { q: cfg.q || "Ułóż od najdawniejszego.", steps: e.map((x) => x.t), ex: e.map((x) => `${x.t} (${lab(x.y)})`).join(" → ") };
+    }
+    if (cfg?.cycles) {
+      const c = P2(cfg.cycles);
+      return { q: c.q, steps: c.steps, ex: c.steps.join(" → ") };
+    }
+    const gens = dz.lessons.flatMap((l) => l.skills).filter((s) => !cfg?.skills || cfg.skills.includes(s.id)).flatMap((s) => s.gens);
+    for (let g = 0;g < 200 && gens.length; g++) {
+      const q = P2(gens).f();
+      if (q.type === "order" && q.steps && q.steps.length <= 9)
+        return { q: q.html, steps: q.steps, ex: q.expl };
+    }
+    return { q: "Brak zadań", steps: ["OK"], ex: "" };
+  };
+  const st = { ...base(cfg?.n || 6), cur: make(), pool: [], seq: [] };
+  const round = () => {
+    st.cur = make();
+    let s;
+    do {
+      s = shuffle2(st.cur.steps.map((_, i) => i));
+    } while (s.length > 1 && s.every((v, i) => v === i));
+    st.pool = s;
+    st.seq = [];
+    st.fb = null;
+  };
+  round();
+  return Object.assign(st, {
+    view() {
+      const c = st.cur, line = cfg?.events ? " g-line" : "";
+      return `<div class="g-q">${c.q}</div><ol class="g-seq${line}">${c.steps.map((_, k) => {
+        const it = st.seq[k];
+        const cls = st.fb ? it === k ? " ok" : " bad" : "";
+        return `<li class="${it != null ? "full" : ""}${cls}">${it != null ? btn("un", k, c.steps[it], "step", st.fb ? " disabled" : "") : '<span class="g-ph">…</span>'}</li>`;
+      }).join("")}</ol>
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : `<div class="g-pool">${st.pool.filter((i) => !st.seq.includes(i)).map((i) => btn("put", i, c.steps[i], "step")).join("")}</div>${st.seq.length === c.steps.length ? `<div class="g-acts">${btn("check", "", "Sprawdź", "pri")}</div>` : ""}`}`;
+    },
+    on(a, v) {
+      if (a === "put")
+        st.seq.push(+v);
+      else if (a === "un")
+        st.seq.splice(+v, 1);
+      else if (a === "check") {
+        const ok = st.seq.every((v2, i) => v2 === i);
+        st.fb = { ok, msg: st.cur.ex };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+var ABC = "abcdefghijklmnopqrstuvwxyz";
+function hangman(cfg) {
+  const words = shuffle2((cfg?.voc || []).filter((w) => /^[a-z][a-z -]{2,13}$/i.test(w[0])));
+  const st = { ...base(Math.min(cfg?.n || 6, words.length || 1)), w: ["", ""], hit: new Set, miss: 0 };
+  const round = () => {
+    st.w = words[st.done] || ["cat", "kot"];
+    st.hit = new Set;
+    st.miss = 0;
+    st.fb = null;
+  };
+  round();
+  const word = () => st.w[0].toLowerCase(), solved = () => word().split("").every((ch) => !/[a-z]/.test(ch) || st.hit.has(ch));
+  return Object.assign(st, {
+    view() {
+      const shown = word().split("").map((ch) => /[a-z]/.test(ch) ? st.hit.has(ch) || st.fb ? ch : "_" : ch === " " ? "&nbsp;" : ch).join(" ");
+      const lives = 7 - st.miss;
+      return `<p class="g-task">Po polsku: <b>${esc3(st.w[1])}</b></p><div class="g-word">${shown}</div><p class="g-sum">Szanse: ${"♥".repeat(Math.max(0, lives))}${"♡".repeat(Math.min(7, st.miss))}</p>
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : `<div class="g-kb">${ABC.split("").map((ch) => btn("l", ch, ch, st.hit.has(ch) ? "ok" : "", st.hit.has(ch) || st["x" + ch] ? " disabled" : "")).join("")}</div>`}`;
+    },
+    on(a, v) {
+      if (a === "l" && !st.fb) {
+        if (word().includes(v))
+          st.hit.add(v);
+        else {
+          st.miss++;
+          st["x" + v] = 1;
+        }
+        if (solved()) {
+          st.fb = { ok: true, msg: `<b>${esc3(st.w[0])}</b> – ${esc3(st.w[1])}.` };
+          st.score++;
+        } else if (st.miss >= 7)
+          st.fb = { ok: false, msg: `To słowo: <b>${esc3(st.w[0])}</b> – ${esc3(st.w[1])}.` };
+      } else if (a === "next") {
+        for (const ch of ABC)
+          delete st["x" + ch];
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+var NUM = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+var MIN2 = { 5: "five", 10: "ten", 15: "quarter", 20: "twenty", 25: "twenty-five", 30: "half" };
+function timeEn(h, m) {
+  if (m === 0)
+    return `It's ${NUM[h % 12 || 12]} o'clock.`;
+  if (m <= 30)
+    return `It's ${MIN2[m]} past ${NUM[h % 12 || 12]}.`;
+  return `It's ${MIN2[60 - m]} to ${NUM[(h + 1) % 12 || 12]}.`;
+}
+var clockSvg = (h, m) => {
+  const ah = (h % 12 + m / 60) * 30 * Math.PI / 180, am = m * 6 * Math.PI / 180;
+  const ticks = Array.from({ length: 12 }, (_, i) => {
+    const a = i * 30 * Math.PI / 180;
+    return `<text x="${(60 + 44 * Math.sin(a)).toFixed(1)}" y="${(64 - 44 * Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#1B1B1B">${i || 12}</text>`;
+  }).join("");
+  return `<svg class="g-clock" viewBox="0 0 120 120" role="img" aria-label="Zegar ${h}:${String(m).padStart(2, "0")}"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#1B1B1B" stroke-width="4"/>${ticks}
+  <line x1="60" y1="60" x2="${(60 + 28 * Math.sin(ah)).toFixed(1)}" y2="${(60 - 28 * Math.cos(ah)).toFixed(1)}" stroke="#1B1B1B" stroke-width="6" stroke-linecap="round"/>
+  <line x1="60" y1="60" x2="${(60 + 42 * Math.sin(am)).toFixed(1)}" y2="${(60 - 42 * Math.cos(am)).toFixed(1)}" stroke="#E2571B" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#1B1B1B"/></svg>`;
+};
+function clock(cfg) {
+  const st = { ...base(cfg?.n || 8), h: 3, m: 15, kind: "read", opts: [], pick: "", sh: 12, sm: 0 };
+  const round = () => {
+    st.h = R2(1, 12);
+    st.m = P2([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+    st.kind = st.done % 2 ? "set" : "read";
+    st.pick = "";
+    st.fb = null;
+    st.sh = 12;
+    st.sm = 0;
+    const s = new Set([timeEn(st.h, st.m)]);
+    while (s.size < 4)
+      s.add(timeEn(P2([st.h, st.h % 12 + 1, R2(1, 12)]), P2([st.m, (st.m + 30) % 60, 60 - st.m === 60 ? 0 : 60 - st.m, R2(0, 11) * 5])));
+    st.opts = shuffle2([...s]);
+  };
+  round();
+  return Object.assign(st, {
+    view() {
+      if (st.kind === "read")
+        return `<p class="g-task">Która godzina? Wybierz po angielsku.</p>${clockSvg(st.h, st.m)}<div class="g-opts col">${st.opts.map((o) => btn("pick", o, o, st.fb ? o === timeEn(st.h, st.m) ? "ok" : o === st.pick ? "bad" : "" : "", st.fb ? " disabled" : "")).join("")}</div>${fbBox(st.fb)}${st.fb ? nextBtn(st.done + 1 >= st.total) : ""}`;
+      return `<p class="g-task">Ustaw wskazówki: <b>${timeEn(st.h, st.m)}</b></p>${clockSvg(st.sh, st.sm)}
+        ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : `<div class="g-set"><span>godzina</span>${btn("h", -1, "−", "soft", ' aria-label="Godzina mniej"')}${btn("h", 1, "+", "soft", ' aria-label="Godzina więcej"')}<span>minuty</span>${btn("m", -5, "−5", "soft")}${btn("m", 5, "+5", "soft")}</div><div class="g-acts">${btn("check", "", "Sprawdź", "pri")}</div>`}`;
+    },
+    on(a, v) {
+      if (a === "pick") {
+        st.pick = v;
+        const ok = v === timeEn(st.h, st.m);
+        st.fb = { ok, msg: `${st.h}:${String(st.m).padStart(2, "0")} → <b>${timeEn(st.h, st.m)}</b> (past – po, to – za ile do pełnej godziny).` };
+        if (ok)
+          st.score++;
+      } else if (a === "h")
+        st.sh = (st.sh - 1 + +v + 12) % 12 + 1;
+      else if (a === "m") {
+        st.sm = (st.sm + +v + 60) % 60;
+      } else if (a === "check") {
+        const ok = st.sh % 12 === st.h % 12 && st.sm === st.m;
+        st.fb = { ok, msg: `${timeEn(st.h, st.m)} = <b>${st.h}:${String(st.m).padStart(2, "0")}</b>.` };
+        if (ok)
+          st.score++;
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    }
+  });
+}
+function bingo(cfg) {
+  const voc = shuffle2(uniqBy(cfg?.voc || [], (x) => x[1])).slice(0, 9);
+  const st = { ...base(9), call: [], hit: new Set, miss: 0, wrong: -1 };
+  st.call = shuffle2(voc.map((_, i) => i));
+  const lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  const bingoNow = () => lines.some((l) => l.every((i) => st.hit.has(i)));
+  const speak = (t) => {
+    try {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = "en-GB";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch {}
+  };
+  return Object.assign(st, {
+    view() {
+      const cur = voc[st.call[st.done]];
+      return `<p class="g-task">Znajdź po angielsku: <b>${esc3(cur ? cur[1] : "")}</b> ${btn("say", "", "\uD83D\uDD0A", "soft", ' aria-label="Posłuchaj"')}</p>
+        <div class="g-bingo">${voc.map((w, i) => btn("b", i, esc3(w[0]), st.hit.has(i) ? "ok" : st.wrong === i ? "bad" : "", st.hit.has(i) ? " disabled" : "")).join("")}</div>
+        <p class="g-sum">Trafione: <b>${st.hit.size}</b> · pomyłki: <b>${st.miss}</b> · trzy w linii = BINGO!</p>`;
+    },
+    on(a, v) {
+      if (a === "say") {
+        const cur = voc[st.call[st.done]];
+        if (cur)
+          speak(cur[0]);
+        return;
+      }
+      if (a !== "b")
+        return;
+      const i = +v;
+      if (i === st.call[st.done]) {
+        st.hit.add(i);
+        st.wrong = -1;
+        st.done++;
+        if (bingoNow() || st.done >= voc.length) {
+          st.over = true;
+          st.score = Math.max(0, Math.round(9 * st.hit.size / (st.hit.size + st.miss)));
+          st.total = 9;
+        }
+      } else {
+        st.miss++;
+        st.wrong = i;
+      }
+    },
+    result() {
+      return bingoNow() ? `BINGO! ${st.hit.size} trafień, ${st.miss} pomyłek.` : `${st.hit.size} trafień, ${st.miss} pomyłek.`;
+    }
+  });
+}
+function uniqBy(a, k) {
+  const s = new Set;
+  return a.filter((x) => {
+    const v = k(x);
+    if (s.has(v))
+      return false;
+    s.add(v);
+    return true;
+  });
+}
+function makeEngine(g, dz) {
+  const c = g.cfg || {};
+  switch (g.engine) {
+    case "cards":
+      return cards(c);
+    case "duel":
+      return duel(c);
+    case "pizza":
+      return pizza(c);
+    case "garden":
+      return garden(c);
+    case "shop":
+      return shop(c);
+    case "machine":
+      return machine(c);
+    case "ownsys":
+      return ownsys(c);
+    case "quiz":
+      return quiz(c, dz);
+    case "memory":
+      return memory(c);
+    case "sort":
+      return sorter(c, dz);
+    case "order":
+      return order(c, dz);
+    case "hangman":
+      return hangman(c);
+    case "clock":
+      return clock(c);
+    case "bingo":
+      return bingo(c);
+  }
+  throw new Error("Nieznana gra: " + g.engine);
+}
+var TIMER = null;
+function stopGames() {
+  clearInterval(TIMER);
+  TIMER = null;
+}
+function mountGame(root, g, dz, finish, best) {
+  stopGames();
+  let e = makeEngine(g, dz), reported = false;
+  const draw = () => {
+    if (e.over) {
+      stopGames();
+      const pct = Math.round(100 * Math.min(e.score, e.total) / Math.max(1, e.total));
+      if (!reported) {
+        reported = true;
+        finish(pct, e.result?.() || `${e.score} / ${e.total}`);
+      }
+      const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0, b = best();
+      root.innerHTML = `<section class="g-end card"><div class="g-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div><h2>${pct >= 90 ? "Mistrzowsko!" : pct >= 60 ? "Dobra robota!" : "Ćwiczymy dalej!"}</h2>
+        <p class="g-res">${e.result?.() || `Dobrze: ${e.score} z ${e.total}`} · <b>${pct}%</b></p>${b != null ? `<p class="note">Twój najlepszy wynik w tej grze: ${b}%</p>` : ""}
+        <div class="g-acts">${btn("again", "", "Zagraj jeszcze raz", "pri")}${btn("exit", "", "Wróć do działu", "soft")}</div></section>`;
+      return;
+    }
+    root.innerHTML = `<section class="g-wrap card"><div class="g-top"><b>${g.icon} ${g.name}</b>${e.total < 100 ? `<span class="g-prog" aria-label="Runda ${Math.min(e.done + 1, e.total)} z ${e.total}"><i style="width:${Math.round(100 * e.done / e.total)}%"></i></span><span class="g-cnt">${Math.min(e.done + 1, e.total)}/${e.total}</span>` : ""}<span class="g-score">★ ${e.score}</span></div>${e.view()}</section>`;
+  };
+  const onClick = (ev) => {
+    const el = ev.target.closest("[data-g]");
+    if (!el || !root.contains(el) || el.disabled)
+      return;
+    const a = el.dataset.g, v = el.dataset.v ?? "";
+    if (a === "exit") {
+      stopGames();
+      root.dispatchEvent(new CustomEvent("game-exit", { bubbles: true }));
+      return;
+    }
+    if (a === "again") {
+      e = makeEngine(g, dz);
+      reported = false;
+      start();
+      draw();
+      return;
+    }
+    e.on(a, v);
+    draw();
+  };
+  const start = () => {
+    stopGames();
+    if (e.tick)
+      TIMER = setInterval(() => {
+        e.tick();
+        if (document.body.contains(root))
+          draw();
+        else
+          stopGames();
+      }, 1000);
+  };
+  root.addEventListener("click", onClick);
+  start();
+  draw();
+}
+
+// src/core/exams.ts
+var KEY3 = "sprawdziany-exams";
+var ymd2 = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+var todayYmd = () => ymd2(new Date);
+function loadExams() {
+  try {
+    const a = JSON.parse(localStorage.getItem(KEY3) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+function saveExams(a) {
+  try {
+    localStorage.setItem(KEY3, JSON.stringify(a.sort((x, y) => x.date.localeCompare(y.date))));
+  } catch {}
+}
+function addExam(e) {
+  const a = loadExams();
+  a.push({ ...e, id: "e" + Date.now().toString(36) });
+  saveExams(a);
+}
+function delExam(id) {
+  saveExams(loadExams().filter((e) => e.id !== id));
+}
+function upcoming(subj) {
+  const t = todayYmd();
+  return loadExams().filter((e) => e.date >= t && (!subj || e.subj === subj));
+}
+function daysTo(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  const a = new Date(y, m - 1, d).getTime(), b = new Date;
+  b.setHours(0, 0, 0, 0);
+  return Math.round((a - b.getTime()) / 86400000);
+}
+var WD = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
+function shortDate(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${WD[new Date(y, m - 1, d).getDay()]} ${d}.${String(m).padStart(2, "0")}`;
+}
+function whenTxt(date) {
+  const n = daysTo(date);
+  return n === 0 ? "dziś!" : n === 1 ? "jutro!" : `za ${n} dni`;
+}
+
 // src/core/mytests.ts
 var MY_KEY = "sprawdziany-mytests";
 function loadMy() {
@@ -8113,6 +9417,7 @@ function printHTML(t, variant, key, name) {
 
 // src/main.ts
 var $ = (s) => document.querySelector(s);
+var GAME = null;
 var VIEW = "hub";
 var SUBJ = SUBJECTS[0];
 var DZ = SUBJ.dzialy[0];
@@ -8224,7 +9529,8 @@ function vPlan() {
     const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
     const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>
       <button class="les-nb${note ? " has" : ""}" data-act="lnote" data-v="${key}" aria-label="${note ? "Zmień karteczkę" : "Dodaj karteczkę"}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button>`;
-    const row = p.subj ? `<div class="les on" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button></div>` : `<div class="les">${t}</div>`;
+    const exHere = p.subj ? upcoming(p.subj).find((e) => e.date === planDate(PDAY)) : null;
+    const row = p.subj ? `<div class="les on${exHere ? " has-ex" : ""}" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button>${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ""}</div>` : `<div class="les">${t}</div>`;
     const below = editing ? `<div class="lnote-ed"><label class="lnote-l" for="lnote-in">Karteczka – ${p.name}, ${DAYS2[PDAY].toLowerCase()}</label>
         <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza">${esc(note || "")}</textarea>
         <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${note ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń karteczkę</button>` : ""}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>` : note ? `<button class="lnote" data-act="lnote" data-v="${key}" aria-label="Karteczka: ${esc(note)}. Dotknij, aby zmienić">${esc(note)}</button>` : "";
@@ -8240,6 +9546,14 @@ function vPlan() {
     <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join("")}</div></div>` : ""}</section>`;
 }
+function planDate(day) {
+  const d = new Date;
+  const wd = (d.getDay() + 6) % 7;
+  const mon = new Date(d);
+  mon.setDate(d.getDate() - wd + (wd > 4 ? 7 : 0));
+  mon.setDate(mon.getDate() + day);
+  return ymd2(mon);
+}
 var noteCount = (day) => notesInPlan().filter((x) => x[0] === day).length;
 function vHub() {
   const st = streakDays(), now = new Date;
@@ -8252,17 +9566,115 @@ function vHub() {
     const m = mastery(s.id, s.dzialy.flatMap(skillsOf));
     const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0);
     const nd = nextLessonDay(s.id);
-    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${m.pct != null ? `, ${m.pct}%` : ""}">
-      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>
+    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${m.pct != null ? `, ${m.pct}%` : ""}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ""}">
+      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>${examBadge(s.id)}
       <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${tests ? ` · \uD83D\uDCDD ${tests}` : ""}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ""}</span>
       ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ""}</button>`;
   }).join("")}</div></section>`;
 }
+var gKey = (d, g) => `${d.id}/${g.id}`;
+var gamesPlayed = (d) => (d.games || []).map((g) => [g, S.games[gKey(d, g)]]).filter(([, st]) => !!st);
+function vGames(d) {
+  if (!d.games?.length)
+    return "";
+  return `<section class="stack"><h2>\uD83C\uDFAE Gry</h2><div class="gm-grid">${d.games.map((g) => {
+    const st = S.games[gKey(d, g)];
+    const stars = st ? st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0 : 0;
+    return `<button class="gm" data-act="game" data-v="${g.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
+      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : "jeszcze nie grane"}</span>${bar(st ? st.best : null)}</span></button>`;
+  }).join("")}</div></section>`;
+}
+function startGame() {
+  const root = document.getElementById("game-root");
+  if (!root || !GAME)
+    return;
+  const g = GAME, d = DZ, subj = SUBJ;
+  mountGame(root, g, d, (pct, label) => {
+    recordGame(gKey(d, g), pct);
+    addSession({ subj: subj.id, dzial: d.id, mode: "game", label: `${g.name} – ${label}`, pts: pct, max: 100, pct });
+  }, () => S.games[gKey(d, g)]?.best ?? null);
+}
+document.addEventListener("game-exit", () => {
+  GAME = null;
+  go("dzial");
+});
+var EXF = null;
+var EXMSG = "";
+var EXDEL = "";
+var CAL = { open: false, y: 2026, m: 0, sel: "" };
+var subjOf = (id) => SUBJECTS.find((s) => s.id === id);
+var dzName = (e) => subjOf(e.subj)?.dzialy.find((d) => d.id === e.dz)?.name || "";
+function examBadge(subj) {
+  const e = upcoming(subj)[0];
+  return e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : "";
+}
+function dzExam(dz, long = false) {
+  const e = upcoming().find((x) => x.dz === dz);
+  if (!e)
+    return "";
+  return long ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian z tego działu: <b>${shortDate(e.date)}</b> (${whenTxt(e.date)})${e.note ? " · " + esc(e.note) : ""}</p>` : `<span class="ex-tag"><b>!</b> ${shortDate(e.date)}</span>`;
+}
+function exForm(where, subj, date) {
+  const s = subjOf(subj);
+  return `<div class="ex-form">${where === "cal" ? `<label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${SUBJECTS.map((x) => `<option value="${x.id}"${x.id === subj ? " selected" : ""}>${x.icon} ${x.name}</option>`).join("")}</select>` : ""}
+    <label class="ex-l" for="ex-date">Data sprawdzianu</label><input type="date" id="ex-date" value="${date}" min="${todayYmd()}">
+    <label class="ex-l" for="ex-dz">Z czego</label><select id="ex-dz"><option value="">— cały przedmiot / inne —</option>${s.dzialy.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select>
+    <label class="ex-l" for="ex-note">Notatka (opcjonalnie)</label><input id="ex-note" maxlength="120" placeholder="np. str. 60–77, kartkówka, grupa A">
+    ${EXMSG ? `<p class="warn">${EXMSG}</p>` : ""}<div class="row"><button class="primary" data-act="ex-save">Zapisz sprawdzian</button><button class="ghost" data-act="ex-cancel">Anuluj</button></div></div>`;
+}
+function exRow(e, withSubj) {
+  const s = subjOf(e.subj);
+  return `<div class="ex-row"><b class="ex-i">!</b><span class="ex-t"><b>${withSubj ? `${s?.icon || ""} ${s?.name || e.subj} · ` : ""}${shortDate(e.date)}</b> <small>${whenTxt(e.date)}</small>${dzName(e) || e.note ? `<small>${esc(dzName(e))}${dzName(e) && e.note ? " · " : ""}${esc(e.note)}</small>` : ""}</span>
+    <button class="soft" data-act="ex-del" data-v="${e.id}" aria-label="Usuń sprawdzian">${EXDEL === e.id ? "Usunąć?" : "✕"}</button></div>`;
+}
+function vExams(subj) {
+  const list = upcoming(subj), open = EXF && EXF.where === "subject";
+  return `<section class="card ex-card"><div class="ex-h"><h2><b class="ex-i">!</b> Zapowiedziane sprawdziany</h2>${open ? "" : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject">＋ Dodaj</button>`}</div>
+    ${list.length ? list.map((e) => exRow(e, false)).join("") : open ? "" : '<p class="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>'}
+    ${open ? exForm("subject", subj, EXF.date) : ""}</section>`;
+}
+function renderCal() {
+  let el = document.getElementById("cal-root");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "cal-root";
+    document.body.appendChild(el);
+  }
+  const n = upcoming().length, b = document.getElementById("calb-n");
+  if (b) {
+    b.hidden = !n;
+    b.textContent = String(n);
+  }
+  if (!CAL.open) {
+    el.innerHTML = "";
+    document.body.classList.remove("cal-open");
+    return;
+  }
+  document.body.classList.add("cal-open");
+  const MN = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+  const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
+  const cells = [];
+  for (let i = 0;i < lead; i++)
+    cells.push('<span class="cal-c empty"></span>');
+  for (let d = 1;d <= dim; d++) {
+    const k = ymd2(new Date(CAL.y, CAL.m, d)), ex = all.filter((e) => e.date === k);
+    cells.push(`<button class="cal-c${ex.length ? " ex" : ""}${k === t ? " today" : ""}${k === CAL.sel ? " sel" : ""}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${ex.length ? ", sprawdzian: " + ex.map((e) => subjOf(e.subj)?.name).join(", ") : ""}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map((e) => `<i title="${esc(subjOf(e.subj)?.name || "")}">${subjOf(e.subj)?.icon || ""}</i>`).join("")}</span><span class="cal-bang">!</span>` : ""}</button>`);
+  }
+  const dayList = CAL.sel ? all.filter((e) => e.date === CAL.sel) : [];
+  const formOpen = EXF && EXF.where === "cal";
+  el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz sprawdzianów">
+    <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
+    <div class="cal-g">${["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"].map((d) => `<span class="cal-w">${d}</span>`).join("")}${cells.join("")}</div>
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map((e) => exRow(e, true)).join("") : '<p class="note">Tego dnia nie ma sprawdzianu.</p>'}
+      ${formOpen ? exForm("cal", EXF.subj, EXF.date || CAL.sel) : CAL.sel >= t ? `<button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal">＋ Dodaj sprawdzian na ten dzień</button>` : ""}` : ""}</div>
+    ${upcoming().length ? `<div class="cal-next"><h3>Najbliższe</h3>${upcoming().slice(0, 5).map((e) => exRow(e, true)).join("")}</div>` : ""}</div>`;
+}
 function vSubject() {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
+  ${vExams(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => {
     const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
-    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}</small>${d.legacy ? "" : bar(m.pct)}</span></button>`;
+    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}${d.games?.length ? ` · \uD83C\uDFAE ${d.games.length} ${plural(d.games.length, "gra", "gry", "gier")}` : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar(m.pct)}</span></button>`;
   }).join("")}</section>`;
 }
 function skillChip(sk, act) {
@@ -8274,7 +9686,8 @@ function vDzial() {
   const tests = d.schoolTests || [];
   const best = (t, k) => S.school[`${t.id}/${k}`];
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · dział${d.pages ? " · " + d.pages : ""}</span><h1>${d.name}</h1>
-    ${d.tentative ? `<p class="note">⚠ ${d.tentative}</p>` : ""}</section>
+    ${d.tentative ? `<p class="note">⚠ ${d.tentative}</p>` : ""}${dzExam(d.id, true)}</section>
+  ${vGames(d)}
   ${can ? `<section class="modes"><button class="mode" data-act="dtrain"><span class="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some((s) => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter((s) => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map((s) => s.name).join(" · ")}</small></button>` : ""}</section>` : ""}
@@ -8399,12 +9812,12 @@ function gradeSchoolNow() {
   scrollTo(0, 0);
 }
 function vProgress() {
-  const MODE = { train: "Trening", test: "Sprawdzian", school: "Sprawdzian z klasy", quiz: "Kartkówka" };
+  const MODE = { train: "Trening", test: "Sprawdzian", school: "Sprawdzian z klasy", quiz: "Kartkówka", game: "Gra" };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
-  ${SUBJECTS.map((s) => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter((d) => !d.legacy || d.schoolTests?.length).map((d) => {
+  ${SUBJECTS.map((s) => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter((d) => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map((d) => {
     const m = mastery(s.id, skillsOf(d));
-    return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map((t) => VARIANTS.map((k) => S.school[`${t.id}/${k}`]).filter((x) => x != null).length + " podejść do sprawdzianu").join("") : m.pct == null ? "jeszcze nie ćwiczone" : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>`;
+    return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map((t) => VARIANTS.map((k) => S.school[`${t.id}/${k}`]).filter((x) => x != null).length + " podejść do sprawdzianu").join("") : m.pct == null ? "jeszcze nie ćwiczone" : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join("")}</div>` : ""}`;
   }).join("")}</section>`).join("")}
   <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map((x) => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join("") : '<p class="note">Jeszcze nic.</p>'}</section>`;
 }
@@ -8667,7 +10080,7 @@ function vStudent() {
       ${SEND.show ? `<textarea class="bk-in" rows="8" readonly>${esc(summaryText())}</textarea>` : ""}
       <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></section>`;
 }
-var MODE_PL = { train: "trening", test: "sprawdzian", school: "sprawdzian z klasy", quiz: "kartkówka", weak: "słabe strony" };
+var MODE_PL = { train: "trening", test: "sprawdzian", school: "sprawdzian z klasy", quiz: "kartkówka", weak: "słabe strony", game: "gra" };
 var dt = (d) => new Date(d).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" });
 var pctS = (a) => a == null ? "jeszcze nie ćwiczone" : Math.round(a * 100) + "%";
 function buildReport() {
@@ -8978,7 +10391,7 @@ function renderSettings() {
   }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
-var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial" };
+var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "dzial" };
 function render() {
   const inSubj = VIEW !== "hub" && VIEW !== "progress";
   if (inSubj)
@@ -8988,11 +10401,16 @@ function render() {
   $("#back").hidden = VIEW === "hub";
   $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic">\uD83D\uDCDA</span> Szkolne sprawdziany <small>kl. 4</small>';
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
-  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath };
+  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
   $("#main").innerHTML = V[VIEW]();
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
     mountMath();
+  if (VIEW === "game" && GAME)
+    startGame();
+  else
+    stopGames();
+  renderCal();
   renderSettings();
   saveDraft();
 }
@@ -9310,6 +10728,89 @@ function act(a, el) {
       reset();
       location.reload();
       break;
+    case "game":
+      GAME = DZ.games?.find((g) => g.id === v) || null;
+      if (GAME)
+        go("game");
+      break;
+    case "cal":
+      CAL.open = !CAL.open;
+      if (CAL.open) {
+        const d = new Date;
+        CAL.y = d.getFullYear();
+        CAL.m = d.getMonth();
+        CAL.sel = todayYmd();
+        EXF = null;
+      }
+      renderCal();
+      break;
+    case "cal-close":
+      CAL.open = false;
+      EXF = null;
+      renderCal();
+      render();
+      break;
+    case "cal-m":
+      CAL.m += +v;
+      if (CAL.m < 0) {
+        CAL.m = 11;
+        CAL.y--;
+      }
+      if (CAL.m > 11) {
+        CAL.m = 0;
+        CAL.y++;
+      }
+      renderCal();
+      break;
+    case "cal-day":
+      CAL.sel = v;
+      EXF = null;
+      renderCal();
+      break;
+    case "ex-open":
+      EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || "", where: el.dataset.w || "subject" };
+      if (EXF.where === "cal")
+        renderCal();
+      else
+        render();
+      break;
+    case "ex-cancel": {
+      const w = EXF?.where;
+      EXF = null;
+      if (w === "cal")
+        renderCal();
+      else
+        render();
+      break;
+    }
+    case "ex-save": {
+      const q = (id) => document.getElementById(id)?.value || "";
+      const date = q("ex-date"), subj = q("ex-subj") || EXF?.subj || SUBJ.id;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        EXMSG = "Wybierz datę sprawdzianu.";
+        EXF?.where === "cal" ? renderCal() : render();
+        break;
+      }
+      addExam({ subj, date, dz: q("ex-dz"), note: q("ex-note").trim().slice(0, 120) });
+      EXMSG = "";
+      const w = EXF?.where;
+      EXF = null;
+      if (w === "cal") {
+        CAL.sel = date;
+        renderCal();
+      }
+      render();
+      break;
+    }
+    case "ex-del":
+      if (EXDEL === v) {
+        delExam(v);
+        EXDEL = "";
+      } else
+        EXDEL = v;
+      render();
+      renderCal();
+      break;
     case "pt-pick":
       document.getElementById("pt-file").click();
       break;
@@ -9414,6 +10915,12 @@ document.addEventListener("change", (e) => {
     renderSettings();
     return;
   }
+  if (el.id === "ex-subj" && EXF) {
+    EXF.subj = el.value;
+    EXF.date = document.getElementById("ex-date")?.value || EXF.date;
+    EXF.where === "cal" ? renderCal() : render();
+    return;
+  }
   if (el.dataset.pt) {
     const k = el.dataset.pt;
     PT[k] = el.value;
@@ -9430,6 +10937,12 @@ document.addEventListener("change", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && CAL.open) {
+    CAL.open = false;
+    EXF = null;
+    renderCal();
+    return;
+  }
   if (e.key === "Escape" && PRINT) {
     PRINT = null;
     renderPrint();

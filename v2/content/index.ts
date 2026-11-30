@@ -9,6 +9,7 @@ import przyroda from './przyroda/data.js';
 // @ts-ignore
 import english from './english/data.js';
 import { mathDzialy } from './math/index';
+import { attachGames } from './games';
 
 interface LegacyData { TOPICS: { id: string; ch: number; name: string; hint?: string }[]; CHAPTERS: Record<number, string>; B: Record<string, any[]> }
 interface DzialDef { id: string; name: string; pages?: string; tentative?: string; chapters: number[] }
@@ -54,3 +55,5 @@ export const SUBJECTS: Subject[] = [
     { id: 'prz-d6', name: 'VI. Człowiek w środowisku', pages: 'str. 209–236', chapters: [28, 29, 30, 31] },
   ]) },
 ];
+
+attachGames(SUBJECTS);

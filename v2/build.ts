@@ -34,6 +34,7 @@ ${css}
     <button data-act="go" data-v="hub">Przedmioty</button>
     <button data-act="go" data-v="progress">Postępy</button>
     <button data-act="settings" class="gear" aria-label="Ustawienia">⚙️ Ustawienia</button>
+    <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz sprawdzianów"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="calb-n" id="calb-n" hidden></span></button>
   </nav>
 </div></header>
 <main id="main"></main>
