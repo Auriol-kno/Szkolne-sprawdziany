@@ -1,0 +1,17 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const root = new URL('./ios/App/App/', import.meta.url);
+const file = name => new URL(name, root);
+const delegate = file('AppDelegate.swift');
+let source = (await readFile(delegate,'utf8')).split('// LEVEL 4 native views')[0];
+for (const name of ['SchoolTools', 'AlarmView', 'ArchiveView']) {
+  source += '\n// LEVEL 4 native views\n' + await readFile(new URL('./native/'+name+'.swift', import.meta.url),'utf8');
+}
+await writeFile(delegate,source);
+const board = file('Base.lproj/Main.storyboard');
+await writeFile(board,(await readFile(board,'utf8')).replace('customClass="CAPBridgeViewController" customModule="Capacitor"', 'customClass="SchoolController" customModule="App" customModuleProvider="target"'));
+const plist = file('Info.plist');
+let xml = await readFile(plist,'utf8');
+for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sprawdzianu do prywatnego archiwum.', NSFaceIDUsageDescription:'Odblokowanie prywatnego archiwum sprawdzianów.'})) {
+  if (!xml.includes('<key>'+key+'</key>')) xml = xml.replace('</dict>\n</plist>', '<key>'+key+'</key><string>'+reason+'</string>\n</dict>\n</plist>');
+}
+await writeFile(plist,xml);

@@ -10,7 +10,7 @@ import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setRep
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
-import { aiPrompt, attachMy, deleteMy, importAI, loadMy, printHTML } from './core/mytests';
+import { attachMy, deleteMy, printHTML } from './core/mytests';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -383,7 +383,7 @@ function vPlanEdit(): string {
   if (PED < 0) PED = PDAY;
   const d = PED, opts = (sel: string) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   const nrs = (sel: number) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i}. ${esc(h)}</option>`).join('');
-  return `<section class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</h2>
+  return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</summary>
     <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? ' Plan jest zmieniony względem zdjęcia.' : ''}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? 'on' : ''}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS[i]}">${x}</button>`).join('')}</div>
     <span class="lbl">Lekcje – ${DAYS[d].toLowerCase()}</span>
@@ -403,7 +403,7 @@ function vPlanEdit(): string {
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join('')}</div></details>
     ${PRESET ? `<div class="confirm"><p>Przywrócić plan i karteczki ze zdjęcia? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ''}
-  </section>`;
+  </details>`;
 }
 /** zapis pola edytora; select (zmiana numeru/przedmiotu) przebudowuje widok */
 function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) {
@@ -461,9 +461,10 @@ function setName(v: string) {
   try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; localStorage.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
 }
 function vStudent(): string {
-  return `<section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">👤</span>Uczeń</h2>
+  return `<details data-fold="student" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">👤</span>Uczeń</summary>
       <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
-      <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></section>
+      <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></details>
+    ${vPlanEdit()}
     <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</h2>
       <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
       <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
@@ -567,37 +568,15 @@ function buildXlsx(): Blob {
 }
 
 /* ---------- sprawdzian ze zdjęcia (AI) ---------- */
-let PT = { subj: 'math', dz: '', note: '', photos: [] as File[], step: 0, msg: '', err: '', del: '' };
+let pendingTestDeletion = '';
 let PRINT: string | null = null;
-const ptSubj = () => SUBJECTS.find(s => s.id === PT.subj)!;
-const ptDz = () => ptSubj().dzialy.find(d => d.id === PT.dz) || ptSubj().dzialy[0];
-function vPhotoTest(): string {
-  const s = ptSubj(), d = ptDz();
-  return `<section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📸</span>Sprawdzian ze zdjęcia</h2>
-    <p class="note">Zrób zdjęcia sprawdzianu, który Franek przyniósł ze szkoły. Sztuczna inteligencja (np. Claude albo ChatGPT) odczyta z nich pytania i przygotuje czysty arkusz do poprawy (te same pytania, bez odpowiedzi i ocen), 5 wariantów z innymi liczbami i pytaniami oraz klucz odpowiedzi. Sprawdzian pojawi się w aplikacji do ćwiczenia i do druku.</p>
-    <ol class="pt-steps">
-      <li><b>Przedmiot i dział</b><div class="row"><select data-pt="subj">${SUBJECTS.map(x => `<option value="${x.id}"${x.id === s.id ? ' selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select>
-        <select data-pt="dz">${s.dzialy.map(x => `<option value="${x.id}"${x.id === d.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div></li>
-      <li><b>Zdjęcia sprawdzianu</b> <small>(każda strona osobno, prosto i ostro)</small>
-        <div class="row"><button class="ghost" data-act="pt-pick">📷 Dodaj zdjęcia</button>${PT.photos.length ? `<span class="note">${PT.photos.length} ${plural(PT.photos.length, 'zdjęcie', 'zdjęcia', 'zdjęć')}</span><button class="soft" data-act="pt-clear">Usuń</button>` : ''}</div>
-        <input type="file" id="pt-file" accept="image/*" multiple hidden>
-        <input class="name-in pt-note" data-pt="note" value="${esc(PT.note)}" placeholder="Uwagi (np. grupa A, data) – opcjonalnie"></li>
-      <li><b>Wyślij do AI</b> <small>– otworzy się okno udostępniania: wybierz aplikację Claude (lub inną AI) i wyślij. Polecenie jest już w treści.</small>
-        <div class="row"><button class="primary" data-act="pt-share"${PT.photos.length ? '' : ' disabled'}>🤖 Wyślij zdjęcia do AI</button><button class="soft" data-act="pt-copy">📋 Kopiuj polecenie</button></div>
-        <p class="note">Jeśli telefon nie umie wysłać zdjęć razem z tekstem: skopiuj polecenie, otwórz czat z AI, wklej je i dołącz zdjęcia.</p></li>
-      <li><b>Wklej odpowiedź AI</b> <small>– skopiuj cały blok kodu z odpowiedzi</small>
-        <textarea id="pt-in" class="bk-in" rows="4" placeholder="{ &quot;title&quot;: … }"></textarea>
-        <div class="row"><button class="primary" data-act="pt-save">💾 Zapisz sprawdzian</button></div></li>
-    </ol>
-    ${PT.msg ? `<p class="okmsg">${esc(PT.msg)}</p>` : ''}${PT.err ? `<p class="warn">${esc(PT.err)}</p>` : ''}</section>`;
+type NativeTools = { nativePromise(plugin: string, method: string, options: { screen: string, subjects: Record<string, string[]> }): Promise<void> };
+function openNative(screen: string) {
+  const plugin = (window as Window & {Capacitor?: NativeTools}).Capacitor;
+  if (!plugin?.nativePromise) { alert('Ta funkcja jest dostępna w aplikacji LEVEL 4 na iPhonie.'); return; }
+  const subjects = Object.fromEntries(SUBJECTS.map(s => [s.name, s.dzialy.map(d => d.name)]));
+  plugin.nativePromise('SchoolTools', 'open', {screen, subjects}).catch(() => alert('Nie udało się otworzyć widoku.'));
 }
-function ptShare() {
-  const text = aiPrompt(ptSubj(), ptDz(), PT.note);
-  const data: ShareData = { title: 'Sprawdzian do przepisania', text, files: PT.photos };
-  if (navigator.canShare && navigator.canShare(data)) navigator.share(data).then(() => { PT.msg = 'Wysłano. Gdy AI odpowie, skopiuj blok kodu i wklej go w kroku 4.'; PT.err = ''; renderSettings(); }, () => {});
-  else { ptCopy(); PT.err = 'Ten telefon nie wyśle zdjęć z tekstem. Skopiowałem polecenie – wklej je w czacie z AI i dołącz zdjęcia.'; renderSettings(); }
-}
-function ptCopy() { try { navigator.clipboard.writeText(aiPrompt(ptSubj(), ptDz(), PT.note)).then(() => { PT.msg = 'Skopiowano polecenie dla AI.'; renderSettings(); }); } catch { /* */ } }
 function findTest(id: string) { for (const s of SUBJECTS) for (const d of s.dzialy) for (const t of d.schoolTests || []) if (t.id === id) return t; return null; }
 function openPrint(id: string, v: string) {
   const t = findTest(id); if (!t) return;
@@ -638,10 +617,9 @@ function vSettings(): string {
       <div class="lp-grid">${LOOKS.map(l => `<button class="lp${cur === l.id ? ' on' : ''}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? ' ✓' : ''}</b><small>${l.desc}</small></button>`).join('')}</div></section>
-    ${vPlanEdit()}
     <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📚</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
       ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">📖 ${s.book}</p>` : ''}<ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</section>
-    ${vPhotoTest()}
+    <section class="stack set-sec"><h2>Prywatne archiwum zdjęć</h2><button class="primary" data-act="archive">Otwórz archiwum</button></section>
     <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</h2>
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
@@ -653,7 +631,9 @@ function renderSettings() {
   let el = document.getElementById('settings-root');
   if (!el) { el = document.createElement('div'); el.id = 'settings-root'; document.body.appendChild(el); }
   const old = el.querySelector('.drawer') as HTMLElement | null, top = old ? old.scrollTop : 0;
+  const folds = Array.from(el.querySelectorAll<HTMLDetailsElement>('details[data-fold][open]'), node => node.dataset.fold);
   el.innerHTML = SETTINGS ? vSettings() : '';
+  el.querySelectorAll<HTMLDetailsElement>('details[data-fold]').forEach(node => node.open = folds.includes(node.dataset.fold));
   const nw = el.querySelector('.drawer') as HTMLElement | null; if (nw && old) { nw.classList.add('still'); nw.scrollTop = top; }
   document.body.classList.toggle('drawer-open', SETTINGS);
 }
@@ -760,14 +740,8 @@ function act(a: string, el: HTMLElement) {
       addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120), kind, done: false }); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
     case 'hw-done': toggleDone(v); render(); renderCal(); break;
     case 'ex-del': if (EXDEL === v) { delExam(v); EXDEL = ''; } else EXDEL = v; render(); renderCal(); break;
-    case 'pt-pick': (document.getElementById('pt-file') as HTMLInputElement).click(); break;
-    case 'pt-clear': PT.photos = []; PT.msg = ''; renderSettings(); break;
-    case 'pt-share': ptShare(); break;
-    case 'pt-copy': ptCopy(); break;
-    case 'pt-save': { const ta = document.getElementById('pt-in') as HTMLTextAreaElement;
-      try { const t = importAI(ta?.value || '', ptSubj(), ptDz()); attachMy(SUBJECTS); PT.msg = `Zapisano „${t.title}” (${Object.keys(t.variants).length - 1} wariantów). Jest w dziale „${ptDz().name}” i na liście „Sprawdziany z klasy” poniżej.`; PT.err = ''; PT.photos = []; }
-      catch (e) { PT.err = (e as Error).message; PT.msg = ''; } renderSettings(); break; }
-    case 'my-del': if (PT.del === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); PT.del = ''; PT.msg = 'Usunięto sprawdzian.'; } else { PT.del = el.dataset.t!; PT.msg = 'Stuknij 🗑 jeszcze raz, żeby usunąć.'; } renderSettings(); break;
+    case 'alarms': case 'archive': openNative(a); break;
+    case 'my-del': if (pendingTestDeletion === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); pendingTestDeletion = '';  } else { pendingTestDeletion = el.dataset.t!; alert('Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.'); } renderSettings(); break;
     case 'print': openPrint(el.dataset.t!, v); break;
     case 'print-go': print(); break;
     case 'print-close': PRINT = null; renderPrint(); break;
@@ -789,10 +763,8 @@ document.addEventListener('change', e => {
   const el = e.target as HTMLInputElement;
   if (el.dataset.sf != null && SCH) { SCH.vals[el.dataset.sf] = el.value; saveDraft(); }
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
-  if (el.id === 'pt-file' && el.files?.length) { PT.photos.push(...Array.from(el.files)); PT.msg = ''; el.value = ''; renderSettings(); return; }
   if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
   if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
-  if (el.dataset.pt) { const k = el.dataset.pt as 'subj' | 'dz' | 'note'; PT[k] = el.value; if (k === 'subj') PT.dz = ''; if (k !== 'note') renderSettings(); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }
 });
 document.addEventListener('keydown', e => {

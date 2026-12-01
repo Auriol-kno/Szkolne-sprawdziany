@@ -157,3 +157,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 3. Kolejne sprawdziany z klasy we wszystkich przedmiotach.
 4. Postępy wg umiejętności i podsumowanie dla rodzica.
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.
+
+## LEVEL 4 — archiwum, budzik i okna iOS
+Źródła widoków SwiftUI są w ios-app/native/. Polecenie npm run ios:init po wygenerowaniu projektu rejestruje SchoolTools i dodaje opisy uprawnień. Te same źródła obsługują kompilacje Ad Hoc i TestFlight. Web przekazuje jedynie nazwy przedmiotów i działów. Obrazy i opisy użytkownika pozostają po stronie natywnej. Pliki .paper w Application Support/SchoolArchive zawierają wyłącznie końcowy raster i metadane wpisane przez użytkownika. Folder jest wyłączony z backupu, zapis jest atomowy z pełną ochroną pliku. PHPicker importuje wybrane zdjęcie; oryginał w galerii podlega ustawieniom użytkownika. Budzik korzysta z dwóch identyfikatorów UNCalendarNotificationTrigger na dzień tygodnia. Obie funkcje wymagają iOS 15+. Dawne sprawdziany pozostają w sprawdziany-mytests. Wygląd obejmuje 15 wariantów. Panel ustawień, kalendarz i pasek wydruku uwzględniają bezpieczny obszar ekranu.
+Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i pobudkę na zablokowanym iPhonie. Testy Bun obejmują treści, gry i palety; nie potwierdzają działania urządzenia.

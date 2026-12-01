@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Szkolne sprawdziany Franka</title>
+<title>LEVEL 4</title>
 <link rel="icon" type="image/png" href="icon-512.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sprawdziany">
+<meta name="apple-mobile-web-app-title" content="LEVEL 4">
 <meta name="theme-color" content="#2F4F4F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&display=swap">
@@ -37,13 +37,13 @@
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--paper);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
   min-height:100vh}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+/* Safe area is part of the sticky header flow, not a separate overlay. */
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
 
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);box-shadow:0 2px 10px var(--shadow)}
+.top{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);box-shadow:0 2px 10px var(--shadow)}
 .top-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .brand{font-family:var(--display);font-weight:800;font-size:1.2rem;color:#FFFFFF;line-height:1;display:flex;align-items:baseline;gap:6px;margin-right:auto}
@@ -761,6 +761,27 @@ html body .les.has-ex{box-shadow:inset 0 0 0 3px #D7261E}
 .sg-dz{display:flex;flex-direction:column;gap:6px}
 .sg-dz h3{margin:4px 0 0;font-size:1rem;color:var(--muted)}
 
+/* Keep modal controls inside the usable screen, including after scrolling. */
+:root {
+  --modal-top: env(safe-area-inset-top, 0px);
+  --modal-bottom: env(safe-area-inset-bottom, 0px);
+}
+html body .drawer {
+  top: var(--modal-top);
+  padding-top: 0;
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+html body .drawer-h { top: 0; flex: none; }
+html body .drawer-h button, html body .cal-top button, html body .pr-bar button {
+  min-height: 44px; min-width: 44px;
+}
+html body .cal {
+  top: calc(50% + (var(--modal-top) - var(--modal-bottom)) / 2);
+  max-height: calc(100% - var(--modal-top) - var(--modal-bottom) - 16px);
+  max-width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px);
+}
+html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
+
 </style>
 </head>
 <body>
@@ -769,6 +790,7 @@ html body .les.has-ex{box-shadow:inset 0 0 0 3px #D7261E}
   <button data-act="settings" class="gear" aria-label="Ustawienia" title="Ustawienia"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <nav class="nav" id="nav" aria-label="Widoki">
     <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz: sprawdziany i prace domowe" title="Kalendarz"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="26" rx="4" fill="#fff" stroke="#1B1B1B" stroke-width="2"/><path d="M3 9a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H3z" fill="#D7261E" stroke="#1B1B1B" stroke-width="2"/><rect x="9" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><rect x="22" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><text id="calb-day" x="17" y="27.5" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B" font-family="system-ui,sans-serif">1</text></svg><span class="calb-n" id="calb-n" hidden></span></button>
+    <button data-act="alarms" aria-label="Budzik" title="Budzik">⏰</button>
     <button data-act="go" data-v="hub">Przedmioty</button>
     <button data-act="go" data-v="progress">Postępy</button>
   </nav>
@@ -7967,6 +7989,82 @@ var LOOKS = [
       .top{border-bottom:5px solid var(--torii)} .subj::before{height:10px}
       .primary,.ghost,.soft,.chip,.days button{border-radius:4px}
       h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Shippori Mincho',Georgia,serif;font-weight:700}`
+  },
+  {
+    id: "neon",
+    name: "Neon",
+    desc: "Świetliste obramowania i elektryczne kolory",
+    light: {
+      vars: { "--paper": "#EEF0FF", "--grid": "#EEF0FF", "--card": "#FFFFFF", "--fg": "#1B2150", "--muted": "#545C8F", "--line": "#D4D9F5", "--bar": "#1B2150", "--bar-fg": "#DDE2FF", "--bar-line": "rgba(221,226,255,.3)", "--bar-on": "#72FFFF", "--bar-on-fg": "#1B2150", "--on-ink": "#FFFFFF", "--hl": "#FFF0A8", "--star": "#B8BFEA", "--glow": "rgba(0,0,0,.08)" },
+      hub: ["#6C4CE0", "#ECE7FF"],
+      subj: { math: ["#6C4CE0", "#ECE7FF"], english: ["#1F7AD6", "#E2EFFC"], hist: ["#C46A14", "#FBEBDB"], przyroda: ["#148A55", "#DFF3E9"] }
+    },
+    dark: {
+      vars: {
+        "--paper": "#080B19",
+        "--grid": "#080B19",
+        "--card": "#15152E",
+        "--fg": "#EEF1FF",
+        "--muted": "#A9B2E2",
+        "--line": "#2D3974",
+        "--bar": "#080718",
+        "--bar-fg": "#C9D1FF",
+        "--bar-line": "rgba(201,209,255,.25)",
+        "--bar-on": "#72FFFF",
+        "--bar-on-fg": "#080B19",
+        "--on-ink": "#080B19",
+        "--hl": "#4B3F8F",
+        "--star": "#FFFFFF",
+        "--glow": "rgba(0,0,0,.35)",
+        "--red": "#FF8F8F",
+        "--red-soft": "#3B1F35",
+        "--green": "#7EE6A8",
+        "--green-soft": "#173A35",
+        "--amber": "#FFC46B",
+        "--amber-soft": "#3A2F24"
+      },
+      hub: ["#B9A0FF", "#2A2560"],
+      subj: { math: ["#B9A0FF", "#2A2560"], english: ["#7CC4FF", "#1D2F5E"], hist: ["#FFC07A", "#3A2B30"], przyroda: ["#7EE6A8", "#173A3C"] }
+    },
+    css: `${CARDS}{border:1px solid var(--ink);box-shadow:0 0 9px color-mix(in srgb,var(--ink) 45%,transparent)}`
+  },
+  {
+    id: "chalkboard",
+    name: "Chalkboard",
+    desc: "Kredowe ramki i pastelowe akcenty na tablicy",
+    light: {
+      vars: { "--paper": "#F4F2E9", "--grid": "#F4F2E9", "--card": "#FFFFFF", "--fg": "#30332E", "--muted": "#545C8F", "--line": "#D4D9F5", "--bar": "#30332E", "--bar-fg": "#DDE2FF", "--bar-line": "rgba(221,226,255,.3)", "--bar-on": "#FFDE9F", "--bar-on-fg": "#30332E", "--on-ink": "#FFFFFF", "--hl": "#FFF0A8", "--star": "#B8BFEA", "--glow": "rgba(0,0,0,.08)" },
+      hub: ["#6C4CE0", "#ECE7FF"],
+      subj: { math: ["#6C4CE0", "#ECE7FF"], english: ["#1F7AD6", "#E2EFFC"], hist: ["#C46A14", "#FBEBDB"], przyroda: ["#148A55", "#DFF3E9"] }
+    },
+    dark: {
+      vars: {
+        "--paper": "#252722",
+        "--grid": "#252722",
+        "--card": "#32352F",
+        "--fg": "#F6F5E9",
+        "--muted": "#CDCFC3",
+        "--line": "#2D3974",
+        "--bar": "#21231F",
+        "--bar-fg": "#C9D1FF",
+        "--bar-line": "rgba(201,209,255,.25)",
+        "--bar-on": "#FFDE9F",
+        "--bar-on-fg": "#252722",
+        "--on-ink": "#252722",
+        "--hl": "#4B3F8F",
+        "--star": "#FFFFFF",
+        "--glow": "rgba(0,0,0,.35)",
+        "--red": "#FF8F8F",
+        "--red-soft": "#3B1F35",
+        "--green": "#7EE6A8",
+        "--green-soft": "#173A35",
+        "--amber": "#FFC46B",
+        "--amber-soft": "#3A2F24"
+      },
+      hub: ["#B9A0FF", "#2A2560"],
+      subj: { math: ["#B9A0FF", "#2A2560"], english: ["#7CC4FF", "#1D2F5E"], hist: ["#FFC07A", "#3A2B30"], przyroda: ["#7EE6A8", "#173A3C"] }
+    },
+    css: `${CARDS}{border:2px dashed var(--muted);border-radius:8px 13px 10px 6px}`
   }
 ];
 var hex = (c) => {
@@ -9339,84 +9437,7 @@ function saveMy(a) {
 function deleteMy(id) {
   saveMy(loadMy().filter((t) => t.id !== id));
 }
-var KINDS = ["n", "w", "pair", "sel", "r", "time", "t"];
 var maxOf = (tasks) => Math.round(tasks.reduce((a, t) => a + t.pts, 0) * 10) / 10;
-function cleanTasks(raw, where, skills) {
-  if (!Array.isArray(raw) || !raw.length)
-    throw new Error(`${where}: brak listy zadań.`);
-  return raw.map((t, i) => {
-    const n = i + 1;
-    if (!t || typeof t.q !== "string")
-      throw new Error(`${where}, zadanie ${n}: brak treści „q”.`);
-    if (!Array.isArray(t.f) || !t.f.length)
-      throw new Error(`${where}, zadanie ${n}: brak pól odpowiedzi „f”.`);
-    const pts = Number(t.pts) > 0 ? Number(t.pts) : t.f.length;
-    const f = t.f.map((fd, j) => {
-      const k = KINDS.includes(fd?.k) ? fd.k : "t";
-      let a = fd?.a;
-      if (k === "n" || k === "time")
-        a = Number(String(a).replace(/[\s,]/g, ""));
-      if (k === "pair")
-        a = (Array.isArray(a) ? a : [0, 0]).map(Number);
-      if (k === "r")
-        a = String(a).toUpperCase();
-      if (k === "w" || k === "t" || k === "sel")
-        a = String(a ?? "");
-      if ((k === "n" || k === "time") && !Number.isFinite(a))
-        throw new Error(`${where}, zadanie ${n}, pole ${j + 1}: odpowiedź nie jest liczbą.`);
-      if (k === "sel" && (!Array.isArray(fd.o) || !fd.o.map(String).includes(a)))
-        throw new Error(`${where}, zadanie ${n}, pole ${j + 1}: odpowiedzi nie ma wśród opcji „o”.`);
-      if (k === "pair" && !(Array.isArray(fd.u) && fd.u.length === 2))
-        fd.u = ["", ""];
-      const out = { l: String(fd.l ?? ""), k, a, pts: Number(fd.pts) > 0 ? Number(fd.pts) : pts / t.f.length };
-      for (const x of ["pre", "post"])
-        if (fd[x])
-          out[x] = String(fd[x]);
-      if (fd.u)
-        out.u = fd.u;
-      if (Array.isArray(fd.o))
-        out.o = fd.o.map(String);
-      if (Array.isArray(fd.alt))
-        out.alt = fd.alt.map(String);
-      if (fd.skill && skills.has(fd.skill))
-        out.skill = fd.skill;
-      return out;
-    });
-    const sum = f.reduce((s, x) => s + x.pts, 0);
-    if (Math.abs(sum - pts) > 0.01)
-      f.forEach((x) => x.pts = x.pts * pts / sum);
-    const task = { n, pts, q: t.q, f, ex: String(t.ex || "") };
-    if (t.grid)
-      task.grid = true;
-    const sk = (Array.isArray(t.skills) ? t.skills : []).filter((x) => skills.has(x));
-    if (sk.length)
-      task.skills = sk;
-    return task;
-  });
-}
-function importAI(text, subj, dz) {
-  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const src = (m ? m[1] : text).trim();
-  const s = src.slice(src.indexOf("{"), src.lastIndexOf("}") + 1);
-  let j;
-  try {
-    j = JSON.parse(s);
-  } catch {
-    throw new Error("To nie jest poprawny JSON. Skopiuj całą odpowiedź AI (blok z kodem).");
-  }
-  const skills = new Set(dz.lessons.flatMap((l) => l.skills.map((k) => k.id)));
-  const v = j.variants || {};
-  const variants = {};
-  variants.orig = cleanTasks(v.orig || j.tasks, "Oryginał", skills);
-  for (const k of ["v1", "v2", "v3", "v4", "v5"])
-    if (v[k])
-      variants[k] = cleanTasks(v[k], variantName(k), skills);
-  const t = { id: "my-" + Date.now().toString(36), subj: subj.id, dzial: dz.id, title: String(j.title || "Sprawdzian ze zdjęcia"), info: String(j.info || ""), date: String(j.date || new Date().toISOString().slice(0, 10)), added: new Date().toISOString(), variants };
-  const all = loadMy();
-  all.push(t);
-  saveMy(all);
-  return t;
-}
 function tasksOf(t, variant) {
   const vs = Object.keys(t.variants).filter((k) => k !== "orig");
   if (variant === "orig" || !vs.length)
@@ -9445,41 +9466,6 @@ function attachMy(subjects) {
     if (d)
       d.schoolTests.push(toSchoolTest(t));
   }
-}
-function aiPrompt(subj, dz, note) {
-  const skills = dz.lessons.flatMap((l) => l.skills.map((k) => `- ${k.id}: ${k.name}`)).join(`
-`);
-  return `Jesteś nauczycielem przedmiotu „${subj.name}” w 4 klasie szkoły podstawowej w Polsce.
-W załącznikach są zdjęcia sprawdzianu ucznia (dział: „${dz.name}”${dz.pages ? `, ${dz.pages}` : ""}).${note ? `
-Uwagi rodzica: ${note}` : ""}
-
-Zadanie:
-1. Odczytaj DOKŁADNIE wszystkie polecenia ze zdjęć (oryginał). Pomiń odpowiedzi, skreślenia i oceny wpisane przez ucznia lub nauczyciela – chodzi o czysty arkusz.
-2. Ustal poprawne odpowiedzi do każdego zadania.
-3. Ułóż 5 wariantów (v1–v5): te same typy zadań i ten sam poziom trudności, ale inne liczby, przykłady lub pytania z tego samego zakresu.
-4. Zwróć WYŁĄCZNIE jeden blok \`\`\`json w formacie poniżej, bez komentarzy.
-
-Format:
-{
-  "title": "krótki tytuł sprawdzianu",
-  "info": "np. grupa A, 12 zadań",
-  "date": "RRRR-MM-DD (data ze sprawdzianu, jeśli widać)",
-  "variants": {
-    "orig": [ZADANIE, ...],
-    "v1": [...], "v2": [...], "v3": [...], "v4": [...], "v5": [...]
-  }
-}
-ZADANIE = { "pts": punkty, "q": "treść polecenia (może zawierać <b>, <i>, <br>)", "f": [POLE, ...], "ex": "krótkie wyjaśnienie poprawnej odpowiedzi dla dziecka", "skills": ["id umiejętności"] }
-POLE = { "l": "etykieta, np. a)", "pre": "tekst przed polem (opcjonalnie)", "post": "tekst po polu (opcjonalnie)", "k": RODZAJ, "a": odpowiedź }
-RODZAJ:
-- "n" – liczba całkowita (a: 125, opcjonalnie "u": "cm")
-- "t" – krótki tekst (a: "słowo", "alt": ["inna poprawna forma"])
-- "sel" – wybór z listy (a: "poprawna opcja", "o": ["opcja 1", "opcja 2", ...]) – używaj dla zadań A/B/C/D, prawda/fałsz, przyporządkowania
-- "r" – liczba rzymska (a: "XIV"), "w" – wiek (a: "XV"), "time" – godzina w minutach od północy (a: 495 = 8:15)
-- "pair" – dwie liczby, np. zł i gr (a: [12, 50], "u": ["zł", "gr"])
-Każdy wariant musi mieć tyle samo zadań co oryginał, w tej samej kolejności. Zadania otwarte (opisz, wyjaśnij) zamień na "sel" z czterema odpowiedziami albo na "t" z krótką odpowiedzią.
-Umiejętności (pole "skills") wybieraj z listy:
-${skills || "- (brak – pomiń pole skills)"}`;
 }
 function blank2(fd) {
   const ln = '<span class="pr-ln"></span>';
@@ -10052,7 +10038,7 @@ function vPlanEdit() {
     PED = PDAY;
   const d = PED, opts = (sel) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
   const nrs = (sel) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${i}. ${esc(h)}</option>`).join("");
-  return `<section class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDDD3</span>Plan lekcji i karteczki</h2>
+  return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDDD3</span>Plan lekcji i karteczki</summary>
     <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? " Plan jest zmieniony względem zdjęcia." : ""}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? "on" : ""}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS2[i]}">${x}</button>`).join("")}</div>
     <span class="lbl">Lekcje – ${DAYS2[d].toLowerCase()}</span>
@@ -10072,7 +10058,7 @@ function vPlanEdit() {
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join("")}</div></details>
     ${PRESET ? `<div class="confirm"><p>Przywrócić plan i karteczki ze zdjęcia? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ""}
-  </section>`;
+  </details>`;
 }
 function planField(el, rerender) {
   const i = +el.dataset.i, f = +el.dataset.f, v = el.value;
@@ -10125,7 +10111,7 @@ function mathInfo() {
 }
 function summaryText() {
   const td = ymdL(new Date), tds = S.sessions.filter((x) => ymdL(new Date(x.d)) === td), mi = mathInfo();
-  let t = `Wyniki: ${S.name} · Szkolne sprawdziany kl. 4
+  let t = `Wyniki: ${S.name} · LEVEL 4
 Stan na: ${new Date().toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
 
 `;
@@ -10195,9 +10181,10 @@ function setName(v) {
   } catch {}
 }
 function vStudent() {
-  return `<section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDC64</span>Uczeń</h2>
+  return `<details data-fold="student" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDC64</span>Uczeń</summary>
       <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
-      <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></section>
+      <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></details>
+    ${vPlanEdit()}
     <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</h2>
       <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
       <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
@@ -10392,52 +10379,16 @@ function buildXlsx() {
   ]);
   return new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
-var PT = { subj: "math", dz: "", note: "", photos: [], step: 0, msg: "", err: "", del: "" };
+var pendingTestDeletion = "";
 var PRINT = null;
-var ptSubj = () => SUBJECTS.find((s) => s.id === PT.subj);
-var ptDz = () => ptSubj().dzialy.find((d) => d.id === PT.dz) || ptSubj().dzialy[0];
-function vPhotoTest() {
-  const s = ptSubj(), d = ptDz();
-  return `<section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCF8</span>Sprawdzian ze zdjęcia</h2>
-    <p class="note">Zrób zdjęcia sprawdzianu, który Franek przyniósł ze szkoły. Sztuczna inteligencja (np. Claude albo ChatGPT) odczyta z nich pytania i przygotuje czysty arkusz do poprawy (te same pytania, bez odpowiedzi i ocen), 5 wariantów z innymi liczbami i pytaniami oraz klucz odpowiedzi. Sprawdzian pojawi się w aplikacji do ćwiczenia i do druku.</p>
-    <ol class="pt-steps">
-      <li><b>Przedmiot i dział</b><div class="row"><select data-pt="subj">${SUBJECTS.map((x) => `<option value="${x.id}"${x.id === s.id ? " selected" : ""}>${x.icon} ${x.name}</option>`).join("")}</select>
-        <select data-pt="dz">${s.dzialy.map((x) => `<option value="${x.id}"${x.id === d.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div></li>
-      <li><b>Zdjęcia sprawdzianu</b> <small>(każda strona osobno, prosto i ostro)</small>
-        <div class="row"><button class="ghost" data-act="pt-pick">\uD83D\uDCF7 Dodaj zdjęcia</button>${PT.photos.length ? `<span class="note">${PT.photos.length} ${plural(PT.photos.length, "zdjęcie", "zdjęcia", "zdjęć")}</span><button class="soft" data-act="pt-clear">Usuń</button>` : ""}</div>
-        <input type="file" id="pt-file" accept="image/*" multiple hidden>
-        <input class="name-in pt-note" data-pt="note" value="${esc(PT.note)}" placeholder="Uwagi (np. grupa A, data) – opcjonalnie"></li>
-      <li><b>Wyślij do AI</b> <small>– otworzy się okno udostępniania: wybierz aplikację Claude (lub inną AI) i wyślij. Polecenie jest już w treści.</small>
-        <div class="row"><button class="primary" data-act="pt-share"${PT.photos.length ? "" : " disabled"}>\uD83E\uDD16 Wyślij zdjęcia do AI</button><button class="soft" data-act="pt-copy">\uD83D\uDCCB Kopiuj polecenie</button></div>
-        <p class="note">Jeśli telefon nie umie wysłać zdjęć razem z tekstem: skopiuj polecenie, otwórz czat z AI, wklej je i dołącz zdjęcia.</p></li>
-      <li><b>Wklej odpowiedź AI</b> <small>– skopiuj cały blok kodu z odpowiedzi</small>
-        <textarea id="pt-in" class="bk-in" rows="4" placeholder="{ &quot;title&quot;: … }"></textarea>
-        <div class="row"><button class="primary" data-act="pt-save">\uD83D\uDCBE Zapisz sprawdzian</button></div></li>
-    </ol>
-    ${PT.msg ? `<p class="okmsg">${esc(PT.msg)}</p>` : ""}${PT.err ? `<p class="warn">${esc(PT.err)}</p>` : ""}</section>`;
-}
-function ptShare() {
-  const text = aiPrompt(ptSubj(), ptDz(), PT.note);
-  const data = { title: "Sprawdzian do przepisania", text, files: PT.photos };
-  if (navigator.canShare && navigator.canShare(data))
-    navigator.share(data).then(() => {
-      PT.msg = "Wysłano. Gdy AI odpowie, skopiuj blok kodu i wklej go w kroku 4.";
-      PT.err = "";
-      renderSettings();
-    }, () => {});
-  else {
-    ptCopy();
-    PT.err = "Ten telefon nie wyśle zdjęć z tekstem. Skopiowałem polecenie – wklej je w czacie z AI i dołącz zdjęcia.";
-    renderSettings();
+function openNative(screen) {
+  const plugin = window.Capacitor;
+  if (!plugin?.nativePromise) {
+    alert("Ta funkcja jest dostępna w aplikacji LEVEL 4 na iPhonie.");
+    return;
   }
-}
-function ptCopy() {
-  try {
-    navigator.clipboard.writeText(aiPrompt(ptSubj(), ptDz(), PT.note)).then(() => {
-      PT.msg = "Skopiowano polecenie dla AI.";
-      renderSettings();
-    });
-  } catch {}
+  const subjects = Object.fromEntries(SUBJECTS.map((s) => [s.name, s.dzialy.map((d) => d.name)]));
+  plugin.nativePromise("SchoolTools", "open", { screen, subjects }).catch(() => alert("Nie udało się otworzyć widoku."));
 }
 function findTest(id) {
   for (const s of SUBJECTS)
@@ -10491,10 +10442,9 @@ function vSettings() {
       <div class="lp-grid">${LOOKS.map((l) => `<button class="lp${cur === l.id ? " on" : ""}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? " ✓" : ""}</b><small>${l.desc}</small></button>`).join("")}</div></section>
-    ${vPlanEdit()}
     <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDA</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
       ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">\uD83D\uDCD6 ${s.book}</p>` : ""}<ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</section>
-    ${vPhotoTest()}
+    <section class="stack set-sec"><h2>Prywatne archiwum zdjęć</h2><button class="primary" data-act="archive">Otwórz archiwum</button></section>
     <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany z klasy</h2>
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. \uD83D\uDDA8 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString("pl-PL")} · ${t.info}</small></span></button>
@@ -10510,7 +10460,9 @@ function renderSettings() {
     document.body.appendChild(el);
   }
   const old = el.querySelector(".drawer"), top = old ? old.scrollTop : 0;
+  const folds = Array.from(el.querySelectorAll("details[data-fold][open]"), (node) => node.dataset.fold);
   el.innerHTML = SETTINGS ? vSettings() : "";
+  el.querySelectorAll("details[data-fold]").forEach((node) => node.open = folds.includes(node.dataset.fold));
   const nw = el.querySelector(".drawer");
   if (nw && old) {
     nw.classList.add("still");
@@ -10526,7 +10478,7 @@ function render() {
   else
     delete document.documentElement.dataset.subj;
   $("#back").hidden = VIEW === "hub";
-  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic">\uD83D\uDCDA</span> Szkolne sprawdziany <small>kl. 4</small>';
+  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
   const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
   $("#main").innerHTML = V[VIEW]();
@@ -10955,44 +10907,18 @@ function act(a, el) {
       render();
       renderCal();
       break;
-    case "pt-pick":
-      document.getElementById("pt-file").click();
+    case "alarms":
+    case "archive":
+      openNative(a);
       break;
-    case "pt-clear":
-      PT.photos = [];
-      PT.msg = "";
-      renderSettings();
-      break;
-    case "pt-share":
-      ptShare();
-      break;
-    case "pt-copy":
-      ptCopy();
-      break;
-    case "pt-save": {
-      const ta = document.getElementById("pt-in");
-      try {
-        const t = importAI(ta?.value || "", ptSubj(), ptDz());
-        attachMy(SUBJECTS);
-        PT.msg = `Zapisano „${t.title}” (${Object.keys(t.variants).length - 1} wariantów). Jest w dziale „${ptDz().name}” i na liście „Sprawdziany z klasy” poniżej.`;
-        PT.err = "";
-        PT.photos = [];
-      } catch (e) {
-        PT.err = e.message;
-        PT.msg = "";
-      }
-      renderSettings();
-      break;
-    }
     case "my-del":
-      if (PT.del === el.dataset.t) {
+      if (pendingTestDeletion === el.dataset.t) {
         deleteMy(el.dataset.t);
         attachMy(SUBJECTS);
-        PT.del = "";
-        PT.msg = "Usunięto sprawdzian.";
+        pendingTestDeletion = "";
       } else {
-        PT.del = el.dataset.t;
-        PT.msg = "Stuknij \uD83D\uDDD1 jeszcze raz, żeby usunąć.";
+        pendingTestDeletion = el.dataset.t;
+        alert("Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.");
       }
       renderSettings();
       break;
@@ -11052,13 +10978,6 @@ document.addEventListener("change", (e) => {
       planField(el, true);
     return;
   }
-  if (el.id === "pt-file" && el.files?.length) {
-    PT.photos.push(...Array.from(el.files));
-    PT.msg = "";
-    el.value = "";
-    renderSettings();
-    return;
-  }
   if (el.id === "ex-kind" && EXF) {
     EXF.kind = el.value === "hw" ? "hw" : "test";
     EXF.subj = document.getElementById("ex-subj")?.value || EXF.subj;
@@ -11070,15 +10989,6 @@ document.addEventListener("change", (e) => {
     EXF.subj = el.value;
     EXF.date = document.getElementById("ex-date")?.value || EXF.date;
     EXF.where === "cal" ? renderCal() : render();
-    return;
-  }
-  if (el.dataset.pt) {
-    const k = el.dataset.pt;
-    PT[k] = el.value;
-    if (k === "subj")
-      PT.dz = "";
-    if (k !== "note")
-      renderSettings();
     return;
   }
   if (el.id === "bk-file" && el.files?.[0]) {

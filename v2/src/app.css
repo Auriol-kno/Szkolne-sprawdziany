@@ -460,3 +460,24 @@ html body .les.has-ex{box-shadow:inset 0 0 0 3px #D7261E}
 .sg-sec h2 small{font-family:var(--body);font-weight:700;font-size:.8rem;margin-left:6px}
 .sg-dz{display:flex;flex-direction:column;gap:6px}
 .sg-dz h3{margin:4px 0 0;font-size:1rem;color:var(--muted)}
+
+/* Keep modal controls inside the usable screen, including after scrolling. */
+:root {
+  --modal-top: env(safe-area-inset-top, 0px);
+  --modal-bottom: env(safe-area-inset-bottom, 0px);
+}
+html body .drawer {
+  top: var(--modal-top);
+  padding-top: 0;
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+html body .drawer-h { top: 0; flex: none; }
+html body .drawer-h button, html body .cal-top button, html body .pr-bar button {
+  min-height: 44px; min-width: 44px;
+}
+html body .cal {
+  top: calc(50% + (var(--modal-top) - var(--modal-bottom)) / 2);
+  max-height: calc(100% - var(--modal-top) - var(--modal-bottom) - 16px);
+  max-width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px);
+}
+html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
