@@ -16,6 +16,8 @@ const fbBox = (fb: { ok: boolean; msg: string } | null) => fb ? `<div class="g-f
 /** klawiatura ekranowa; keys = dozwolone znaki */
 const pad = (val: string, keys = '1234567890', unit = '') => `<div class="g-disp" aria-live="polite">${esc(val) || '<span class="g-ph">?</span>'}${unit ? ` <small>${unit}</small>` : ''}</div>
   <div class="g-pad">${keys.split('').map(k => btn('k', k, k)).join('')}${btn('k', 'del', '⌫', 'soft', ' aria-label="Usuń"')}${btn('ok', '', 'OK', 'pri')}</div>`;
+const pl3 = (n: number, f: [string, string, string]) => { if (n === 1) return f[0]; const u = n % 10, t = n % 100; return u >= 2 && u <= 4 && (t < 12 || t > 14) ? f[1] : f[2]; };
+const yours = (v: string, unit = '') => `Twoja odpowiedź: <b>${esc(v)}${unit}</b>. `;
 const typeKey = (cur: string, v: string, max = 8) => v === 'del' ? cur.slice(0, -1) : cur.length < max ? cur + v : cur;
 const toBase = (n: number, b: number, len: number) => { const d: number[] = []; for (let i = 0; i < len; i++) { d.unshift(n % b); n = Math.floor(n / b); } return d; };
 const opts4 = (ok: number, spread: number[], min = 0, max = 1e9) => { const s = new Set([ok]); let g = 0; while (s.size < 4 && g++ < 200) { const d = ok + P(spread); if (d >= min && d <= max) s.add(d); } let k = 1; while (s.size < 4) s.add(ok + spread.length + k++); return shuffle([...s]); };
@@ -75,7 +77,7 @@ function duel(cfg: any): Engine {
       else if (a === 'ok' && st.val) {
         const bin = st.t.toString(2), ok = st.mode === 'dec' ? +st.val === st.t : st.val.replace(/^0+/, '') === bin;
         const w = bin.split('').map((b, i) => b === '1' ? 2 ** (bin.length - 1 - i) : 0).filter(Boolean).join(' + ');
-        st.fb = { ok, msg: `${bin} (2) = ${w} = <b>${st.t}</b> (10).` }; if (ok) st.score++;
+        st.fb = { ok, msg: (ok ? '' : yours(st.val)) + `${bin} (2) = ${w} = <b>${st.t}</b> (10).` }; if (ok) st.score++;
       } else if (a === 'next') { st.done++; if (st.done >= st.total) st.over = true; else round(); }
     },
     tick() { if (st.over) return; st.left--; if (--st.next <= 0) { st.robot = Math.min(st.total, st.robot + 1); st.next = R(9, 14); } if (st.left <= 0) st.over = true; },
@@ -144,7 +146,7 @@ function garden(cfg: any): Engine {
       else if (a === 'clear') st.cells.clear();
       else if (a === 'k') st.val = typeKey(st.val, v, 3);
       else if (a === 'ok' && st.val) { const want = st.kind === 'area' ? st.w * st.h : 2 * (st.w + st.h), ok = +st.val === want;
-        st.fb = { ok, msg: st.kind === 'area' ? `${st.w} · ${st.h} = <b>${want}</b> kratek.` : `${st.w} + ${st.h} + ${st.w} + ${st.h} = <b>${want}</b>.` }; if (ok) st.score++; }
+        st.fb = { ok, msg: (ok ? '' : yours(st.val)) + (st.kind === 'area' ? `W rzędzie: ${st.w} ${pl3(st.w, KR)}, rzędy: ${st.h}. ${st.w} · ${st.h} = <b>${want}</b> ${pl3(want, KR)}.` : `Obwód to suma wszystkich boków: ${st.w} + ${st.h} + ${st.w} + ${st.h} = <b>${want}</b>.`) }; if (ok) st.score++; }
       else if (a === 'check') {
         const xs = [...st.cells].map(i => i % W), ys = [...st.cells].map(i => Math.floor(i / W));
         const w = xs.length ? Math.max(...xs) - Math.min(...xs) + 1 : 0, h = ys.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0;
@@ -178,7 +180,7 @@ function shop(cfg: any): Engine {
       if (a === 'k') { if (v === ',' && st.val.includes(',')) return; const c = typeKey(st.val, v, 7); if (/,\d{3}/.test(c)) return; st.val = c; }
       else if (a === 'ok' && st.val) {
         const ok = parse(st.val) === st.want, tot = st.items.reduce((s, x) => s + x[1], 0);
-        st.fb = { ok, msg: st.kind === 'sum' ? `${st.items.map(x => zl(x[1])).join(' + ')} = <b>${zl(st.want)}</b>.` : st.kind === 'change' ? `Zakupy: ${zl(tot)}. ${st.pay / 100} zł − ${zl(tot)} = <b>${zl(st.want)}</b>.` : `1 kg = 1000 g. Policz, jaka to część kilograma, i pomnóż: <b>${zl(st.want)}</b>.` };
+        st.fb = { ok, msg: (ok ? '' : yours(st.val, ' zł')) + (st.kind === 'sum' ? `${st.items.map(x => zl(x[1])).join(' + ')} = <b>${zl(st.want)}</b>.` : st.kind === 'change' ? `Zakupy: ${zl(tot)}. ${st.pay / 100} zł − ${zl(tot)} = <b>${zl(st.want)}</b>.` : `1 kg = 1000 g. Policz, jaka to część kilograma, i pomnóż: <b>${zl(st.want)}</b>.`) };
         if (ok) st.score++;
       } else if (a === 'next') { st.done++; if (st.done >= st.total) st.over = true; else round(); }
     },
@@ -186,12 +188,13 @@ function shop(cfg: any): Engine {
 }
 
 /* ---------- 6. Maszyna systemów: kropki / monety / liczydło / paczki ---------- */
-const SKINS: Record<string, { unit: string; places: string[]; verb: string; planet?: string[] }> = {
-  dots: { unit: 'kropki', places: ['', '', '', ''], verb: 'Stuknij pudełko, w którym jest za dużo kropek – wybuchną i zrobią 1 kropkę po lewej.' },
-  coins: { unit: 'monety', places: ['złota', 'srebrna', 'miedziana', 'drobna'], verb: 'Stuknij stos, w którym jest za dużo monet – kantor wymieni je na 1 monetę o większej wartości.' },
-  abacus: { unit: 'koraliki', places: ['', '', '', ''], verb: 'Stuknij pełny pręt – koraliki spadną, a na pręcie wyżej przybędzie 1.' },
-  packs: { unit: 'cukierki', places: ['skrzynie', 'pudła', 'woreczki', 'luzem'], verb: 'Stuknij miejsce, w którym jest za dużo – zapakujesz je do 1 większej paczki.' },
+const SKINS: Record<string, { unit: [string, string, string]; places: string[]; verb: string }> = {
+  dots: { unit: ['kropka', 'kropki', 'kropek'], places: ['', '', '', ''], verb: 'Stuknij pudełko, w którym jest za dużo kropek – wybuchną i zrobią 1 kropkę po lewej.' },
+  coins: { unit: ['moneta', 'monety', 'monet'], places: ['złota', 'srebrna', 'miedziana', 'drobna'], verb: 'Stuknij stos, w którym jest za dużo monet – kantor wymieni je na 1 monetę o większej wartości.' },
+  abacus: { unit: ['koralik', 'koraliki', 'koralików'], places: ['', '', '', ''], verb: 'Stuknij pełny pręt – koraliki spadną, a na pręcie wyżej przybędzie 1.' },
+  packs: { unit: ['cukierek', 'cukierki', 'cukierków'], places: ['skrzynie', 'pudła', 'woreczki', 'luzem'], verb: 'Stuknij miejsce, w którym jest za dużo – zapakujesz je do 1 większej paczki.' },
 };
+const KR: [string, string, string] = ['kratka', 'kratki', 'kratek'];
 const PLANETS: Record<number, string> = { 2: 'Dwójkowo', 3: 'Trójkowo', 4: 'Czwórkowo', 5: 'Piątkowo', 10: 'Ziemia' };
 function machine(cfg: any): Engine {
   const skin = SKINS[cfg?.skin || 'dots'], bases: number[] = cfg?.bases || [2, 3, 2, 5, 10, 2], cols = 4;
@@ -216,7 +219,7 @@ function machine(cfg: any): Engine {
       const boxes = st.box.map((k, i) => `<button class="g-box ${cfg?.skin || 'dots'}${k >= st.b ? ' full' : ''}" data-g="ex" data-v="${i}"${!build || st.fb || k < st.b || i === 0 ? ' disabled' : ''} aria-label="${skin.places[i] || 'miejsce ' + pv(i)}: ${k}">
         <small>${skin.places[i] ? skin.places[i] + ' · ' : ''}×${pv(i)}</small><span class="g-items">${items(k)}</span><b>${k}</b></button>`).join('');
       const head = cfg?.skin === 'coins' ? `Planeta ${PLANETS[st.b] || st.b}: kurs ${st.b} za 1` : `Maszyna 1 ← ${st.b}`;
-      const task = build ? (stable() ? `Gotowe! Odczytaj liczbę od lewej (bez zer na początku).` : `Masz <b>${st.n}</b> ${skin.unit}. ${skin.verb}`) : `Ile ${skin.unit} razem, gdy policzysz wszystko po jednym?`;
+      const task = build ? (stable() ? `Gotowe! Odczytaj liczbę od lewej (bez zer na początku).` : `Masz <b>${st.n}</b> ${pl3(st.n, skin.unit)}. ${skin.verb}`) : `Ile ${skin.unit[2]} jest razem, gdy policzysz wszystko po jednym?`;
       return `<div class="g-badge">${head}</div><p class="g-task">${task}</p><div class="g-boxes">${boxes}</div>
         ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : build ? (stable() ? pad(st.val, st.b === 10 ? '1234567890' : '0123456789'.slice(0, st.b)) : '') : pad(st.val)}`;
     },
@@ -227,7 +230,7 @@ function machine(cfg: any): Engine {
         const digits = toBase(st.n, st.b, cols).join('').replace(/^0+/, '');
         const ok = st.kind === 'build' ? st.val.replace(/^0+/, '') === digits : +st.val === st.n;
         const w = toBase(st.n, st.b, cols).map((d, i) => d ? `${d}·${pv(i)}` : '').filter(Boolean).join(' + ');
-        st.fb = { ok, msg: `${st.n} w systemie o podstawie ${st.b} to <b class="mono">${digits}</b>, bo ${w} = ${st.n}.` }; if (ok) st.score++;
+        st.fb = { ok, msg: (ok ? '' : yours(st.val)) + `${st.n} w systemie o podstawie ${st.b} to <b class="mono">${digits}</b>, bo ${w} = ${st.n}.` }; if (ok) st.score++;
       } else if (a === 'next') { st.done++; if (st.done >= st.total) st.over = true; else round(); }
     },
   });
@@ -251,7 +254,7 @@ function ownsys(cfg: any): Engine {
     },
     on(a: string, v: string) {
       if (a === 'k') st.val = v === 'del' ? [...st.val].slice(0, -1).join('') : [...st.val].length < 5 ? st.val + v : st.val;
-      else if (a === 'ok' && st.val) { const ok = st.val.replace(new RegExp('^' + SYM[0] + '+'), '') === enc(st.n); st.fb = { ok, msg: `${st.n} = ${st.n.toString(st.b).split('').map((d, i, arr) => `${d}·${st.b ** (arr.length - 1 - i)}`).join(' + ')} → <b>${enc(st.n)}</b>.` }; if (ok) st.score++; }
+      else if (a === 'ok' && st.val) { const ok = st.val.replace(new RegExp('^' + SYM[0] + '+'), '') === enc(st.n); st.fb = { ok, msg: (ok ? '' : yours(st.val)) + `${st.n} = ${st.n.toString(st.b).split('').map((d, i, arr) => `${d}·${st.b ** (arr.length - 1 - i)}`).join(' + ')} → <b>${enc(st.n)}</b>.` }; if (ok) st.score++; }
       else if (a === 'pick') { st.pick = +v; const ok = +v === st.n; st.fb = { ok, msg: `${enc(st.n)} = ${st.n.toString(st.b).split('').map((d, i, arr) => `${d}·${st.b ** (arr.length - 1 - i)}`).join(' + ')} = <b>${st.n}</b>.` }; if (ok) st.score++; }
       else if (a === 'next') { st.done++; if (st.done >= st.total) st.over = true; else round(); }
     },
@@ -359,14 +362,14 @@ function order(cfg: any, dz: Dzial): Engine {
   return Object.assign(st, {
     view() {
       const c = st.cur, line = cfg?.events ? ' g-line' : '';
-      return `<div class="g-q">${c.q}</div><ol class="g-seq${line}">${c.steps.map((_, k) => { const it = st.seq[k]; const cls = st.fb ? (it === k ? ' ok' : ' bad') : '';
+      return `<div class="g-q">${c.q}</div><ol class="g-seq${line}">${c.steps.map((_, k) => { const it = st.seq[k]; const cls = st.fb ? (it != null && c.steps[it] === c.steps[k] ? ' ok' : ' bad') : '';
         return `<li class="${it != null ? 'full' : ''}${cls}">${it != null ? btn('un', k, c.steps[it], 'step', st.fb ? ' disabled' : '') : '<span class="g-ph">…</span>'}</li>`; }).join('')}</ol>
         ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : `<div class="g-pool">${st.pool.filter(i => !st.seq.includes(i)).map(i => btn('put', i, c.steps[i], 'step')).join('')}</div>${st.seq.length === c.steps.length ? `<div class="g-acts">${btn('check', '', 'Sprawdź', 'pri')}</div>` : ''}`}`;
     },
     on(a: string, v: string) {
       if (a === 'put') st.seq.push(+v);
       else if (a === 'un') st.seq.splice(+v, 1);
-      else if (a === 'check') { const ok = st.seq.every((v2, i) => v2 === i); st.fb = { ok, msg: st.cur.ex }; if (ok) st.score++; }
+      else if (a === 'check') { const ok = st.seq.every((v2, i) => st.cur.steps[v2] === st.cur.steps[i]); st.fb = { ok, msg: st.cur.ex }; if (ok) st.score++; }
       else if (a === 'next') { st.done++; if (st.done >= st.total) st.over = true; else round(); }
     },
   });
@@ -431,7 +434,7 @@ function clock(cfg: any): Engine {
 
 /* ---------- 14. Bingo ---------- */
 function bingo(cfg: any): Engine {
-  const voc = shuffle(uniqBy<[string, string]>(cfg?.voc || [], x => x[1])).slice(0, 9);
+  const voc = shuffle(uniqBy<[string, string]>(uniqBy<[string, string]>(cfg?.voc || [], x => x[1]), x => x[0].toLowerCase())).slice(0, 9);
   const st = { ...base(9), call: [] as number[], hit: new Set<number>(), miss: 0, wrong: -1 };
   st.call = shuffle(voc.map((_, i) => i));
   const lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
