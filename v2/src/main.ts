@@ -11,7 +11,7 @@ import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { loadCards, saveCards, dueCards, schedule, type Rating, type Card } from './core/memory';
+import { loadCards, saveCards, dueCards, schedule, addMistakes, memoryStats, type Rating, type Card } from './core/memory';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -22,8 +22,8 @@ let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
 let MC: Card[] = [], MI=0, MF=false, MFROM:View='hub', MSUB:Subject['id']|undefined, MERR='';
 function memoryPanel(subject?:Subject['id']):string {
- const n=dueCards(loadCards(),subject).length;
- return `<section class="card stack"><div class="row"><h2>Powtórki i fiszki</h2><span>${n} do nauki</span></div><button class="primary" data-act="memory-open" data-v="${subject||''}">Rozpocznij powtórki</button></section>`;
+ const stats=memoryStats(loadCards(),subject), n=stats.due;
+ return `<section class="card stack"><div class="row"><h2>Powtórki i fiszki</h2><span>${n} do nauki</span></div><p class="note-s">${stats.reviewed}/${stats.total} przećwiczonych · ${stats.stable} z odstępem min. 7 dni</p><button class="primary" data-act="memory-open" data-v="${subject||''}">Rozpocznij powtórki</button></section>`;
 }
 function vMemory():string {
  const c=MC[MI]; const subjects=MSUB?SUBJECTS.filter(s=>s.id===MSUB):SUBJECTS;
@@ -228,13 +228,14 @@ function renderCal() {
     const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : ''].filter(Boolean).join('; ');
     cells.push(`<button class="cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${desc ? ', ' + desc : ''}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map(e => `<i>${sInfo(e.subj).icon}</i>`).join('')}</span>` : ''}<span class="cal-marks">${tests.length ? '<span class="cal-bang">!</span>' : ''}${hwP.length ? '<span class="cal-bang hw">!</span>' : ''}${hwD.length && !hwP.length ? '<span class="cal-bang hw done">+</span>' : ''}</span></button>`); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
+  const memoryDue = CAL.sel ? loadCards().filter(c=>CAL.sel===t?c.due<=Date.now():c.due>0&&ymd(new Date(c.due))===CAL.sel).length : 0;
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
   el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
     <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
     <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
-    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Tego dnia nic nie ma.</p>'}
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${memoryDue?`<p>Powtórki: ${memoryDue} fiszek</p>${CAL.sel===t?'<button class="soft" data-act="memory-cal">Rozpocznij powtórki</button>':''}`:''}
       ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel, EXF!.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? '' : ' disabled'}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ''}</div>
     ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
 }
@@ -296,9 +297,27 @@ function vRun(): string {
     <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? '' : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button></div>
   </section>`;
 }
+function memoryText(html:string):string {
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ doc.querySelectorAll('script,style,svg').forEach(n=>n.remove());
+ return (doc.body.textContent||'').replace(/\s+/g,' ').trim();
+}
+function memoryPair(q:Question):[string,string] {
+ const front=memoryText(q.html);
+ let answer='';
+ if(q.type==='one')answer=memoryText(q.opts?.[q.fields[0].ans]||'');
+ else if(q.type==='order')answer=(q.steps||[]).map(memoryText).join(' → ');
+ else if(q.type==='sort')answer=q.fields.map(f=>memoryText(f.item||'')+': '+memoryText(q.cats?.[f.ans]||'')).join('; ');
+ else answer=q.fields.map(f=>[memoryText(f.label||''),String(f.ans),f.unit||''].filter(Boolean).join(' ')).join('; ');
+ return [front,answer];
+}
+function collectMemory(pairs:[string,string][]) {
+ if(pairs.length&&!saveCards(addMistakes(loadCards(),SUBJ.id,pairs))) console.warn('Nie udało się zapisać fiszek z błędów');
+}
 function finish() {
   const r = RUN!; r.done = true;
   if (r.mode === 'test') r.items.forEach((it, i) => { const g = gradeQ(it.q, r.vals[i]); r.res[i] = g; record(SUBJ.id, it.skill.id, g.pts / g.max, false); });
+  collectMemory(r.items.flatMap((it,i)=>r.res[i]&&r.res[i]!.pts<r.res[i]!.max?[memoryPair(it.q)]:[]));
   const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
   const tasks = r.items.map((it, i) => it && r.res[i] ? { s: it.skill.name, p: r.res[i]!.pts, m: r.res[i]!.max } : null).filter(Boolean) as { s: string; p: number; m: number }[];
   addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0, tasks, sec: (r as any).t0 ? Math.round((Date.now() - (r as any).t0) / 1000) : undefined });
@@ -333,6 +352,7 @@ function vSchool(): string {
 }
 function gradeSchoolNow() {
   const s = SCH!; s.res = gradeSchool(s.tasks, s.vals, s.test.max);
+  collectMemory(s.tasks.flatMap((q,i)=>s.res!.per[i]<q.pts?[[memoryText(q.q),q.f.map(f=>[memoryText(f.l||''),f.k==='sel'&&typeof f.a==='number'?memoryText(f.o?.[f.a]||String(f.a)):String(f.a)].filter(Boolean).join(': ')).join('; ') ] as [string,string]]:[]));
   const k = `${s.test.id}/${s.variant}`; S.school[k] = Math.max(S.school[k] || 0, s.res.pct); save();
   addSession({ subj: SUBJ.id, dzial: DZ.id, mode: 'school', label: `${s.test.title} – ${variantName(s.variant)}`, pts: s.res.tot, max: s.test.max, pct: s.res.pct });
   render(); scrollTo(0, 0);
@@ -342,6 +362,7 @@ function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian z klasy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+  ${memoryPanel()}
   ${SUBJECTS.map(s => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join('')}</section>`).join('')}
   <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>`;
@@ -708,6 +729,7 @@ function act(a: string, el: HTMLElement) {
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
     case 'back': go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
+    case 'memory-cal': CAL.open=false; EXF=null; MFROM=VIEW; MSUB=undefined; MC=dueCards(loadCards()).slice(0,20); MI=0; MF=false; MERR=''; go('memory'); break;
     case 'memory-open': MFROM=VIEW; MSUB=SUBJECTS.find(s=>s.id===v)?.id; MC=dueCards(loadCards(),MSUB).slice(0,20); MI=0; MF=false; MERR=''; go('memory'); break;
     case 'memory-flip': MF=!MF; render(); break;
     case 'memory-rate': {const c=MC[MI];if(!c||!MF||![1,2,3,4].includes(+v))break; const all=loadCards().map(x=>x.id===c.id?schedule(x,+v as Rating):x); if(!saveCards(all)){MERR='Nie udało się zapisać powtórki.';render();break;} MI++; MF=false; MERR='';render();break;}
