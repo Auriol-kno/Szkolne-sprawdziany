@@ -39,7 +39,7 @@ class SchoolController: CAPBridgeViewController, UNUserNotificationCenterDelegat
 class SchoolTools: CAPPlugin, CAPBridgedPlugin {
     let identifier = "SchoolTools"
     let jsName = "SchoolTools"
-    let pluginMethods = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
     @objc func open(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard let host = self.bridge?.viewController, host.presentedViewController == nil else {

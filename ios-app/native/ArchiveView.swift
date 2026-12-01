@@ -50,7 +50,10 @@ private struct PaperEditor: View {
     let subjects: [String:[String]]
     let saved: () -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var subject = "", chapter = "", name = "", error = ""
+    @State private var subject = ""
+    @State private var chapter = ""
+    @State private var name = ""
+    @State private var error = ""
     @State private var masks: [CGRect] = []
     @State private var current: CGRect?
     private func rect(_ a: CGPoint,_ b: CGPoint,_ size: CGSize) -> CGRect {
@@ -111,8 +114,10 @@ struct ArchiveView: View {
     @AppStorage("school-archive-biometry") private var locked = false
     @State private var unlocked = false
     @State private var rows: [PaperRow] = []
-    @State private var preview: DraftImage?, draft: DraftImage?
-    @State private var picker = false, camera = false
+    @State private var preview: DraftImage?
+    @State private var draft: DraftImage?
+    @State private var picker = false
+    @State private var camera = false
     @State private var pendingImage: UIImage?
     @State private var error = ""
     @State private var deletion: PaperRow?
