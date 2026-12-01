@@ -1,0 +1,57 @@
+name: LEVEL 4 Ad Hoc
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify web app
+        working-directory: v2
+        run: |
+          bun run build.ts
+          bun test
+          bunx --package typescript tsc --noEmit
+      - name: Generate iOS app
+        working-directory: ios-app
+        run: |
+          npm install
+          npm run ios:init
+          swift generate-icons.swift
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^(26|27)\.'
+      - name: Sign, archive and export
+        working-directory: ios-app
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_CERTIFICATE_P12: ${{ secrets.IOS_CERTIFICATE_P12 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_ADHOC_PROFILE_BASE64 }}
+        run: |
+          bash -n sign-adhoc.sh
+          bash sign-adhoc.sh
+      - name: Verify exported IPA
+        run: |
+          set -euo pipefail
+          IPA="$(find "$RUNNER_TEMP/level4-export" -name '*.ipa' -print -quit)"
+          test -n "$IPA"
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          unzip -q "$IPA" -d "$TMP"
+          APP="$(find "$TMP/Payload" -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP"
+          codesign --verify --deep --strict "$APP"
+          security cms -D -i "$APP/embedded.mobileprovision" > "$TMP/profile.plist"
+          /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices:0' "$TMP/profile.plist" >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LEVEL4-AdHoc-IPA
+          path: ${{ runner.temp }}/level4-export/*.ipa
+          if-no-files-found: error
+          retention-days: 7
