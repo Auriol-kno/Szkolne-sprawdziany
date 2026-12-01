@@ -1,0 +1,366 @@
+/* Akademia pamięci – widoki: Nauka (sesja FSRS), Fiszki (zestawy, edycja), Postępy (statystyki, mapa, osiągnięcia), Import/eksport. */
+import { SUBJECTS } from '../content/index';
+import { starterNotes, STARTER_VERSION } from '../content/memory';
+import { nextLessonDay, isWeekend } from '../content/plan';
+import { esc, plural } from './core/kit';
+import { loadExams, shortDate, whenTxt, todayYmd } from './core/exams';
+import { saveBlob, shareBlob } from './core/backup';
+import {
+  load, save, setStarter, rate, buildSession, stats, forecast, heatmap, dueOn, levelOf, finishDay, addNote, updateNote, deleteNote, addMistakes, checkAch,
+  clozeRender, clozeAnswers, examFor, toCSV, toAnki, parseCSV, importRows, newToday, noteError, ACHS, SUBJ_IDS, plain,
+  type Mem, type Note, type Card, type NoteType, type SubjId, type ExamInfo, type Mask, type Rating,
+} from './core/memory';
+import { preview, cardR } from './core/fsrs';
+
+setStarter(starterNotes, STARTER_VERSION);
+
+interface Ctx { render: () => void; open: () => void }
+let C: Ctx = { render: () => {}, open: () => {} };
+export const initMemory = (c: Ctx) => { C = c; };
+
+let M: Mem | null = null;
+const mem = () => (M ||= load());
+const persist = () => { if (!save(mem())) { MSG = 'Nie udało się zapisać – pamięć przeglądarki jest pełna. Zrób kopię i usuń niepotrzebne obrazki.'; return false; } return true; };
+
+type Tab = 'learn' | 'cards' | 'stats' | 'io';
+let TAB: Tab = 'learn';
+let Q: string[] = [], QI = 0, FLIP = false, T0 = 0, ACTIVE = false, HAND = '', MSG = '';
+let SES = { n: 0, xp: 0, ach: [] as string[], exam: null as ExamInfo | null, scope: '' as string, label: '' };
+let PAIR = { sel: -1, done: [] as number[], err: 0, order: [] as number[], bad: -1 };
+interface Ed { id?: string; type: NoteType; subject: SubjId; deck: string; front: string; back: string; img?: string; masks: Mask[]; pairs: [string, string][]; err: string }
+let ED: Ed | null = null;
+let FIL = { subject: '' as '' | SubjId, deck: '*', q: '', n: 40 };
+let DELC = '';
+let IO = { subject: 'math' as SubjId, deck: '', msg: '' };
+
+/* ---------- pomocnicze ---------- */
+const sName = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.name || s;
+const decksOf = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.dzialy || [];
+const deckName = (n: Pick<Note, 'subject' | 'deck'>) => decksOf(n.subject).find(d => d.id === n.deck)?.name || 'Ogólne';
+const subjOf = (name: string): SubjId | null => { const t = name.trim().toLowerCase(); return (SUBJ_IDS.find(s => s === t || sName(s).toLowerCase() === t) as SubjId) || null; };
+const deckOf = (s: SubjId, name: string) => { const t = name.trim().toLowerCase(); if (!t || t === 'ogólne') return ''; return decksOf(s).find(d => d.id === t || d.name.toLowerCase() === t)?.id ?? null; };
+const exams = (): ExamInfo[] => loadExams().filter(e => e.kind !== 'hw' && SUBJ_IDS.includes(e.subj as SubjId) && e.date >= todayYmd());
+const soonIdx = () => isWeekend() ? 0 : new Date().getDay() % 5;
+const lessonSoon = (): SubjId[] => SUBJ_IDS.filter(s => nextLessonDay(s) === soonIdx());
+const noteById = (id: string) => mem().notes.find(n => n.id === id);
+const cardById = (id: string) => mem().cards.find(c => c.id === id);
+const TYPES: [NoteType, string, string][] = [['basic', 'Zwykła', '🃏'], ['reverse', 'Dwustronna', '🔁'], ['cloze', 'Z lukami', '✍️'], ['image', 'Obrazkowa', '🖼️'], ['pairs', 'Pary', '🧩']];
+const tIcon = (t: NoteType) => TYPES.find(x => x[0] === t)![2];
+const bar = (pct: number) => `<span class="mm-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></span>`;
+const opts = (list: [string, string][], v: string) => list.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+const subjOpts = (v: string, any = false) => opts([...(any ? [['', 'Wszystkie przedmioty']] as [string, string][] : []), ...SUBJ_IDS.map(s => [s, sName(s)] as [string, string])], v);
+const deckOpts = (s: SubjId | '', v: string, any = false) => opts([...(any ? [['*', 'Wszystkie działy']] as [string, string][] : []), ['', 'Ogólne'], ...(s ? decksOf(s).map(d => [d.id, d.name] as [string, string]) : [])], v);
+
+/* ---------- start sesji ---------- */
+export function startMemory(o: { subject?: SubjId; deck?: string; exam?: ExamInfo } = {}) {
+  M = load();
+  Q = buildSession(mem(), { ...o, exams: exams(), lessonSoon: lessonSoon() });
+  QI = 0; FLIP = false; HAND = ''; T0 = Date.now(); ACTIVE = Q.length > 0; TAB = 'learn'; MSG = '';
+  SES = { n: 0, xp: 0, ach: [], exam: o.exam || null, scope: o.subject || '', label: o.exam ? `Przed sprawdzianem: ${sName(o.exam.subj as SubjId)}${o.exam.dz ? ' – ' + deckName({ subject: o.exam.subj as SubjId, deck: o.exam.dz }) : ''}` : o.deck != null && o.subject ? `${sName(o.subject)} – ${deckName({ subject: o.subject, deck: o.deck })}` : o.subject ? sName(o.subject) : 'Dzienna porcja' };
+  resetPair();
+}
+export function openMemory(tab: Tab = 'learn', subject?: SubjId) { M = load(); TAB = tab; ACTIVE = false; ED = null; if (subject) FIL.subject = subject; }
+function resetPair() {
+  const c = cardById(Q[QI] || ''), n = c && noteById(c.note);
+  const k = n?.pairs?.length || 0; const order = [...Array(k).keys()];
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  PAIR = { sel: -1, done: [], err: 0, order, bad: -1 };
+}
+
+/* ---------- panel na stronie głównej / w przedmiocie / w dziale ---------- */
+export function memoryPanel(subject?: SubjId, deck?: string): string {
+  const m = mem(), st = stats(m, subject, Date.now(), deck), lv = levelOf(m.xp);
+  const q = buildSession(m, { subject, deck, exams: exams(), lessonSoon: lessonSoon() });
+  const cs = q.map(id => cardById(id)!); const nNew = cs.filter(c => c.f.state === 0).length, nRev = cs.length - nNew;
+  const ex = exams().filter(e => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const soon = !subject ? lessonSoon() : [];
+  const scope = deck != null ? `data-s="${subject}" data-d="${esc(deck)}"` : subject ? `data-s="${subject}"` : '';
+  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 Akademia pamięci</h2>${subject ? '' : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
+    <p class="mm-today">${q.length ? `Na dziś: <b>${nRev}</b> ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i <b>${nNew}</b> ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}` : 'Na dziś wszystko powtórzone! 🎉'}${st.streak > 1 ? ` · seria ${st.streak} dni` : ''}</p>
+    <div class="mm-prog">${bar(st.pct)}<span class="note-s">opanowanie ${st.pct}% · ${st.mastered}/${st.total} fiszek utrwalonych</span></div>
+    ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj as SubjId))}${ex.dz ? ' – ' + esc(deckName({ subject: ex.subj as SubjId, deck: ex.dz })) : ''} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ''}
+    ${soon.length ? `<p class="note-s">Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.</p>` : ''}
+    <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length ? '' : ' disabled'}>${q.length ? `Ucz się (${q.length})` : 'Gotowe na dziś'}</button><button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy</button></div></section>`;
+}
+/** wiersz w kalendarzu: prognoza powtórek na dzień */
+export function calMemory(ymd: string): string {
+  const n = dueOn(mem(), ymd); if (!n) return '';
+  return `<p class="mm-cal">🧠 Powtórki fiszek: <b>${n}</b>${ymd === todayYmd() ? ' <button class="soft" data-act="mem-start">Ucz się</button>' : ''}</p>`;
+}
+/** fiszki z błędów (trening, próbny sprawdzian, sprawdzian z klasy) */
+export function memMistakes(subject: string, deck: string, pairs: [string, string][]) {
+  if (!pairs.length || !SUBJ_IDS.includes(subject as SubjId)) return 0;
+  M = load(); const k = addMistakes(mem(), subject as SubjId, deck, pairs); persist(); return k;
+}
+
+/* ---------- główny widok ---------- */
+export function vMemory(): string {
+  const lv = levelOf(mem().xp);
+  const tabs: [Tab, string][] = [['learn', 'Nauka'], ['cards', 'Fiszki'], ['stats', 'Postępy'], ['io', 'Import / eksport']];
+  return `<section class="hello mm-hello"><h1>Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
+  <div class="seg mm-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}" data-act="mem-tab" data-v="${k}">${t}</button>`).join('')}</div>
+  ${MSG ? `<p class="mm-msg" role="status">${esc(MSG)}</p>` : ''}
+  ${TAB === 'learn' ? (ACTIVE ? vSession() : vLearnHome()) : TAB === 'cards' ? (ED ? vEditor() : vCards()) : TAB === 'stats' ? vStats() : vIO()}`;
+}
+
+function vLearnHome(): string {
+  const m = mem(), done = SES.n > 0;
+  const ex = exams().slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  return `${done ? `<section class="card stack mm-done"><h2>Brawo! Sesja zakończona</h2><p>${SES.label}: ${SES.n} ${plural(SES.n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} · +${SES.xp} XP</p>
+    ${SES.ach.length ? `<div class="mm-achs">${SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return `<div class="mm-ach on"><span>${a.icon}</span><b>${a.name}</b><small>${a.desc}</small></div>`; }).join('')}</div>` : ''}</section>` : ''}
+  ${memoryPanel()}
+  ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined); return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? ' – ' + esc(deckName({ subject: s, deck: e.dz })) : ''}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? '' : ' disabled'}>Powtórz</button></div>`; }).join('')}</section>` : ''}
+  <section class="card stack"><h2>Przedmioty</h2>${SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s); return `<div class="mm-row" style="--c:var(--c-${s})"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b><br>${bar(st.pct)}<small class="note-s">${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>${q ? `Ucz się (${q})` : 'Gotowe'}</button></div>`; }).join('')}</section>
+  <section class="card stack"><h2>Ustawienia nauki</h2><p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
+    <div class="seg">${[5, 10, 15, 20].map(k => `<button class="${m.set.newPerDay === k ? 'on' : ''}" data-act="mem-new" data-v="${k}">${k}</button>`).join('')}</div>
+    <label class="mm-check"><input type="checkbox" id="mem-hand"${m.set.hand ? ' checked' : ''}> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>
+    <p class="note-s">Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.</p></section>`;
+}
+
+function cardFace(c: Card, n: Note): string {
+  const back = n.back ? `<div class="mm-back">${esc(n.back)}</div>` : '';
+  if (n.type === 'cloze') return `<div class="mm-q">${clozeRender(n.front, c.ord, FLIP, esc)}</div>${FLIP ? back : ''}`;
+  if (n.type === 'image') return `${n.front ? `<div class="mm-q">${esc(n.front)}</div>` : ''}<div class="io">${n.img ? `<img src="${n.img}" alt="Obrazek fiszki">` : ''}${(n.masks || []).map((k, i) => i === c.ord && FLIP ? '' : `<div class="io-m${i === c.ord ? ' q' : ''}" style="${maskStyle(k)}">${i === c.ord ? '?' : ''}</div>`).join('')}</div>${FLIP ? back : ''}`;
+  if (n.type === 'pairs') {
+    const p = n.pairs || [];
+    return `<div class="mm-q">${esc(n.front || 'Dopasuj pary')}</div><div class="pairs"><div class="pcol">${p.map((x, i) => `<button class="chip${PAIR.done.includes(i) ? ' right' : PAIR.sel === i ? ' on' : ''}" data-act="mem-pl" data-v="${i}"${PAIR.done.includes(i) ? ' disabled' : ''}>${esc(x[0])}</button>`).join('')}</div>
+      <div class="pcol">${PAIR.order.map(j => `<button class="chip${PAIR.done.includes(j) ? ' right' : PAIR.bad === j ? ' wrong' : ''}" data-act="mem-pr" data-v="${j}"${PAIR.done.includes(j) ? ' disabled' : ''}>${esc(p[j][1])}</button>`).join('')}</div></div>
+      <p class="note-s">${FLIP ? `Wszystkie pary dopasowane${PAIR.err ? `, pomyłki: ${PAIR.err}` : ' bez pomyłki!'}` : 'Stuknij słowo po lewej, a potem jego parę po prawej.'}</p>`;
+  }
+  const [f, b] = n.type === 'reverse' && c.ord === 1 ? [n.back, n.front] : [n.front, n.back];
+  return `<div class="mm-q">${esc(f)}</div>${FLIP ? `<div class="mm-back">${esc(b)}</div>` : ''}`;
+}
+const maskStyle = (k: Mask) => `left:${k.x * 100}%;top:${k.y * 100}%;width:${k.w * 100}%;height:${k.h * 100}%`;
+function vSession(): string {
+  const c = cardById(Q[QI]), n = c && noteById(c.note);
+  if (!c || !n) { ACTIVE = false; return vLearnHome(); }
+  const m = mem(), ex = examFor(n, exams());
+  const hand = m.set.hand && n.type !== 'pairs';
+  const pv = FLIP ? preview(c.f) : [];
+  const sug = n.type === 'pairs' && FLIP ? (PAIR.err === 0 ? 3 : PAIR.err <= 2 ? 2 : 1) : 0;
+  const tag = c.f.state === 0 ? 'nowa' : c.f.state === 2 ? 'powtórka' : 'w nauce';
+  return `<section class="card stack mm-card" style="--c:var(--c-${n.subject})">
+    <div class="row mm-top"><span class="note-s">${QI + 1} / ${Q.length} · ${esc(sName(n.subject))} · ${esc(deckName(n))}</span><span class="mm-tag">${tag}</span>${ex ? `<span class="mm-tag ex">sprawdzian ${shortDate(ex.date)}</span>` : ''}</div>
+    ${bar(QI / Q.length * 100)}
+    <div class="mm-face">${cardFace(c, n)}</div>
+    ${hand ? (FLIP ? (HAND ? `<div class="mm-hand-res"><span class="eyebrow">Twoja odpowiedź</span><img src="${HAND}" alt="Twoja odpowiedź napisana odręcznie"></div>` : '') : `<div class="mm-hand"><span class="eyebrow">Napisz odpowiedź</span><canvas id="mm-canvas" aria-label="Pole do pisania odręcznego"></canvas><button class="soft" data-act="mem-hand-clear">Wyczyść</button></div>`) : ''}
+    ${FLIP ? `<div class="mm-rate">${(['Nie pamiętam', 'Trudne', 'Umiem', 'Bardzo łatwe'] as const).map((t, i) => `<button class="mm-r r${i + 1}${sug === i + 1 ? ' sug' : ''}" data-act="mem-rate" data-v="${i + 1}"><b>${t}</b><small>${pv[i]}</small></button>`).join('')}</div>`
+      : n.type === 'pairs' ? '' : `<button class="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>`}
+    <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button><button class="soft" data-act="mem-edit" data-v="${n.id}">Popraw fiszkę</button></div></section>`;
+}
+
+/* ---------- fiszki: lista i edytor ---------- */
+function vCards(): string {
+  const m = mem(); const qn = FIL.q.trim().toLowerCase();
+  const list = m.notes.filter(n => (!FIL.subject || n.subject === FIL.subject) && (!FIL.subject || FIL.deck === '*' || n.deck === FIL.deck) && (!qn || (n.front + ' ' + n.back + ' ' + (n.pairs || []).flat().join(' ')).toLowerCase().includes(qn)));
+  const cs = new Map<string, Card[]>(); for (const c of m.cards) { const a = cs.get(c.note) || []; a.push(c); cs.set(c.note, a); }
+  const st = (n: Note) => { const a = cs.get(n.id) || []; if (a.every(c => c.f.state === 0)) return ['nowa', 'new']; const r = Math.min(...a.map(c => c.f.state === 2 && c.f.stab >= 21 ? 1 : cardR(c.f))); return r >= 1 ? ['utrwalona', 'top'] : r >= 0.8 ? ['w powtórkach', 'mid'] : ['do powtórki', 'low']; };
+  const counts = SUBJ_IDS.map(s => m.notes.filter(n => n.subject === s).length);
+  return `<section class="card stack"><div class="row"><button class="primary" data-act="mem-new-card">＋ Nowa fiszka</button></div>
+    <div class="mm-filters"><label>Przedmiot <select id="mem-fs">${subjOpts(FIL.subject, true)}</select></label>
+    ${FIL.subject ? `<label>Dział <select id="mem-fd">${deckOpts(FIL.subject, FIL.deck, true)}</select></label>` : ''}
+    <label>Szukaj <input id="mem-fq" type="search" value="${esc(FIL.q)}" placeholder="słowo z fiszki"></label></div>
+    <p class="note-s">${list.length} ${plural(list.length, 'fiszka', 'fiszki', 'fiszek')}${FIL.subject ? '' : ' · ' + SUBJ_IDS.map((s, i) => `${sName(s)}: ${counts[i]}`).join(' · ')}</p>
+    <div class="mm-list">${list.slice(0, FIL.n).map(n => { const [t, k] = st(n); return `<div class="mm-item"><span class="mm-ti" title="${TYPES.find(x => x[0] === n.type)![1]}">${tIcon(n.type)}</span>
+      <span class="mm-grow"><b>${n.type === 'image' ? 'Obrazek' + (n.front ? ': ' + esc(n.front) : '') : n.type === 'cloze' ? clozeRender(n.front, -1, false, esc) : esc(n.front)}</b>${n.type === 'basic' || n.type === 'reverse' ? `<small>${esc(n.back)}</small>` : n.type === 'pairs' ? `<small>${(n.pairs || []).length} par</small>` : ''}
+      <small class="note-s">${esc(sName(n.subject))} · ${esc(deckName(n))}${n.src === 'mistake' ? ' · z błędu' : n.src === 'user' ? ' · własna' : n.src === 'import' ? ' · import' : ''} · <span class="mm-st ${k}">${t}</span></small></span>
+      ${DELC === n.id ? `<span class="row"><button class="soft danger" data-act="mem-del-ok" data-v="${n.id}">Usuń</button><button class="soft" data-act="mem-del-no">Nie</button></span>` : `<span class="row"><button class="soft" data-act="mem-edit" data-v="${n.id}" aria-label="Edytuj">✏️</button><button class="soft" data-act="mem-del" data-v="${n.id}" aria-label="Usuń">🗑</button></span>`}</div>`; }).join('')}</div>
+    ${list.length > FIL.n ? `<button class="soft" data-act="mem-more">Pokaż więcej (${list.length - FIL.n})</button>` : ''}</section>`;
+}
+function vEditor(): string {
+  const e = ED!;
+  const f = (id: string, label: string, v: string, ph = '', rows = 2) => `<label>${label}<textarea data-mf="${id}" rows="${rows}" maxlength="1000" placeholder="${esc(ph)}">${esc(v)}</textarea></label>`;
+  let body = '';
+  if (e.type === 'basic' || e.type === 'reverse') body = f('front', e.type === 'reverse' ? 'Strona 1 (np. słowo po angielsku)' : 'Pytanie', e.front) + f('back', e.type === 'reverse' ? 'Strona 2 (np. tłumaczenie)' : 'Odpowiedź', e.back) + (e.type === 'reverse' ? '<p class="note-s">Powstaną dwie karty: 1 → 2 i 2 → 1.</p>' : '');
+  else if (e.type === 'cloze') body = f('front', 'Tekst z lukami', e.front, 'Stolicą Polski jest [Warszawa].', 3) + `<p class="note-s">Słowo do ukrycia wpisz w nawiasach kwadratowych. Każda luka = osobna karta.</p>${e.front ? `<div class="mm-preview">${clozeRender(e.front, 0, false, esc)}</div>` : ''}` + f('back', 'Dodatkowa informacja (opcjonalnie)', e.back);
+  else if (e.type === 'image') body = f('front', 'Pytanie (opcjonalnie)', e.front, 'Co jest pod zasłoną?') + `<label class="soft mm-file">📷 ${e.img ? 'Zmień obrazek' : 'Wybierz obrazek'}<input type="file" id="mem-img" accept="image/*" hidden></label>
+      <p class="note-s">Obrazek zostaje tylko na tym urządzeniu (i w kopii zapasowej). Przeciągnij palcem po obrazku, żeby zasłonić fragment – każda zasłona to osobna karta.</p>
+      ${e.img ? `<div class="io io-ed" id="io-ed"><img src="${e.img}" alt="Obrazek do zasłonięcia" draggable="false">${e.masks.map((k, i) => `<div class="io-m" style="${maskStyle(k)}"><button class="io-x" data-act="mem-mask-del" data-v="${i}" aria-label="Usuń zasłonę ${i + 1}">✕</button>${i + 1}</div>`).join('')}</div>` : ''}` + f('back', 'Opis po odsłonięciu (opcjonalnie)', e.back);
+  else body = f('front', 'Tytuł zestawu par', e.front, 'np. Zwierzęta – angielski') + `<div class="mm-pairs-ed">${e.pairs.map((p, i) => `<div class="row"><input data-mf="pa${i}" value="${esc(p[0])}" maxlength="200" aria-label="Para ${i + 1}, lewa"><span>=</span><input data-mf="pb${i}" value="${esc(p[1])}" maxlength="200" aria-label="Para ${i + 1}, prawa"><button class="soft" data-act="mem-pair-del" data-v="${i}" aria-label="Usuń parę">✕</button></div>`).join('')}</div>${e.pairs.length < 8 ? '<button class="soft" data-act="mem-pair-add">＋ Para</button>' : ''}`;
+  return `<section class="card stack mm-ed"><h2>${e.id ? 'Edytuj fiszkę' : 'Nowa fiszka'}</h2>
+    <div class="mm-types" role="group" aria-label="Rodzaj fiszki">${TYPES.map(([k, t, i]) => `<button class="chip${e.type === k ? ' on' : ''}" data-act="mem-type" data-v="${k}"${e.id && k !== e.type ? ' disabled' : ''}>${i} ${t}</button>`).join('')}</div>
+    <div class="mm-filters"><label>Przedmiot <select data-mf="subject">${subjOpts(e.subject)}</select></label><label>Dział <select data-mf="deck">${deckOpts(e.subject, e.deck)}</select></label></div>
+    ${body}
+    ${e.err ? `<p class="warn" role="alert">${esc(e.err)}</p>` : ''}
+    <div class="row"><button class="primary" data-act="mem-save">Zapisz</button><button class="ghost" data-act="mem-cancel">Anuluj</button></div></section>`;
+}
+
+/* ---------- statystyki ---------- */
+function vStats(): string {
+  const m = mem(), now = Date.now(), st = stats(m, undefined, now), today = m.days[todayYmd()];
+  const hm = heatmap(m, 18, now), fc = forecast(m, 7, now), mx = Math.max(1, ...fc);
+  const lvl = (n: number) => n < 0 ? 'x' : n === 0 ? 0 : n < 10 ? 1 : n < 25 ? 2 : n < 50 ? 3 : 4;
+  const hist = Object.entries(m.days).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+  const WD = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
+  return `<section class="card stack"><h2>Dziś</h2><div class="mm-kpis">
+    <div><b>${today?.n || 0}</b><small>odpowiedzi</small></div><div><b>${today?.n ? Math.round(today.ok / today.n * 100) : 0}%</b><small>pamiętane</small></div>
+    <div><b>${Math.round((today?.ms || 0) / 60000)}</b><small>min nauki</small></div><div><b>${st.streak}</b><small>${plural(st.streak, 'dzień', 'dni', 'dni')} z rzędu</small></div>
+    <div><b>${st.retention ?? '–'}${st.retention != null ? '%' : ''}</b><small>pamiętane w powtórkach (30 dni)</small></div><div><b>${st.reviews}</b><small>odpowiedzi łącznie</small></div></div></section>
+  <section class="card stack"><h2>Mapa aktywności</h2><div class="mm-heat" role="img" aria-label="Mapa aktywności z ostatnich 18 tygodni">
+    <div class="mm-hw">${WD.map((d, i) => `<span>${i % 2 ? '' : d}</span>`).join('')}</div>${hm.map(w => `<div class="mm-hc">${w.map(d => `<i class="h${lvl(d.n)}" title="${d.ymd}: ${Math.max(0, d.n)}"></i>`).join('')}</div>`).join('')}</div>
+    <p class="mm-hk note-s">mniej <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> więcej</p></section>
+  <section class="card stack"><h2>Prognoza powtórek</h2><div class="mm-fc">${fc.map((n, i) => `<div><span class="mm-fcb" style="height:${Math.round(n / mx * 70) + 2}px"></span><b>${n}</b><small>${i === 0 ? 'dziś' : i === 1 ? 'jutro' : WD[(new Date(now + i * 864e5).getDay() + 6) % 7]}</small></div>`).join('')}</div></section>
+  <section class="card stack"><h2>Opanowanie materiału</h2><p class="note-s mm-leg"><span class="k k1"></span>utrwalone <span class="k k2"></span>w powtórkach <span class="k k3"></span>w nauce <span class="k k4"></span>nowe</p>
+    ${SUBJ_IDS.map(s => { const a = stats(m, s, now); const seg = (k: number, c: string) => a.total ? `<i class="${c}" style="width:${k / a.total * 100}%"></i>` : '';
+      return `<details class="mm-sub" style="--c:var(--c-${s})"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, 'k1')}${seg(a.young, 'k2')}${seg(a.learning, 'k3')}${seg(a.fresh, 'k4')}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
+      ${['', ...decksOf(s).map(d => d.id)].map(dk => { const b = stats(m, s, now, dk); return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ''}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : ''; }).join('')}</details>`; }).join('')}</section>
+  <section class="card stack"><h2>Osiągnięcia</h2><div class="mm-achs">${ACHS.map(a => `<div class="mm-ach${m.ach[a.id] ? ' on' : ''}"><span>${m.ach[a.id] ? a.icon : '🔒'}</span><b>${a.name}</b><small>${a.desc}</small></div>`).join('')}</div></section>
+  <section class="card stack"><h2>Historia nauki</h2>${hist.length ? `<table class="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>${hist.map(([d, x]) => `<tr><td>${shortDate(d)}</td><td>${x.n}</td><td>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</td><td>${x.nw}</td><td>${x.xp}</td></tr>`).join('')}</tbody></table>` : '<p class="note-s">Jeszcze nie było nauki.</p>'}</section>`;
+}
+
+/* ---------- import / eksport ---------- */
+function vIO(): string {
+  return `<section class="card stack"><h2>Eksport</h2><p class="note-s">Fiszki z obrazkami zostają w kopii zapasowej aplikacji (Ustawienia → Kopia zapasowa), do CSV trafia tylko tekst.</p>
+    <div class="row"><button class="soft" data-act="mem-csv">📄 CSV (Excel, Arkusze)</button><button class="soft" data-act="mem-anki">🗂 Anki (.txt)</button><button class="soft" data-act="mem-json">💾 Kopia fiszek (.json)</button></div>
+    <p class="note-s">Plik dla Anki otworzysz w Anki: Plik → Importuj (talie i typy kart ustawią się same). Format .apkg nie jest obsługiwany – wymagałby bazy SQLite.</p></section>
+  <section class="card stack"><h2>Import</h2><p class="note-s">CSV lub TXT: kolumny <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy fiszki trafią do przedmiotu i działu wybranego niżej. Separator: średnik, przecinek lub tabulator. Duplikaty są pomijane.</p>
+    <div class="mm-filters"><label>Przedmiot <select id="mem-is">${subjOpts(IO.subject)}</select></label><label>Dział <select id="mem-id">${deckOpts(IO.subject, IO.deck)}</select></label></div>
+    <div class="row"><label class="soft mm-file">📂 Wybierz plik<input type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden></label></div>
+    <label>albo wklej tekst<textarea id="mem-paste" rows="4" placeholder="pies;dog&#10;kot;cat"></textarea></label><button class="soft" data-act="mem-paste">Importuj wklejony tekst</button>
+    ${IO.msg ? `<p class="mm-msg" role="status">${esc(IO.msg)}</p>` : ''}</section>`;
+}
+function doImport(text: string, name = '') {
+  const m = mem();
+  if (/\.json$/i.test(name) || /^\s*\{/.test(text)) {
+    try { const j = JSON.parse(text); const notes: Note[] = j?.app === 'level4-fiszki' && Array.isArray(j.notes) ? j.notes : [];
+      let a = 0, d = 0; for (const n of notes) { const r = addNote(m, { ...n, id: undefined, src: n.src === 'starter' ? 'import' : n.src } as any); if (r.ok) a++; else if (r.dup) d++; }
+      IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : 'To nie jest plik z fiszkami LEVEL 4.'; } catch { IO.msg = 'Nie udało się odczytać pliku JSON.'; }
+  } else { const r = importRows(m, parseCSV(text), { subject: IO.subject, deck: IO.deck, subjOf, deckOf }); IO.msg = `Dodano ${r.added} ${plural(r.added, 'fiszkę', 'fiszki', 'fiszek')}, pominięto duplikaty: ${r.dup}, błędne wiersze: ${r.bad}.`; }
+  persist(); C.render();
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+function exportFile(kind: 'csv' | 'anki' | 'json') {
+  const m = mem(); let blob: Blob, name: string, skipped = 0;
+  if (kind === 'json') { blob = new Blob([JSON.stringify({ app: 'level4-fiszki', format: 1, date: new Date().toISOString(), notes: m.notes })], { type: 'application/json' }); name = `fiszki-${stamp()}.json`; }
+  else if (kind === 'csv') { const r = toCSV(m.notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' }); name = `fiszki-${stamp()}.csv`; }
+  else { const r = toAnki(m.notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.txt], { type: 'text/plain;charset=utf-8' }); name = `fiszki-anki-${stamp()}.txt`; }
+  shareBlob(blob, name, 'Fiszki LEVEL 4', 'Fiszki z Akademii pamięci').then(r => { IO.msg = (r === 'cancel' ? '' : r === 'ok' ? 'Wysłano plik.' : 'Pobrano plik.') + (skipped ? ` Pominięto fiszki obrazkowe: ${skipped}.` : ''); C.render(); }).catch(() => { saveBlob(blob, name); });
+}
+
+/* ---------- obrazki ---------- */
+function loadImage(file: File) {
+  const url = URL.createObjectURL(file); const img = new Image();
+  img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    const g = cv.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    if (ED) { ED.img = cv.toDataURL('image/jpeg', 0.72); ED.masks = []; ED.err = ''; } C.render(); };
+  img.onerror = () => { URL.revokeObjectURL(url); if (ED) ED.err = 'Nie udało się wczytać obrazka.'; C.render(); };
+  img.src = url;
+}
+
+/* ---------- akcje ---------- */
+function readEd() { document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-mf]').forEach(el => edField(el)); }
+function edField(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+  if (!ED) return; const k = el.dataset.mf!;
+  if (k === 'front' || k === 'back') ED[k] = el.value;
+  else if (k === 'subject') { ED.subject = el.value as SubjId; ED.deck = ''; }
+  else if (k === 'deck') ED.deck = el.value;
+  else if (/^p[ab]\d+$/.test(k)) ED.pairs[+k.slice(2)][k[1] === 'a' ? 0 : 1] = el.value;
+}
+function rateNow(g: Rating) {
+  const id = Q[QI], c = cardById(id), n = c && noteById(c.note); if (!c || !n || !FLIP) return;
+  const out = rate(mem(), id, g, Date.now(), exams(), Date.now() - T0, { hand: !!HAND, pairs: n.type === 'pairs', exam: !!SES.exam });
+  if (!out) return;
+  if (out.again && Q.filter(x => x === id).length < 3) Q.push(id);
+  SES.n++; SES.xp += out.xp; SES.ach.push(...out.ach);
+  QI++; FLIP = false; HAND = ''; T0 = Date.now();
+  if (QI >= Q.length) { ACTIVE = false; if (!buildSession(mem(), { exams: exams() }).length) { const b = finishDay(mem()); SES.xp += b; } }
+  resetPair(); persist(); C.render(); scrollTo(0, 0);
+}
+export function memAct(a: string, el: HTMLElement): boolean {
+  if (!a.startsWith('mem-')) return false;
+  const v = el.dataset.v || '', s = el.dataset.s as SubjId | undefined, d = el.dataset.d;
+  MSG = '';
+  switch (a) {
+    case 'mem-start': startMemory({ subject: s || undefined, deck: d }); C.open(); break;
+    case 'mem-exam': startMemory({ exam: { subj: s!, dz: d || '', date: el.dataset.t! } }); C.open(); break;
+    case 'mem-tab': openMemory(v as Tab, s); if (s) FIL.deck = d ?? '*'; C.open(); break;
+    case 'mem-flip': FLIP = true; C.render(); break;
+    case 'mem-rate': rateNow(+v as Rating); break;
+    case 'mem-stop': ACTIVE = false; C.render(); break;
+    case 'mem-hand-clear': HAND = ''; C.render(); break;
+    case 'mem-pl': PAIR.sel = +v; PAIR.bad = -1; C.render(); break;
+    case 'mem-pr': { if (PAIR.sel < 0) break; if (+v === PAIR.sel) { PAIR.done.push(+v); PAIR.sel = -1; PAIR.bad = -1; const n = noteById(cardById(Q[QI])!.note)!; if (PAIR.done.length >= (n.pairs || []).length) FLIP = true; } else { PAIR.err++; PAIR.bad = +v; } C.render(); break; }
+    case 'mem-new': mem().set.newPerDay = +v; persist(); C.render(); break;
+    case 'mem-more': FIL.n += 60; C.render(); break;
+    case 'mem-new-card': ED = { type: 'basic', subject: FIL.subject || 'math', deck: FIL.deck === '*' ? '' : FIL.deck, front: '', back: '', masks: [], pairs: [['', ''], ['', ''], ['', '']], err: '' }; TAB = 'cards'; C.render(); break;
+    case 'mem-edit': { const n = noteById(v); if (!n) break; ED = { id: n.id, type: n.type, subject: n.subject, deck: n.deck, front: n.front, back: n.back, img: n.img, masks: (n.masks || []).map(k => ({ ...k })), pairs: (n.pairs || []).map(p => [...p] as [string, string]), err: '' }; TAB = 'cards'; if (ACTIVE) ACTIVE = false; C.open(); break; }
+    case 'mem-type': readEd(); if (ED) { ED.type = v as NoteType; ED.err = ''; } C.render(); break;
+    case 'mem-pair-add': readEd(); ED?.pairs.push(['', '']); C.render(); break;
+    case 'mem-pair-del': readEd(); ED?.pairs.splice(+v, 1); C.render(); break;
+    case 'mem-mask-del': ED?.masks.splice(+v, 1); C.render(); break;
+    case 'mem-cancel': ED = null; C.render(); break;
+    case 'mem-save': {
+      readEd(); const e = ED!; const data = { subject: e.subject, deck: e.deck, type: e.type, front: e.type === 'image' && !e.front.trim() ? '' : e.front, back: e.back, ...(e.type === 'image' ? { img: e.img, masks: e.masks } : {}), ...(e.type === 'pairs' ? { pairs: e.pairs } : {}) };
+      const pre = noteError(data); if (pre) { e.err = pre; C.render(); break; }
+      const r = e.id ? updateNote(mem(), e.id, data) : addNote(mem(), { ...data, src: 'user' });
+      if (!r.ok) { e.err = r.error; C.render(); break; }
+      const ach = rateAchCheck();
+      if (persist()) { MSG = (e.id ? 'Zapisano zmiany.' : 'Dodano fiszkę – pojawi się w nauce.') + (ach ? ' ' + ach : ''); ED = null; } C.render(); break;
+    }
+    case 'mem-del': DELC = v; C.render(); break;
+    case 'mem-del-no': DELC = ''; C.render(); break;
+    case 'mem-del-ok': deleteNote(mem(), v); DELC = ''; persist(); MSG = 'Usunięto fiszkę.'; C.render(); break;
+    case 'mem-csv': exportFile('csv'); break;
+    case 'mem-anki': exportFile('anki'); break;
+    case 'mem-json': exportFile('json'); break;
+    case 'mem-paste': doImport((document.getElementById('mem-paste') as HTMLTextAreaElement)?.value || ''); break;
+    default: return false;
+  }
+  return true;
+}
+function rateAchCheck(): string {
+  const got = checkAch(mem()).map(id => ACHS.find(a => a.id === id)!);
+  return got.length ? 'Nowe osiągnięcie: ' + got.map(a => a.icon + ' ' + a.name).join(', ') + '!' : '';
+}
+export function memInput(el: HTMLElement): boolean {
+  const t = el as HTMLInputElement;
+  if (t.dataset.mf) { edField(t); if (t.dataset.mf === 'front' && ED?.type === 'cloze') { const p = document.querySelector('.mm-preview'); if (p) p.innerHTML = clozeRender(t.value, 0, false, esc); } return true; }
+  if (t.id === 'mem-fq') { FIL.q = t.value; FIL.n = 40; const pos = t.selectionStart; C.render(); const n = document.getElementById('mem-fq') as HTMLInputElement | null; if (n) { n.focus(); n.setSelectionRange(pos, pos); } return true; }
+  return false;
+}
+export function memChange(el: HTMLElement): boolean {
+  const t = el as HTMLInputElement;
+  if (t.dataset.mf === 'subject') { edField(t); C.render(); return true; }
+  if (t.dataset.mf) { edField(t); return true; }
+  if (t.id === 'mem-fs') { FIL.subject = t.value as SubjId | ''; FIL.deck = '*'; FIL.n = 40; C.render(); return true; }
+  if (t.id === 'mem-fd') { FIL.deck = t.value; FIL.n = 40; C.render(); return true; }
+  if (t.id === 'mem-hand') { mem().set.hand = t.checked; persist(); return true; }
+  if (t.id === 'mem-is') { IO.subject = t.value as SubjId; IO.deck = ''; C.render(); return true; }
+  if (t.id === 'mem-id') { IO.deck = t.value; return true; }
+  if (t.id === 'mem-img' && t.files?.[0]) { readEd(); loadImage(t.files[0]); t.value = ''; return true; }
+  if (t.id === 'mem-import' && t.files?.[0]) { const f = t.files[0]; f.text().then(x => doImport(x, f.name)); t.value = ''; return true; }
+  return false;
+}
+let VIS = false;
+export const memVisible = (on: boolean) => { VIS = on; };
+document.addEventListener('keydown', e => {
+  if (!VIS || !ACTIVE || TAB !== 'learn') return; const tg = e.target as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return;
+  if ((e.key === ' ' || e.key === 'Enter') && !FLIP && document.querySelector('.mm-show')) { e.preventDefault(); FLIP = true; C.render(); }
+  else if (FLIP && /^[1-4]$/.test(e.key)) { e.preventDefault(); rateNow(+e.key as Rating); }
+});
+
+/** po wyrenderowaniu: pisanie odręczne i rysowanie zasłon */
+export function mountMemory() {
+  const cv = document.getElementById('mm-canvas') as HTMLCanvasElement | null;
+  if (cv) {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const g = cv.getContext('2d')!; g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = getComputedStyle(cv).color || '#111';
+    if (HAND) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, r.width, r.height); im.src = HAND; }
+    let down = false;
+    const pt = (e: PointerEvent) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y + 0.1); g.stroke(); };
+    cv.onpointermove = e => { if (!down) return; const [x, y] = pt(e); g.lineTo(x, y); g.stroke(); };
+    cv.onpointerup = cv.onpointercancel = () => { if (!down) return; down = false; HAND = cv.toDataURL('image/png'); };
+  }
+  const ed = document.getElementById('io-ed');
+  if (ed && ED) {
+    let st: [number, number] | null = null; let tmp: HTMLDivElement | null = null;
+    const pt = (e: PointerEvent): [number, number] => { const b = ed.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))]; };
+    ed.onpointerdown = e => { if ((e.target as HTMLElement).closest('[data-act]')) return; e.preventDefault(); ed.setPointerCapture(e.pointerId); st = pt(e); tmp = document.createElement('div'); tmp.className = 'io-m'; ed.appendChild(tmp); };
+    ed.onpointermove = e => { if (!st || !tmp) return; const [x, y] = pt(e); Object.assign(tmp.style, { left: Math.min(x, st[0]) * 100 + '%', top: Math.min(y, st[1]) * 100 + '%', width: Math.abs(x - st[0]) * 100 + '%', height: Math.abs(y - st[1]) * 100 + '%' }); };
+    ed.onpointerup = e => { if (!st || !tmp) return; const tmp2 = tmp; const [x, y] = pt(e); const k = { x: Math.min(x, st[0]), y: Math.min(y, st[1]), w: Math.abs(x - st[0]), h: Math.abs(y - st[1]) }; st = null; tmp = null;
+      if (k.w > 0.03 && k.h > 0.03 && ED) { ED.masks.push(k); ED.err = ''; tmp2.innerHTML = `<button class="io-x" data-act="mem-mask-del" data-v="${ED.masks.length - 1}" aria-label="Usuń zasłonę ${ED.masks.length}">✕</button>${ED.masks.length}`; } else tmp2.remove(); };
+  }
+}
+export const memPlain = plain;
+export const memAnswers = clozeAnswers;

@@ -778,6 +778,95 @@ html body .cal {
 }
 html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
 
+/* ---------- Akademia pamięci ---------- */
+:root{--mm-empty:color-mix(in srgb,var(--fg) 14%,var(--card))}
+.mm-h{justify-content:space-between}
+.mm-lv{font-weight:800;font-size:.85rem;border:2px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card);color:var(--fg)}
+.mm-today{margin:0;font-weight:700}
+.mm-bar{display:block;height:8px;border-radius:99px;background:var(--mm-empty);overflow:hidden;min-width:60px}
+.mm-bar i{display:block;height:100%;background:var(--c,var(--ink));border-radius:99px}
+.mm-prog{display:flex;flex-direction:column;gap:4px}
+.mm-xp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mm-xp .mm-bar{flex:1;min-width:120px;max-width:320px}
+.mm-tabs{margin:0 0 4px;flex-wrap:wrap}.mm-tabs button{min-height:40px;white-space:nowrap}
+.mm-msg{background:var(--green-soft);color:var(--fg);border-radius:10px;padding:8px 12px;font-weight:700;margin:0}
+.mm-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.mm-row:first-of-type{border-top:0}
+.mm-row>span:first-child:not(.mm-dot){flex:1;min-width:0}
+.mm-grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mm-dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.mm-check{display:flex;gap:8px;align-items:center;font-weight:700}
+.mm-check input{width:22px;height:22px}
+.mm-cal{margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mm-card{border-top:6px solid var(--c,var(--ink))}
+.mm-top{justify-content:space-between}
+.mm-tag{font-size:.8rem;font-weight:800;border:2px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--fg)}
+.mm-tag.ex{border-color:var(--red);color:var(--red)}
+.mm-face{display:flex;flex-direction:column;gap:12px;min-height:120px;justify-content:center;text-align:center;padding:12px 4px}
+.mm-q{font-size:1.35rem;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.mm-back{font-size:1.25rem;font-weight:700;padding-top:12px;border-top:2px dashed var(--line);color:var(--fg);overflow-wrap:anywhere}
+.cz{display:inline-block;min-width:3ch;border-bottom:3px solid var(--ink);padding:0 6px;color:var(--muted)}
+.cz.on{border-bottom-color:var(--green);color:var(--fg);background:var(--green-soft);border-radius:6px 6px 0 0}
+.mm-show{min-height:48px;font-size:1.1rem}
+.mm-rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mm-r{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);padding:6px 4px;font-size:.9rem}
+.mm-r small{font-weight:700;color:var(--fg);opacity:.85}
+.mm-r.r1{background:var(--red-soft);border-color:var(--red)}.mm-r.r2{background:var(--amber-soft);border-color:var(--amber)}
+.mm-r.r3{background:var(--green-soft);border-color:var(--green)}.mm-r.r4{background:var(--ink-soft);border-color:var(--ink)}
+.mm-r.sug{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-width:520px){.mm-rate{grid-template-columns:repeat(2,1fr)}}
+.mm-hand{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#mm-canvas{width:100%;height:160px;border:2px dashed var(--line);border-radius:12px;background:var(--card);color:var(--fg);touch-action:none}
+.mm-hand-res img{max-width:100%;border:2px solid var(--line);border-radius:12px;background:#fff}
+.io{position:relative;display:inline-block;max-width:100%;margin:0 auto;line-height:0;user-select:none;-webkit-user-select:none}
+.io img{max-width:100%;max-height:60vh;border-radius:10px;display:block}
+.io-m{position:absolute;background:#8a8f99;border:2px solid #3a3f48;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1rem;line-height:1}
+.io-m.q{background:#F28C28;border-color:#1B1B1B;color:#1B1B1B;font-size:1.4rem}
+.io-ed{touch-action:none;cursor:crosshair}
+.io-x{position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;background:var(--card);color:var(--fg);border:2px solid var(--ink);font-size:.8rem;line-height:1;padding:0}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcol{display:flex;flex-direction:column;gap:8px}.pcol .chip{min-height:44px;border-radius:12px;white-space:normal}
+.mm-filters{display:flex;gap:10px;flex-wrap:wrap}.mm-filters label{display:flex;flex-direction:column;gap:3px;font-weight:700;flex:1;min-width:150px}
+.mm-filters select,.mm-filters input,.mm-ed textarea,.mm-ed input,.mm-ed select,.card textarea{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);min-height:40px;width:100%;box-sizing:border-box}
+.mm-ed label{display:flex;flex-direction:column;gap:3px;font-weight:700}
+.mm-types{display:flex;gap:6px;flex-wrap:wrap}.mm-types .chip{min-height:40px}
+.mm-pairs-ed{display:flex;flex-direction:column;gap:6px}.mm-pairs-ed .row{flex-wrap:nowrap}.mm-pairs-ed input{flex:1;min-width:0}
+.mm-preview{padding:8px 12px;border:2px dashed var(--line);border-radius:10px}
+.mm-file{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:40px}
+.mm-list{display:flex;flex-direction:column}
+.mm-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mm-item b{overflow-wrap:anywhere}.mm-item small{overflow-wrap:anywhere}
+.mm-ti{font-size:1.3rem;flex:none}
+.mm-item .row{flex-wrap:nowrap;gap:6px}.mm-item .soft{min-height:40px;min-width:40px}
+.mm-st{font-weight:800}.mm-st.top{color:var(--green)}.mm-st.low{color:var(--red)}
+.mm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.mm-kpis div{border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column}
+.mm-kpis b{font-size:1.5rem}.mm-kpis small{color:var(--muted);font-weight:700}
+.mm-heat{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
+.mm-hw,.mm-hc{display:grid;grid-template-rows:repeat(7,14px);gap:3px}
+.mm-hw span{font-size:.65rem;line-height:14px;color:var(--muted);font-weight:700;padding-right:4px}
+.mm-heat i,.mm-hk i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--mm-empty)}
+.mm-heat i.hx{visibility:hidden}
+.mm-heat .h1,.mm-hk .h1{background:color-mix(in srgb,var(--green) 30%,var(--card))}
+.mm-heat .h2,.mm-hk .h2{background:color-mix(in srgb,var(--green) 55%,var(--card))}
+.mm-heat .h3,.mm-hk .h3{background:color-mix(in srgb,var(--green) 80%,var(--card))}
+.mm-heat .h4,.mm-hk .h4{background:var(--green)}
+.mm-hk{display:flex;gap:4px;align-items:center}
+.mm-fc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;text-align:center}
+.mm-fc div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mm-fcb{display:block;width:70%;background:var(--ink);border-radius:6px 6px 0 0}
+.mm-fc small{color:var(--muted);font-weight:700}
+.mm-leg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mm-leg .k,.mm-stack i{display:inline-block}
+.mm-leg .k{width:12px;height:12px;border-radius:3px}
+.k1{background:var(--green)}.k2{background:color-mix(in srgb,var(--green) 45%,var(--card))}.k3{background:var(--amber)}.k4{background:var(--mm-empty)}
+.mm-sub summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:6px 0;min-height:40px}
+.mm-stack{flex:1;display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--mm-empty)}
+.mm-stack i{height:100%}
+.mm-achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.mm-ach{border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.mm-ach:not(.on) span{filter:grayscale(1)}
+.mm-ach.on{border:2px solid var(--ink)}.mm-ach span{font-size:1.5rem}.mm-ach small{color:var(--muted);font-weight:700}
+.mm-tab{width:100%;border-collapse:collapse;font-size:.92rem}.mm-tab th,.mm-tab td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+#main [data-act^="mem-"]{min-height:42px}#main .mm-heat [data-act],#main .io-x{min-height:0}
+
 </style>
 </head>
 <body>
@@ -9205,10 +9294,1546 @@ function printHTML(t, variant, key, name) {
   return `<div class="pr-sheet">${head}${body}<p class="pr-sum">Razem: …… / ${spts(max)} p.</p></div>${ans}`;
 }
 
+// src/core/fsrs.ts
+var W2 = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+var DECAY = -0.5;
+var FACTOR = 19 / 81;
+var MIN3 = 60000;
+var DAY = 86400000;
+var DEFAULT_PARAMS = { retention: 0.9, maxIvl: 365 };
+var newState = () => ({ due: 0, stab: 0, diff: 0, reps: 0, lapses: 0, state: 0, last: 0 });
+var retrievability = (t, s) => s > 0 ? Math.pow(1 + FACTOR * Math.max(0, t) / s, DECAY) : 0;
+function interval(s, p = DEFAULT_PARAMS) {
+  const i = s / FACTOR * (Math.pow(p.retention, 1 / DECAY) - 1);
+  return Math.min(p.maxIvl, Math.max(1, Math.round(i)));
+}
+var clampD = (d) => Math.min(10, Math.max(1, d));
+var initS = (g) => Math.max(W2[g - 1], 0.1);
+var initDRaw = (g) => W2[4] - Math.exp(W2[5] * (g - 1)) + 1;
+var initD = (g) => clampD(initDRaw(g));
+var nextD = (d, g) => {
+  const d1 = d + -W2[6] * (g - 3) * (10 - d) / 9;
+  return clampD(W2[7] * initDRaw(4) + (1 - W2[7]) * d1);
+};
+var sRecall = (d, s, r, g) => s * (1 + Math.exp(W2[8]) * (11 - d) * Math.pow(s, -W2[9]) * (Math.exp((1 - r) * W2[10]) - 1) * (g === 2 ? W2[15] : 1) * (g === 4 ? W2[16] : 1));
+var sForget = (d, s, r) => Math.min(s, W2[11] * Math.pow(d, -W2[12]) * (Math.pow(s + 1, W2[13]) - 1) * Math.exp((1 - r) * W2[14]));
+var sShort = (s, g) => Math.max(0.1, s * Math.exp(W2[17] * (g - 3 + W2[18])));
+function dayStart(t, n = 0) {
+  const d = new Date(t);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + n);
+  return d.getTime();
+}
+var elapsedDays = (from, to) => from ? Math.max(0, Math.round((dayStart(to) - dayStart(from)) / DAY)) : 0;
+function review(c, g, now = Date.now(), p = DEFAULT_PARAMS) {
+  const n = { ...c, reps: c.reps + 1, last: now };
+  const toReview = (s, days) => {
+    n.state = 2;
+    n.stab = s;
+    n.due = dayStart(now, days);
+  };
+  if (c.state === 0) {
+    n.diff = initD(g);
+    n.stab = initS(g);
+    if (g === 4)
+      toReview(n.stab, interval(n.stab, p));
+    else {
+      n.state = 1;
+      n.due = now + (g === 1 ? 1 : g === 2 ? 5 : 10) * MIN3;
+    }
+    return n;
+  }
+  const t = elapsedDays(c.last, now);
+  n.diff = nextD(c.diff, g);
+  if (c.state === 1 || c.state === 3) {
+    const s = sShort(c.stab, g);
+    if (g === 1) {
+      n.stab = s;
+      n.due = now + 5 * MIN3;
+    } else if (g === 2) {
+      n.stab = s;
+      n.due = now + 10 * MIN3;
+    } else if (g === 3)
+      toReview(s, interval(s, p));
+    else
+      toReview(s, Math.max(interval(s, p), interval(sShort(c.stab, 3), p) + 1));
+    return n;
+  }
+  const r = retrievability(t, c.stab);
+  if (g === 1) {
+    n.lapses = c.lapses + 1;
+    n.state = 3;
+    n.stab = t < 1 ? sShort(c.stab, 1) : sForget(c.diff, c.stab, r);
+    n.due = now + 10 * MIN3;
+    return n;
+  }
+  const S = (x) => t < 1 ? sShort(c.stab, x) : sRecall(n.diff, c.stab, r, x);
+  const sh = S(2), sg = S(3), se = S(4);
+  let ih = interval(sh, p), ig = interval(sg, p), ie = interval(se, p);
+  ih = Math.min(ih, ig);
+  ig = Math.max(ig, ih + 1);
+  ie = Math.max(ie, ig + 1);
+  if (g === 2)
+    toReview(sh, ih);
+  else if (g === 3)
+    toReview(sg, Math.min(ig, p.maxIvl));
+  else
+    toReview(se, Math.min(ie, p.maxIvl));
+  return n;
+}
+function preview(c, now = Date.now(), p = DEFAULT_PARAMS) {
+  return [1, 2, 3, 4].map((g) => {
+    const d = review(c, g, now, p).due - now;
+    return d < 3600000 ? `${Math.max(1, Math.round(d / MIN3))} min` : d < DAY * 1.5 && review(c, g, now, p).state !== 2 ? `${Math.round(d / 3600000)} godz.` : (() => {
+      const k = Math.max(1, Math.round((dayStart(now + d) - dayStart(now)) / DAY));
+      return k === 1 ? "jutro" : k < 31 ? `${k} dni` : k < 365 ? `${Math.round(k / 30)} mies.` : `${Math.round(k / 365)} r.`;
+    })();
+  });
+}
+var cardR = (c, at = Date.now()) => c.state === 0 ? 0 : retrievability(elapsedDays(c.last, at), c.stab);
+
+// src/core/memory.ts
+var SUBJ_IDS = ["math", "english", "hist", "przyroda"];
+var KEY4 = "sprawdziany-memory-v2";
+var OLD_KEY = "sprawdziany-memory-v1";
+var LOG_MAX = 4000;
+var DAY2 = 86400000;
+var PARAMS = DEFAULT_PARAMS;
+var ymdOf = (t) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " ", minus: "−", times: "×", divide: ":", ndash: "–", mdash: "—", hellip: "…" };
+function plain(html) {
+  return String(html).replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&(#?\w+);/g, (m, e) => ENT[e] ?? (e[0] === "#" ? String.fromCharCode(+e.slice(1)) : m)).replace(/\s+/g, " ").trim();
+}
+var norm = (s) => plain(s).toLowerCase().replace(/\brok\b/g, "r").replace(/[\s.,;:!?…'"„”()–—-]+/g, " ").trim();
+var hash = (s) => {
+  let h = 2166136261;
+  for (let i = 0;i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+};
+var noteKey = (n) => n.subject + "|" + norm(n.front) + "|" + (n.type === "pairs" ? (n.pairs || []).map((p) => norm(p[0]) + "=" + norm(p[1])).sort().join(";") : n.type === "image" ? hash(n.img || "") : norm(n.back));
+var CZ = /\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}|\[([^\]\n]+)\]/g;
+function clozeGroups(text) {
+  const out = [];
+  let i = 0;
+  for (const m of text.matchAll(CZ)) {
+    const k = m[1] ? "c" + m[1] : "b" + i++;
+    if (!out.includes(k))
+      out.push(k);
+  }
+  return out;
+}
+function clozeRender(text, ord, reveal, escape) {
+  const groups = clozeGroups(text), want = groups[ord];
+  let i = 0, last = 0, out = "";
+  for (const m of text.matchAll(CZ)) {
+    out += escape(text.slice(last, m.index));
+    last = m.index + m[0].length;
+    const k = m[1] ? "c" + m[1] : "b" + i++, ans = m[2] ?? m[4], hint = m[3];
+    out += k !== want ? escape(ans) : reveal ? `<b class="cz on">${escape(ans)}</b>` : `<span class="cz">${hint ? escape(hint) : "…"}</span>`;
+  }
+  return out + escape(text.slice(last));
+}
+function ords(n) {
+  if (n.type === "reverse")
+    return 2;
+  if (n.type === "cloze")
+    return Math.max(1, clozeGroups(n.front).length);
+  if (n.type === "image")
+    return Math.max(1, (n.masks || []).length);
+  return 1;
+}
+function noteError(n) {
+  if (!n.subject || !SUBJ_IDS.includes(n.subject))
+    return "Wybierz przedmiot.";
+  if (n.type === "cloze")
+    return clozeGroups(n.front || "").length ? "" : "Zaznacz lukę nawiasem kwadratowym, np. „Stolicą Polski jest [Warszawa]”.";
+  if (n.type === "image")
+    return !n.img ? "Dodaj obrazek." : !(n.masks || []).length ? "Zasłoń przynajmniej jeden fragment obrazka (przeciągnij palcem po obrazku)." : "";
+  if (n.type === "pairs")
+    return (n.pairs || []).filter((p) => p[0].trim() && p[1].trim()).length < 2 ? "Wpisz co najmniej 2 pary." : "";
+  return !(n.front || "").trim() ? "Uzupełnij pytanie." : !(n.back || "").trim() ? "Uzupełnij odpowiedź." : "";
+}
+var blank3 = () => ({ v: 2, notes: [], cards: [], log: [], days: {}, xp: 0, ach: {}, cnt: {}, del: [], starter: 0, set: { newPerDay: 10, maxReviews: 60, hand: false } });
+var isSubj = (s) => SUBJ_IDS.includes(s);
+function sane(m) {
+  if (!m || m.v !== 2 || !Array.isArray(m.notes) || !Array.isArray(m.cards))
+    return null;
+  const b = blank3();
+  const notes = m.notes.filter((n) => n && typeof n.id === "string" && isSubj(n.subject) && typeof n.front === "string" && typeof n.back === "string");
+  const ids = new Set(notes.map((n) => n.id));
+  const cards = m.cards.filter((c) => c && ids.has(c.note) && c.f && Number.isFinite(c.f.due) && Number.isFinite(c.f.stab));
+  return { ...b, ...m, notes, cards, log: Array.isArray(m.log) ? m.log : [], days: m.days || {}, ach: m.ach || {}, cnt: m.cnt || {}, del: Array.isArray(m.del) ? m.del : [], set: { ...b.set, ...m.set || {} }, xp: +m.xp || 0 };
+}
+function migrateV1(raw) {
+  const m = blank3();
+  try {
+    const a = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(a))
+      for (const c of a) {
+        if (!c || typeof c.id !== "string" || !isSubj(c.subject) || typeof c.front !== "string" || typeof c.back !== "string")
+          continue;
+        const src = c.id.startsWith("mistake-") ? "mistake" : c.id.startsWith("custom-") ? "user" : "starter";
+        const note = { id: "v1-" + c.id, subject: c.subject, deck: "", type: "basic", front: c.front, back: c.back, src, created: Date.now() };
+        if (m.notes.some((n) => noteKey(n) === noteKey(note)))
+          continue;
+        const f = newState();
+        if (c.reviews > 0)
+          Object.assign(f, { state: 2, stab: Math.max(1, +c.interval || 1), diff: 5, reps: +c.reviews || 1, due: +c.due || 0, last: Math.max(0, (+c.due || Date.now()) - Math.max(1, +c.interval || 1) * DAY2) });
+        m.notes.push(note);
+        m.cards.push({ id: note.id + ":0", note: note.id, ord: 0, f });
+      }
+  } catch {}
+  return m;
+}
+var STARTER = null;
+var setStarter = (f, version) => {
+  STARTER = f;
+  STARTER_VER = version;
+};
+var STARTER_VER = 0;
+function load2() {
+  let m = null;
+  try {
+    const raw = localStorage.getItem(KEY4);
+    if (raw)
+      m = sane(JSON.parse(raw));
+  } catch {}
+  let old = null;
+  try {
+    old = localStorage.getItem(OLD_KEY);
+  } catch {}
+  if (!m) {
+    m = migrateV1(old);
+    if (old)
+      m.cnt.v1 = 1;
+  } else if (!m.cnt.v1 && old) {
+    const o = migrateV1(old), keys = new Set(m.notes.map(noteKey));
+    for (const n of o.notes)
+      if (!keys.has(noteKey(n)) && !m.notes.some((x) => x.id === n.id)) {
+        m.notes.push(n);
+        m.cards.push(...o.cards.filter((c) => c.note === n.id));
+      }
+    m.cnt.v1 = 1;
+    save2(m);
+  }
+  if (STARTER && m.starter < STARTER_VER) {
+    addStarter(m, STARTER());
+    m.starter = STARTER_VER;
+    save2(m);
+  }
+  return m;
+}
+function save2(m) {
+  if (m.log.length > LOG_MAX)
+    m.log = m.log.slice(-LOG_MAX);
+  try {
+    localStorage.setItem(KEY4, JSON.stringify(m));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function addStarter(m, list) {
+  const have = new Set(m.notes.map((n) => n.id)), keys = new Set(m.notes.map(noteKey)), del = new Set(m.del);
+  let k = 0;
+  for (const s of list) {
+    const n = { ...s, src: "starter", created: Date.now() };
+    if (have.has(n.id) || del.has(n.id) || keys.has(noteKey(n)) || noteError(n))
+      continue;
+    keys.add(noteKey(n));
+    m.notes.push(n);
+    syncCards(m, n);
+    k++;
+  }
+  return k;
+}
+function syncCards(m, n) {
+  const k = ords(n);
+  m.cards = m.cards.filter((c) => c.note !== n.id || c.ord < k);
+  for (let o = 0;o < k; o++)
+    if (!m.cards.some((c) => c.note === n.id && c.ord === o))
+      m.cards.push({ id: n.id + ":" + o, note: n.id, ord: o, f: newState() });
+}
+function addNote(m, d) {
+  const n = { ...d, front: d.front.trim().slice(0, 1000), back: d.back.trim().slice(0, 1000), id: d.id || d.src[0] + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now() };
+  if (n.pairs)
+    n.pairs = n.pairs.map((p) => [p[0].trim().slice(0, 200), p[1].trim().slice(0, 200)]).filter((p) => p[0] && p[1]).slice(0, 8);
+  const err = noteError(n);
+  if (err)
+    return { ok: false, error: err };
+  const dup = m.notes.find((x) => noteKey(x) === noteKey(n));
+  if (dup)
+    return { ok: false, error: "Taka fiszka już jest w zestawie.", dup };
+  m.notes.push(n);
+  syncCards(m, n);
+  return { ok: true, note: n };
+}
+function updateNote(m, id, d) {
+  const i = m.notes.findIndex((n) => n.id === id);
+  if (i < 0)
+    return { ok: false, error: "Nie ma takiej fiszki." };
+  const n = { ...m.notes[i], ...d, id };
+  if (n.pairs)
+    n.pairs = n.pairs.filter((p) => p[0].trim() && p[1].trim()).slice(0, 8);
+  const err = noteError(n);
+  if (err)
+    return { ok: false, error: err };
+  const dup = m.notes.find((x) => x.id !== id && noteKey(x) === noteKey(n));
+  if (dup)
+    return { ok: false, error: "Taka fiszka już jest w zestawie.", dup };
+  m.notes[i] = n;
+  syncCards(m, n);
+  return { ok: true, note: n };
+}
+function deleteNote(m, id) {
+  const n = m.notes.find((x) => x.id === id);
+  if (!n)
+    return;
+  if (n.src === "starter" && !m.del.includes(id))
+    m.del.push(id);
+  m.notes = m.notes.filter((x) => x.id !== id);
+  m.cards = m.cards.filter((c) => c.note !== id);
+}
+function addMistakes(m, subject, deck, pairs) {
+  let k = 0;
+  for (const [f, b] of pairs.slice(0, 10)) {
+    const r = addNote(m, { subject, deck, type: "basic", front: plain(f), back: plain(b), src: "mistake" });
+    if (r.ok)
+      k++;
+    else if (r.dup) {
+      const c = m.cards.find((x) => x.note === r.dup.id);
+      if (c && c.f.state === 2 && c.f.due > Date.now())
+        c.f = { ...c.f, due: dayStart(Date.now(), 1) };
+    }
+  }
+  return k;
+}
+var examStart = (date) => {
+  const [y, mo, d] = date.split("-").map(Number);
+  return new Date(y, mo - 1, d).getTime();
+};
+function examFor(n, exams, now = Date.now()) {
+  const t = dayStart(now);
+  return exams.filter((e) => e.subj === n.subject && (!e.dz || !n.deck || e.dz === n.deck) && examStart(e.date) >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
+}
+var XP = { 1: 2, 2: 4, 3: 6, 4: 6 };
+var levelOf = (xp) => {
+  let l = 1;
+  while (xp >= 25 * l * (l + 1))
+    l++;
+  return { level: l, from: 25 * l * (l - 1), to: 25 * l * (l + 1) };
+};
+function rate(m, cardId, g, now = Date.now(), exams = [], ms = 0, extra = {}) {
+  const c = m.cards.find((x) => x.id === cardId), n = c && m.notes.find((x) => x.id === c.note);
+  if (!c || !n)
+    return null;
+  const before = c.f.state;
+  let f = review(c.f, g, now, PARAMS);
+  const ex = examFor(n, exams, now);
+  if (ex && f.state === 2) {
+    const cap = Math.max(dayStart(now, 1), dayStart(examStart(ex.date), -1));
+    if (f.due > cap)
+      f = { ...f, due: cap };
+  }
+  c.f = f;
+  const day = ymdOf(now), d = m.days[day] || (m.days[day] = { n: 0, ok: 0, nw: 0, xp: 0, ms: 0, subj: [] });
+  let xp = XP[g] + (before === 0 ? 2 : 0);
+  d.n++;
+  if (g > 1)
+    d.ok++;
+  if (before === 0)
+    d.nw++;
+  d.ms += Math.min(60000, Math.max(0, ms));
+  if (!d.subj.includes(n.subject))
+    d.subj.push(n.subject);
+  d.xp += xp;
+  m.xp += xp;
+  m.log.push({ t: now, c: c.id, r: g, st: before, s: n.subject });
+  if (extra.hand)
+    m.cnt.hand = (m.cnt.hand || 0) + 1;
+  if (extra.pairs)
+    m.cnt.pairs = (m.cnt.pairs || 0) + 1;
+  if (extra.exam)
+    m.cnt.exam = (m.cnt.exam || 0) + 1;
+  const ach = checkAch(m, now);
+  return { xp, ach, again: f.due - now < 30 * 60000, card: c };
+}
+function finishDay(m, now = Date.now()) {
+  const d = m.days[ymdOf(now)];
+  if (!d || d.n === 0 || m.cnt["goal-" + ymdOf(now)])
+    return 0;
+  m.cnt["goal-" + ymdOf(now)] = 1;
+  m.cnt.goals = (m.cnt.goals || 0) + 1;
+  d.xp += 15;
+  m.xp += 15;
+  return 15;
+}
+var ACHS = [
+  { id: "first", icon: "\uD83C\uDF31", name: "Pierwszy krok", desc: "Pierwsza powtórka", ok: (_, s) => s.reviews >= 1 },
+  { id: "r100", icon: "\uD83D\uDCAF", name: "Setka", desc: "100 powtórek", ok: (_, s) => s.reviews >= 100 },
+  { id: "r500", icon: "\uD83C\uDFC5", name: "Wytrwały", desc: "500 powtórek", ok: (_, s) => s.reviews >= 500 },
+  { id: "r1000", icon: "\uD83C\uDFC6", name: "Mistrz powtórek", desc: "1000 powtórek", ok: (_, s) => s.reviews >= 1000 },
+  { id: "s3", icon: "\uD83D\uDD25", name: "Rozgrzewka", desc: "3 dni nauki z rzędu", ok: (_, s) => s.streak >= 3 },
+  { id: "s7", icon: "\uD83D\uDCC5", name: "Cały tydzień", desc: "7 dni nauki z rzędu", ok: (_, s) => s.streak >= 7 },
+  { id: "s30", icon: "\uD83C\uDF1F", name: "Miesiąc nauki", desc: "30 dni nauki z rzędu", ok: (_, s) => s.streak >= 30 },
+  { id: "d50", icon: "⚡", name: "Błyskawica", desc: "50 powtórek jednego dnia", ok: (_, s) => s.todayN >= 50 },
+  { id: "own1", icon: "✏️", name: "Autor", desc: "Pierwsza własna fiszka", ok: (m) => m.notes.some((n) => n.src === "user") },
+  { id: "own10", icon: "\uD83D\uDCDA", name: "Twórca zestawów", desc: "10 własnych fiszek", ok: (m) => m.notes.filter((n) => n.src === "user").length >= 10 },
+  { id: "img", icon: "\uD83D\uDDBC️", name: "Obrazkowy detektyw", desc: "Fiszka z zasłoniętym obrazkiem", ok: (m) => m.notes.some((n) => n.type === "image") },
+  { id: "pairs", icon: "\uD83E\uDDE9", name: "Para do pary", desc: "Dopasuj 5 zestawów par", ok: (m) => (m.cnt.pairs || 0) >= 5 },
+  { id: "hand", icon: "\uD83D\uDD8A️", name: "Złote pióro", desc: "20 odpowiedzi napisanych odręcznie", ok: (m) => (m.cnt.hand || 0) >= 20 },
+  { id: "exam", icon: "\uD83C\uDFAF", name: "Gotowy na sprawdzian", desc: "10 powtórek przed sprawdzianem", ok: (m) => (m.cnt.exam || 0) >= 10 },
+  { id: "all4", icon: "\uD83C\uDF08", name: "Wszechstronny", desc: "Wszystkie 4 przedmioty jednego dnia", ok: (_, s) => s.todaySubj >= 4 },
+  { id: "m25", icon: "\uD83E\uDDE0", name: "Dobra pamięć", desc: "25 opanowanych fiszek", ok: (_, s) => s.mastered >= 25 },
+  { id: "m100", icon: "\uD83D\uDC51", name: "Pamięć słonia", desc: "100 opanowanych fiszek", ok: (_, s) => s.mastered >= 100 },
+  { id: "goal5", icon: "✅", name: "Słowny", desc: "5 razy ukończona dzienna porcja", ok: (m) => (m.cnt.goals || 0) >= 5 }
+];
+function checkAch(m, now = Date.now()) {
+  const s = stats(m, undefined, now), out = [];
+  for (const a of ACHS)
+    if (!m.ach[a.id] && a.ok(m, s)) {
+      m.ach[a.id] = now;
+      out.push(a.id);
+    }
+  return out;
+}
+var noteOf = (m) => {
+  const map = new Map(m.notes.map((n) => [n.id, n]));
+  return (c) => map.get(c.note);
+};
+var newToday = (m, now = Date.now()) => m.days[ymdOf(now)]?.nw || 0;
+function buildSession(m, o = {}, now = Date.now()) {
+  const nt = noteOf(m), exams = o.exams || [];
+  const inScope = (c) => {
+    const n = nt(c);
+    return (!o.subject || n.subject === o.subject) && (!o.deck || n.deck === o.deck) && (!o.exam || n.subject === o.exam.subj && (!o.exam.dz || n.deck === o.exam.dz));
+  };
+  const pool = m.cards.filter(inScope);
+  const prio = (c) => {
+    const n = nt(c), ex = examFor(n, exams, now);
+    let p = 0;
+    if (ex)
+      p -= 100 - Math.min(60, Math.round((examStart(ex.date) - now) / DAY2));
+    if (o.lessonSoon?.includes(n.subject))
+      p -= 20;
+    if (n.src === "mistake")
+      p -= 5;
+    return p;
+  };
+  const endToday = dayStart(now, 1);
+  const learning = pool.filter((c) => (c.f.state === 1 || c.f.state === 3) && c.f.due < endToday).sort((a, b) => a.f.due - b.f.due);
+  const due = pool.filter((c) => c.f.state === 2 && c.f.due <= now).sort((a, b) => prio(a) - prio(b) || cardR(a.f, now) - cardR(b.f, now));
+  const out = [...learning, ...due];
+  if (o.exam) {
+    const at = examStart(o.exam.date);
+    out.push(...pool.filter((c) => c.f.state === 2 && c.f.due > now && cardR(c.f, at) < 0.9).sort((a, b) => cardR(a.f, at) - cardR(b.f, at)).slice(0, 20));
+  }
+  const left = o.exam ? 15 : Math.max(0, m.set.newPerDay - newToday(m, now));
+  const seenNotes = new Set(out.map((c) => c.note));
+  const today = dayStart(now);
+  for (const c of m.cards)
+    if (c.f.last >= today)
+      seenNotes.add(c.note);
+  const fresh = pool.filter((c) => c.f.state === 0).sort((a, b) => prio(a) - prio(b) || subjOrder(nt(a).subject) - subjOrder(nt(b).subject) || a.ord - b.ord);
+  const picked = [];
+  for (const c of fresh) {
+    if (picked.length >= left)
+      break;
+    if (seenNotes.has(c.note))
+      continue;
+    seenNotes.add(c.note);
+    picked.push(c);
+  }
+  const res = [...out, ...interleave(picked, (c) => nt(c).subject)];
+  return [...new Set(res.map((c) => c.id))].slice(0, o.limit ?? m.set.maxReviews);
+}
+var subjOrder = (s) => SUBJ_IDS.indexOf(s);
+function interleave(a, key) {
+  if (a.length < 3)
+    return a;
+  const groups = new Map;
+  for (const x of a) {
+    const k = key(x);
+    if (!groups.has(k))
+      groups.set(k, []);
+    groups.get(k).push(x);
+  }
+  const gs = [...groups.values()], out = [];
+  for (let i = 0;out.length < a.length; i++)
+    for (const g of gs)
+      if (g[i])
+        out.push(g[i]);
+  return out;
+}
+function stats(m, subject, now = Date.now(), deck) {
+  const nt = noteOf(m);
+  const cs = m.cards.filter((c) => (!subject || nt(c).subject === subject) && (deck == null || nt(c).deck === deck));
+  const s = { total: cs.length, fresh: 0, learning: 0, young: 0, mastered: 0, due: 0, reviews: 0, streak: streak(m, now), todayN: m.days[ymdOf(now)]?.n || 0, todaySubj: m.days[ymdOf(now)]?.subj.length || 0, retention: null, pct: 0 };
+  let sum = 0;
+  for (const c of cs) {
+    const f = c.f;
+    if (f.state === 0)
+      s.fresh++;
+    else if (f.state !== 2)
+      s.learning++;
+    else if (f.stab >= 21)
+      s.mastered++;
+    else
+      s.young++;
+    if (f.state !== 0 && f.due <= now)
+      s.due++;
+    sum += f.state === 0 ? 0 : f.state === 2 && f.stab >= 21 ? 1 : cardR(f, now) * Math.min(1, f.stab / 21);
+  }
+  s.pct = cs.length ? Math.round(sum / cs.length * 100) : 0;
+  const since = now - 30 * DAY2, ids = subject ? new Set(cs.map((c) => c.id)) : null;
+  const rl = m.log.filter((l) => l.t >= since && l.st === 2 && (!ids || ids.has(l.c)));
+  s.reviews = subject ? m.log.filter((l) => l.s === subject).length : Object.values(m.days).reduce((a, d) => a + d.n, 0);
+  if (rl.length)
+    s.retention = Math.round(rl.filter((l) => l.r > 1).length / rl.length * 100);
+  return s;
+}
+function streak(m, now = Date.now()) {
+  let k = 0, t = now;
+  if (!m.days[ymdOf(t)]?.n)
+    t = dayStart(now, -1);
+  while (m.days[ymdOf(t)]?.n) {
+    k++;
+    t = dayStart(t, -1);
+  }
+  return k;
+}
+function forecast(m, days = 7, now = Date.now()) {
+  const out = Array(days).fill(0);
+  for (const c of m.cards) {
+    if (c.f.state === 0)
+      continue;
+    const k = Math.max(0, Math.round((dayStart(c.f.due) - dayStart(now)) / DAY2));
+    if (k < days)
+      out[k]++;
+  }
+  return out;
+}
+function dueOn(m, ymd, now = Date.now()) {
+  const t = ymdOf(now);
+  if (ymd < t)
+    return 0;
+  return m.cards.filter((c) => c.f.state !== 0 && (ymd === t ? c.f.due < dayStart(now, 1) : ymdOf(c.f.due) === ymd)).length;
+}
+function heatmap(m, weeks = 18, now = Date.now()) {
+  const d = new Date(dayStart(now));
+  const wd = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - wd - (weeks - 1) * 7);
+  const out = [];
+  for (let w = 0;w < weeks; w++) {
+    const col = [];
+    for (let i = 0;i < 7; i++) {
+      const k = ymdOf(d.getTime());
+      col.push({ ymd: k, n: d.getTime() > now ? -1 : m.days[k]?.n || 0 });
+      d.setDate(d.getDate() + 1);
+    }
+    out.push(col);
+  }
+  return out;
+}
+var TYPE_PL = { basic: "zwykła", reverse: "dwustronna", cloze: "luki", image: "obrazek", pairs: "pary" };
+var TYPE_IN = { basic: "basic", "zwykła": "basic", zwykla: "basic", podstawowa: "basic", reverse: "reverse", dwustronna: "reverse", "basic (and reversed card)": "reverse", cloze: "cloze", luki: "cloze", pairs: "pairs", pary: "pairs" };
+var q = (s, sep) => /["\n\r]/.test(s) || s.includes(sep) ? '"' + s.replace(/"/g, '""') + '"' : s;
+function toCSV(notes, deckName, subjName) {
+  const rows = [["typ", "przedmiot", "dział", "przód", "tył"]];
+  let skipped = 0;
+  for (const n of notes) {
+    if (n.type === "image") {
+      skipped++;
+      continue;
+    }
+    rows.push([TYPE_PL[n.type], subjName(n.subject), deckName(n), n.front, n.type === "pairs" ? (n.pairs || []).map((p) => p[0] + " = " + p[1]).join(" | ") : n.back]);
+  }
+  return { csv: "\uFEFF" + rows.map((r) => r.map((x) => q(x, ";")).join(";")).join(`\r
+`), skipped };
+}
+function toAnki(notes, deckName, subjName) {
+  const lines = ["#separator:tab", "#html:true", "#notetype column:1", "#deck column:2", "#tags column:5"];
+  let skipped = 0;
+  const h = (s) => s.replace(/[\t\r\n]+/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  for (const n of notes) {
+    if (n.type === "image") {
+      skipped++;
+      continue;
+    }
+    const deck = ["LEVEL4", subjName(n.subject), deckName(n)].filter(Boolean).join("::").replace(/\t/g, " ");
+    if (n.type === "cloze") {
+      let i = 0;
+      const front = n.front.replace(CZ, (_m, c, a, hint, b) => `{{c${c || ++i}::${a ?? b}${hint ? "::" + hint : ""}}}`);
+      lines.push(["Cloze", deck, h(front), h(n.back), "level4"].join("\t"));
+    } else if (n.type === "pairs")
+      for (const p of n.pairs || [])
+        lines.push(["Basic", deck, h(p[0]), h(p[1]), "level4 pary"].join("\t"));
+    else
+      lines.push([n.type === "reverse" ? "Basic (and reversed card)" : "Basic", deck, h(n.front), h(n.back), "level4"].join("\t"));
+  }
+  return { txt: lines.join(`
+`), skipped };
+}
+function parseCSV(text) {
+  text = text.replace(/^﻿/, "");
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#"));
+  const first = lines[0] || "";
+  const sep = first.includes("\t") ? "\t" : first.split(";").length >= first.split(",").length ? ";" : ",";
+  const body = text.split(/\r?\n/).filter((l) => !l.startsWith("#")).join(`
+`);
+  const rows = [];
+  let row = [], cell = "", inq = false;
+  for (let i = 0;i < body.length; i++) {
+    const ch = body[i];
+    if (inq) {
+      if (ch === '"') {
+        if (body[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else
+          inq = false;
+      } else
+        cell += ch;
+    } else if (ch === '"' && cell === "")
+      inq = true;
+    else if (ch === sep) {
+      row.push(cell);
+      cell = "";
+    } else if (ch === `
+`) {
+      row.push(cell);
+      if (row.some((x) => x.trim()))
+        rows.push(row);
+      row = [];
+      cell = "";
+    } else
+      cell += ch;
+  }
+  row.push(cell);
+  if (row.some((x) => x.trim()))
+    rows.push(row);
+  return rows;
+}
+function importRows(m, rows, ctx) {
+  const r = { added: 0, dup: 0, bad: 0 };
+  if (!rows.length)
+    return r;
+  const head = rows[0].map((x) => norm(x));
+  const full = head.includes("przód") || head.includes("przod") || head.includes("front") || head[0] === "typ" && head.length >= 5;
+  for (const row of full ? rows.slice(1) : rows) {
+    let type = "basic", { subject, deck } = ctx, front, back;
+    if (full || row.length >= 5 && TYPE_IN[norm(row[0])]) {
+      type = TYPE_IN[norm(row[0])] || "basic";
+      subject = ctx.subjOf(row[1] || "") || ctx.subject;
+      deck = ctx.deckOf(subject, row[2] || "") ?? (subject === ctx.subject ? ctx.deck : "");
+      front = row[3] || "";
+      back = row[4] || "";
+    } else if (row.length >= 2) {
+      front = row[0];
+      back = row[1];
+    } else {
+      r.bad++;
+      continue;
+    }
+    front = plain(front);
+    back = plain(back);
+    const pairs = type === "pairs" ? back.split("|").map((x) => x.split("=").map((y) => y.trim())).filter((x) => x.length === 2) : undefined;
+    if (type === "cloze")
+      front = front.replace(/\{\{c(\d+)::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, "{{c$1::$2}}");
+    const res = addNote(m, { subject, deck, type, front, back: type === "pairs" ? "" : back, pairs, src: "import" });
+    if (res.ok)
+      r.added++;
+    else if (res.dup)
+      r.dup++;
+    else
+      r.bad++;
+  }
+  return r;
+}
+
+// content/memory.ts
+var STARTER_VERSION = 1;
+var h = (s) => {
+  let x = 2166136261;
+  for (let i = 0;i < s.length; i++) {
+    x ^= s.charCodeAt(i);
+    x = Math.imul(x, 16777619);
+  }
+  return (x >>> 0).toString(36);
+};
+var mk = (subject, deck, type, front, back = "", pairs) => ({ id: "s-" + h(deck + "|" + type + "|" + front + "|" + back), subject, deck, type, front, back, ...pairs ? { pairs } : {} });
+var year = (y) => y < 0 ? `${-y} r. p.n.e.` : y < 1000 ? `${y} r. n.e.` : `${y} r.`;
+var MATH = [
+  ["c1", "Kolejność działań: co wykonujemy najpierw?", "Działania w nawiasach, potem mnożenie i dzielenie, na końcu dodawanie i odejmowanie"],
+  ["c1", "Kwadrat liczby 7", "49"],
+  ["c1", "Sześcian liczby 3", "27"],
+  ["c1", "8 · 7", "56"],
+  ["c1", "63 : 9", "7"],
+  ["c1", "O ile więcej – jakie działanie?", "odejmowanie"],
+  ["c1", "Ile razy więcej – jakie działanie?", "dzielenie"],
+  ["c2", "Ile centymetrów ma metr?", "100 cm"],
+  ["c2", "Ile metrów ma kilometr?", "1000 m"],
+  ["c2", "Ile gramów ma dekagram?", "10 g"],
+  ["c2", "Ile kilogramów ma tona?", "1000 kg"],
+  ["c2", "Ile groszy ma złoty?", "100 gr"],
+  ["c2", "Liczba rzymska XIV", "14"],
+  ["c2", "Liczba rzymska XC", "90"],
+  ["c2", "Ile minut ma kwadrans?", "15 minut"],
+  ["c2", "Ile dni ma rok przestępny?", "366"],
+  ["c2", "Liczba 101 w systemie dwójkowym to w dziesiątkowym…", "5"],
+  ["c3", "Mnożenie przez 100 – co dopisujemy?", "dwa zera"],
+  ["c3", "Jak sprawdzić odejmowanie?", "dodawaniem: różnica + odjemnik = odjemna"],
+  ["c4", "Kąt prosty ma…", "90°"],
+  ["c4", "Kąt ostry jest…", "mniejszy od kąta prostego"],
+  ["c4", "Kąt rozwarty jest…", "większy od prostego i mniejszy od półpełnego (180°)"],
+  ["c4", "Promień koła a średnica", "średnica = 2 promienie"],
+  ["c4", "Obwód prostokąta 5 cm × 3 cm", "16 cm"],
+  ["c4", "Obwód kwadratu o boku 4 cm", "16 cm"],
+  ["c5", "Licznik ułamka to liczba…", "nad kreską ułamkową"],
+  ["c5", "Mianownik ułamka to liczba…", "pod kreską ułamkową"],
+  ["c5", "1/2 to ile czwartych?", "2/4"],
+  ["c5", "Ułamek niewłaściwy", "licznik jest większy od mianownika lub równy"],
+  ["c6", "0,5 jako ułamek zwykły", "1/2"],
+  ["c6", "0,25 jako ułamek zwykły", "1/4"],
+  ["c6", "Ile to 0,1 m w centymetrach?", "10 cm"],
+  ["c7", "Pole prostokąta", "długość · szerokość"],
+  ["c7", "Pole kwadratu o boku 5 cm", "25 cm²"],
+  ["c7", "Ile to 1 m² w dm²?", "100 dm²"],
+  ["c8", "Ile ścian ma prostopadłościan?", "6"],
+  ["c8", "Ile krawędzi ma prostopadłościan?", "12"],
+  ["c8", "Ile wierzchołków ma sześcian?", "8"],
+  ["c8", "Objętość sześcianu o krawędzi 2 cm", "8 cm³"],
+  ["c8", "Ile mililitrów ma litr?", "1000 ml"],
+  ["c8", "1 dm³ to…", "1 litr"]
+];
+var CLOZE = [
+  ["math", "mat-c2", "Kwadrans to [15] minut, a pół godziny to [30] minut."],
+  ["math", "mat-c5", "W ułamku 3/4 liczba 3 to [licznik], a 4 to [mianownik]."],
+  ["english", "ang-u2", "These [are] my books. This [is] my pen."],
+  ["hist", "his-r1", "Wiek to [100] lat, a tysiąclecie to [1000] lat."],
+  ["przyroda", "prz-d3", "Woda wrze w temperaturze [100]°C, a zamarza w [0]°C."]
+];
+function fromGenerators() {
+  const out = [];
+  const orig = Math.random;
+  try {
+    for (const s of SUBJECTS)
+      for (const d of s.dzialy)
+        for (const l of d.lessons)
+          for (const sk of l.skills)
+            for (const lv of [1, 2]) {
+              const g = sk.gens.find((x) => x.l === lv);
+              if (!g)
+                continue;
+              Math.random = seeded(parseInt(h(sk.id + lv), 36)).rnd;
+              let q;
+              try {
+                q = g.f();
+              } catch {
+                continue;
+              }
+              if (/<svg|<img|<canvas/i.test(q.html) || q.type !== "one" && q.type !== "num")
+                continue;
+              const front = plain(q.html);
+              const back = q.type === "one" ? plain(q.opts?.[q.fields[0]?.ans] ?? "") : q.fields.length > 3 ? "" : q.fields.map((f) => [plain(f.label || ""), String(f.ans), f.unit || ""].filter(Boolean).join(" ")).join("; ");
+              if (!front || !back || front.length > 220 || back.length > 160 || /undefined|NaN/.test(front + back))
+                continue;
+              out.push(mk(s.id, d.id, "basic", front, back));
+            }
+  } finally {
+    Math.random = orig;
+  }
+  return out;
+}
+function starterNotes() {
+  const out = [];
+  for (const [ch, f, b] of MATH)
+    out.push(mk("math", "mat-" + ch, "basic", f, b));
+  for (const [s, d, t] of CLOZE)
+    out.push(mk(s, d, "cloze", t));
+  const VOC = data_default3.VOC || {};
+  for (const [u, words] of Object.entries(VOC)) {
+    const deck = "ang-u" + u;
+    for (const [en, pl] of words)
+      out.push(mk("english", deck, "reverse", en, pl));
+    if (words.length >= 4)
+      out.push(mk("english", deck, "pairs", `Unit ${u} – dopasuj słówka`, "", words.slice(0, 6).map(([en, pl]) => [en, pl])));
+  }
+  for (const [list, deck] of [[EV_GR, "his-r4"], [EV_RZ, "his-r5"], [EV_ALL, "his-r1"]])
+    for (const e of list)
+      out.push(mk("hist", deck, "basic", `Kiedy: ${e.t}?`, year(e.y)));
+  for (const [g, a] of GODS_GR)
+    out.push(mk("hist", "his-r4", "basic", `Grecki bóg/bogini: ${g} – z czym kojarzony?`, a));
+  for (const [g, a] of GODS_EG)
+    out.push(mk("hist", "his-r3", "basic", `Egipt: kim był(a) ${g}?`, a));
+  for (const [gr, rz] of GODS_GR_RZ)
+    out.push(mk("hist", "his-r5", "reverse", `${gr} (bóg grecki) – rzymski odpowiednik`, rz));
+  out.push(mk("hist", "his-r5", "pairs", "Bogowie greccy i rzymscy", "", GODS_GR_RZ.slice(0, 6)));
+  out.push(mk("hist", "his-r4", "pairs", "Bogowie greccy i ich symbole", "", GODS_GR.slice(0, 6)));
+  for (const t of THERMO)
+    out.push(mk("przyroda", "prz-d3", "basic", t.q, t.ok));
+  for (const t of TRACKS)
+    out.push(mk("przyroda", "prz-d2", "basic", plain(t.q), t.ok));
+  for (const c of CYCLES)
+    out.push(mk("przyroda", "prz-d3", "basic", c.q, c.steps.join(" → ")));
+  out.push(...fromGenerators());
+  return out;
+}
+
+// src/memoryUI.ts
+setStarter(starterNotes, STARTER_VERSION);
+var C = { render: () => {}, open: () => {} };
+var initMemory = (c) => {
+  C = c;
+};
+var M = null;
+var mem = () => M ||= load2();
+var persist = () => {
+  if (!save2(mem())) {
+    MSG = "Nie udało się zapisać – pamięć przeglądarki jest pełna. Zrób kopię i usuń niepotrzebne obrazki.";
+    return false;
+  }
+  return true;
+};
+var TAB = "learn";
+var Q = [];
+var QI = 0;
+var FLIP = false;
+var T0 = 0;
+var ACTIVE = false;
+var HAND = "";
+var MSG = "";
+var SES = { n: 0, xp: 0, ach: [], exam: null, scope: "", label: "" };
+var PAIR = { sel: -1, done: [], err: 0, order: [], bad: -1 };
+var ED = null;
+var FIL = { subject: "", deck: "*", q: "", n: 40 };
+var DELC = "";
+var IO = { subject: "math", deck: "", msg: "" };
+var sName = (s) => SUBJECTS.find((x) => x.id === s)?.name || s;
+var decksOf = (s) => SUBJECTS.find((x) => x.id === s)?.dzialy || [];
+var deckName = (n) => decksOf(n.subject).find((d) => d.id === n.deck)?.name || "Ogólne";
+var subjOf = (name) => {
+  const t = name.trim().toLowerCase();
+  return SUBJ_IDS.find((s) => s === t || sName(s).toLowerCase() === t) || null;
+};
+var deckOf = (s, name) => {
+  const t = name.trim().toLowerCase();
+  if (!t || t === "ogólne")
+    return "";
+  return decksOf(s).find((d) => d.id === t || d.name.toLowerCase() === t)?.id ?? null;
+};
+var exams = () => loadExams().filter((e) => e.kind !== "hw" && SUBJ_IDS.includes(e.subj) && e.date >= todayYmd());
+var soonIdx = () => isWeekend() ? 0 : new Date().getDay() % 5;
+var lessonSoon = () => SUBJ_IDS.filter((s) => nextLessonDay(s) === soonIdx());
+var noteById = (id) => mem().notes.find((n) => n.id === id);
+var cardById = (id) => mem().cards.find((c) => c.id === id);
+var TYPES = [["basic", "Zwykła", "\uD83C\uDCCF"], ["reverse", "Dwustronna", "\uD83D\uDD01"], ["cloze", "Z lukami", "✍️"], ["image", "Obrazkowa", "\uD83D\uDDBC️"], ["pairs", "Pary", "\uD83E\uDDE9"]];
+var tIcon = (t) => TYPES.find((x) => x[0] === t)[2];
+var bar = (pct) => `<span class="mm-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></span>`;
+var opts = (list, v) => list.map(([k, t]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(t)}</option>`).join("");
+var subjOpts = (v, any = false) => opts([...any ? [["", "Wszystkie przedmioty"]] : [], ...SUBJ_IDS.map((s) => [s, sName(s)])], v);
+var deckOpts = (s, v, any = false) => opts([...any ? [["*", "Wszystkie działy"]] : [], ["", "Ogólne"], ...s ? decksOf(s).map((d) => [d.id, d.name]) : []], v);
+function startMemory(o = {}) {
+  M = load2();
+  Q = buildSession(mem(), { ...o, exams: exams(), lessonSoon: lessonSoon() });
+  QI = 0;
+  FLIP = false;
+  HAND = "";
+  T0 = Date.now();
+  ACTIVE = Q.length > 0;
+  TAB = "learn";
+  MSG = "";
+  SES = { n: 0, xp: 0, ach: [], exam: o.exam || null, scope: o.subject || "", label: o.exam ? `Przed sprawdzianem: ${sName(o.exam.subj)}${o.exam.dz ? " – " + deckName({ subject: o.exam.subj, deck: o.exam.dz }) : ""}` : o.deck != null && o.subject ? `${sName(o.subject)} – ${deckName({ subject: o.subject, deck: o.deck })}` : o.subject ? sName(o.subject) : "Dzienna porcja" };
+  resetPair();
+}
+function openMemory(tab = "learn", subject) {
+  M = load2();
+  TAB = tab;
+  ACTIVE = false;
+  ED = null;
+  if (subject)
+    FIL.subject = subject;
+}
+function resetPair() {
+  const c = cardById(Q[QI] || ""), n = c && noteById(c.note);
+  const k = n?.pairs?.length || 0;
+  const order = [...Array(k).keys()];
+  for (let i = order.length - 1;i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  PAIR = { sel: -1, done: [], err: 0, order, bad: -1 };
+}
+function memoryPanel(subject, deck) {
+  const m = mem(), st = stats(m, subject, Date.now(), deck), lv = levelOf(m.xp);
+  const q = buildSession(m, { subject, deck, exams: exams(), lessonSoon: lessonSoon() });
+  const cs = q.map((id) => cardById(id));
+  const nNew = cs.filter((c) => c.f.state === 0).length, nRev = cs.length - nNew;
+  const ex = exams().filter((e) => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const soon = !subject ? lessonSoon() : [];
+  const scope = deck != null ? `data-s="${subject}" data-d="${esc(deck)}"` : subject ? `data-s="${subject}"` : "";
+  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>\uD83E\uDDE0 Akademia pamięci</h2>${subject ? "" : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
+    <p class="mm-today">${q.length ? `Na dziś: <b>${nRev}</b> ${plural(nRev, "powtórka", "powtórki", "powtórek")} i <b>${nNew}</b> ${plural(nNew, "nowa fiszka", "nowe fiszki", "nowych fiszek")}` : "Na dziś wszystko powtórzone! \uD83C\uDF89"}${st.streak > 1 ? ` · seria ${st.streak} dni` : ""}</p>
+    <div class="mm-prog">${bar(st.pct)}<span class="note-s">opanowanie ${st.pct}% · ${st.mastered}/${st.total} fiszek utrwalonych</span></div>
+    ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj))}${ex.dz ? " – " + esc(deckName({ subject: ex.subj, deck: ex.dz })) : ""} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ""}
+    ${soon.length ? `<p class="note-s">Następna lekcja: ${soon.map(sName).join(", ")} – te fiszki są pierwsze w kolejce.</p>` : ""}
+    <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length ? "" : " disabled"}>${q.length ? `Ucz się (${q.length})` : "Gotowe na dziś"}</button><button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy</button></div></section>`;
+}
+function calMemory(ymd) {
+  const n = dueOn(mem(), ymd);
+  if (!n)
+    return "";
+  return `<p class="mm-cal">\uD83E\uDDE0 Powtórki fiszek: <b>${n}</b>${ymd === todayYmd() ? ' <button class="soft" data-act="mem-start">Ucz się</button>' : ""}</p>`;
+}
+function memMistakes(subject, deck, pairs) {
+  if (!pairs.length || !SUBJ_IDS.includes(subject))
+    return 0;
+  M = load2();
+  const k = addMistakes(mem(), subject, deck, pairs);
+  persist();
+  return k;
+}
+function vMemory() {
+  const lv = levelOf(mem().xp);
+  const tabs = [["learn", "Nauka"], ["cards", "Fiszki"], ["stats", "Postępy"], ["io", "Import / eksport"]];
+  return `<section class="hello mm-hello"><h1>Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
+  <div class="seg mm-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${TAB === k ? "on" : ""}" aria-selected="${TAB === k}" data-act="mem-tab" data-v="${k}">${t}</button>`).join("")}</div>
+  ${MSG ? `<p class="mm-msg" role="status">${esc(MSG)}</p>` : ""}
+  ${TAB === "learn" ? ACTIVE ? vSession() : vLearnHome() : TAB === "cards" ? ED ? vEditor() : vCards() : TAB === "stats" ? vStats() : vIO()}`;
+}
+function vLearnHome() {
+  const m = mem(), done = SES.n > 0;
+  const ex = exams().slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  return `${done ? `<section class="card stack mm-done"><h2>Brawo! Sesja zakończona</h2><p>${SES.label}: ${SES.n} ${plural(SES.n, "odpowiedź", "odpowiedzi", "odpowiedzi")} · +${SES.xp} XP</p>
+    ${SES.ach.length ? `<div class="mm-achs">${SES.ach.map((id) => {
+    const a = ACHS.find((x) => x.id === id);
+    return `<div class="mm-ach on"><span>${a.icon}</span><b>${a.name}</b><small>${a.desc}</small></div>`;
+  }).join("")}</div>` : ""}</section>` : ""}
+  ${memoryPanel()}
+  ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map((e) => {
+    const s = e.subj;
+    const st = stats(m, s, Date.now(), e.dz || undefined);
+    return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? " – " + esc(deckName({ subject: s, deck: e.dz })) : ""}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? "" : " disabled"}>Powtórz</button></div>`;
+  }).join("")}</section>` : ""}
+  <section class="card stack"><h2>Przedmioty</h2>${SUBJ_IDS.map((s) => {
+    const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+    return `<div class="mm-row" style="--c:var(--c-${s})"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b><br>${bar(st.pct)}<small class="note-s">${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-start" data-s="${s}"${q ? "" : " disabled"}>${q ? `Ucz się (${q})` : "Gotowe"}</button></div>`;
+  }).join("")}</section>
+  <section class="card stack"><h2>Ustawienia nauki</h2><p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
+    <div class="seg">${[5, 10, 15, 20].map((k) => `<button class="${m.set.newPerDay === k ? "on" : ""}" data-act="mem-new" data-v="${k}">${k}</button>`).join("")}</div>
+    <label class="mm-check"><input type="checkbox" id="mem-hand"${m.set.hand ? " checked" : ""}> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>
+    <p class="note-s">Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.</p></section>`;
+}
+function cardFace(c, n) {
+  const back = n.back ? `<div class="mm-back">${esc(n.back)}</div>` : "";
+  if (n.type === "cloze")
+    return `<div class="mm-q">${clozeRender(n.front, c.ord, FLIP, esc)}</div>${FLIP ? back : ""}`;
+  if (n.type === "image")
+    return `${n.front ? `<div class="mm-q">${esc(n.front)}</div>` : ""}<div class="io">${n.img ? `<img src="${n.img}" alt="Obrazek fiszki">` : ""}${(n.masks || []).map((k, i) => i === c.ord && FLIP ? "" : `<div class="io-m${i === c.ord ? " q" : ""}" style="${maskStyle(k)}">${i === c.ord ? "?" : ""}</div>`).join("")}</div>${FLIP ? back : ""}`;
+  if (n.type === "pairs") {
+    const p = n.pairs || [];
+    return `<div class="mm-q">${esc(n.front || "Dopasuj pary")}</div><div class="pairs"><div class="pcol">${p.map((x, i) => `<button class="chip${PAIR.done.includes(i) ? " right" : PAIR.sel === i ? " on" : ""}" data-act="mem-pl" data-v="${i}"${PAIR.done.includes(i) ? " disabled" : ""}>${esc(x[0])}</button>`).join("")}</div>
+      <div class="pcol">${PAIR.order.map((j) => `<button class="chip${PAIR.done.includes(j) ? " right" : PAIR.bad === j ? " wrong" : ""}" data-act="mem-pr" data-v="${j}"${PAIR.done.includes(j) ? " disabled" : ""}>${esc(p[j][1])}</button>`).join("")}</div></div>
+      <p class="note-s">${FLIP ? `Wszystkie pary dopasowane${PAIR.err ? `, pomyłki: ${PAIR.err}` : " bez pomyłki!"}` : "Stuknij słowo po lewej, a potem jego parę po prawej."}</p>`;
+  }
+  const [f, b] = n.type === "reverse" && c.ord === 1 ? [n.back, n.front] : [n.front, n.back];
+  return `<div class="mm-q">${esc(f)}</div>${FLIP ? `<div class="mm-back">${esc(b)}</div>` : ""}`;
+}
+var maskStyle = (k) => `left:${k.x * 100}%;top:${k.y * 100}%;width:${k.w * 100}%;height:${k.h * 100}%`;
+function vSession() {
+  const c = cardById(Q[QI]), n = c && noteById(c.note);
+  if (!c || !n) {
+    ACTIVE = false;
+    return vLearnHome();
+  }
+  const m = mem(), ex = examFor(n, exams());
+  const hand = m.set.hand && n.type !== "pairs";
+  const pv = FLIP ? preview(c.f) : [];
+  const sug = n.type === "pairs" && FLIP ? PAIR.err === 0 ? 3 : PAIR.err <= 2 ? 2 : 1 : 0;
+  const tag = c.f.state === 0 ? "nowa" : c.f.state === 2 ? "powtórka" : "w nauce";
+  return `<section class="card stack mm-card" style="--c:var(--c-${n.subject})">
+    <div class="row mm-top"><span class="note-s">${QI + 1} / ${Q.length} · ${esc(sName(n.subject))} · ${esc(deckName(n))}</span><span class="mm-tag">${tag}</span>${ex ? `<span class="mm-tag ex">sprawdzian ${shortDate(ex.date)}</span>` : ""}</div>
+    ${bar(QI / Q.length * 100)}
+    <div class="mm-face">${cardFace(c, n)}</div>
+    ${hand ? FLIP ? HAND ? `<div class="mm-hand-res"><span class="eyebrow">Twoja odpowiedź</span><img src="${HAND}" alt="Twoja odpowiedź napisana odręcznie"></div>` : "" : `<div class="mm-hand"><span class="eyebrow">Napisz odpowiedź</span><canvas id="mm-canvas" aria-label="Pole do pisania odręcznego"></canvas><button class="soft" data-act="mem-hand-clear">Wyczyść</button></div>` : ""}
+    ${FLIP ? `<div class="mm-rate">${["Nie pamiętam", "Trudne", "Umiem", "Bardzo łatwe"].map((t, i) => `<button class="mm-r r${i + 1}${sug === i + 1 ? " sug" : ""}" data-act="mem-rate" data-v="${i + 1}"><b>${t}</b><small>${pv[i]}</small></button>`).join("")}</div>` : n.type === "pairs" ? "" : `<button class="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>`}
+    <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button><button class="soft" data-act="mem-edit" data-v="${n.id}">Popraw fiszkę</button></div></section>`;
+}
+function vCards() {
+  const m = mem();
+  const qn = FIL.q.trim().toLowerCase();
+  const list = m.notes.filter((n) => (!FIL.subject || n.subject === FIL.subject) && (!FIL.subject || FIL.deck === "*" || n.deck === FIL.deck) && (!qn || (n.front + " " + n.back + " " + (n.pairs || []).flat().join(" ")).toLowerCase().includes(qn)));
+  const cs = new Map;
+  for (const c of m.cards) {
+    const a = cs.get(c.note) || [];
+    a.push(c);
+    cs.set(c.note, a);
+  }
+  const st = (n) => {
+    const a = cs.get(n.id) || [];
+    if (a.every((c) => c.f.state === 0))
+      return ["nowa", "new"];
+    const r = Math.min(...a.map((c) => c.f.state === 2 && c.f.stab >= 21 ? 1 : cardR(c.f)));
+    return r >= 1 ? ["utrwalona", "top"] : r >= 0.8 ? ["w powtórkach", "mid"] : ["do powtórki", "low"];
+  };
+  const counts = SUBJ_IDS.map((s) => m.notes.filter((n) => n.subject === s).length);
+  return `<section class="card stack"><div class="row"><button class="primary" data-act="mem-new-card">＋ Nowa fiszka</button></div>
+    <div class="mm-filters"><label>Przedmiot <select id="mem-fs">${subjOpts(FIL.subject, true)}</select></label>
+    ${FIL.subject ? `<label>Dział <select id="mem-fd">${deckOpts(FIL.subject, FIL.deck, true)}</select></label>` : ""}
+    <label>Szukaj <input id="mem-fq" type="search" value="${esc(FIL.q)}" placeholder="słowo z fiszki"></label></div>
+    <p class="note-s">${list.length} ${plural(list.length, "fiszka", "fiszki", "fiszek")}${FIL.subject ? "" : " · " + SUBJ_IDS.map((s, i) => `${sName(s)}: ${counts[i]}`).join(" · ")}</p>
+    <div class="mm-list">${list.slice(0, FIL.n).map((n) => {
+    const [t, k] = st(n);
+    return `<div class="mm-item"><span class="mm-ti" title="${TYPES.find((x) => x[0] === n.type)[1]}">${tIcon(n.type)}</span>
+      <span class="mm-grow"><b>${n.type === "image" ? "Obrazek" + (n.front ? ": " + esc(n.front) : "") : n.type === "cloze" ? clozeRender(n.front, -1, false, esc) : esc(n.front)}</b>${n.type === "basic" || n.type === "reverse" ? `<small>${esc(n.back)}</small>` : n.type === "pairs" ? `<small>${(n.pairs || []).length} par</small>` : ""}
+      <small class="note-s">${esc(sName(n.subject))} · ${esc(deckName(n))}${n.src === "mistake" ? " · z błędu" : n.src === "user" ? " · własna" : n.src === "import" ? " · import" : ""} · <span class="mm-st ${k}">${t}</span></small></span>
+      ${DELC === n.id ? `<span class="row"><button class="soft danger" data-act="mem-del-ok" data-v="${n.id}">Usuń</button><button class="soft" data-act="mem-del-no">Nie</button></span>` : `<span class="row"><button class="soft" data-act="mem-edit" data-v="${n.id}" aria-label="Edytuj">✏️</button><button class="soft" data-act="mem-del" data-v="${n.id}" aria-label="Usuń">\uD83D\uDDD1</button></span>`}</div>`;
+  }).join("")}</div>
+    ${list.length > FIL.n ? `<button class="soft" data-act="mem-more">Pokaż więcej (${list.length - FIL.n})</button>` : ""}</section>`;
+}
+function vEditor() {
+  const e = ED;
+  const f = (id, label, v, ph = "", rows = 2) => `<label>${label}<textarea data-mf="${id}" rows="${rows}" maxlength="1000" placeholder="${esc(ph)}">${esc(v)}</textarea></label>`;
+  let body = "";
+  if (e.type === "basic" || e.type === "reverse")
+    body = f("front", e.type === "reverse" ? "Strona 1 (np. słowo po angielsku)" : "Pytanie", e.front) + f("back", e.type === "reverse" ? "Strona 2 (np. tłumaczenie)" : "Odpowiedź", e.back) + (e.type === "reverse" ? '<p class="note-s">Powstaną dwie karty: 1 → 2 i 2 → 1.</p>' : "");
+  else if (e.type === "cloze")
+    body = f("front", "Tekst z lukami", e.front, "Stolicą Polski jest [Warszawa].", 3) + `<p class="note-s">Słowo do ukrycia wpisz w nawiasach kwadratowych. Każda luka = osobna karta.</p>${e.front ? `<div class="mm-preview">${clozeRender(e.front, 0, false, esc)}</div>` : ""}` + f("back", "Dodatkowa informacja (opcjonalnie)", e.back);
+  else if (e.type === "image")
+    body = f("front", "Pytanie (opcjonalnie)", e.front, "Co jest pod zasłoną?") + `<label class="soft mm-file">\uD83D\uDCF7 ${e.img ? "Zmień obrazek" : "Wybierz obrazek"}<input type="file" id="mem-img" accept="image/*" hidden></label>
+      <p class="note-s">Obrazek zostaje tylko na tym urządzeniu (i w kopii zapasowej). Przeciągnij palcem po obrazku, żeby zasłonić fragment – każda zasłona to osobna karta.</p>
+      ${e.img ? `<div class="io io-ed" id="io-ed"><img src="${e.img}" alt="Obrazek do zasłonięcia" draggable="false">${e.masks.map((k, i) => `<div class="io-m" style="${maskStyle(k)}"><button class="io-x" data-act="mem-mask-del" data-v="${i}" aria-label="Usuń zasłonę ${i + 1}">✕</button>${i + 1}</div>`).join("")}</div>` : ""}` + f("back", "Opis po odsłonięciu (opcjonalnie)", e.back);
+  else
+    body = f("front", "Tytuł zestawu par", e.front, "np. Zwierzęta – angielski") + `<div class="mm-pairs-ed">${e.pairs.map((p, i) => `<div class="row"><input data-mf="pa${i}" value="${esc(p[0])}" maxlength="200" aria-label="Para ${i + 1}, lewa"><span>=</span><input data-mf="pb${i}" value="${esc(p[1])}" maxlength="200" aria-label="Para ${i + 1}, prawa"><button class="soft" data-act="mem-pair-del" data-v="${i}" aria-label="Usuń parę">✕</button></div>`).join("")}</div>${e.pairs.length < 8 ? '<button class="soft" data-act="mem-pair-add">＋ Para</button>' : ""}`;
+  return `<section class="card stack mm-ed"><h2>${e.id ? "Edytuj fiszkę" : "Nowa fiszka"}</h2>
+    <div class="mm-types" role="group" aria-label="Rodzaj fiszki">${TYPES.map(([k, t, i]) => `<button class="chip${e.type === k ? " on" : ""}" data-act="mem-type" data-v="${k}"${e.id && k !== e.type ? " disabled" : ""}>${i} ${t}</button>`).join("")}</div>
+    <div class="mm-filters"><label>Przedmiot <select data-mf="subject">${subjOpts(e.subject)}</select></label><label>Dział <select data-mf="deck">${deckOpts(e.subject, e.deck)}</select></label></div>
+    ${body}
+    ${e.err ? `<p class="warn" role="alert">${esc(e.err)}</p>` : ""}
+    <div class="row"><button class="primary" data-act="mem-save">Zapisz</button><button class="ghost" data-act="mem-cancel">Anuluj</button></div></section>`;
+}
+function vStats() {
+  const m = mem(), now = Date.now(), st = stats(m, undefined, now), today = m.days[todayYmd()];
+  const hm = heatmap(m, 18, now), fc = forecast(m, 7, now), mx = Math.max(1, ...fc);
+  const lvl = (n) => n < 0 ? "x" : n === 0 ? 0 : n < 10 ? 1 : n < 25 ? 2 : n < 50 ? 3 : 4;
+  const hist = Object.entries(m.days).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
+  const WD = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"];
+  return `<section class="card stack"><h2>Dziś</h2><div class="mm-kpis">
+    <div><b>${today?.n || 0}</b><small>odpowiedzi</small></div><div><b>${today?.n ? Math.round(today.ok / today.n * 100) : 0}%</b><small>pamiętane</small></div>
+    <div><b>${Math.round((today?.ms || 0) / 60000)}</b><small>min nauki</small></div><div><b>${st.streak}</b><small>${plural(st.streak, "dzień", "dni", "dni")} z rzędu</small></div>
+    <div><b>${st.retention ?? "–"}${st.retention != null ? "%" : ""}</b><small>pamiętane w powtórkach (30 dni)</small></div><div><b>${st.reviews}</b><small>odpowiedzi łącznie</small></div></div></section>
+  <section class="card stack"><h2>Mapa aktywności</h2><div class="mm-heat" role="img" aria-label="Mapa aktywności z ostatnich 18 tygodni">
+    <div class="mm-hw">${WD.map((d, i) => `<span>${i % 2 ? "" : d}</span>`).join("")}</div>${hm.map((w) => `<div class="mm-hc">${w.map((d) => `<i class="h${lvl(d.n)}" title="${d.ymd}: ${Math.max(0, d.n)}"></i>`).join("")}</div>`).join("")}</div>
+    <p class="mm-hk note-s">mniej <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> więcej</p></section>
+  <section class="card stack"><h2>Prognoza powtórek</h2><div class="mm-fc">${fc.map((n, i) => `<div><span class="mm-fcb" style="height:${Math.round(n / mx * 70) + 2}px"></span><b>${n}</b><small>${i === 0 ? "dziś" : i === 1 ? "jutro" : WD[(new Date(now + i * 86400000).getDay() + 6) % 7]}</small></div>`).join("")}</div></section>
+  <section class="card stack"><h2>Opanowanie materiału</h2><p class="note-s mm-leg"><span class="k k1"></span>utrwalone <span class="k k2"></span>w powtórkach <span class="k k3"></span>w nauce <span class="k k4"></span>nowe</p>
+    ${SUBJ_IDS.map((s) => {
+    const a = stats(m, s, now);
+    const seg = (k, c) => a.total ? `<i class="${c}" style="width:${k / a.total * 100}%"></i>` : "";
+    return `<details class="mm-sub" style="--c:var(--c-${s})"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, "k1")}${seg(a.young, "k2")}${seg(a.learning, "k3")}${seg(a.fresh, "k4")}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
+      ${["", ...decksOf(s).map((d) => d.id)].map((dk) => {
+      const b = stats(m, s, now, dk);
+      return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ""}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : "";
+    }).join("")}</details>`;
+  }).join("")}</section>
+  <section class="card stack"><h2>Osiągnięcia</h2><div class="mm-achs">${ACHS.map((a) => `<div class="mm-ach${m.ach[a.id] ? " on" : ""}"><span>${m.ach[a.id] ? a.icon : "\uD83D\uDD12"}</span><b>${a.name}</b><small>${a.desc}</small></div>`).join("")}</div></section>
+  <section class="card stack"><h2>Historia nauki</h2>${hist.length ? `<table class="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>${hist.map(([d, x]) => `<tr><td>${shortDate(d)}</td><td>${x.n}</td><td>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</td><td>${x.nw}</td><td>${x.xp}</td></tr>`).join("")}</tbody></table>` : '<p class="note-s">Jeszcze nie było nauki.</p>'}</section>`;
+}
+function vIO() {
+  return `<section class="card stack"><h2>Eksport</h2><p class="note-s">Fiszki z obrazkami zostają w kopii zapasowej aplikacji (Ustawienia → Kopia zapasowa), do CSV trafia tylko tekst.</p>
+    <div class="row"><button class="soft" data-act="mem-csv">\uD83D\uDCC4 CSV (Excel, Arkusze)</button><button class="soft" data-act="mem-anki">\uD83D\uDDC2 Anki (.txt)</button><button class="soft" data-act="mem-json">\uD83D\uDCBE Kopia fiszek (.json)</button></div>
+    <p class="note-s">Plik dla Anki otworzysz w Anki: Plik → Importuj (talie i typy kart ustawią się same). Format .apkg nie jest obsługiwany – wymagałby bazy SQLite.</p></section>
+  <section class="card stack"><h2>Import</h2><p class="note-s">CSV lub TXT: kolumny <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy fiszki trafią do przedmiotu i działu wybranego niżej. Separator: średnik, przecinek lub tabulator. Duplikaty są pomijane.</p>
+    <div class="mm-filters"><label>Przedmiot <select id="mem-is">${subjOpts(IO.subject)}</select></label><label>Dział <select id="mem-id">${deckOpts(IO.subject, IO.deck)}</select></label></div>
+    <div class="row"><label class="soft mm-file">\uD83D\uDCC2 Wybierz plik<input type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden></label></div>
+    <label>albo wklej tekst<textarea id="mem-paste" rows="4" placeholder="pies;dog&#10;kot;cat"></textarea></label><button class="soft" data-act="mem-paste">Importuj wklejony tekst</button>
+    ${IO.msg ? `<p class="mm-msg" role="status">${esc(IO.msg)}</p>` : ""}</section>`;
+}
+function doImport(text, name = "") {
+  const m = mem();
+  if (/\.json$/i.test(name) || /^\s*\{/.test(text)) {
+    try {
+      const j = JSON.parse(text);
+      const notes = j?.app === "level4-fiszki" && Array.isArray(j.notes) ? j.notes : [];
+      let a = 0, d = 0;
+      for (const n of notes) {
+        const r = addNote(m, { ...n, id: undefined, src: n.src === "starter" ? "import" : n.src });
+        if (r.ok)
+          a++;
+        else if (r.dup)
+          d++;
+      }
+      IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : "To nie jest plik z fiszkami LEVEL 4.";
+    } catch {
+      IO.msg = "Nie udało się odczytać pliku JSON.";
+    }
+  } else {
+    const r = importRows(m, parseCSV(text), { subject: IO.subject, deck: IO.deck, subjOf, deckOf });
+    IO.msg = `Dodano ${r.added} ${plural(r.added, "fiszkę", "fiszki", "fiszek")}, pominięto duplikaty: ${r.dup}, błędne wiersze: ${r.bad}.`;
+  }
+  persist();
+  C.render();
+}
+var stamp = () => new Date().toISOString().slice(0, 10);
+function exportFile(kind) {
+  const m = mem();
+  let blob, name, skipped = 0;
+  if (kind === "json") {
+    blob = new Blob([JSON.stringify({ app: "level4-fiszki", format: 1, date: new Date().toISOString(), notes: m.notes })], { type: "application/json" });
+    name = `fiszki-${stamp()}.json`;
+  } else if (kind === "csv") {
+    const r = toCSV(m.notes, deckName, sName);
+    skipped = r.skipped;
+    blob = new Blob([r.csv], { type: "text/csv;charset=utf-8" });
+    name = `fiszki-${stamp()}.csv`;
+  } else {
+    const r = toAnki(m.notes, deckName, sName);
+    skipped = r.skipped;
+    blob = new Blob([r.txt], { type: "text/plain;charset=utf-8" });
+    name = `fiszki-anki-${stamp()}.txt`;
+  }
+  shareBlob(blob, name, "Fiszki LEVEL 4", "Fiszki z Akademii pamięci").then((r) => {
+    IO.msg = (r === "cancel" ? "" : r === "ok" ? "Wysłano plik." : "Pobrano plik.") + (skipped ? ` Pominięto fiszki obrazkowe: ${skipped}.` : "");
+    C.render();
+  }).catch(() => {
+    saveBlob(blob, name);
+  });
+}
+function loadImage(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image;
+  img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k);
+    cv.height = Math.round(img.height * k);
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    if (ED) {
+      ED.img = cv.toDataURL("image/jpeg", 0.72);
+      ED.masks = [];
+      ED.err = "";
+    }
+    C.render();
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (ED)
+      ED.err = "Nie udało się wczytać obrazka.";
+    C.render();
+  };
+  img.src = url;
+}
+function readEd() {
+  document.querySelectorAll("[data-mf]").forEach((el) => edField(el));
+}
+function edField(el) {
+  if (!ED)
+    return;
+  const k = el.dataset.mf;
+  if (k === "front" || k === "back")
+    ED[k] = el.value;
+  else if (k === "subject") {
+    ED.subject = el.value;
+    ED.deck = "";
+  } else if (k === "deck")
+    ED.deck = el.value;
+  else if (/^p[ab]\d+$/.test(k))
+    ED.pairs[+k.slice(2)][k[1] === "a" ? 0 : 1] = el.value;
+}
+function rateNow(g) {
+  const id = Q[QI], c = cardById(id), n = c && noteById(c.note);
+  if (!c || !n || !FLIP)
+    return;
+  const out = rate(mem(), id, g, Date.now(), exams(), Date.now() - T0, { hand: !!HAND, pairs: n.type === "pairs", exam: !!SES.exam });
+  if (!out)
+    return;
+  if (out.again && Q.filter((x) => x === id).length < 3)
+    Q.push(id);
+  SES.n++;
+  SES.xp += out.xp;
+  SES.ach.push(...out.ach);
+  QI++;
+  FLIP = false;
+  HAND = "";
+  T0 = Date.now();
+  if (QI >= Q.length) {
+    ACTIVE = false;
+    if (!buildSession(mem(), { exams: exams() }).length) {
+      const b = finishDay(mem());
+      SES.xp += b;
+    }
+  }
+  resetPair();
+  persist();
+  C.render();
+  scrollTo(0, 0);
+}
+function memAct(a, el) {
+  if (!a.startsWith("mem-"))
+    return false;
+  const v = el.dataset.v || "", s = el.dataset.s, d = el.dataset.d;
+  MSG = "";
+  switch (a) {
+    case "mem-start":
+      startMemory({ subject: s || undefined, deck: d });
+      C.open();
+      break;
+    case "mem-exam":
+      startMemory({ exam: { subj: s, dz: d || "", date: el.dataset.t } });
+      C.open();
+      break;
+    case "mem-tab":
+      openMemory(v, s);
+      if (s)
+        FIL.deck = d ?? "*";
+      C.open();
+      break;
+    case "mem-flip":
+      FLIP = true;
+      C.render();
+      break;
+    case "mem-rate":
+      rateNow(+v);
+      break;
+    case "mem-stop":
+      ACTIVE = false;
+      C.render();
+      break;
+    case "mem-hand-clear":
+      HAND = "";
+      C.render();
+      break;
+    case "mem-pl":
+      PAIR.sel = +v;
+      PAIR.bad = -1;
+      C.render();
+      break;
+    case "mem-pr": {
+      if (PAIR.sel < 0)
+        break;
+      if (+v === PAIR.sel) {
+        PAIR.done.push(+v);
+        PAIR.sel = -1;
+        PAIR.bad = -1;
+        const n = noteById(cardById(Q[QI]).note);
+        if (PAIR.done.length >= (n.pairs || []).length)
+          FLIP = true;
+      } else {
+        PAIR.err++;
+        PAIR.bad = +v;
+      }
+      C.render();
+      break;
+    }
+    case "mem-new":
+      mem().set.newPerDay = +v;
+      persist();
+      C.render();
+      break;
+    case "mem-more":
+      FIL.n += 60;
+      C.render();
+      break;
+    case "mem-new-card":
+      ED = { type: "basic", subject: FIL.subject || "math", deck: FIL.deck === "*" ? "" : FIL.deck, front: "", back: "", masks: [], pairs: [["", ""], ["", ""], ["", ""]], err: "" };
+      TAB = "cards";
+      C.render();
+      break;
+    case "mem-edit": {
+      const n = noteById(v);
+      if (!n)
+        break;
+      ED = { id: n.id, type: n.type, subject: n.subject, deck: n.deck, front: n.front, back: n.back, img: n.img, masks: (n.masks || []).map((k) => ({ ...k })), pairs: (n.pairs || []).map((p) => [...p]), err: "" };
+      TAB = "cards";
+      if (ACTIVE)
+        ACTIVE = false;
+      C.open();
+      break;
+    }
+    case "mem-type":
+      readEd();
+      if (ED) {
+        ED.type = v;
+        ED.err = "";
+      }
+      C.render();
+      break;
+    case "mem-pair-add":
+      readEd();
+      ED?.pairs.push(["", ""]);
+      C.render();
+      break;
+    case "mem-pair-del":
+      readEd();
+      ED?.pairs.splice(+v, 1);
+      C.render();
+      break;
+    case "mem-mask-del":
+      ED?.masks.splice(+v, 1);
+      C.render();
+      break;
+    case "mem-cancel":
+      ED = null;
+      C.render();
+      break;
+    case "mem-save": {
+      readEd();
+      const e = ED;
+      const data = { subject: e.subject, deck: e.deck, type: e.type, front: e.type === "image" && !e.front.trim() ? "" : e.front, back: e.back, ...e.type === "image" ? { img: e.img, masks: e.masks } : {}, ...e.type === "pairs" ? { pairs: e.pairs } : {} };
+      const pre = noteError(data);
+      if (pre) {
+        e.err = pre;
+        C.render();
+        break;
+      }
+      const r = e.id ? updateNote(mem(), e.id, data) : addNote(mem(), { ...data, src: "user" });
+      if (!r.ok) {
+        e.err = r.error;
+        C.render();
+        break;
+      }
+      const ach = rateAchCheck();
+      if (persist()) {
+        MSG = (e.id ? "Zapisano zmiany." : "Dodano fiszkę – pojawi się w nauce.") + (ach ? " " + ach : "");
+        ED = null;
+      }
+      C.render();
+      break;
+    }
+    case "mem-del":
+      DELC = v;
+      C.render();
+      break;
+    case "mem-del-no":
+      DELC = "";
+      C.render();
+      break;
+    case "mem-del-ok":
+      deleteNote(mem(), v);
+      DELC = "";
+      persist();
+      MSG = "Usunięto fiszkę.";
+      C.render();
+      break;
+    case "mem-csv":
+      exportFile("csv");
+      break;
+    case "mem-anki":
+      exportFile("anki");
+      break;
+    case "mem-json":
+      exportFile("json");
+      break;
+    case "mem-paste":
+      doImport(document.getElementById("mem-paste")?.value || "");
+      break;
+    default:
+      return false;
+  }
+  return true;
+}
+function rateAchCheck() {
+  const got = checkAch(mem()).map((id) => ACHS.find((a) => a.id === id));
+  return got.length ? "Nowe osiągnięcie: " + got.map((a) => a.icon + " " + a.name).join(", ") + "!" : "";
+}
+function memInput(el) {
+  const t = el;
+  if (t.dataset.mf) {
+    edField(t);
+    if (t.dataset.mf === "front" && ED?.type === "cloze") {
+      const p = document.querySelector(".mm-preview");
+      if (p)
+        p.innerHTML = clozeRender(t.value, 0, false, esc);
+    }
+    return true;
+  }
+  if (t.id === "mem-fq") {
+    FIL.q = t.value;
+    FIL.n = 40;
+    const pos = t.selectionStart;
+    C.render();
+    const n = document.getElementById("mem-fq");
+    if (n) {
+      n.focus();
+      n.setSelectionRange(pos, pos);
+    }
+    return true;
+  }
+  return false;
+}
+function memChange(el) {
+  const t = el;
+  if (t.dataset.mf === "subject") {
+    edField(t);
+    C.render();
+    return true;
+  }
+  if (t.dataset.mf) {
+    edField(t);
+    return true;
+  }
+  if (t.id === "mem-fs") {
+    FIL.subject = t.value;
+    FIL.deck = "*";
+    FIL.n = 40;
+    C.render();
+    return true;
+  }
+  if (t.id === "mem-fd") {
+    FIL.deck = t.value;
+    FIL.n = 40;
+    C.render();
+    return true;
+  }
+  if (t.id === "mem-hand") {
+    mem().set.hand = t.checked;
+    persist();
+    return true;
+  }
+  if (t.id === "mem-is") {
+    IO.subject = t.value;
+    IO.deck = "";
+    C.render();
+    return true;
+  }
+  if (t.id === "mem-id") {
+    IO.deck = t.value;
+    return true;
+  }
+  if (t.id === "mem-img" && t.files?.[0]) {
+    readEd();
+    loadImage(t.files[0]);
+    t.value = "";
+    return true;
+  }
+  if (t.id === "mem-import" && t.files?.[0]) {
+    const f = t.files[0];
+    f.text().then((x) => doImport(x, f.name));
+    t.value = "";
+    return true;
+  }
+  return false;
+}
+var VIS = false;
+var memVisible = (on) => {
+  VIS = on;
+};
+document.addEventListener("keydown", (e) => {
+  if (!VIS || !ACTIVE || TAB !== "learn")
+    return;
+  const tg = e.target;
+  if (/INPUT|TEXTAREA|SELECT/.test(tg.tagName))
+    return;
+  if ((e.key === " " || e.key === "Enter") && !FLIP && document.querySelector(".mm-show")) {
+    e.preventDefault();
+    FLIP = true;
+    C.render();
+  } else if (FLIP && /^[1-4]$/.test(e.key)) {
+    e.preventDefault();
+    rateNow(+e.key);
+  }
+});
+function mountMemory() {
+  const cv = document.getElementById("mm-canvas");
+  if (cv) {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    const g = cv.getContext("2d");
+    g.scale(dpr, dpr);
+    g.lineCap = g.lineJoin = "round";
+    g.lineWidth = 3;
+    g.strokeStyle = getComputedStyle(cv).color || "#111";
+    if (HAND) {
+      const im = new Image;
+      im.onload = () => g.drawImage(im, 0, 0, r.width, r.height);
+      im.src = HAND;
+    }
+    let down = false;
+    const pt = (e) => {
+      const b = cv.getBoundingClientRect();
+      return [e.clientX - b.left, e.clientY - b.top];
+    };
+    cv.onpointerdown = (e) => {
+      down = true;
+      cv.setPointerCapture(e.pointerId);
+      const [x, y] = pt(e);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + 0.1, y + 0.1);
+      g.stroke();
+    };
+    cv.onpointermove = (e) => {
+      if (!down)
+        return;
+      const [x, y] = pt(e);
+      g.lineTo(x, y);
+      g.stroke();
+    };
+    cv.onpointerup = cv.onpointercancel = () => {
+      if (!down)
+        return;
+      down = false;
+      HAND = cv.toDataURL("image/png");
+    };
+  }
+  const ed = document.getElementById("io-ed");
+  if (ed && ED) {
+    let st = null;
+    let tmp = null;
+    const pt = (e) => {
+      const b = ed.getBoundingClientRect();
+      return [Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))];
+    };
+    ed.onpointerdown = (e) => {
+      if (e.target.closest("[data-act]"))
+        return;
+      e.preventDefault();
+      ed.setPointerCapture(e.pointerId);
+      st = pt(e);
+      tmp = document.createElement("div");
+      tmp.className = "io-m";
+      ed.appendChild(tmp);
+    };
+    ed.onpointermove = (e) => {
+      if (!st || !tmp)
+        return;
+      const [x, y] = pt(e);
+      Object.assign(tmp.style, { left: Math.min(x, st[0]) * 100 + "%", top: Math.min(y, st[1]) * 100 + "%", width: Math.abs(x - st[0]) * 100 + "%", height: Math.abs(y - st[1]) * 100 + "%" });
+    };
+    ed.onpointerup = (e) => {
+      if (!st || !tmp)
+        return;
+      const tmp2 = tmp;
+      const [x, y] = pt(e);
+      const k = { x: Math.min(x, st[0]), y: Math.min(y, st[1]), w: Math.abs(x - st[0]), h: Math.abs(y - st[1]) };
+      st = null;
+      tmp = null;
+      if (k.w > 0.03 && k.h > 0.03 && ED) {
+        ED.masks.push(k);
+        ED.err = "";
+        tmp2.innerHTML = `<button class="io-x" data-act="mem-mask-del" data-v="${ED.masks.length - 1}" aria-label="Usuń zasłonę ${ED.masks.length}">✕</button>${ED.masks.length}`;
+      } else
+        tmp2.remove();
+    };
+  }
+}
+
 // src/main.ts
 var $ = (s) => document.querySelector(s);
 var GAME = null;
 var VIEW = "hub";
+var MFROM = "hub";
 var SUBJ = SUBJECTS[0];
 var DZ = SUBJ.dzialy[0];
 var RUN = null;
@@ -9226,7 +10851,7 @@ function mastery(subj, sk) {
   const a = sk.map((s) => acc(subj, s.id)).filter((x) => x != null);
   return { pct: a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 100) : null, top: a.filter((x) => x >= 0.8).length, n: sk.length };
 }
-var bar = (p) => `<div class="mini"><i class="c-${status(p == null ? null : p / 100)[0]}" style="width:${p ?? 0}%"></i></div>`;
+var bar2 = (p) => `<div class="mini"><i class="c-${status(p == null ? null : p / 100)[0]}" style="width:${p ?? 0}%"></i></div>`;
 function pickGen(sk, lv) {
   const ok = sk.gens.filter((g) => g.l === lv);
   if (ok.length)
@@ -9353,6 +10978,7 @@ function vHub() {
     <p class="lead">${isWeekend() ? "Weekend! Dobry moment na krótką powtórkę." : "Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”."}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, "dzień", "dni", "dni")} z rzędu.` : ""}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ""}
   ${vPlan()}
+  ${memoryPanel()}
   <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
     <div class="subj-grid">${SUBJECTS.map((s) => {
     const m = mastery(s.id, s.dzialy.flatMap(skillsOf));
@@ -9373,7 +10999,7 @@ function vGames(d, bare = false) {
     const st = S.games[gKey(d, g)];
     const stars = st ? st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0 : 0;
     return `<button class="gm" data-act="game" data-v="${g.id}" data-d="${d.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
-      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : "jeszcze nie grane"}</span>${st ? bar(st.best) : ""}</span></button>`;
+      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : "jeszcze nie grane"}</span>${st ? bar2(st.best) : ""}</span></button>`;
   }).join("")}</div>${bare ? "" : "</section>"}`;
 }
 function vSubjectGames() {
@@ -9402,10 +11028,10 @@ var EXF = null;
 var EXMSG = "";
 var EXDEL = "";
 var CAL = { open: false, y: 2026, m: 0, sel: "" };
-var subjOf = (id) => SUBJECTS.find((s) => s.id === id);
+var subjOf2 = (id) => SUBJECTS.find((s) => s.id === id);
 var exSubjId = (k) => PSUBJ[k]?.subj || "p:" + k;
 function sInfo(id) {
-  const a = subjOf(id);
+  const a = subjOf2(id);
   if (a)
     return { name: a.name, icon: a.icon };
   const p = PSUBJ[id.replace(/^p:/, "")];
@@ -9421,7 +11047,7 @@ function planSubjects() {
     }
   return ids;
 }
-var dzName = (e) => subjOf(e.subj)?.dzialy.find((d) => d.id === e.dz)?.name || "";
+var dzName = (e) => subjOf2(e.subj)?.dzialy.find((d) => d.id === e.dz)?.name || "";
 function examBadge(subj) {
   const e = upcoming(subj)[0], h = hwPending(subj)[0];
   return e || h ? `<span class="ex-badges">${e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : ""}${h ? `<span class="ex-badge hw" aria-label="Praca domowa na ${shortDate(h.date)}"><b>!</b>pd ${shortDate(h.date)}</span>` : ""}</span>` : "";
@@ -9433,9 +11059,9 @@ function dzExam(dz, long = false) {
   return long ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian z tego działu: <b>${shortDate(e.date)}</b> (${whenTxt(e.date)})${e.note ? " · " + esc(e.note) : ""}</p>` : `<span class="ex-tag"><b>!</b> ${shortDate(e.date)}</span>`;
 }
 function exForm(where, subj, date, kind) {
-  const s = subjOf(subj), hw = kind === "hw";
+  const s = subjOf2(subj), hw = kind === "hw";
   return `<div class="ex-form">${where === "cal" ? `<label class="ex-l" for="ex-kind">Co dodajesz</label><select id="ex-kind"><option value="test"${hw ? "" : " selected"}>Sprawdzian (czerwony !)</option><option value="hw"${hw ? " selected" : ""}>Praca domowa (pomarańczowy !)</option></select>
-    <label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${planSubjects().map((id) => `<option value="${id}"${id === subj ? " selected" : ""}>${subjOf(id) ? subjOf(id).icon + " " : ""}${esc(sInfo(id).name)}</option>`).join("")}</select>` : ""}
+    <label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${planSubjects().map((id) => `<option value="${id}"${id === subj ? " selected" : ""}>${subjOf2(id) ? subjOf2(id).icon + " " : ""}${esc(sInfo(id).name)}</option>`).join("")}</select>` : ""}
     <label class="ex-l" for="ex-date">${hw ? "Na kiedy" : "Data sprawdzianu"}</label><input type="date" id="ex-date" value="${date}"${hw ? "" : ` min="${todayYmd()}"`}>
     ${s ? `<label class="ex-l" for="ex-dz">${hw ? "Dział (opcjonalnie)" : "Z czego"}</label><select id="ex-dz"><option value="">— ${hw ? "bez działu" : "cały przedmiot / inne"} —</option>${s.dzialy.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select>` : ""}
     <label class="ex-l" for="ex-note">${hw ? "Co zadane" : "Notatka (opcjonalnie)"}</label><input id="ex-note" maxlength="120" placeholder="${hw ? "np. ćwiczenia str. 23, zad. 4" : "np. str. 60–77, kartkówka, grupa A"}">
@@ -9496,22 +11122,23 @@ function renderCal() {
     <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div class="cal-g">${["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"].map((d) => `<span class="cal-w">${d}</span>`).join("")}${cells.join("")}</div>
     <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
-    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map((e) => exRow(e, true)).join("") : '<p class="note">Tego dnia nic nie ma.</p>'}
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map((e) => exRow(e, true)).join("") : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${calMemory(CAL.sel)}
       ${formOpen ? exForm("cal", EXF.subj, EXF.date || CAL.sel, EXF.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? "" : " disabled"}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ""}</div>
     ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map((e) => exRow(e, true)).join("")}</div>` : ""}</div>`;
 }
 function vSubject() {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
+  ${memoryPanel(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => {
     const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
-    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar(m.pct)}</span></button>`;
+    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar2(m.pct)}</span></button>`;
   }).join("")}</section>
   ${vSubjectGames()}`;
 }
 function skillChip(sk, act) {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
-  return `<${act ? "button" : "div"} class="tchip"${act ? ` data-act="skill" data-v="${sk.id}"` : ""}><span class="nm">${sk.name}</span>${act ? `<span class="st ${c}">${l}</span>${bar(a == null ? null : Math.round(a * 100))}` : ""}</${act ? "button" : "div"}>`;
+  return `<${act ? "button" : "div"} class="tchip"${act ? ` data-act="skill" data-v="${sk.id}"` : ""}><span class="nm">${sk.name}</span>${act ? `<span class="st ${c}">${l}</span>${bar2(a == null ? null : Math.round(a * 100))}` : ""}</${act ? "button" : "div"}>`;
 }
 function vDzial() {
   const d = DZ, sk = skillsOf(d), can = playable(sk).length > 0;
@@ -9527,7 +11154,8 @@ function vDzial() {
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ""}
     <div class="sq-vers">${VARIANTS.map((k) => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${variantName(k)}${k === "rand" ? " \uD83C\uDFB2" : ""}</span><b>${k === "orig" ? "Te same pytania" : k === "rand" ? "Za każdym razem nowy" : "Inne liczby"}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : "jeszcze nie"}</small></button>`).join("")}</div></section>`).join("")}
   ${d.lessons.map((l) => `<section class="stack"><div class="row" style="justify-content:space-between"><h2>${l.name}</h2>${playable(l.skills).length && d.lessons.length > 1 ? `<button class="soft" data-act="quiz" data-v="${l.id}">Kartkówka z lekcji</button>` : ""}</div>
-    <div class="tmap">${l.skills.map((s) => skillChip(s, s.gens.length > 0)).join("")}</div></section>`).join("")}`;
+    <div class="tmap">${l.skills.map((s) => skillChip(s, s.gens.length > 0)).join("")}</div></section>`).join("")}
+  ${memoryPanel(SUBJ.id, d.id)}`;
 }
 function startRun(mode, label, skills, n, fixedLevel) {
   skills = playable(skills);
@@ -9580,6 +11208,27 @@ function vRun() {
     <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? "Następne zadanie" : "Zobacz wynik"}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? "" : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button></div>
   </section>`;
 }
+function memoryText(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script,style,svg").forEach((n) => n.remove());
+  return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+function memoryPair(q) {
+  const front = memoryText(q.html);
+  let answer = "";
+  if (q.type === "one")
+    answer = memoryText(q.opts?.[q.fields[0].ans] || "");
+  else if (q.type === "order")
+    answer = (q.steps || []).map(memoryText).join(" → ");
+  else if (q.type === "sort")
+    answer = q.fields.map((f) => memoryText(f.item || "") + ": " + memoryText(q.cats?.[f.ans] || "")).join("; ");
+  else
+    answer = q.fields.map((f) => [memoryText(f.label || ""), String(f.ans), f.unit || ""].filter(Boolean).join(" ")).join("; ");
+  return [front, answer];
+}
+function collectMemory(pairs) {
+  memMistakes(SUBJ.id, DZ.id, pairs);
+}
 function finish() {
   const r = RUN;
   r.done = true;
@@ -9589,6 +11238,7 @@ function finish() {
       r.res[i] = g;
       record(SUBJ.id, it.skill.id, g.pts / g.max, false);
     });
+  collectMemory(r.items.flatMap((it, i) => r.res[i] && r.res[i].pts < r.res[i].max ? [memoryPair(it.q)] : []));
   const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
   const tasks = r.items.map((it, i) => it && r.res[i] ? { s: it.skill.name, p: r.res[i].pts, m: r.res[i].max } : null).filter(Boolean);
   addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0, tasks, sec: r.t0 ? Math.round((Date.now() - r.t0) / 1000) : undefined });
@@ -9635,6 +11285,7 @@ function vSchool() {
 function gradeSchoolNow() {
   const s = SCH;
   s.res = grade(s.tasks, s.vals, s.test.max);
+  collectMemory(s.tasks.flatMap((q, i) => s.res.per[i] < q.pts ? [[memoryText(q.q), q.f.map((f) => [memoryText(f.l || ""), f.k === "sel" && typeof f.a === "number" ? memoryText(f.o?.[f.a] || String(f.a)) : String(f.a)].filter(Boolean).join(": ")).join("; ")]] : []));
   const k = `${s.test.id}/${s.variant}`;
   S.school[k] = Math.max(S.school[k] || 0, s.res.pct);
   save();
@@ -9646,6 +11297,7 @@ function vProgress() {
   const MODE = { train: "Trening", test: "Sprawdzian", school: "Sprawdzian z klasy", quiz: "Kartkówka", game: "Gra" };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+  ${memoryPanel()}
   ${SUBJECTS.map((s) => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter((d) => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map((d) => {
     const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map((t) => VARIANTS.map((k) => S.school[`${t.id}/${k}`]).filter((x) => x != null).length + " podejść do sprawdzianu").join("") : m.pct == null ? "jeszcze nie ćwiczone" : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join("")}</div>` : ""}`;
@@ -10188,9 +11840,9 @@ function renderSettings() {
   }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
-var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject" };
+var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub" };
 function render() {
-  const inSubj = VIEW !== "hub" && VIEW !== "progress";
+  const inSubj = VIEW !== "hub" && VIEW !== "progress" && VIEW !== "memory";
   if (inSubj)
     document.documentElement.dataset.subj = SUBJ.id;
   else
@@ -10198,11 +11850,14 @@ function render() {
   $("#back").hidden = VIEW === "hub";
   $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
-  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
+  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory };
   $("#main").innerHTML = V[VIEW]();
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
     mountMath();
+  memVisible(VIEW === "memory");
+  if (VIEW === "memory")
+    mountMemory();
   if (VIEW === "game" && GAME)
     startGame();
   else
@@ -10220,6 +11875,8 @@ function go(v) {
 function act(a, el) {
   const v = el.dataset.v, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN.vals[ns];
+  if (memAct(a, el))
+    return;
   switch (a) {
     case "go":
       go(v);
@@ -10380,7 +12037,7 @@ function act(a, el) {
       go("dzial");
       break;
     case "back":
-      go(VIEW === "game" ? GAME_FROM : PARENT[VIEW]);
+      go(VIEW === "memory" ? MFROM : VIEW === "game" ? GAME_FROM : PARENT[VIEW]);
       break;
     case "subj":
       SUBJ = SUBJECTS.find((s) => s.id === v);
@@ -10660,6 +12317,8 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   const el = e.target;
+  if (memInput(el))
+    return;
   if (el.id === "name-in") {
     setName(el.value);
     if (VIEW === "hub") {
@@ -10687,6 +12346,8 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (memChange(el))
+    return;
   if (el.dataset.sf != null && SCH) {
     SCH.vals[el.dataset.sf] = el.value;
     saveDraft();
@@ -10765,6 +12426,20 @@ addEventListener("message", (e) => {
     renderSettings();
   }
 });
+initMemory({ render, open: () => {
+  if (VIEW !== "memory")
+    MFROM = VIEW;
+  CAL.open = false;
+  EXF = null;
+  if (SETTINGS) {
+    SETTINGS = false;
+  }
+  go("memory");
+} });
+try {
+  if (location.protocol === "https:" && "serviceWorker" in navigator && !window.Capacitor && /\/(index\.html)?$/.test(location.pathname))
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+} catch {}
 migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();

@@ -5,7 +5,7 @@ import type { Subject } from '../src/core/types';
 import english from './english/data.js';
 
 /* ---------- dane do gier z historii ---------- */
-const EV_ALL = [
+export const EV_ALL = [
   { t: 'wynalezienie pisma', y: -3400 }, { t: 'powstanie państwa egipskiego', y: -3000 }, { t: 'budowa piramid w Gizie', y: -2500 },
   { t: 'Hammurabi rządzi Babilonią', y: -1750 }, { t: 'pierwsze igrzyska olimpijskie', y: -776 }, { t: 'założenie Rzymu', y: -753 },
   { t: 'bitwa pod Maratonem', y: -490 }, { t: 'śmierć Juliusza Cezara', y: -44 }, { t: 'ukrzyżowanie Jezusa', y: 33 },
@@ -13,19 +13,19 @@ const EV_ALL = [
   { t: 'bitwa pod Grunwaldem', y: 1410 }, { t: 'odkrycie Ameryki', y: 1492 }, { t: 'Konstytucja 3 maja', y: 1791 },
   { t: 'odzyskanie niepodległości', y: 1918 }, { t: 'Bitwa Warszawska', y: 1920 },
 ];
-const EV_GR = [
+export const EV_GR = [
   { t: 'pierwsze igrzyska olimpijskie', y: -776 }, { t: 'powstanie greckich polis', y: -750 }, { t: 'narodziny teatru greckiego', y: -550 },
   { t: 'ukończenie świątyni Artemidy w Efezie', y: -560 }, { t: 'bitwa pod Maratonem', y: -490 }, { t: 'bitwa pod Termopilami', y: -480 },
   { t: 'posąg Zeusa w Olimpii', y: -435 }, { t: 'pierwsze nowożytne igrzyska w Atenach', y: 1896 },
 ];
-const EV_RZ = [
+export const EV_RZ = [
   { t: 'założenie Rzymu', y: -753 }, { t: 'spisanie prawa XII tablic', y: -450 }, { t: 'śmierć Juliusza Cezara', y: -44 },
   { t: 'ukrzyżowanie Jezusa', y: 33 }, { t: 'wybuch Wezuwiusza – Pompeje', y: 79 }, { t: 'edykt mediolański', y: 313 },
   { t: 'podział cesarstwa', y: 395 }, { t: 'Wandalowie łupią Rzym', y: 455 }, { t: 'upadek cesarstwa zachodniorzymskiego', y: 476 },
 ];
-const GODS_GR: [string, string][] = [['Zeus', 'pioruny i orzeł'], ['Hera', 'paw i granat'], ['Posejdon', 'trójząb'], ['Hades', 'pies Cerber'], ['Afrodyta', 'gołąb i jabłko'], ['Atena', 'mądrość i rzemiosła'], ['Apollo', 'sztuka i wróżby'], ['Ares', 'wojna'], ['Hefajstos', 'ogień i kowale'], ['Hermes', 'posłaniec i handel']];
-const GODS_GR_RZ: [string, string][] = [['Zeus', 'Jowisz'], ['Hera', 'Junona'], ['Atena', 'Minerwa'], ['Ares', 'Mars'], ['Posejdon', 'Neptun'], ['Afrodyta', 'Wenus'], ['Hermes', 'Merkury']];
-const GODS_EG: [string, string][] = [['Ra', 'bóg słońca'], ['Izyda', 'bogini magii i lecznictwa'], ['Ozyrys', 'bóg śmierci i sędzia zmarłych']];
+export const GODS_GR: [string, string][] = [['Zeus', 'pioruny i orzeł'], ['Hera', 'paw i granat'], ['Posejdon', 'trójząb'], ['Hades', 'pies Cerber'], ['Afrodyta', 'gołąb i jabłko'], ['Atena', 'mądrość i rzemiosła'], ['Apollo', 'sztuka i wróżby'], ['Ares', 'wojna'], ['Hefajstos', 'ogień i kowale'], ['Hermes', 'posłaniec i handel']];
+export const GODS_GR_RZ: [string, string][] = [['Zeus', 'Jowisz'], ['Hera', 'Junona'], ['Atena', 'Minerwa'], ['Ares', 'Mars'], ['Posejdon', 'Neptun'], ['Afrodyta', 'Wenus'], ['Hermes', 'Merkury']];
+export const GODS_EG: [string, string][] = [['Ra', 'bóg słońca'], ['Izyda', 'bogini magii i lecznictwa'], ['Ozyrys', 'bóg śmierci i sędzia zmarłych']];
 const who = (items: [string, string, string[]?][], q: (x: string) => string) => items.map(([a, ok]) => ({ q: q(a), ok, bad: items.filter(x => x[1] !== ok).map(x => x[1]).sort(() => Math.random() - 0.5).slice(0, 3) }));
 const WHO_GR = who([
   ['„Wiem, że nic nie wiem.”', 'Sokrates'], ['„Przede wszystkim nie szkodzić.”', 'Hipokrates'], ['Byłem twórcą demokracji ateńskiej i świetnym mówcą.', 'Perykles'],
@@ -39,13 +39,13 @@ const WHO_RZ = who([
 ], a => `Kto to mógł powiedzieć?<br><b>${a}</b>`);
 
 /* ---------- dane do gier z przyrody ---------- */
-const TRACKS = who([
+export const TRACKS = who([
   ['Ślady łap z pazurami w jednej linii, jak u psa, ale węższe. Rude futro.', 'lis'], ['Ślady racic w kształcie serca, zwierzę skubie pędy drzew.', 'sarna'],
   ['Zryta ziemia w lesie i ślady racic z dodatkowymi palcami.', 'dzik'], ['Rozłupane szyszki pod świerkiem, ogryzione w spiralę.', 'wiewiórka'],
   ['Kopczyki świeżej ziemi na łące.', 'kret'], ['Dziuple i stukanie w pień drzewa.', 'dzięcioł'], ['Ścięte drzewa przy rzece, pnie ogryzione w szpic.', 'bóbr'],
   ['Wypluwki z sierścią i kośćmi pod drzewem, pohukiwanie nocą.', 'sowa'], ['Duże, długie tylne łapy odciśnięte przed przednimi na śniegu.', 'zając'],
 ], a => `Czyj to ślad?<br><b>${a}</b>`);
-const THERMO = [
+export const THERMO = [
   { q: 'Woda ma −10°C. W jakim jest stanie?', ok: 'stałym (lód)', bad: ['ciekłym', 'gazowym'], t: -10 },
   { q: 'Woda ma 20°C. W jakim jest stanie?', ok: 'ciekłym', bad: ['stałym (lód)', 'gazowym'], t: 20 },
   { q: 'Woda ma 100°C i bulgocze. Co się dzieje?', ok: 'wrze i zamienia się w parę wodną', bad: ['zamarza', 'topnieje'], t: 100 },
@@ -57,7 +57,7 @@ const THERMO = [
   { q: 'Mokre pranie schnie latem na sznurku (25°C). To…', ok: 'parowanie', bad: ['wrzenie', 'skraplanie'], t: 25 },
   { q: 'Zimą na szybie powstają lodowe kwiaty (−5°C). To…', ok: 'zamiana pary wodnej w lód (resublimacja)', bad: ['topnienie', 'parowanie'], t: -5 },
 ];
-const CYCLES = [
+export const CYCLES = [
   { q: 'Ułóż obieg wody w przyrodzie, zaczynając od morza.', steps: ['woda w morzu paruje', 'para wodna unosi się do góry', 'para skrapla się w chmury', 'z chmur pada deszcz lub śnieg', 'woda spływa rzekami do morza'] },
   { q: 'Ułóż przemiany wody od lodu do pary.', steps: ['lód', 'topnienie', 'woda', 'parowanie', 'para wodna'] },
   { q: 'Ułóż przemiany wody od pary do lodu.', steps: ['para wodna', 'skraplanie', 'woda', 'krzepnięcie', 'lód'] },

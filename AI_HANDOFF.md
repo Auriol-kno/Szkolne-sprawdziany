@@ -21,3 +21,8 @@ Przeczytaj AGENTS.md oraz docs/AI_COLLABORATION.md przed zmianami. Ten plik jest
 
 ## Przekazanie
 Przy każdym zadaniu zapisz w docs/AI_WORKLOG.md: datę, AI/wykonawcę, ID, gałąź, commit/PR, rzeczywiste testy, stan, blokady, następny krok. Nie deklaruj testu lub publikacji, których nie potwierdzono. Nie zapisuj danych osobowych ucznia, sekretów ani materiałów prywatnych w repozytorium publicznym.
+
+## Akademia pamięci – PR #3 (feature/academy-memory), stan 2026-12-01
+- Zrobione: etap główny (FSRS-5, sesje dzienne, 4 oceny, typy kart, CRUD, zestawy przedmiot/dział, fiszki z błędów, duplikaty, sprawdziany/plan/kalendarz, statystyki, mapa, lokalny zapis, kopia, offline, starter) i etap 2 (obrazki z zasłonami, CSV/Anki-txt, pary, odręczne, XP/poziomy/osiągnięcia). Szczegóły: AGENTS.md dziennik.
+- Testy: `bun run build.ts`, `bun test` (335 pass, w tym tests/memory.test.ts), `tsc --noEmit` OK; Playwright: telefon 390 px i komputer 1280 px × 4 motywy × jasny/ciemny – kontrast tekstów Akademii ≥ 4,5, brak przewijania w poziomie, przyciski ≥ 40 px, brak błędów konsoli; dane innych kluczy i `sprawdziany-memory-v1` nienaruszone.
+- Otwarte: APKG (brak SQLite bez zależności), akceptacja rodzica i scalenie, test na fizycznym iPhonie. Workflow iOS pomija tę gałąź (job `verify` z warunkiem), job `web` uruchamia testy.

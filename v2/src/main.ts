@@ -11,7 +11,7 @@ import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { loadCards, saveCards, dueCards, schedule, addMistakes, memoryStats, type Rating, type Card } from './core/memory';
+import { initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes } from './memoryUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -20,17 +20,7 @@ const $ = (s: string) => document.querySelector(s) as HTMLElement;
 type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
-let MC: Card[] = [], MI=0, MF=false, MFROM:View='hub', MSUB:Subject['id']|undefined, MERR='';
-function memoryPanel(subject?:Subject['id']):string {
- const stats=memoryStats(loadCards(),subject), n=stats.due;
- return `<section class="card stack"><div class="row"><h2>Powtórki i fiszki</h2><span>${n} do nauki</span></div><p class="note-s">${stats.reviewed}/${stats.total} przećwiczonych · ${stats.stable} z odstępem min. 7 dni</p><button class="primary" data-act="memory-open" data-v="${subject||''}">Rozpocznij powtórki</button></section>`;
-}
-function vMemory():string {
- const c=MC[MI]; const subjects=MSUB?SUBJECTS.filter(s=>s.id===MSUB):SUBJECTS;
- return `<section class="hello"><h1>Akademia pamięci</h1><p class="lead">Przypomnij sobie odpowiedź, odwróć kartę i oceń swoją wiedzę.</p></section>
- <section class="card stack">${MERR?'<p role="alert">'+esc(MERR)+'</p>':''}${c?`<p>${MI+1} / ${MC.length} · ${SUBJECTS.find(s=>s.id===c.subject)?.name}</p><button class="mode" style="min-height:150px;white-space:normal" data-act="memory-flip"><span class="eyebrow">${MF?'Odpowiedź':'Pytanie'}</span><b>${esc(MF?c.back:c.front)}</b><small>Dotknij, aby odwrócić</small></button>${MF?`<div class="modes">${['Nie pamiętam','Trudne','Umiem','Bardzo łatwe'].map((t,i)=>'<button class="soft" data-act="memory-rate" data-v="'+(i+1)+'">'+t+'</button>').join('')}</div>`:'<button class="primary" data-act="memory-flip">Pokaż odpowiedź</button>'}`:'<h2>Na dziś gotowe!</h2><p>Wróć, gdy nadejdzie czas kolejnej powtórki.</p>'}</section>
- <section class="card stack"><h2>Dodaj własną fiszkę</h2><label>Przedmiot <select id="mem-sub">${subjects.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')}</select></label><label>Pytanie <textarea id="mem-front" maxlength="300"></textarea></label><label>Odpowiedź <textarea id="mem-back" maxlength="300"></textarea></label><button class="soft" data-act="memory-add">Zapisz fiszkę</button></section>`;
-}
+let MFROM: View = 'hub';
 let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
 interface Item { skill: Skill; q: Question; level: Level }
@@ -228,14 +218,13 @@ function renderCal() {
     const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : ''].filter(Boolean).join('; ');
     cells.push(`<button class="cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${desc ? ', ' + desc : ''}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map(e => `<i>${sInfo(e.subj).icon}</i>`).join('')}</span>` : ''}<span class="cal-marks">${tests.length ? '<span class="cal-bang">!</span>' : ''}${hwP.length ? '<span class="cal-bang hw">!</span>' : ''}${hwD.length && !hwP.length ? '<span class="cal-bang hw done">+</span>' : ''}</span></button>`); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
-  const memoryDue = CAL.sel ? loadCards().filter(c=>CAL.sel===t?c.due<=Date.now():c.due>0&&ymd(new Date(c.due))===CAL.sel).length : 0;
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
   el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
     <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
     <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
-    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${memoryDue?`<p>Powtórki: ${memoryDue} fiszek</p>${CAL.sel===t?'<button class="soft" data-act="memory-cal">Rozpocznij powtórki</button>':''}`:''}
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${calMemory(CAL.sel)}
       ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel, EXF!.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? '' : ' disabled'}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ''}</div>
     ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
 }
@@ -266,7 +255,8 @@ function vDzial(): string {
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ''}
     <div class="sq-vers">${VARIANTS.map(k => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${variantName(k)}${k === 'rand' ? ' 🎲' : ''}</span><b>${k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : 'Inne liczby'}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>`).join('')}</div></section>`).join('')}
   ${d.lessons.map(l => `<section class="stack"><div class="row" style="justify-content:space-between"><h2>${l.name}</h2>${playable(l.skills).length && d.lessons.length > 1 ? `<button class="soft" data-act="quiz" data-v="${l.id}">Kartkówka z lekcji</button>` : ''}</div>
-    <div class="tmap">${l.skills.map(s => skillChip(s, s.gens.length > 0)).join('')}</div></section>`).join('')}`;
+    <div class="tmap">${l.skills.map(s => skillChip(s, s.gens.length > 0)).join('')}</div></section>`).join('')}
+  ${memoryPanel(SUBJ.id, d.id)}`;
 }
 
 function startRun(mode: 'train' | 'test', label: string, skills: Skill[], n: number, fixedLevel?: Level) {
@@ -312,7 +302,7 @@ function memoryPair(q:Question):[string,string] {
  return [front,answer];
 }
 function collectMemory(pairs:[string,string][]) {
- if(pairs.length&&!saveCards(addMistakes(loadCards(),SUBJ.id,pairs))) console.warn('Nie udało się zapisać fiszek z błędów');
+ memMistakes(SUBJ.id, DZ.id, pairs);
 }
 function finish() {
   const r = RUN!; r.done = true;
@@ -685,6 +675,7 @@ function render() {
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath();
+  memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();
   if (VIEW === 'game' && GAME) startGame(); else stopGames();
   renderCal();
   renderSettings();
@@ -695,6 +686,7 @@ function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); }
 function act(a: string, el: HTMLElement) {
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
+  if (memAct(a, el)) return;
   switch (a) {
     case 'go': go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; render(); break;
@@ -729,11 +721,6 @@ function act(a: string, el: HTMLElement) {
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
     case 'back': go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
-    case 'memory-cal': CAL.open=false; EXF=null; MFROM=VIEW; MSUB=undefined; MC=dueCards(loadCards()).slice(0,20); MI=0; MF=false; MERR=''; go('memory'); break;
-    case 'memory-open': MFROM=VIEW; MSUB=SUBJECTS.find(s=>s.id===v)?.id; MC=dueCards(loadCards(),MSUB).slice(0,20); MI=0; MF=false; MERR=''; go('memory'); break;
-    case 'memory-flip': MF=!MF; render(); break;
-    case 'memory-rate': {const c=MC[MI];if(!c||!MF||![1,2,3,4].includes(+v))break; const all=loadCards().map(x=>x.id===c.id?schedule(x,+v as Rating):x); if(!saveCards(all)){MERR='Nie udało się zapisać powtórki.';render();break;} MI++; MF=false; MERR='';render();break;}
-    case 'memory-add': {const f=(document.getElementById('mem-front') as HTMLTextAreaElement).value.trim(), b=(document.getElementById('mem-back') as HTMLTextAreaElement).value.trim(), subject=SUBJECTS.find(s=>s.id===(document.getElementById('mem-sub') as HTMLSelectElement).value)?.id; if(!f||!b||!subject){MERR='Uzupełnij pytanie i odpowiedź.';render();break;}const c:Card={id:'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2),subject,front:f,back:b,due:0,interval:0,reviews:0};if(saveCards([...loadCards(),c])){MC.push(c); MERR='Fiszka zapisana.';}else MERR='Nie udało się zapisać fiszki.'; render();break;}
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
     case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null; go('dzial'); break;
     case 'dtrain': startRun('train', DZ.name, skillsOf(DZ), 10); break;
@@ -792,6 +779,7 @@ function act(a: string, el: HTMLElement) {
 document.addEventListener('click', e => { const el = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null; if (!el || (el as HTMLButtonElement).disabled) return; act(el.dataset.act!, el); });
 document.addEventListener('input', e => {
   const el = e.target as HTMLInputElement;
+  if (memInput(el)) return;
   if (el.id === 'name-in') { setName(el.value); if (VIEW === 'hub') { const h = document.querySelector('.hello h1'); if (h) h.textContent = `Cześć, ${S.name}!`; } return; }
   if (el.dataset.ct === 'mail' || el.dataset.ct === 'tel') { CONTACT[el.dataset.ct] = el.value; saveContact(); return; }
   if (el.dataset.pe && el.tagName === 'INPUT') { planField(el, false); return; }
@@ -801,6 +789,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target as HTMLInputElement;
+  if (memChange(el)) return;
   if (el.dataset.sf != null && SCH) { SCH.vals[el.dataset.sf] = el.value; saveDraft(); }
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
   if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
@@ -821,6 +810,9 @@ document.addEventListener('keydown', e => {
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
+initMemory({ render, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
+// offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
+try { if (location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();
