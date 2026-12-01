@@ -18,3 +18,16 @@ export function loadCards():Card[]{
 }
 export function saveCards(cards:Card[]):boolean{try{localStorage.setItem(KEY,JSON.stringify(cards));return true;}catch{return false;}}
 export function dueCards(cards:Card[],subject?:Subject['id'],now=Date.now()):Card[]{return cards.filter(c=>(!subject||c.subject===subject)&&c.due<=now).sort((a,b)=>a.due-b.due);}
+
+/** Stable deduplication by content; existing cards retain their history. */
+export function addMistakes(cards:Card[],subject:Subject['id'],pairs:[string,string][]):Card[]{
+ const out=cards.slice();
+ for(const [f,b] of pairs){const front=f.trim().slice(0,600),back=b.trim().slice(0,900);
+ if(!front||!back||out.some(c=>c.subject===subject&&c.front===front&&c.back===back))continue;
+ out.push({id:'mistake-'+subject+'-'+Date.now()+'-'+Math.random().toString(36).slice(2),subject,front,back,due:0,interval:0,reviews:0});}
+ return out;
+}
+export function memoryStats(cards:Card[],subject?:Subject['id'],now=Date.now()){
+ const a=cards.filter(c=>!subject||c.subject===subject);
+ return {total:a.length,due:dueCards(a,undefined,now).length,reviewed:a.filter(c=>c.reviews>0).length,stable:a.filter(c=>c.interval>=7).length,reviews:a.reduce((n,c)=>n+c.reviews,0)};
+}
