@@ -1,0 +1,18 @@
+{
+  "name": "level4-ios",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prepare:web": "node prepare-web.mjs",
+    "ios:init": "npm run prepare:web && cap add ios",
+    "ios:sync": "npm run prepare:web && cap sync ios",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

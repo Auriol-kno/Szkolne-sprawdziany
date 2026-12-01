@@ -429,7 +429,7 @@ function mathInfo() {
 /** zestawienie dla rodzica – bez ocen (tylko punkty i procenty) */
 function summaryText(): string {
   const td = ymdL(new Date()), tds = S.sessions.filter(x => ymdL(new Date(x.d)) === td), mi = mathInfo();
-  let t = `Wyniki: ${S.name} · Szkolne sprawdziany kl. 4\nStan na: ${new Date().toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}\n\n`;
+  let t = `Wyniki: ${S.name} · LEVEL 4\nStan na: ${new Date().toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}\n\n`;
   t += `DZISIAJ: ${tds.length} ${plural(tds.length, 'sesja', 'sesje', 'sesji')}${mi?.today ? ` + ${mi.today} zadań z matematyki` : ''}\n`;
   t += tds.map(x => `- ${SUBJECTS.find(q => q.id === x.subj)?.name || x.subj}: ${x.label} · ${spts(x.pts)}/${x.max} p. (${x.pct}%)`).join('\n') + (tds.length ? '\n' : '');
   t += `\nDni nauki z rzędu: ${streakDays()}\n\nPRZEDMIOTY\n`;
@@ -664,7 +664,7 @@ function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'progress';
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   $('#back').hidden = VIEW === 'hub';
-  $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic">📚</span> Szkolne sprawdziany <small>kl. 4</small>';
+  $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', (b as HTMLElement).dataset.v === VIEW));
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
   $('#main').innerHTML = V[VIEW]();

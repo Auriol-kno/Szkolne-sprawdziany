@@ -13,12 +13,12 @@ const page = (base: string) => `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Szkolne sprawdziany Franka</title>
+<title>LEVEL 4</title>
 <link rel="icon" type="image/png" href="${base}icon-512.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sprawdziany">
+<meta name="apple-mobile-web-app-title" content="LEVEL 4">
 <meta name="theme-color" content="#2F4F4F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&display=swap">
@@ -48,6 +48,6 @@ ${js}
 `;
 /* główny adres (/) = nowa wersja; /v2/ przekierowuje na / */
 writeFileSync('../index.html', page(''));
-writeFileSync('./index.html', `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><title>Szkolne sprawdziany</title></head><body><script>location.replace('../'+location.hash)</script><a href="../">Przejdź do aplikacji</a></body></html>\n`);
+writeFileSync('./index.html', `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><title>LEVEL 4</title></head><body><script>location.replace('../'+location.hash)</script><a href="../">Przejdź do aplikacji</a></body></html>\n`);
 console.log('index.html', page('').length, 'B');
 

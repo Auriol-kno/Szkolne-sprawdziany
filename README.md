@@ -1,4 +1,4 @@
-# Szkolne sprawdziany
+# LEVEL 4
 
 Aplikacja do nauki dla klasy 4: Matematyka, Angielski, Historia, Przyroda.
 
@@ -26,3 +26,7 @@ cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja -> index.htm
 ```
 
 `src/math_app.html` – moduł matematyki.
+
+## iOS
+
+[Integracja Capacitor](ios-app/README.md).
