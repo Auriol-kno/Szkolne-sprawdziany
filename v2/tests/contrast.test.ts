@@ -1,6 +1,6 @@
 /* Czytelność: kontrast tekstu do tła (WCAG) w każdym wariancie i trybie. */
 import { describe, expect, test } from 'bun:test';
-import { LOOKS, LIGHT_STATUS, DARK_STATUS, ratio, resolved } from '../src/themes';
+import { LOOKS, LIGHT_STATUS, DARK_STATUS, ratio, resolved, BASE_LOOK } from '../src/themes';
 
 
 /** pary [tekst, tło, minimum, opis] */
@@ -13,7 +13,7 @@ const PAIRS: [string, string, number, string][] = [
 ];
 
 describe('kontrast wariantów wyglądu', () => {
-  const base = LOOKS.find(l => l.id === 'obecny')!;
+  const base = BASE_LOOK;
   for (const l of LOOKS) for (const sc of ['light', 'dark'] as const) {
     const p = resolved(l, sc);
     const common = { ...(sc === 'light' ? LIGHT_STATUS : DARK_STATUS), ...resolved(base, sc).vars, '--bar': base[sc].hub[2]!, ...p.vars } as Record<string, string>;

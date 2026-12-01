@@ -59,8 +59,6 @@ body.drawer-open{overflow:hidden}
 .lp-card em{display:block;height:12px;width:44%;border-radius:6px;background:var(--ink);margin-top:auto}
 .lp[data-look="komiks"] .lp-card{border:2px solid #141414;box-shadow:3px 3px 0 #141414}
 .lp[data-look="zeszyt"] .lp-prev{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:8px 8px}
-.lp[data-look="kosmos"] .lp-prev{background-image:radial-gradient(1px 1px at 12px 40px,#fff 50%,transparent 52%),radial-gradient(1px 1px at 60px 70px,#fff 50%,transparent 52%)}
-.lp[data-look="pastel"] .lp-card{border-radius:14px;border-color:transparent}
 .mat b{font-family:var(--display)}.mat ul{margin:4px 0 0;padding:0;list-style:none}
 .mat li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line)}
 .mat li small,.mat-t small{color:var(--muted)}
@@ -77,8 +75,6 @@ body.drawer-open{overflow:hidden}
 .lp[data-look="szklo"] .lp-prev{background-color:var(--paper);background-image:var(--aurora)}
 .lp[data-look="szklo"] .lp-card{background:var(--glass);border-color:var(--glass-edge);border-radius:12px}
 .lp[data-look="szklo"] .lp-bar{background:var(--glass-bar)}
-.lp[data-look="ekspresja"] .lp-card{border:0;border-radius:16px}
-.lp[data-look="ekspresja"] .lp-card em{border-radius:99px}
 /* dotyk: brak opóźnienia przy stuknięciu, widoczna reakcja na naciśnięcie */
 button,select,input,a,[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}

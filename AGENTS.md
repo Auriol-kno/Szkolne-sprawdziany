@@ -20,7 +20,7 @@ v2/
   build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
   src/main.ts           widoki i logika v2 (hub → przedmiot → dział → trening/sprawdzian/sprawdzian szkolny, ustawienia)
   content/plan.ts       plan lekcji 4f (ekran startowy), ikony przedmiotów
-  src/themes.ts         13 wariantów (domyślny: Komiks; w tym 5 japońskich) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
+  src/themes.ts         4 warianty (domyślny: Komiks; Płynne szkło, Sumi-e, Zeszyt w kratkę) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
   src/core/types.ts     SCHEMAT TREŚCI (czytaj najpierw)
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
   src/core/store.ts     postępy (localStorage 'sprawdziany-v2'), poziomy trudności
@@ -159,6 +159,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju”.
 
 - 2026-12-01: **Menu + nowy budzik.** Przycisk budzika w pasku = ikona SVG 52×52 jak kalendarz (siatka `52px 52px 1fr 1fr`, wszystko w jednym rzędzie). `ios-app/native/AlarmView.swift` od nowa wg makiety: ciemny granat, przełącznik Alarm 1/2, duża tarcza (przeciąganie bliższej wskazówki, przejście przez 12 zmienia godzinę / rano↔wieczór, haptyka), cyfrowa godzina → koło wyboru, „Ustaw alarm”, karty „Twoje alarmy (maks. 2)” z nazwą (ołówek → zmiana nazwy), dniami Pn–Nd i przełącznikiem. Zapis `UserDefaults` `level4.alarms.v2`, powiadomienia `level4.alarm.<nr>.<dzień>`, tytuł = nazwa budzika; stare `level4.wakeup.*` przenoszone automatycznie. Dzwonek = próbne powiadomienie za 5 s.
+
+- 2026-12-02: **Zostały 4 style**: Komiks (domyślny), Płynne szkło, Sumi-e, Zeszyt w kratkę. Usunięte: Obecny, Pastele, Kosmos, Las, Ekspresja, Sakura, Tokyo Metro, Bento, Fale, Neon, Chalkboard. Kto miał usunięty styl, dostaje Komiks (`getLook` → `DEFAULT_LOOK`). Kolory dawnego „Obecnego” zostały jako `BASE_LOOK` tylko do testu kontrastu.
 
 ## LEVEL 4 — archiwum, budzik i okna iOS
 Źródła widoków SwiftUI są w ios-app/native/. Polecenie npm run ios:init po wygenerowaniu projektu rejestruje SchoolTools i dodaje opisy uprawnień. Te same źródła obsługują kompilacje Ad Hoc i TestFlight. Web przekazuje jedynie nazwy przedmiotów i działów. Obrazy i opisy użytkownika pozostają po stronie natywnej. Pliki .paper w Application Support/SchoolArchive zawierają wyłącznie końcowy raster i metadane wpisane przez użytkownika. Folder jest wyłączony z backupu, zapis jest atomowy z pełną ochroną pliku. PHPicker importuje wybrane zdjęcie; oryginał w galerii podlega ustawieniom użytkownika. Budzik korzysta z dwóch identyfikatorów UNCalendarNotificationTrigger na dzień tygodnia. Obie funkcje wymagają iOS 15+. Dawne sprawdziany pozostają w sprawdziany-mytests. Wygląd obejmuje 15 wariantów. Panel ustawień, kalendarz i pasek wydruku uwzględniają bezpieczny obszar ekranu.
