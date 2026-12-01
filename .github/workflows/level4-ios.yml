@@ -33,6 +33,7 @@ jobs:
         run: |
           npm install
           npm run ios:init
+          swift generate-icons.swift
       - name: Compile unsigned simulator build
         working-directory: ios-app
         run: |
