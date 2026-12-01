@@ -9,7 +9,7 @@ import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, 
 import { backupText, download, restore, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
-import { addExam, delExam, loadExams, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
+import { addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { aiPrompt, attachMy, deleteMy, importAI, loadMy, printHTML } from './core/mytests';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
@@ -99,7 +99,8 @@ function vPlan(): string {
     const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>
       <button class="les-nb${note ? ' has' : ''}" data-act="lnote" data-v="${key}" aria-label="${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button>`;
  const exHere = p.subj ? upcoming(p.subj).find(e => e.date === planDate(PDAY)) : null;
-    const row = p.subj ? `<div class="les on${exHere ? ' has-ex' : ''}" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button>${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ''}</div>` : `<div class="les">${t}</div>`;
+    const hwHere = p.subj ? loadExams().find(e => e.kind === 'hw' && e.subj === p.subj && e.date === planDate(PDAY)) : null;
+    const row = p.subj ? `<div class="les on${exHere ? ' has-ex' : ''}" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button>${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ''}${hwHere ? (hwHere.done ? '<b class="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b>' : '<b class="ex-i hw les-ex" title="Praca domowa">!</b>') : ''}</div>` : `<div class="les">${t}</div>`;
     const below = editing ? `<div class="lnote-ed"><label class="lnote-l" for="lnote-in">Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}</label>
         <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza">${esc(note || '')}</textarea>
         <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${note ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń karteczkę</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`
@@ -124,7 +125,7 @@ function vHub(): string {
   ${vPlan()}
   <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
     <div class="subj-grid">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
-    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
+    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}${hwPending(s.id)[0] ? `, praca domowa na ${shortDate(hwPending(s.id)[0].date)}` : ''}">
       <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>${examBadge(s.id)}
       <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · 📝 ${tests}` : ''}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ''}</span>
       ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ''}</button>`; }).join('')}</div></section>`;
@@ -146,49 +147,63 @@ function startGame() {
 document.addEventListener('game-exit', () => { GAME = null; go('dzial'); });
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
-let EXF: { subj: string; date: string; where: string } | null = null, EXMSG = '', EXDEL = '';
+let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
 const CAL = { open: false, y: 2026, m: 0, sel: '' };
 const subjOf = (id: string) => SUBJECTS.find(s => s.id === id);
 const dzName = (e: Exam) => subjOf(e.subj)?.dzialy.find(d => d.id === e.dz)?.name || '';
-function examBadge(subj: string): string { const e = upcoming(subj)[0]; return e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : ''; }
-function dzExam(dz: string, long = false): string { const e = upcoming().find(x => x.dz === dz); if (!e) return ''; return long ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian z tego działu: <b>${shortDate(e.date)}</b> (${whenTxt(e.date)})${e.note ? ' · ' + esc(e.note) : ''}</p>` : `<span class="ex-tag"><b>!</b> ${shortDate(e.date)}</span>`; }
-function exForm(where: string, subj: string, date: string): string {
-  const s = subjOf(subj)!;
-  return `<div class="ex-form">${where === 'cal' ? `<label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${SUBJECTS.map(x => `<option value="${x.id}"${x.id === subj ? ' selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select>` : ''}
-    <label class="ex-l" for="ex-date">Data sprawdzianu</label><input type="date" id="ex-date" value="${date}" min="${todayYmd()}">
-    <label class="ex-l" for="ex-dz">Z czego</label><select id="ex-dz"><option value="">— cały przedmiot / inne —</option>${s.dzialy.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
-    <label class="ex-l" for="ex-note">Notatka (opcjonalnie)</label><input id="ex-note" maxlength="120" placeholder="np. str. 60–77, kartkówka, grupa A">
-    ${EXMSG ? `<p class="warn">${EXMSG}</p>` : ''}<div class="row"><button class="primary" data-act="ex-save">Zapisz sprawdzian</button><button class="ghost" data-act="ex-cancel">Anuluj</button></div></div>`;
+function examBadge(subj: string): string {
+  const e = upcoming(subj)[0], h = hwPending(subj)[0];
+  return (e || h) ? `<span class="ex-badges">${e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : ''}${h ? `<span class="ex-badge hw" aria-label="Praca domowa na ${shortDate(h.date)}"><b>!</b>pd ${shortDate(h.date)}</span>` : ''}</span>` : '';
 }
+function dzExam(dz: string, long = false): string { const e = upcoming().find(x => x.dz === dz); if (!e) return ''; return long ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian z tego działu: <b>${shortDate(e.date)}</b> (${whenTxt(e.date)})${e.note ? ' · ' + esc(e.note) : ''}</p>` : `<span class="ex-tag"><b>!</b> ${shortDate(e.date)}</span>`; }
+function exForm(where: string, subj: string, date: string, kind: 'test' | 'hw'): string {
+  const s = subjOf(subj)!, hw = kind === 'hw';
+  return `<div class="ex-form">${where === 'cal' ? `<label class="ex-l" for="ex-kind">Co dodajesz</label><select id="ex-kind"><option value="test"${hw ? '' : ' selected'}>Sprawdzian (czerwony !)</option><option value="hw"${hw ? ' selected' : ''}>Praca domowa (niebieski !)</option></select>
+    <label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${SUBJECTS.map(x => `<option value="${x.id}"${x.id === subj ? ' selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select>` : ''}
+    <label class="ex-l" for="ex-date">${hw ? 'Na kiedy' : 'Data sprawdzianu'}</label><input type="date" id="ex-date" value="${date}"${hw ? '' : ` min="${todayYmd()}"`}>
+    <label class="ex-l" for="ex-dz">${hw ? 'Dział (opcjonalnie)' : 'Z czego'}</label><select id="ex-dz"><option value="">— ${hw ? 'bez działu' : 'cały przedmiot / inne'} —</option>${s.dzialy.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
+    <label class="ex-l" for="ex-note">${hw ? 'Co zadane' : 'Notatka (opcjonalnie)'}</label><input id="ex-note" maxlength="120" placeholder="${hw ? 'np. ćwiczenia str. 23, zad. 4' : 'np. str. 60–77, kartkówka, grupa A'}">
+    ${EXMSG ? `<p class="warn">${EXMSG}</p>` : ''}<div class="row"><button class="primary" data-act="ex-save">${hw ? 'Zapisz pracę domową' : 'Zapisz sprawdzian'}</button><button class="ghost" data-act="ex-cancel">Anuluj</button></div></div>`;
+}
+const exIcon = (e: Exam) => e.kind === 'hw' ? (e.done ? '<b class="ex-i hw done" aria-label="zrobione">+</b>' : '<b class="ex-i hw" aria-label="praca domowa">!</b>') : '<b class="ex-i" aria-label="sprawdzian">!</b>';
 function exRow(e: Exam, withSubj: boolean): string {
-  const s = subjOf(e.subj);
-  return `<div class="ex-row"><b class="ex-i">!</b><span class="ex-t"><b>${withSubj ? `${s?.icon || ''} ${s?.name || e.subj} · ` : ''}${shortDate(e.date)}</b> <small>${whenTxt(e.date)}</small>${dzName(e) || e.note ? `<small>${esc(dzName(e))}${dzName(e) && e.note ? ' · ' : ''}${esc(e.note)}</small>` : ''}</span>
-    <button class="soft" data-act="ex-del" data-v="${e.id}" aria-label="Usuń sprawdzian">${EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>`;
+  const s = subjOf(e.subj), hw = e.kind === 'hw';
+  return `<div class="ex-row${hw && e.done ? ' done' : ''}">${exIcon(e)}<span class="ex-t"><b>${withSubj ? `${s?.icon || ''} ${s?.name || e.subj} · ` : ''}${hw ? 'praca domowa · ' : ''}${shortDate(e.date)}</b> <small>${hw && e.done ? 'zrobione' : whenTxt(e.date)}</small>${dzName(e) || e.note ? `<small>${esc(dzName(e))}${dzName(e) && e.note ? ' · ' : ''}${esc(e.note)}</small>` : ''}</span>
+    ${hw ? `<button class="soft hw-btn" data-act="hw-done" data-v="${e.id}">${e.done ? 'Cofnij' : '✓ Zrobione'}</button>` : ''}<button class="soft" data-act="ex-del" data-v="${e.id}" aria-label="Usuń">${EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>`;
 }
 function vExams(subj: string): string {
-  const list = upcoming(subj), open = EXF && EXF.where === 'subject';
-  return `<section class="card ex-card"><div class="ex-h"><h2><b class="ex-i">!</b> Zapowiedziane sprawdziany</h2>${open ? '' : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject">＋ Dodaj</button>`}</div>
+  const list = upcoming(subj), open = EXF && EXF.where === 'subject' && EXF.kind === 'test';
+  const hw = [...hwPending(subj), ...hwDone(subj)], openH = EXF && EXF.where === 'subject' && EXF.kind === 'hw';
+  return `<section class="card ex-card"><div class="ex-h"><h2><b class="ex-i">!</b> Sprawdziany</h2>${open ? '' : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject" data-k="test">＋ Dodaj</button>`}</div>
     ${list.length ? list.map(e => exRow(e, false)).join('') : open ? '' : '<p class="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>'}
-    ${open ? exForm('subject', subj, EXF!.date) : ''}</section>`;
+    ${open ? exForm('subject', subj, EXF!.date, 'test') : ''}</section>
+  <section class="card ex-card hw"><div class="ex-h"><h2><b class="ex-i hw">!</b> Praca domowa</h2>${openH ? '' : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject" data-k="hw">＋ Dodaj</button>`}</div>
+    ${hw.length ? hw.map(e => exRow(e, false)).join('') : openH ? '' : '<p class="note">Brak. Dodana praca pojawi się w kalendarzu z niebieskim wykrzyknikiem, a po „Zrobione” – z plusem.</p>'}
+    ${openH ? exForm('subject', subj, EXF!.date, 'hw') : ''}</section>`;
 }
 function renderCal() {
+  const tb = document.getElementById('calb-day'); if (tb) tb.textContent = String(new Date().getDate());
   let el = document.getElementById('cal-root'); if (!el) { el = document.createElement('div'); el.id = 'cal-root'; document.body.appendChild(el); }
-  const n = upcoming().length, b = document.getElementById('calb-n'); if (b) { b.hidden = !n; b.textContent = String(n); }
+  const n = upcoming().length + hwPending().length, b = document.getElementById('calb-n'); if (b) { b.hidden = !n; b.textContent = String(n); }
   if (!CAL.open) { el.innerHTML = ''; document.body.classList.remove('cal-open'); return; }
   document.body.classList.add('cal-open');
   const MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
   const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
   const cells: string[] = []; for (let i = 0; i < lead; i++) cells.push('<span class="cal-c empty"></span>');
   for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k);
-    cells.push(`<button class="cal-c${ex.length ? ' ex' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${ex.length ? ', sprawdzian: ' + ex.map(e => subjOf(e.subj)?.name).join(', ') : ''}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map(e => `<i title="${esc(subjOf(e.subj)?.name || '')}">${subjOf(e.subj)?.icon || ''}</i>`).join('')}</span><span class="cal-bang">!</span>` : ''}</button>`); }
+    const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
+    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => subjOf(e.subj)?.name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => subjOf(e.subj)?.name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => subjOf(e.subj)?.name).join(', ') : ''].filter(Boolean).join('; ');
+    cells.push(`<button class="cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${desc ? ', ' + desc : ''}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map(e => `<i>${subjOf(e.subj)?.icon || ''}</i>`).join('')}</span>` : ''}<span class="cal-marks">${tests.length ? '<span class="cal-bang">!</span>' : ''}${hwP.length ? '<span class="cal-bang hw">!</span>' : ''}${hwD.length && !hwP.length ? '<span class="cal-bang hw done">+</span>' : ''}</span></button>`); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
   const formOpen = EXF && EXF.where === 'cal';
-  el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz sprawdzianów">
+  const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
+  el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
     <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
-    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Tego dnia nie ma sprawdzianu.</p>'}
-      ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel) : CAL.sel >= t ? `<button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal">＋ Dodaj sprawdzian na ten dzień</button>` : ''}` : ''}</div>
-    ${upcoming().length ? `<div class="cal-next"><h3>Najbliższe</h3>${upcoming().slice(0, 5).map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
+    <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Tego dnia nic nie ma.</p>'}
+      ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel, EXF!.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? '' : ' disabled'}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ''}</div>
+    ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
 }
 
 function vSubject(): string {
@@ -716,11 +731,13 @@ function act(a: string, el: HTMLElement) {
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
     case 'cal-m': CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;
     case 'cal-day': CAL.sel = v; EXF = null; renderCal(); break;
-    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject' }; if (EXF.where === 'cal') renderCal(); else render(); break;
+    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') renderCal(); else render(); break;
     case 'ex-cancel': { const w = EXF?.where; EXF = null; if (w === 'cal') renderCal(); else render(); break; }
     case 'ex-save': { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value || '';
-      const date = q('ex-date'), subj = q('ex-subj') || EXF?.subj || SUBJ.id; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { EXMSG = 'Wybierz datę sprawdzianu.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
-      addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120) }); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
+      const date = q('ex-date'), subj = q('ex-subj') || EXF?.subj || SUBJ.id; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { EXMSG = 'Wybierz datę.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
+      const kind = (q('ex-kind') || EXF?.kind || 'test') as 'test' | 'hw'; if (kind === 'hw' && !q('ex-note').trim()) { EXMSG = 'Wpisz, co jest zadane.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
+      addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120), kind, done: false }); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
+    case 'hw-done': toggleDone(v); render(); renderCal(); break;
     case 'ex-del': if (EXDEL === v) { delExam(v); EXDEL = ''; } else EXDEL = v; render(); renderCal(); break;
     case 'pt-pick': (document.getElementById('pt-file') as HTMLInputElement).click(); break;
     case 'pt-clear': PT.photos = []; PT.msg = ''; renderSettings(); break;
@@ -752,6 +769,7 @@ document.addEventListener('change', e => {
   if (el.dataset.sf != null && SCH) { SCH.vals[el.dataset.sf] = el.value; saveDraft(); }
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
   if (el.id === 'pt-file' && el.files?.length) { PT.photos.push(...Array.from(el.files)); PT.msg = ''; el.value = ''; renderSettings(); return; }
+  if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
   if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
   if (el.dataset.pt) { const k = el.dataset.pt as 'subj' | 'dz' | 'note'; PT[k] = el.value; if (k === 'subj') PT.dz = ''; if (k !== 'note') renderSettings(); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }

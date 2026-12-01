@@ -395,3 +395,60 @@ html .top .nav{grid-template-columns:repeat(3,auto) 48px}
 .cal-day h3,.cal-next h3{margin:0 0 4px;font-size:1.05rem}
 .cal-day{display:flex;flex-direction:column;gap:8px}
 body.cal-open{overflow:hidden}
+
+/* ---------- pasek: nazwa + trybik, menu (kalendarz, przedmioty, postępy), pod spodem wstecz ---------- */
+html .top-in{grid-template-columns:minmax(0,1fr) 44px;row-gap:8px;padding-block:8px}
+html .top .brand{grid-column:1;grid-row:1}
+html .top .gear{grid-column:2;grid-row:1;width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--bar-line);border-radius:12px;background:transparent;color:var(--bar-fg)}
+html .top .gear:hover{border-color:var(--bar-fg)}
+html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:621px){html .top .nav{grid-template-columns:52px repeat(2,minmax(0,200px))}}
+html .top .nav button{padding:6px 10px;min-height:44px}
+html .top .nav .calb{padding:0;display:flex;align-items:center;justify-content:center}
+.calb-ic{display:block}
+html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:38px;min-height:38px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
+html .top .back[hidden]{display:none}
+
+/* ---------- ciaśniej: mniej powietrza między sekcjami i w przyciskach ---------- */
+html body main{gap:14px;padding-block:14px 48px}
+html body .stack{gap:10px}
+html body .card{padding:14px 16px}
+html body .hello{gap:4px}
+html body .drawer{gap:14px}
+html body .acts{margin-top:12px}
+html body .primary,html body .ghost{padding-block:7px;line-height:1.2}
+html body .acts .primary,html body .acts .ghost{padding:8px 20px}
+html body .soft{padding-block:4px;line-height:1.2}
+html body .dz{padding:10px 14px;gap:12px}
+html body .mode{padding:12px}
+html body .les{padding-block:7px}
+html body .gm{padding:10px}
+html body .g-btn{min-height:44px;padding-block:6px}
+html body .g-wrap,html body .g-end{gap:10px}
+html body .subj.sq{padding:12px 8px 10px}
+html body .subj-grid{gap:12px}
+
+/* ---------- praca domowa (niebieski) ---------- */
+.ex-i.hw{background:#1F5FD1}
+.ex-i.hw.done{background:#1F5FD1;font-size:18px}
+.ex-card.hw{border-color:#1F5FD1}
+.ex-row.done .ex-t b{text-decoration:line-through;text-decoration-thickness:2px}
+.hw-btn{white-space:nowrap}
+.ex-badges{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.ex-badges .ex-badge{position:static}
+.ex-badge.hw{background:#1F5FD1}
+.ex-badge.hw b{color:#1F5FD1}
+.cal-c.hw{background:#E2ECFC;border-color:#1F5FD1;color:#1B1B1B}
+.cal-c.hwd{border-color:#1F5FD1}
+.cal-marks{position:absolute;top:-6px;right:-6px;display:flex;gap:2px}
+.cal-marks .cal-bang{position:static}
+.cal-bang.hw{background:#1F5FD1}
+.cal-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:.85rem;font-weight:700}
+.cal-key span{display:inline-flex;align-items:center;gap:5px}
+.cal-key .ex-i{width:20px;height:20px;font-size:13px}
+.primary.hw{background:#1F5FD1;border-color:#1F5FD1;color:#fff}
+.cal-day .row{display:flex;gap:8px;flex-wrap:wrap}
+html body .sq .ex-badges{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:3px;order:9}
+html body .sq .ex-badge{font-size:.72rem;padding:1px 7px 1px 2px}
+html body .sq .ex-badge b{width:15px;height:15px;font-size:.75rem}
+html body .subj.sq{aspect-ratio:auto;min-height:168px}
