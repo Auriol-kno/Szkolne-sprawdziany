@@ -401,10 +401,10 @@ html .top-in{grid-template-columns:minmax(0,1fr) 44px;row-gap:8px;padding-block:
 html .top .brand{grid-column:1;grid-row:1}
 html .top .gear{grid-column:2;grid-row:1;width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--bar-line);border-radius:12px;background:transparent;color:var(--bar-fg)}
 html .top .gear:hover{border-color:var(--bar-fg)}
-html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:621px){html .top .nav{grid-template-columns:52px repeat(2,minmax(0,200px))}}
+html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px 52px repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:621px){html .top .nav{grid-template-columns:52px 52px repeat(2,minmax(0,200px))}}
 html .top .nav button{padding:6px 10px;min-height:44px}
-html .top .nav .calb{padding:0;display:flex;align-items:center;justify-content:center}
+html .top .nav .calb{padding:0;width:52px;height:52px;min-height:52px;display:flex;align-items:center;justify-content:center}
 .calb-ic{display:block}
 html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:38px;min-height:38px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
 html .top .back[hidden]{display:none}

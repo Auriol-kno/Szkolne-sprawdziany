@@ -701,10 +701,10 @@ html .top-in{grid-template-columns:minmax(0,1fr) 44px;row-gap:8px;padding-block:
 html .top .brand{grid-column:1;grid-row:1}
 html .top .gear{grid-column:2;grid-row:1;width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--bar-line);border-radius:12px;background:transparent;color:var(--bar-fg)}
 html .top .gear:hover{border-color:var(--bar-fg)}
-html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:621px){html .top .nav{grid-template-columns:52px repeat(2,minmax(0,200px))}}
+html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px 52px repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:621px){html .top .nav{grid-template-columns:52px 52px repeat(2,minmax(0,200px))}}
 html .top .nav button{padding:6px 10px;min-height:44px}
-html .top .nav .calb{padding:0;display:flex;align-items:center;justify-content:center}
+html .top .nav .calb{padding:0;width:52px;height:52px;min-height:52px;display:flex;align-items:center;justify-content:center}
 .calb-ic{display:block}
 html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:38px;min-height:38px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
 html .top .back[hidden]{display:none}
@@ -790,7 +790,7 @@ html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
   <button data-act="settings" class="gear" aria-label="Ustawienia" title="Ustawienia"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <nav class="nav" id="nav" aria-label="Widoki">
     <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz: sprawdziany i prace domowe" title="Kalendarz"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="26" rx="4" fill="#fff" stroke="#1B1B1B" stroke-width="2"/><path d="M3 9a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H3z" fill="#D7261E" stroke="#1B1B1B" stroke-width="2"/><rect x="9" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><rect x="22" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><text id="calb-day" x="17" y="27.5" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B" font-family="system-ui,sans-serif">1</text></svg><span class="calb-n" id="calb-n" hidden></span></button>
-    <button data-act="alarms" aria-label="Budzik" title="Budzik">⏰</button>
+    <button data-act="alarms" class="calb alb" aria-label="Budzik" title="Budzik"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><path d="M4 9.5a5.5 5.5 0 0 1 8-4.6M30 9.5a5.5 5.5 0 0 0-8-4.6" fill="none" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round"/><path d="M9 29l2.5-3M25 29l-2.5-3" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="18" r="11" fill="#FFD66B" stroke="#1B1B1B" stroke-width="2"/><circle cx="17" cy="18" r="7.6" fill="#fff"/><path d="M17 13v5l3.2 2" fill="none" stroke="#1B1B1B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button data-act="go" data-v="hub">Przedmioty</button>
     <button data-act="go" data-v="progress">Postępy</button>
   </nav>
