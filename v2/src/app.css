@@ -428,27 +428,32 @@ html body .g-wrap,html body .g-end{gap:10px}
 html body .subj.sq{padding:12px 8px 10px}
 html body .subj-grid{gap:12px}
 
-/* ---------- praca domowa (niebieski) ---------- */
-.ex-i.hw{background:#1F5FD1}
-.ex-i.hw.done{background:#1F5FD1;font-size:18px}
-.ex-card.hw{border-color:#1F5FD1}
+/* ---------- praca domowa (pomarańczowa – do zrobienia, zielona – zrobiona) ---------- */
+.ex-i.hw{background:#F28C28;color:#1B1B1B}
+.ex-i.hw.done{background:#1D7A4C;color:#fff;font-size:18px}
+.ex-card.hw{border-color:#E8710A}
 .ex-row.done .ex-t b{text-decoration:line-through;text-decoration-thickness:2px}
 .hw-btn{white-space:nowrap}
 .ex-badges{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .ex-badges .ex-badge{position:static}
-.ex-badge.hw{background:#1F5FD1}
-.ex-badge.hw b{color:#1F5FD1}
-.cal-c.hw{background:#E2ECFC;border-color:#1F5FD1;color:#1B1B1B}
-.cal-c.hwd{border-color:#1F5FD1}
+.ex-badge.hw{background:#F28C28;color:#1B1B1B}
+.ex-badge.hw b{background:#1B1B1B;color:#F28C28}
+.cal-c.hw{background:#FFE8D6;border-color:#E8710A;color:#1B1B1B}
+.cal-c.hwd{background:#E3F4E9;border-color:#1D7A4C;color:#1B1B1B}
 .cal-marks{position:absolute;top:-6px;right:-6px;display:flex;gap:2px}
 .cal-marks .cal-bang{position:static}
-.cal-bang.hw{background:#1F5FD1}
+.cal-bang.hw{background:#F28C28;color:#1B1B1B}
+.cal-bang.hw.done{background:#1D7A4C;color:#fff}
+.ex-row.done .ex-i.hw{background:#1D7A4C;color:#fff}
+.ex-pic{display:inline-flex;vertical-align:-2px}
 .cal-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:.85rem;font-weight:700}
 .cal-key span{display:inline-flex;align-items:center;gap:5px}
 .cal-key .ex-i{width:20px;height:20px;font-size:13px}
-.primary.hw{background:#1F5FD1;border-color:#1F5FD1;color:#fff}
+.primary.hw{background:#F28C28;border-color:#1B1B1B;color:#1B1B1B}
 .cal-day .row{display:flex;gap:8px;flex-wrap:wrap}
 html body .sq .ex-badges{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:3px;order:9}
 html body .sq .ex-badge{font-size:.72rem;padding:1px 7px 1px 2px}
 html body .sq .ex-badge b{width:15px;height:15px;font-size:.75rem}
 html body .subj.sq{aspect-ratio:auto;min-height:168px}
+
+html body .les.has-ex{box-shadow:inset 0 0 0 3px #D7261E}
