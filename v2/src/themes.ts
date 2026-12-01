@@ -175,6 +175,24 @@ export const LOOKS: Look[] = [
       .primary,.ghost,.soft,.chip,.days button{border-radius:4px}
       h1,h2,.brand,.subj b,.mode b,.dz-b b,.les-x b{font-family:'Shippori Mincho',Georgia,serif;font-weight:700}`,
   },
+  {
+    id: 'neon', name: 'Neon', desc: 'Świetliste obramowania i elektryczne kolory',
+    light: { vars: { '--paper': '#EEF0FF', '--grid': '#EEF0FF', '--card': '#FFFFFF', '--fg': '#1B2150', '--muted': '#545C8F', '--line': '#D4D9F5', '--bar': '#1B2150', '--bar-fg': '#DDE2FF', '--bar-line': 'rgba(221,226,255,.3)', '--bar-on': '#72FFFF', '--bar-on-fg': '#1B2150', '--on-ink': '#FFFFFF', '--hl': '#FFF0A8', '--star': '#B8BFEA', '--glow': 'rgba(0,0,0,.08)' },
+      hub: ['#6C4CE0', '#ECE7FF'], subj: { math: ['#6C4CE0', '#ECE7FF'], english: ['#1F7AD6', '#E2EFFC'], hist: ['#C46A14', '#FBEBDB'], przyroda: ['#148A55', '#DFF3E9'] } },
+    dark: { vars: { '--paper': '#080B19', '--grid': '#080B19', '--card': '#15152E', '--fg': '#EEF1FF', '--muted': '#A9B2E2', '--line': '#2D3974', '--bar': '#080718', '--bar-fg': '#C9D1FF', '--bar-line': 'rgba(201,209,255,.25)', '--bar-on': '#72FFFF', '--bar-on-fg': '#080B19', '--on-ink': '#080B19', '--hl': '#4B3F8F', '--star': '#FFFFFF', '--glow': 'rgba(0,0,0,.35)',
+      '--red': '#FF8F8F', '--red-soft': '#3B1F35', '--green': '#7EE6A8', '--green-soft': '#173A35', '--amber': '#FFC46B', '--amber-soft': '#3A2F24' },
+      hub: ['#B9A0FF', '#2A2560'], subj: { math: ['#B9A0FF', '#2A2560'], english: ['#7CC4FF', '#1D2F5E'], hist: ['#FFC07A', '#3A2B30'], przyroda: ['#7EE6A8', '#173A3C'] } },
+    css: `${CARDS}{border:1px solid var(--ink);box-shadow:0 0 9px color-mix(in srgb,var(--ink) 45%,transparent)}`,
+  },
+  {
+    id: 'chalkboard', name: 'Chalkboard', desc: 'Kredowe ramki i pastelowe akcenty na tablicy',
+    light: { vars: { '--paper': '#F4F2E9', '--grid': '#F4F2E9', '--card': '#FFFFFF', '--fg': '#30332E', '--muted': '#545C8F', '--line': '#D4D9F5', '--bar': '#30332E', '--bar-fg': '#DDE2FF', '--bar-line': 'rgba(221,226,255,.3)', '--bar-on': '#FFDE9F', '--bar-on-fg': '#30332E', '--on-ink': '#FFFFFF', '--hl': '#FFF0A8', '--star': '#B8BFEA', '--glow': 'rgba(0,0,0,.08)' },
+      hub: ['#6C4CE0', '#ECE7FF'], subj: { math: ['#6C4CE0', '#ECE7FF'], english: ['#1F7AD6', '#E2EFFC'], hist: ['#C46A14', '#FBEBDB'], przyroda: ['#148A55', '#DFF3E9'] } },
+    dark: { vars: { '--paper': '#252722', '--grid': '#252722', '--card': '#32352F', '--fg': '#F6F5E9', '--muted': '#CDCFC3', '--line': '#2D3974', '--bar': '#21231F', '--bar-fg': '#C9D1FF', '--bar-line': 'rgba(201,209,255,.25)', '--bar-on': '#FFDE9F', '--bar-on-fg': '#252722', '--on-ink': '#252722', '--hl': '#4B3F8F', '--star': '#FFFFFF', '--glow': 'rgba(0,0,0,.35)',
+      '--red': '#FF8F8F', '--red-soft': '#3B1F35', '--green': '#7EE6A8', '--green-soft': '#173A35', '--amber': '#FFC46B', '--amber-soft': '#3A2F24' },
+      hub: ['#B9A0FF', '#2A2560'], subj: { math: ['#B9A0FF', '#2A2560'], english: ['#7CC4FF', '#1D2F5E'], hist: ['#FFC07A', '#3A2B30'], przyroda: ['#7EE6A8', '#173A3C'] } },
+    css: `${CARDS}{border:2px dashed var(--muted);border-radius:8px 13px 10px 6px}`,
+  },
 ];
 
 /* ---------- czytelność: automatyczna korekta kontrastu (WCAG AA 4.5:1) ---------- */

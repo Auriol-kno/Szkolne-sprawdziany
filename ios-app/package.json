@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "prepare:web": "node prepare-web.mjs",
-    "ios:init": "npm run prepare:web && cap add ios",
+    "ios:init": "npm run prepare:web && cap add ios && node install-native.mjs",
     "ios:sync": "npm run prepare:web && cap sync ios",
     "ios:open": "cap open ios"
   },
