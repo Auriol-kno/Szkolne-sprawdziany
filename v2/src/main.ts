@@ -134,18 +134,25 @@ function vHub(): string {
 /* ---------- gry ---------- */
 const gKey = (d: Dzial, g: GameDef) => `${d.id}/${g.id}`;
 const gamesPlayed = (d: Dzial) => (d.games || []).map(g => [g, S.games[gKey(d, g)]] as const).filter(([, st]) => !!st);
-function vGames(d: Dzial): string {
+function vGames(d: Dzial, bare = false): string {
   if (!d.games?.length) return '';
-  return `<section class="stack"><h2>🎮 Gry</h2><div class="gm-grid">${d.games.map(g => { const st = S.games[gKey(d, g)]; const stars = st ? (st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0) : 0;
-    return `<button class="gm" data-act="game" data-v="${g.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
-      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : 'jeszcze nie grane'}</span>${bar(st ? st.best : null)}</span></button>`; }).join('')}</div></section>`;
+  return `${bare ? '' : '<section class="stack"><h2>🎮 Gry</h2>'}<div class="gm-grid">${d.games.map(g => { const st = S.games[gKey(d, g)]; const stars = st ? (st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0) : 0;
+    return `<button class="gm" data-act="game" data-v="${g.id}" data-d="${d.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
+      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : 'jeszcze nie grane'}</span>${st ? bar(st.best) : ''}</span></button>`; }).join('')}</div>${bare ? '' : '</section>'}`;
 }
+/** wszystkie gry przedmiotu – osobna sekcja pod działami, pogrupowana według działów */
+function vSubjectGames(): string {
+  const ds = SUBJ.dzialy.filter(d => d.games?.length); if (!ds.length) return '';
+  const n = ds.reduce((a, d) => a + d.games!.length, 0);
+  return `<section class="stack sg-sec"><h2>🎮 Gry <small class="note">${n} ${plural(n, 'gra', 'gry', 'gier')} · wyniki zapisują się w Postępach</small></h2>${ds.map(d => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join('')}</section>`;
+}
+let GAME_FROM: View = 'dzial';
 function startGame() {
   const root = document.getElementById('game-root'); if (!root || !GAME) return;
   const g = GAME, d = DZ, subj = SUBJ;
   mountGame(root, g, d, (pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }, () => S.games[gKey(d, g)]?.best ?? null);
 }
-document.addEventListener('game-exit', () => { GAME = null; go('dzial'); });
+document.addEventListener('game-exit', () => { GAME = null; go(GAME_FROM); });
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
 let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
@@ -223,7 +230,8 @@ function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
-    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian z klasy' : ''}${d.games?.length ? ` · 🎮 ${d.games.length} ${plural(d.games.length, 'gra', 'gry', 'gier')}` : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>`;
+    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian z klasy' : ''}${d.games?.length ? ` · 🎮 ${d.games.length} ${plural(d.games.length, 'gra', 'gry', 'gier')}` : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
+  ${vSubjectGames()}`;
 }
 function skillChip(sk: Skill, act: boolean): string {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
@@ -706,7 +714,7 @@ function act(a: string, el: HTMLElement) {
     case 'draft': resumeDraft(); break;
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
-    case 'back': go(PARENT[VIEW]); break;
+    case 'back': go(VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
     case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null; go('dzial'); break;
     case 'dtrain': startRun('train', DZ.name, skillsOf(DZ), 10); break;
@@ -739,7 +747,8 @@ function act(a: string, el: HTMLElement) {
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
-    case 'game': GAME = DZ.games?.find(g => g.id === v) || null; if (GAME) go('game'); break;
+    case 'game': { const d = el.dataset.d ? SUBJ.dzialy.find(x => x.id === el.dataset.d) : DZ; if (d) DZ = d;
+      GAME_FROM = VIEW === 'subject' ? 'subject' : 'dzial'; GAME = DZ.games?.find(g => g.id === v) || null; if (GAME) go('game'); break; }
     case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); EXF = null; } renderCal(); break;
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
     case 'cal-m': CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;

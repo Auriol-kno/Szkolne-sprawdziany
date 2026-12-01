@@ -757,6 +757,9 @@ html body .sq .ex-badge b{width:15px;height:15px;font-size:.75rem}
 html body .subj.sq{aspect-ratio:auto;min-height:168px}
 
 html body .les.has-ex{box-shadow:inset 0 0 0 3px #D7261E}
+.sg-sec h2 small{font-family:var(--body);font-weight:700;font-size:.8rem;margin-left:6px}
+.sg-dz{display:flex;flex-direction:column;gap:6px}
+.sg-dz h3{margin:4px 0 0;font-size:1rem;color:var(--muted)}
 
 </style>
 </head>
@@ -9651,16 +9654,24 @@ function vHub() {
 }
 var gKey = (d, g) => `${d.id}/${g.id}`;
 var gamesPlayed = (d) => (d.games || []).map((g) => [g, S.games[gKey(d, g)]]).filter(([, st]) => !!st);
-function vGames(d) {
+function vGames(d, bare = false) {
   if (!d.games?.length)
     return "";
-  return `<section class="stack"><h2>\uD83C\uDFAE Gry</h2><div class="gm-grid">${d.games.map((g) => {
+  return `${bare ? "" : '<section class="stack"><h2>\uD83C\uDFAE Gry</h2>'}<div class="gm-grid">${d.games.map((g) => {
     const st = S.games[gKey(d, g)];
     const stars = st ? st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0 : 0;
-    return `<button class="gm" data-act="game" data-v="${g.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
-      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : "jeszcze nie grane"}</span>${bar(st ? st.best : null)}</span></button>`;
-  }).join("")}</div></section>`;
+    return `<button class="gm" data-act="game" data-v="${g.id}" data-d="${d.id}"><span class="gm-ic" aria-hidden="true">${g.icon}</span><span class="gm-b"><b>${g.name}</b><small>${g.desc}</small>
+      <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : "jeszcze nie grane"}</span>${st ? bar(st.best) : ""}</span></button>`;
+  }).join("")}</div>${bare ? "" : "</section>"}`;
 }
+function vSubjectGames() {
+  const ds = SUBJ.dzialy.filter((d) => d.games?.length);
+  if (!ds.length)
+    return "";
+  const n = ds.reduce((a, d) => a + d.games.length, 0);
+  return `<section class="stack sg-sec"><h2>\uD83C\uDFAE Gry <small class="note">${n} ${plural(n, "gra", "gry", "gier")} · wyniki zapisują się w Postępach</small></h2>${ds.map((d) => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join("")}</section>`;
+}
+var GAME_FROM = "dzial";
 function startGame() {
   const root = document.getElementById("game-root");
   if (!root || !GAME)
@@ -9673,7 +9684,7 @@ function startGame() {
 }
 document.addEventListener("game-exit", () => {
   GAME = null;
-  go("dzial");
+  go(GAME_FROM);
 });
 var EXF = null;
 var EXMSG = "";
@@ -9783,7 +9794,8 @@ function vSubject() {
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => {
     const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}${d.games?.length ? ` · \uD83C\uDFAE ${d.games.length} ${plural(d.games.length, "gra", "gry", "gier")}` : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar(m.pct)}</span></button>`;
-  }).join("")}</section>`;
+  }).join("")}</section>
+  ${vSubjectGames()}`;
 }
 function skillChip(sk, act) {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
@@ -10691,7 +10703,7 @@ function act(a, el) {
       go("dzial");
       break;
     case "back":
-      go(PARENT[VIEW]);
+      go(VIEW === "game" ? GAME_FROM : PARENT[VIEW]);
       break;
     case "subj":
       SUBJ = SUBJECTS.find((s) => s.id === v);
@@ -10836,11 +10848,16 @@ function act(a, el) {
       reset();
       location.reload();
       break;
-    case "game":
+    case "game": {
+      const d = el.dataset.d ? SUBJ.dzialy.find((x) => x.id === el.dataset.d) : DZ;
+      if (d)
+        DZ = d;
+      GAME_FROM = VIEW === "subject" ? "subject" : "dzial";
       GAME = DZ.games?.find((g) => g.id === v) || null;
       if (GAME)
         go("game");
       break;
+    }
     case "cal":
       CAL.open = !CAL.open;
       if (CAL.open) {

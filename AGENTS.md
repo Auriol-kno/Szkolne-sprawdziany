@@ -131,6 +131,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-01: Sprawdzian i praca domowa **dla każdego przedmiotu z planu lekcji** (w kalendarzu wybór z `planSubjects()`; przedmioty spoza aplikacji mają id `p:<kod z PSUBJ>`, np. `p:pol`, i ikonę z planu); znaczniki przy każdej lekcji w planie. **Kolory**: sprawdzian – czerwony „!”, praca domowa do zrobienia – pomarańczowy „!” (#F28C28, ciemny tekst), zrobiona – zielony „+” (#1D7A4C).
 
+- 2026-12-01: **Gry jako osobna sekcja** „🎮 Gry” pod listą działów w widoku przedmiotu (pogrupowane według działów, `vSubjectGames`); gra uruchomiona stąd wraca „Wstecz” do przedmiotu (`GAME_FROM`). W dziale sekcja gier zostaje. Pasek wyniku tylko dla gier już granych.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
