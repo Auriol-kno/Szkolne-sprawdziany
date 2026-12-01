@@ -11,14 +11,26 @@ import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
+import { loadCards, saveCards, dueCards, schedule, type Rating, type Card } from './core/memory';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game';
+type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
+let MC: Card[] = [], MI=0, MF=false, MFROM:View='hub', MSUB:Subject['id']|undefined, MERR='';
+function memoryPanel(subject?:Subject['id']):string {
+ const n=dueCards(loadCards(),subject).length;
+ return `<section class="card stack"><div class="row"><h2>Powtórki i fiszki</h2><span>${n} do nauki</span></div><button class="primary" data-act="memory-open" data-v="${subject||''}">Rozpocznij powtórki</button></section>`;
+}
+function vMemory():string {
+ const c=MC[MI]; const subjects=MSUB?SUBJECTS.filter(s=>s.id===MSUB):SUBJECTS;
+ return `<section class="hello"><h1>Akademia pamięci</h1><p class="lead">Przypomnij sobie odpowiedź, odwróć kartę i oceń swoją wiedzę.</p></section>
+ <section class="card stack">${MERR?'<p role="alert">'+esc(MERR)+'</p>':''}${c?`<p>${MI+1} / ${MC.length} · ${SUBJECTS.find(s=>s.id===c.subject)?.name}</p><button class="mode" style="min-height:150px;white-space:normal" data-act="memory-flip"><span class="eyebrow">${MF?'Odpowiedź':'Pytanie'}</span><b>${esc(MF?c.back:c.front)}</b><small>Dotknij, aby odwrócić</small></button>${MF?`<div class="modes">${['Nie pamiętam','Trudne','Umiem','Bardzo łatwe'].map((t,i)=>'<button class="soft" data-act="memory-rate" data-v="'+(i+1)+'">'+t+'</button>').join('')}</div>`:'<button class="primary" data-act="memory-flip">Pokaż odpowiedź</button>'}`:'<h2>Na dziś gotowe!</h2><p>Wróć, gdy nadejdzie czas kolejnej powtórki.</p>'}</section>
+ <section class="card stack"><h2>Dodaj własną fiszkę</h2><label>Przedmiot <select id="mem-sub">${subjects.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')}</select></label><label>Pytanie <textarea id="mem-front" maxlength="300"></textarea></label><label>Odpowiedź <textarea id="mem-back" maxlength="300"></textarea></label><button class="soft" data-act="memory-add">Zapisz fiszkę</button></section>`;
+}
 let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
 interface Item { skill: Skill; q: Question; level: Level }
@@ -124,6 +136,7 @@ function vHub(): string {
     <p class="lead">${isWeekend() ? 'Weekend! Dobry moment na krótką powtórkę.' : 'Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”.'}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, 'dzień', 'dni', 'dni')} z rzędu.` : ''}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
   ${vPlan()}
+  ${memoryPanel()}
   <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
     <div class="subj-grid">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
     return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}${hwPending(s.id)[0] ? `, praca domowa na ${shortDate(hwPending(s.id)[0].date)}` : ''}">
@@ -229,6 +242,7 @@ function renderCal() {
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
+  ${memoryPanel(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian z klasy' : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
   ${vSubjectGames()}`;
@@ -639,14 +653,14 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject' };
+const PARENT: Record<View, View> = { hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub' };
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'progress';
+  const inSubj = VIEW !== 'hub' && VIEW !== 'progress' && VIEW !== 'memory';
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   $('#back').hidden = VIEW === 'hub';
   $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', (b as HTMLElement).dataset.v === VIEW));
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory };
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath();
@@ -693,7 +707,11 @@ function act(a: string, el: HTMLElement) {
     case 'draft': resumeDraft(); break;
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
-    case 'back': go(VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
+    case 'back': go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
+    case 'memory-open': MFROM=VIEW; MSUB=SUBJECTS.find(s=>s.id===v)?.id; MC=dueCards(loadCards(),MSUB).slice(0,20); MI=0; MF=false; MERR=''; go('memory'); break;
+    case 'memory-flip': MF=!MF; render(); break;
+    case 'memory-rate': {const c=MC[MI];if(!c||!MF||![1,2,3,4].includes(+v))break; const all=loadCards().map(x=>x.id===c.id?schedule(x,+v as Rating):x); if(!saveCards(all)){MERR='Nie udało się zapisać powtórki.';render();break;} MI++; MF=false; MERR='';render();break;}
+    case 'memory-add': {const f=(document.getElementById('mem-front') as HTMLTextAreaElement).value.trim(), b=(document.getElementById('mem-back') as HTMLTextAreaElement).value.trim(), subject=SUBJECTS.find(s=>s.id===(document.getElementById('mem-sub') as HTMLSelectElement).value)?.id; if(!f||!b||!subject){MERR='Uzupełnij pytanie i odpowiedź.';render();break;}const c:Card={id:'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2),subject,front:f,back:b,due:0,interval:0,reviews:0};if(saveCards([...loadCards(),c])){MC.push(c); MERR='Fiszka zapisana.';}else MERR='Nie udało się zapisać fiszki.'; render();break;}
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
     case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null; go('dzial'); break;
     case 'dtrain': startRun('train', DZ.name, skillsOf(DZ), 10); break;
