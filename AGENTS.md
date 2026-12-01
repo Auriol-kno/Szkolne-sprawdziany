@@ -131,7 +131,9 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-01: Sprawdzian i praca domowa **dla każdego przedmiotu z planu lekcji** (w kalendarzu wybór z `planSubjects()`; przedmioty spoza aplikacji mają id `p:<kod z PSUBJ>`, np. `p:pol`, i ikonę z planu); znaczniki przy każdej lekcji w planie. **Kolory**: sprawdzian – czerwony „!”, praca domowa do zrobienia – pomarańczowy „!” (#F28C28, ciemny tekst), zrobiona – zielony „+” (#1D7A4C).
 
-- 2026-12-01: **Gry jako osobna sekcja** „🎮 Gry” pod listą działów w widoku przedmiotu (pogrupowane według działów, `vSubjectGames`); gra uruchomiona stąd wraca „Wstecz” do przedmiotu (`GAME_FROM`). W dziale sekcja gier zostaje. Pasek wyniku tylko dla gier już granych.
+- 2026-12-01: **Gry jako osobna sekcja** „🎮 Gry” pod listą działów w widoku przedmiotu (pogrupowane według działów, `vSubjectGames`); gra uruchomiona stąd wraca „Wstecz” do przedmiotu (`GAME_FROM`). Gry są **tylko** tam (rodzic: nie w widoku działu); „Wstecz” z gry → przedmiot. Pasek wyniku tylko dla gier już granych.
+
+- 2026-12-01: Przegląd gier: po złej odpowiedzi z klawiatury komunikat pokazuje „Twoja odpowiedź: …” i wyjaśnienie; poprawna odmiana (kropka/kropki/kropek, kratka/kratki/kratek…); „Ułóż zdanie” uznaje takie same wyrazy w dowolnej kolejności; Bingo bez powtórzonych słów. Test `tests/games-solve.test.ts` – „idealny gracz” w każdej grze musi mieć 100% (25 rozgrywek na grę).
 
 ## Zasady od rodzica (obowiązkowe)
 

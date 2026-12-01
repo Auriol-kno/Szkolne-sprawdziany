@@ -8562,7 +8562,7 @@ function garden(cfg) {
     view() {
       const paint = st.kind === "paint";
       const g = Array.from({ length: W * H }, (_, i) => paint ? `<button class="g-cell${st.cells.has(i) ? " on" : ""}" data-g="cell" data-v="${i}"${st.fb ? " disabled" : ""} aria-label="kratka ${i % W + 1}, ${Math.floor(i / W) + 1}"></button>` : `<span class="g-cell${inRect(i) ? " on" : ""}"></span>`).join("");
-      const task = st.kind === "area" ? "Ile kratek ma pole tej grządki?" : st.kind === "per" ? "Jaki obwód ma ta grządka? (bok kratki = 1)" : `Zamaluj prostokątną grządkę o polu <b>${st.w * st.h}</b> kratek i obwodzie <b>${2 * (st.w + st.h)}</b>.`;
+      const task = st.kind === "area" ? "Ile kratek ma pole tej grządki?" : st.kind === "per" ? "Jaki obwód ma ta grządka? (bok kratki = 1)" : `Zamaluj prostokątną grządkę o polu <b>${st.w * st.h}</b> ${pl3(st.w * st.h, KR)} i obwodzie <b>${2 * (st.w + st.h)}</b>.`;
       return `<p class="g-task">${task}</p><div class="g-grid" style="--w:${W}">${g}</div>
         ${st.fb ? fbBox(st.fb) + nextBtn(st.done + 1 >= st.total) : paint ? `<p class="g-sum">Zamalowane: <b>${st.cells.size}</b></p><div class="g-acts">${btn("clear", "", "Wyczyść", "soft")}${btn("check", "", "Sprawdź", "pri")}</div>` : pad2(st.val)}`;
     },
