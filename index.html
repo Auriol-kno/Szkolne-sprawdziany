@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LEVEL 4</title>
+<title>KlasaUp 4</title>
 <link rel="icon" type="image/png" href="icon-512.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="LEVEL 4">
+<meta name="apple-mobile-web-app-title" content="KlasaUp 4">
 <meta name="theme-color" content="#2F4F4F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Bangers&display=swap">
 <style>
 
 :root{--paper:#F5F8F6;--grid:#E4EBE6;--card:#FFFFFF;--fg:#26323A;--muted:#5B6870;--line:#D4DED8;
@@ -886,21 +886,66 @@ html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
 .mm-paste{display:flex;flex-direction:column;gap:4px;font-weight:700}.mm-paste textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}.drawer .set-sec h3{margin:10px 0 0}
 @media (max-width:350px){html .top .nav{gap:6px}html .top .nav button:not(.calb){font-size:.82rem;padding:4px 2px}}
 
+/* ================= KlasaUp 4 – układ: nagłówek z narzędziami, dolny pasek zakładek, ekran „Dzisiaj” ================= */
+html .top-in{grid-template-columns:minmax(0,1fr) auto;row-gap:6px;padding-block:8px}
+html .top .brand-w{grid-column:1;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html .top .brand{grid-column:auto;grid-row:auto;height:auto;line-height:1.2}
+.brand-d{color:var(--bar-fg);font-weight:600;font-size:.92rem;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-d:empty{display:none}
+html .top .nav.topic{grid-column:2;grid-row:1;width:auto;display:flex;gap:8px;align-items:center}
+html .top .nav.topic .calb,html .top .nav.topic .gear{width:46px;height:46px;min-height:46px;padding:0;display:flex;align-items:center;justify-content:center}
+html .top .nav.topic .calb-ic{width:30px;height:30px}
+html .top .back{grid-column:1/-1;grid-row:2}
+@media (max-width:360px){html .top .nav.topic{gap:5px}html .top .nav.topic .calb,html .top .nav.topic .gear{width:42px;height:42px;min-height:42px}}
+/* dolny pasek */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;width:min(560px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 6px 24px var(--shadow)}
+.tabbar .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:0;border-radius:16px;background:transparent;color:var(--muted);font-weight:700;font-size:.8rem;padding:4px 2px}
+.tabbar .tab.on{color:var(--ink);background:var(--ink-soft)}
+.tabbar .tab:active{transform:scale(.97)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.drawer-open .tabbar,body.printing .tabbar{display:none}
+@media print{.tabbar{display:none}}
+/* Twój dzień */
+.day-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:20px 22px;border-radius:22px;border:0;background:var(--day,var(--ink));color:var(--day-fg,var(--on-ink));box-shadow:0 2px 8px var(--shadow)}
+.day-eb{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.day-h{font-size:1.65rem;font-weight:800;line-height:1.15}
+.day-s{font-size:1.05rem;font-weight:600;opacity:.95}
+.day-sep{display:block;width:100%;height:1px;background:currentColor;opacity:.25;margin:6px 0 2px}
+.day-i{display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:600}
+.day-i .ico{flex:none}
+/* Przygotuj się */
+.prep{display:flex;flex-direction:column;gap:0}
+.prep h2{margin-bottom:6px}
+.prep-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 2px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--fg);min-height:56px;box-shadow:none}
+.prep-r:first-of-type{border-top:0}
+.prep-ic{color:var(--c);flex:none;display:flex}
+.prep-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.prep-t b{font-size:1.08rem}.prep-t small{color:var(--muted);font-weight:600}
+.prep-ch{font-size:1.6rem;color:var(--muted);line-height:1}
+/* Moje przedmioty */
+.my-subj .ms{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;text-align:left;background:var(--cs);color:var(--c);min-height:150px;padding:16px}
+.my-subj .ms b{color:var(--c);font-size:1.25rem}
+.ms-ic{color:var(--c);display:flex;margin-bottom:auto}
+.ms-bar{display:block;width:100%;height:7px;border-radius:99px;background:var(--card);overflow:hidden}
+.ms-bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.ms-pct{font-weight:700;font-size:.92rem;color:var(--c)}
+.my-subj .ms .ex-badges{position:absolute;top:10px;right:10px}
+.my-subj .ms{position:relative}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="brand" id="brand"></div>
-  <button data-act="settings" class="gear" aria-label="Ustawienia" title="Ustawienia"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <nav class="nav" id="nav" aria-label="Widoki">
-    <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz: sprawdziany i prace domowe" title="Kalendarz"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="26" rx="4" fill="#fff" stroke="#1B1B1B" stroke-width="2"/><path d="M3 9a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H3z" fill="#D7261E" stroke="#1B1B1B" stroke-width="2"/><rect x="9" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><rect x="22" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><text id="calb-day" x="17" y="27.5" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B" font-family="system-ui,sans-serif">1</text></svg><span class="calb-n" id="calb-n" hidden></span></button>
+  <div class="brand-w"><div class="brand" id="brand"></div><div class="brand-d" id="brand-d"></div></div>
+  <nav class="nav topic" id="nav" aria-label="Narzędzia">
     <button data-act="alarms" class="calb alb" aria-label="Budzik" title="Budzik"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><path d="M4 9.5a5.5 5.5 0 0 1 8-4.6M30 9.5a5.5 5.5 0 0 0-8-4.6" fill="none" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round"/><path d="M9 29l2.5-3M25 29l-2.5-3" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="18" r="11" fill="#FFD66B" stroke="#1B1B1B" stroke-width="2"/><circle cx="17" cy="18" r="7.6" fill="#fff"/><path d="M17 13v5l3.2 2" fill="none" stroke="#1B1B1B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button data-act="go" data-v="hub">Przedmioty</button>
-    <button data-act="go" data-v="progress">Postępy</button>
+    <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz: sprawdziany i prace domowe" title="Kalendarz"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="26" rx="4" fill="#fff" stroke="#1B1B1B" stroke-width="2"/><path d="M3 9a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H3z" fill="#D7261E" stroke="#1B1B1B" stroke-width="2"/><rect x="9" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><rect x="22" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><text id="calb-day" x="17" y="27.5" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B" font-family="system-ui,sans-serif">1</text></svg><span class="calb-n" id="calb-n" hidden></span></button>
+    <button data-act="settings" class="gear" aria-label="Ustawienia" title="Ustawienia"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
   <button class="back" id="back" data-act="back" aria-label="Wstecz" title="Wstecz" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Wstecz</span></button>
 </div></header>
 <main id="main"></main>
+<nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
 <footer class="made">Made by tomek.kno</footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
@@ -7894,6 +7939,30 @@ var LOOKS = [
       h1,h2,.subj b,.dz-b b{font-family:var(--hand);font-weight:700;letter-spacing:.01em} h1{font-size:2.7rem} h2{font-size:1.7rem}
       .brand{font-family:var(--hand);font-size:1.7rem;font-weight:700}
       ${CARDS}{border-color:var(--line);box-shadow:0 2px 0 var(--line)} main{border-left:2px solid var(--margin);padding-left:18px}`
+  },
+  {
+    id: "czysty",
+    name: "Czysty",
+    desc: "Spokojny i przejrzysty: jasne tło, granatowe akcenty, pastelowe przedmioty",
+    light: {
+      vars: { "--paper": "#F1F3F9", "--grid": "#F1F3F9", "--card": "#FFFFFF", "--fg": "#1F2A44", "--muted": "#5B6478", "--line": "#E2E6EF", "--ol": "#E2E6EF", "--bar": "#F1F3F9", "--bar-fg": "#1F2A44", "--bar-line": "#E2E6EF", "--bar-on": "#2D3A63", "--bar-on-fg": "#FFFFFF", "--hl": "#E4E9F8", "--on-ink": "#FFFFFF", "--day": "#2D3A63", "--day-fg": "#FFFFFF" },
+      hub: ["#2D3A63", "#E4E9F8"],
+      subj: { math: ["#3550A0", "#DFE7FA"], english: ["#6A4FA3", "#ECE5F8"], hist: ["#9A4A26", "#F6E5DA"], przyroda: ["#356B3F", "#E3EFE5"] }
+    },
+    dark: {
+      vars: { "--paper": "#11151E", "--grid": "#11151E", "--card": "#1A2030", "--fg": "#E8ECF5", "--muted": "#A6AFC2", "--line": "#2A3247", "--ol": "#2A3247", "--bar": "#11151E", "--bar-fg": "#E8ECF5", "--bar-line": "#2A3247", "--bar-on": "#AFC2F5", "--bar-on-fg": "#11151E", "--hl": "#26304A", "--on-ink": "#11151E", "--day": "#24305A", "--day-fg": "#FFFFFF" },
+      hub: ["#AFC2F5", "#232C45"],
+      subj: { math: ["#A9BDF5", "#1F2A47"], english: ["#C7B2F0", "#2A2340"], hist: ["#EDB28F", "#38261C"], przyroda: ["#9ED3A8", "#1C3022"] }
+    },
+    css: `body{background:var(--paper);font-family:'Inter',system-ui,-apple-system,sans-serif}
+      ${CARDS}{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+      .primary,.ghost,.soft,.chip,.days button,.seg{border-radius:14px}
+      .primary{border:0} .soft,.ghost{border-width:1.5px}
+      h1,h2,h3,.brand,.subj b,.mode b,.dz-b b{font-family:'Inter',system-ui,sans-serif;letter-spacing:-.01em}
+      h1{font-weight:800} h2{font-weight:700} .brand,.brand small{color:var(--bar-fg)} .brand{font-weight:800;letter-spacing:.01em}
+      .top{border-bottom:0;box-shadow:none} .subj::before{display:none}
+      .tabbar{border:0;box-shadow:0 6px 24px rgba(20,30,60,.12)}
+      .subj-panel{background:transparent;border:0;padding:0;box-shadow:none}`
   }
 ];
 var hex = (c) => {
@@ -8027,14 +8096,19 @@ mq?.addEventListener?.("change", () => {
   if (getMode() === "system")
     applyAll();
 });
-var FONTS = "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap";
+var FONTS = "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap";
 
 // src/core/backup.ts
 var APP_ID = "szkolne-sprawdziany";
-var FORMAT = 1;
+var FORMAT = 2;
 var LEGACY_KEYS = ["lid4-v1", "hist4-v1", "prz4-v1", "ang4-v1", "school-tests-v1", "subj-order-v1", "subj-order-v2", "kontakt-v1"];
 var PREFIX = "sprawdziany-";
 var PREV = "sprawdziany-backup-prev";
+var native = () => {
+  const c = globalThis.Capacitor;
+  return c?.nativePromise && c?.isNativePlatform?.() !== false && c?.getPlatform?.() !== "web" ? c : null;
+};
+var hasNativeArchive = () => !!native();
 var REPORTER = null;
 var setReporter = (f) => {
   REPORTER = f;
@@ -8110,24 +8184,55 @@ function undoRestore() {
     return false;
   }
 }
-var fileName = () => `sprawdziany-kopia-${new Date().toISOString().slice(0, 10)}.json`;
-var fileBlob = () => new Blob([JSON.stringify(makeBackup(true), null, 1)], { type: "application/json" });
+var fileName = () => `klasaup4-kopia-${new Date().toISOString().slice(0, 10)}.json`;
+async function fullBackup() {
+  const b = makeBackup(true);
+  let photos = 0, note = "";
+  const n = native();
+  if (n) {
+    try {
+      const r = await n.nativePromise("SchoolTools", "archiveExport", {});
+      const papers = Array.isArray(r?.papers) ? r.papers : [];
+      if (papers.length) {
+        b.archive = papers;
+        photos = papers.length;
+      }
+    } catch (e) {
+      note = "Bez zdjęć z archiwum: " + (e?.message || "brak dostępu") + ".";
+    }
+  } else
+    note = "Archiwum zdjęć jest tylko w aplikacji na iPhonie – ta kopia ma wszystko poza zdjęciami.";
+  return { blob: new Blob([JSON.stringify(b)], { type: "application/json" }), name: fileName(), photos, note };
+}
+async function restoreArchive(text) {
+  let b;
+  try {
+    b = JSON.parse(text);
+  } catch {
+    return "";
+  }
+  if (!b.archive?.length)
+    return "";
+  const n = native();
+  if (!n)
+    return ` Kopia zawiera ${b.archive.length} zdjęć sprawdzianów – wczytasz je w aplikacji na iPhonie.`;
+  try {
+    const r = await n.nativePromise("SchoolTools", "archiveImport", { papers: b.archive });
+    return ` Archiwum zdjęć: dodano ${r?.added ?? 0}.`;
+  } catch (e) {
+    return " Nie udało się wczytać zdjęć: " + (e?.message || "błąd") + ".";
+  }
+}
 var mark = () => {
   try {
     localStorage.setItem("sprawdziany-last-backup", new Date().toISOString());
   } catch {}
 };
-function download() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(fileBlob());
-  a.download = fileName();
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    URL.revokeObjectURL(a.href);
-    a.remove();
-  }, 1000);
+async function download() {
+  const f = await fullBackup();
+  saveBlob(f.blob, f.name);
   mark();
+  return `Zapisano ${f.name}${f.photos ? ` (ze zdjęciami: ${f.photos})` : ""}. ${f.note}`.trim();
 }
 function saveBlob(blob, name) {
   const a = document.createElement("a");
@@ -8155,10 +8260,11 @@ async function shareBlob(blob, name, title, text) {
   return "fallback";
 }
 async function shareFile(title, text) {
-  const r = await shareBlob(fileBlob(), fileName(), title, text);
+  const f = await fullBackup();
+  const r = await shareBlob(f.blob, f.name, title, text);
   if (r !== "cancel")
     mark();
-  return r;
+  return { r, photos: f.photos, note: f.note };
 }
 var lastBackup = () => {
   try {
@@ -9914,7 +10020,7 @@ function toAnki(notes, deckName, subjName) {
       skipped++;
       continue;
     }
-    const deck = ["LEVEL4", subjName(n.subject), deckName(n)].filter(Boolean).join("::").replace(/\t/g, " ");
+    const deck = ["KlasaUp4", subjName(n.subject), deckName(n)].filter(Boolean).join("::").replace(/\t/g, " ");
     if (n.type === "cloze") {
       let i = 0;
       const front = n.front.replace(CZ, (_m, c, a, hint, b) => `{{c${c || ++i}::${a ?? b}${hint ? "::" + hint : ""}}}`);
@@ -10649,7 +10755,7 @@ function doImport(text, name = "") {
         else if (r.dup)
           d++;
       }
-      IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : "To nie jest plik z fiszkami LEVEL 4.";
+      IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : "To nie jest plik z fiszkami KlasaUp 4.";
     } catch {
       IO.msg = "Nie udało się odczytać pliku JSON.";
     }
@@ -11123,6 +11229,10 @@ function mountMemory() {
     };
   }
 }
+function memSubject(s) {
+  const st = stats(mem(), s);
+  return { due: buildSession(mem(), { subject: s, exams: exams(), lessonSoon: lessonSoon() }).length, pct: st.pct, total: st.total };
+}
 
 // src/main.ts
 var $ = (s) => document.querySelector(s);
@@ -11138,8 +11248,6 @@ var SETTINGS = false;
 var PDAY = todayIdx();
 var NEDIT = null;
 var BK2 = "";
-var BKTXT = "";
-var BKPASTE = false;
 var skillsOf = (d) => d.lessons.flatMap((l) => l.skills);
 var playable = (sk) => sk.filter((s) => s.gens.length);
 function mastery(subj, sk) {
@@ -11267,24 +11375,60 @@ function planDate(day) {
   return ymd2(mon);
 }
 var noteCount = (day) => notesInPlan().filter((x) => x[0] === day).length;
+var svgI = (inner, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+var toMin = (h) => {
+  const [a, b] = (h || "0:0").split(":").map(Number);
+  return a * 60 + b;
+};
 function vHub() {
-  const st = streakDays(), now = new Date;
-  return `<section class="hello"><span class="eyebrow">${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]} · kl. 4f</span><h1>Cześć, ${esc(S.name)}!</h1>
-    <p class="lead">${isWeekend() ? "Weekend! Dobry moment na krótką powtórkę." : "Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”."}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, "dzień", "dni", "dni")} z rzędu.` : ""}</p></section>
-  ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ""}
-  ${vPlan()}
-  ${memoryPanel()}
-  <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
-    <div class="subj-grid">${SUBJECTS.map((s) => {
+  const now = new Date, we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN2[di];
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const next = today.find((l) => toMin(HOURS[l[0]]) + 45 > nowMin);
+  const lname = (l) => PSUBJ[l[1]]?.name || l[1];
+  const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
+  const hw = hwPending().sort((x, y) => x.date.localeCompare(y.date))[0];
+  const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN2[nd] || [];
+  const tmWord = we || di === 4 ? "na poniedziałek" : "na jutro";
+  const appTomorrow = [...new Set(tomorrow.map((l) => PSUBJ[l[1]]?.subj).filter(Boolean))];
+  const hwTomorrow = hwPending().filter((e) => e.date === planDate(nd) || daysTo(e.date) === 1);
+  const cnt = today.length;
+  const dayCard = `<button class="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
+    <span class="day-eb">Twój dzień</span>
+    <span class="day-h">${we ? "Weekend – dziś bez lekcji" : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, "lekcję", "lekcje", "lekcji")}` : "Dzisiaj bez lekcji"}</span>
+    <span class="day-s">${we ? "Dobry moment na krótką powtórkę." : next ? `${toMin(HOURS[next[0]]) <= nowMin ? "Teraz" : "Następna"}: ${esc(lname(next))} · ${HOURS[next[0]]}${next[2] ? " · " + esc(next[2]) : ""}` : cnt ? "Lekcje na dziś skończone \uD83C\uDF89" : ""}</span>
+    ${ex || hw ? `<span class="day-sep"></span>` : ""}
+    ${ex ? `<span class="day-i">${svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>')}Sprawdzian ${whenTxt(ex.date).replace("!", "")}: ${esc(sInfo(ex.subj).name)}</span>` : ""}
+    ${hw ? `<span class="day-i">${svgI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-4"/>')}Praca domowa ${whenTxt(hw.date).replace("!", "")}: ${esc(sInfo(hw.subj).name)}</span>` : ""}
+  </button>`;
+  const rows = [
+    ...appTomorrow.map((id) => {
+      const s = SUBJECTS.find((x) => x.id === id);
+      const m = memSubject(id);
+      const e = upcoming(id)[0];
+      return `<button class="prep-r" data-act="mem-start" data-s="${id}" style="--c:var(--c-${id})"><span class="prep-ic">${ico(ICONS[id], 24)}</span><span class="prep-t"><b>${s.name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ""}${m.due ? `${m.due} ${plural(m.due, "fiszka", "fiszki", "fiszek")} · ${Math.max(2, Math.round(m.due * 0.5))} min` : "Fiszki powtórzone ✓"}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`;
+    }),
+    ...hwTomorrow.map((e) => `<button class="prep-r" data-act="cal" style="--c:#F28C28"><span class="prep-ic">${svgI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-4"/>', 24)}</span><span class="prep-t"><b>Praca domowa: ${esc(sInfo(e.subj).name)}</b><small>${esc(e.note || "do zrobienia")}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`)
+  ];
+  return `${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ""}
+  ${dayCard}
+  <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join("") : `<p class="note-s">${tomorrow.length ? "Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka." : "Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka."}</p>`}</section>
+  <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span></div>
+    <div class="subj-grid my-subj">${SUBJECTS.map((s) => {
     const m = mastery(s.id, s.dzialy.flatMap(skillsOf));
-    const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0);
-    const nd = nextLessonDay(s.id);
-    return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${m.pct != null ? `, ${m.pct}%` : ""}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ""}${hwPending(s.id)[0] ? `, praca domowa na ${shortDate(hwPending(s.id)[0].date)}` : ""}">
-      <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>${examBadge(s.id)}
-      <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, "dział", "działy", "działów")}${tests ? ` · \uD83D\uDCDD ${tests}` : ""}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ""}</span>
-      ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ""}</button>`;
+    const f = memSubject(s.id);
+    const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
+    return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ""}">
+      <span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 34) : s.icon}</span>${examBadge(s.id)}<b>${s.name}</b>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`;
   }).join("")}</div></section>
   ${vGamesPanel()}`;
+}
+function vPlanView() {
+  const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
+  return `<section class="hello"><h1>Plan</h1><p class="lead">Plan lekcji, karteczki, sprawdziany i prace domowe.</p></section>
+  ${vPlan()}
+  <section class="card stack"><div class="row" style="justify-content:space-between"><h2>Sprawdziany i prace domowe</h2><button class="primary" data-act="cal">\uD83D\uDCC5 Kalendarz</button></div>
+    ${soon.length ? soon.map((e) => exRow(e, true)).join("") : '<p class="note-s">Nic nie jest zapowiedziane. Dodaj sprawdzian albo pracę domową w kalendarzu.</p>'}</section>`;
 }
 var gKey = (d, g) => `${d.id}/${g.id}`;
 var gamesPlayed = (d) => (d.games || []).map((g) => [g, S.games[gKey(d, g)]]).filter(([, st]) => !!st);
@@ -11699,9 +11843,13 @@ function resumeDraft() {
 function doRestore(text) {
   const r = restore(text);
   if (r.ok) {
-    BK2 = `Wczytano kopię z ${new Date(r.date).toLocaleString("pl-PL")}. Odświeżam…`;
+    BK2 = `Wczytano kopię z ${new Date(r.date).toLocaleString("pl-PL")}.`;
     renderSettings();
-    setTimeout(() => location.reload(), 900);
+    restoreArchive(text).then((m) => {
+      BK2 += m + " Odświeżam…";
+      renderSettings();
+      setTimeout(() => location.reload(), 1500);
+    });
   } else {
     BK2 = r.error;
     renderSettings();
@@ -11787,7 +11935,7 @@ function mathInfo() {
 }
 function summaryText() {
   const td = ymdL(new Date), tds = S.sessions.filter((x) => ymdL(new Date(x.d)) === td), mi = mathInfo();
-  let t = `Wyniki: ${S.name} · LEVEL 4
+  let t = `Wyniki: ${S.name} · KlasaUp 4
 Stan na: ${new Date().toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" })}
 
 `;
@@ -12060,7 +12208,7 @@ var PRINT = null;
 function openNative(screen) {
   const plugin = window.Capacitor;
   if (!plugin?.nativePromise) {
-    alert("Ta funkcja jest dostępna w aplikacji LEVEL 4 na iPhonie.");
+    alert("Ta funkcja jest dostępna w aplikacji KlasaUp 4 na iPhonie.");
     return;
   }
   const subjects = Object.fromEntries(SUBJECTS.map((s) => [s.name, s.dzialy.map((d) => d.name)]));
@@ -12101,16 +12249,13 @@ function vSettings() {
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
     <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCBE</span>Kopia zapasowa postępów</summary>
-      <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
-      <p class="note">Plik kopii zawiera też czytelny raport: ustawienia wyglądu i aplikacji, wszystkie sprawdziany i treningi z wynikami (które zadania, ile punktów) oraz postępy w każdym przedmiocie.</p>
-      <div class="row"><button class="primary" data-act="bk-share">\uD83D\uDCE4 Wyślij kopię (e-mail, komunikator)</button></div>
-      <div class="row"><button class="ghost" data-act="bk-xlsx">\uD83D\uDCCA Postępy w tabelach (Excel .xlsx)</button></div>
-      <p class="note">Arkusz dla opiekuna lub nauczyciela: zakładki Podsumowanie, Historia, Zadania, Umiejętności, Sprawdziany z klasy, Ustawienia. Do odczytu – do przenoszenia wyników służy plik kopii.</p>
-      <div class="row"><button class="soft" data-act="bk-file">⬇ Pobierz kopię (plik)</button><button class="ghost" data-act="bk-pick">⬆ Wczytaj z pliku</button></div>
-      <div class="row"><button class="soft" data-act="bk-copy">Kopiuj jako tekst</button><button class="soft" data-act="bk-paste">Wklej kopię (tekst)</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ""}</div>
+      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. <b>Pełna kopia profilu</b> to jeden plik z całością: postępy i historia nauki, ustawienia aplikacji i wygląd, plan lekcji i karteczki, sprawdziany i prace domowe, fiszki (także obrazkowe) ${hasNativeArchive() ? "oraz <b>prywatne archiwum zdjęć sprawdzianów</b> (aplikacja poprosi o Face ID, jeśli archiwum jest zablokowane)" : "– a w aplikacji na iPhonie także prywatne archiwum zdjęć sprawdzianów"}. Plik ma też czytelny raport postępów.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
+      <p class="note">⚠️ Plik zawiera dane dziecka${hasNativeArchive() ? " i zdjęcia sprawdzianów" : ""} – wysyłaj go tylko sobie lub zaufanej osobie.</p>
+      <div class="row"><button class="primary" data-act="bk-share">\uD83D\uDCE4 Wyślij pełną kopię (e-mail)</button><button class="soft" data-act="bk-file">\uD83D\uDCBE Zapisz kopię do pliku</button></div>
+      <div class="row"><button class="ghost" data-act="bk-pick">\uD83D\uDCC2 Wczytaj kopię z pliku</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ""}</div>
       <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
-      ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ""}
-      ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ""}
+      <div class="row"><button class="ghost" data-act="bk-xlsx">\uD83D\uDCCA Postępy w tabelach (Excel .xlsx)</button></div>
+      <p class="note">Arkusz dla opiekuna lub nauczyciela – tylko do odczytu; do przenoszenia danych służy pełna kopia.</p>
       ${BK2 ? `<p class="okmsg">${esc(BK2)}</p>` : ""}
       <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">\uD83D\uDDD1 Wyczyść wyniki…</button>'}</div></details>
     <details data-fold="cards" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83E\uDDE0</span>Fiszki: import i eksport</summary>${memSettings()}</details>
@@ -12147,17 +12292,28 @@ function renderSettings() {
   }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
-var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
+var PARENT = { plan: "hub", hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
 function render() {
   const inSubj = VIEW !== "hub" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
   if (inSubj)
     document.documentElement.dataset.subj = SUBJ.id;
   else
     delete document.documentElement.dataset.subj;
-  $("#back").hidden = VIEW === "hub";
-  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
-  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
-  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames };
+  const ROOT = ["hub", "plan", "progress", "memory"];
+  $("#back").hidden = ROOT.includes(VIEW) && (VIEW !== "memory" || ROOT.includes(MFROM));
+  const now = new Date;
+  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> KlasaUp 4';
+  $("#brand-d").textContent = inSubj ? "" : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
+  const tabOf = VIEW === "plan" || VIEW === "progress" ? VIEW : VIEW === "memory" ? "memory" : "hub";
+  document.querySelectorAll("#tabbar button").forEach((b) => {
+    const on = b.dataset.v === tabOf;
+    b.classList.toggle("on", on);
+    if (on)
+      b.setAttribute("aria-current", "page");
+    else
+      b.removeAttribute("aria-current");
+  });
+  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView };
   $("#main").innerHTML = V[VIEW]();
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
@@ -12186,6 +12342,8 @@ function act(a, el) {
     return;
   switch (a) {
     case "go":
+      if (v === "memory" && VIEW !== "memory")
+        MFROM = "hub";
       go(v);
       break;
     case "pday":
@@ -12289,40 +12447,21 @@ function act(a, el) {
       });
       break;
     case "bk-share":
-      shareFile(`Kopia i raport: ${S.name}`, smsText()).then((r) => {
-        BK2 = r === "ok" ? "Wysłano plik kopii." : r === "cancel" ? "" : "Ten telefon nie umie wysłać pliku – pobrałem go. Dołącz go do e-maila jako załącznik.";
+      BK2 = "Tworzę kopię…";
+      renderSettings();
+      shareFile(`Kopia profilu: ${S.name}`, smsText()).then((x) => {
+        BK2 = x.r === "cancel" ? "" : (x.r === "ok" ? "Wysłano pełną kopię" : "Ten telefon nie umie wysłać pliku – pobrałem kopię") + (x.photos ? ` (ze zdjęciami: ${x.photos})` : "") + ". " + x.note;
         renderSettings();
       });
       break;
     case "bk-file":
-      download();
-      BK2 = "Pobrano plik kopii (z raportem postępów). Zachowaj go albo wyślij e-mailem.";
+      BK2 = "Tworzę kopię…";
       renderSettings();
-      break;
-    case "bk-copy": {
-      const t = backupText();
-      const done = (ok) => {
-        BK2 = ok ? "Skopiowano. Wklej tekst np. w wiadomości do siebie, a na innym urządzeniu użyj „Wklej kopię”." : "Nie udało się skopiować – zaznacz tekst poniżej ręcznie.";
-        BKTXT = ok ? "" : t;
+      download().then((m) => {
+        BK2 = m;
         renderSettings();
-      };
-      try {
-        navigator.clipboard.writeText(t).then(() => done(true), () => done(false));
-      } catch {
-        done(false);
-      }
+      });
       break;
-    }
-    case "bk-paste":
-      BKPASTE = !BKPASTE;
-      BK2 = "";
-      renderSettings();
-      break;
-    case "bk-load": {
-      const ta = document.getElementById("bk-in");
-      doRestore(ta?.value || "");
-      break;
-    }
     case "bk-pick":
       document.getElementById("bk-file").click();
       break;

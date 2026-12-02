@@ -1,4 +1,4 @@
-/* LEVEL 4 – działanie offline: najpierw sieć (zawsze najnowsza wersja), bez sieci – ostatnia zapisana kopia strony.
+/* KlasaUp 4 – działanie offline: najpierw sieć (zawsze najnowsza wersja), bez sieci – ostatnia zapisana kopia strony.
    Dane ucznia są w localStorage i nigdy nie trafiają do tego bufora. */
 const CACHE = 'level4-offline-v1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './apple-touch-icon.png', './icon-512.png']).catch(() => {}))); self.skipWaiting(); });

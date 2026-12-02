@@ -3,13 +3,18 @@
    Kopia (plik JSON albo tekst) służy do przeniesienia wyników na inne urządzenie/przeglądarkę lub do odtworzenia. */
 
 export const APP_ID = 'szkolne-sprawdziany';
-export const FORMAT = 1;
+export const FORMAT = 2;
 /** klucze starej wersji (moduł matematyki i stare przedmioty) – też trafiają do kopii */
 const LEGACY_KEYS = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2', 'kontakt-v1'];
 const PREFIX = 'sprawdziany-';
 const PREV = 'sprawdziany-backup-prev';
 
-export interface Backup { app: string; format: number; date: string; data: Record<string, string>; /** czytelny raport dla rodzica (przy wczytywaniu pomijany) */ raport?: unknown }
+/** zdjęcie sprawdzianu z prywatnego archiwum (aplikacja iOS): strony jako JPEG base64 */
+export interface ArchivePaper { id: string; name: string; subject: string; chapter: string; pages: string[] }
+export interface Backup { app: string; format: number; date: string; data: Record<string, string>; /** czytelny raport dla rodzica (przy wczytywaniu pomijany) */ raport?: unknown; /** prywatne archiwum zdjęć (tylko z aplikacji iOS) */ archive?: ArchivePaper[] }
+type Native = { nativePromise(plugin: string, method: string, options: Record<string, unknown>): Promise<any> };
+const native = (): Native | null => { const c = (globalThis as any).Capacitor; return c?.nativePromise && c?.isNativePlatform?.() !== false && c?.getPlatform?.() !== 'web' ? c : null; };
+export const hasNativeArchive = () => !!native();
 let REPORTER: (() => unknown) | null = null;
 /** aplikacja podaje funkcję budującą czytelny raport – trafia do pliku kopii */
 export const setReporter = (f: () => unknown) => { REPORTER = f; };
@@ -45,14 +50,28 @@ export const hasPrev = () => { try { return !!localStorage.getItem(PREV); } catc
 export function undoRestore(): boolean {
   try { const t = localStorage.getItem(PREV); if (!t) return false; const b = JSON.parse(t) as Backup; for (const k of ourKeys()) localStorage.removeItem(k); for (const [k, v] of Object.entries(b.data)) localStorage.setItem(k, v); localStorage.removeItem(PREV); return true; } catch { return false; }
 }
-const fileName = () => `sprawdziany-kopia-${new Date().toISOString().slice(0, 10)}.json`;
-const fileBlob = () => new Blob([JSON.stringify(makeBackup(true), null, 1)], { type: 'application/json' });
+const fileName = () => `klasaup4-kopia-${new Date().toISOString().slice(0, 10)}.json`;
+/** pełna kopia profilu: postępy, ustawienia, plan, fiszki (z obrazkami) i – w aplikacji iOS – prywatne archiwum zdjęć */
+export async function fullBackup(): Promise<{ blob: Blob; name: string; photos: number; note: string }> {
+  const b: Backup = makeBackup(true); let photos = 0, note = '';
+  const n = native();
+  if (n) {
+    try { const r = await n.nativePromise('SchoolTools', 'archiveExport', {}); const papers: ArchivePaper[] = Array.isArray(r?.papers) ? r.papers : []; if (papers.length) { b.archive = papers; photos = papers.length; } }
+    catch (e: any) { note = 'Bez zdjęć z archiwum: ' + (e?.message || 'brak dostępu') + '.'; }
+  } else note = 'Archiwum zdjęć jest tylko w aplikacji na iPhonie – ta kopia ma wszystko poza zdjęciami.';
+  return { blob: new Blob([JSON.stringify(b)], { type: 'application/json' }), name: fileName(), photos, note };
+}
+/** wczytuje zdjęcia z kopii do archiwum (aplikacja iOS); istniejące zostają */
+export async function restoreArchive(text: string): Promise<string> {
+  let b: Backup; try { b = JSON.parse(text); } catch { return ''; }
+  if (!b.archive?.length) return '';
+  const n = native(); if (!n) return ` Kopia zawiera ${b.archive.length} zdjęć sprawdzianów – wczytasz je w aplikacji na iPhonie.`;
+  try { const r = await n.nativePromise('SchoolTools', 'archiveImport', { papers: b.archive }); return ` Archiwum zdjęć: dodano ${r?.added ?? 0}.`; } catch (e: any) { return ' Nie udało się wczytać zdjęć: ' + (e?.message || 'błąd') + '.'; }
+}
 const mark = () => { try { localStorage.setItem('sprawdziany-last-backup', new Date().toISOString()); } catch { /* */ } };
-export function download(): void {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(fileBlob());
-  a.download = fileName(); document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  mark();
+export async function download(): Promise<string> {
+  const f = await fullBackup(); saveBlob(f.blob, f.name); mark();
+  return `Zapisano ${f.name}${f.photos ? ` (ze zdjęciami: ${f.photos})` : ''}. ${f.note}`.trim();
 }
 /** czy telefon umie wysłać plik (np. e-mailem jako załącznik) */
 export function canShareFile(): boolean {
@@ -70,7 +89,7 @@ export async function shareBlob(blob: Blob, name: string, title: string, text: s
   catch (e: any) { if (e && e.name === 'AbortError') return 'cancel'; }
   saveBlob(blob, name); return 'fallback';
 }
-export async function shareFile(title: string, text: string): Promise<'ok' | 'cancel' | 'fallback'> {
-  const r = await shareBlob(fileBlob(), fileName(), title, text); if (r !== 'cancel') mark(); return r;
+export async function shareFile(title: string, text: string): Promise<{ r: 'ok' | 'cancel' | 'fallback'; photos: number; note: string }> {
+  const f = await fullBackup(); const r = await shareBlob(f.blob, f.name, title, text); if (r !== 'cancel') mark(); return { r, photos: f.photos, note: f.note };
 }
 export const lastBackup = () => { try { return localStorage.getItem('sprawdziany-last-backup'); } catch { return null; } };

@@ -235,7 +235,7 @@ function doImport(text: string, name = '') {
   if (/\.json$/i.test(name) || /^\s*\{/.test(text)) {
     try { const j = JSON.parse(text); const notes: Note[] = j?.app === 'level4-fiszki' && Array.isArray(j.notes) ? j.notes : [];
       let a = 0, d = 0; for (const n of notes) { const r = addNote(m, { ...n, id: undefined, src: n.src === 'starter' ? 'import' : n.src } as any); if (r.ok) a++; else if (r.dup) d++; }
-      IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : 'To nie jest plik z fiszkami LEVEL 4.'; } catch { IO.msg = 'Nie udało się odczytać pliku JSON.'; }
+      IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : 'To nie jest plik z fiszkami KlasaUp 4.'; } catch { IO.msg = 'Nie udało się odczytać pliku JSON.'; }
   } else { const r = importRows(m, parseCSV(text), { subject: IO.subject, deck: IO.deck, subjOf, deckOf }); IO.msg = `Dodano ${r.added} ${plural(r.added, 'fiszkę', 'fiszki', 'fiszek')}, pominięto duplikaty: ${r.dup}, błędne wiersze: ${r.bad}.`; }
   persist(); C.render(); C.settings();
 }
@@ -383,3 +383,7 @@ export function mountMemory() {
 }
 export const memPlain = plain;
 export const memAnswers = clozeAnswers;
+/** skrót dla ekranu „Dzisiaj”: fiszki na dziś i opanowanie przedmiotu */
+export function memSubject(s: SubjId): { due: number; pct: number; total: number } {
+  const st = stats(mem(), s); return { due: buildSession(mem(), { subject: s, exams: exams(), lessonSoon: lessonSoon() }).length, pct: st.pct, total: st.total };
+}

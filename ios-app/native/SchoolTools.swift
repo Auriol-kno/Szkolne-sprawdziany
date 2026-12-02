@@ -39,7 +39,47 @@ class SchoolController: CAPBridgeViewController, UNUserNotificationCenterDelegat
 class SchoolTools: CAPPlugin, CAPBridgedPlugin {
     let identifier = "SchoolTools"
     let jsName = "SchoolTools"
-    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "archiveExport", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise)
+    ]
+    /** pełna kopia: zdjęcia z prywatnego archiwum (Face ID, gdy archiwum jest zablokowane) */
+    @objc func archiveExport(_ call: CAPPluginCall) {
+        let read = {
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    let files = try FileManager.default.contentsOfDirectory(at: Vault.folder(), includingPropertiesForKeys: nil).filter { $0.pathExtension == "paper" }
+                    let papers: [[String: Any]] = try files.map { url in
+                        let p = try Vault.read(url)
+                        return ["id": p.id.uuidString, "name": p.name, "subject": p.subject, "chapter": p.chapter, "pages": p.pages.map { $0.base64EncodedString() }]
+                    }
+                    call.resolve(["papers": papers])
+                } catch { call.reject("Nie udało się odczytać archiwum") }
+            }
+        }
+        guard UserDefaults.standard.bool(forKey: "school-archive-biometry") else { read(); return }
+        let auth = LAContext()
+        guard auth.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { call.reject("Archiwum jest zablokowane, a Face ID jest niedostępne"); return }
+        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Kopia zapasowa archiwum sprawdzianów") { ok, _ in
+            if ok { read() } else { call.reject("Nie potwierdzono tożsamości") }
+        }
+    }
+    /** wczytanie kopii: zdjęcia trafiają do archiwum; istniejące (to samo id) zostają bez zmian */
+    @objc func archiveImport(_ call: CAPPluginCall) {
+        let list = call.getArray("papers", [String: Any].self) ?? []
+        DispatchQueue.global(qos: .userInitiated).async {
+            var added = 0
+            for item in list {
+                guard let idText = item["id"] as? String, let id = UUID(uuidString: idText),
+                      let pages = (item["pages"] as? [String])?.compactMap({ Data(base64Encoded: $0) }), let first = pages.first else { continue }
+                if let url = try? Vault.file(id), FileManager.default.fileExists(atPath: url.path) { continue }
+                let paper = Paper(id: id, name: item["name"] as? String ?? "Sprawdzian", subject: item["subject"] as? String ?? "", chapter: item["chapter"] as? String ?? "", jpeg: first, more: pages.count > 1 ? Array(pages.dropFirst()) : nil)
+                if (try? Vault.save(paper)) != nil { added += 1 }
+            }
+            call.resolve(["added": added])
+        }
+    }
     @objc func open(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard let host = self.bridge?.viewController, host.presentedViewController == nil else {

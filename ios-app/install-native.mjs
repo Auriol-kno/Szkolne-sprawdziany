@@ -14,4 +14,7 @@ let xml = await readFile(plist,'utf8');
 for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sprawdzianu do prywatnego archiwum.', NSFaceIDUsageDescription:'Odblokowanie prywatnego archiwum sprawdzianów.'})) {
   if (!xml.includes('<key>'+key+'</key>')) xml = xml.replace('</dict>\n</plist>', '<key>'+key+'</key><string>'+reason+'</string>\n</dict>\n</plist>');
 }
+// nazwa pod ikoną na iPhonie
+xml = xml.replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDisplayName</key>\n\t<string>KlasaUp 4</string>');
+if (!xml.includes('<key>CFBundleDisplayName</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleDisplayName</key><string>KlasaUp 4</string>\n</dict>\n</plist>');
 await writeFile(plist,xml);
