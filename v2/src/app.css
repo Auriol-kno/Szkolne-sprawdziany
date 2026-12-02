@@ -600,7 +600,8 @@ html .top .back{grid-column:1/-1;grid-row:2}
 /* dolny pasek */
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;width:min(560px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 6px 24px var(--shadow)}
 .tabbar .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:0;border-radius:16px;background:transparent;color:var(--muted);font-weight:700;font-size:.8rem;padding:4px 2px}
-.tabbar .tab.on{color:var(--ink);background:var(--ink-soft)}
+.tabbar .tab.on{color:var(--on-ink,#fff);background:var(--ink);box-shadow:0 3px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
+.tabbar .tab.on svg{stroke-width:2.4}
 .tabbar .tab:active{transform:scale(.97)}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body.drawer-open .tabbar,body.printing .tabbar{display:none}

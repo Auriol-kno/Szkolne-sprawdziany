@@ -900,7 +900,8 @@ html .top .back{grid-column:1/-1;grid-row:2}
 /* dolny pasek */
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;width:min(560px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 6px 24px var(--shadow)}
 .tabbar .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:0;border-radius:16px;background:transparent;color:var(--muted);font-weight:700;font-size:.8rem;padding:4px 2px}
-.tabbar .tab.on{color:var(--ink);background:var(--ink-soft)}
+.tabbar .tab.on{color:var(--on-ink,#fff);background:var(--ink);box-shadow:0 3px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
+.tabbar .tab.on svg{stroke-width:2.4}
 .tabbar .tab:active{transform:scale(.97)}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body.drawer-open .tabbar,body.printing .tabbar{display:none}
@@ -1045,7 +1046,7 @@ html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidde
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261202.2143</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261202.2218</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -11853,7 +11854,7 @@ function vDzial() {
   ${can ? `<section class="modes"><button class="mode" data-act="dtrain"><span class="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some((s) => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter((s) => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map((s) => s.name).join(" · ")}</small></button>` : ""}</section>` : ""}
-  ${d.legacy ? `<section class="card stack"><p>Trening i sprawdziany z tego działu są na razie w module matematyki (przeniosę je tu w kolejnym etapie).</p><div class="row"><button class="primary" data-act="math">Otwórz moduł matematyki</button></div></section>` : ""}
+  ${d.legacy ? `<section class="card stack"><div class="row"><button class="primary" data-act="math" data-ch="${d.legacy.chapter}">Trening i sprawdzian z działu</button></div></section>` : ""}
   ${tests.map((t) => `<section class="card stack sq-card"><div class="sq-head"><span class="sym">\uD83D\uDCDD</span><div><b>Sprawdzian z klasy: ${t.title}</b><small>${t.info} · ${new Date(t.date).toLocaleDateString("pl-PL")}</small></div></div>
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ""}
     <div class="sq-vers">${VARIANTS.map((k) => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${variantName(k)}${k === "rand" ? " \uD83C\uDFB2" : ""}</span><b>${k === "orig" ? "Te same pytania" : k === "rand" ? "Za każdym razem nowy" : "Inne liczby"}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : "jeszcze nie"}</small></button>`).join("")}</div></section>`).join("")}
@@ -12008,6 +12009,7 @@ function vProgress() {
   }).join("")}</section>`).join("")}
   <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map((x) => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join("") : '<p class="note">Jeszcze nic.</p>'}</section>`;
 }
+var MATH_CH = "";
 function vMath() {
   return '<div id="embed-wrap"></div>';
 }
@@ -12021,11 +12023,19 @@ function mountMath() {
   fr.id = "math-frame";
   fr.title = "Matematyka";
   fr.srcdoc = src.replace("</head>", `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}
+:root{padding-top:0!important;padding-bottom:0!important}body::before{display:none!important}.top{top:0!important}.top-in{padding-top:6px!important}
+.st.new{background:var(--card)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
 .set-p,.send-p{display:none!important}.v2-set{display:block!important}
 ${looksCSS()}</style></head>`);
   fr.addEventListener("load", () => {
     if (fr.contentDocument)
       applyLook(fr.contentDocument, true);
+    const ch = MATH_CH;
+    MATH_CH = "";
+    if (/^[a-z0-9]+$/.test(ch))
+      try {
+        fr.contentWindow.eval(`CHV='${ch}';VIEW='ch';render();scrollTo(0,0)`);
+      } catch {}
   });
   w.appendChild(fr);
   fitMath();
@@ -12460,6 +12470,22 @@ function buildXlsx() {
 }
 var pendingTestDeletion = "";
 var PRINT = null;
+function nativeTheme() {
+  const id = getLook(), sc = scheme(), p = resolved(LOOKS.find((l) => l.id === id) || LOOKS[0], sc), v = p.vars;
+  return {
+    look: id,
+    dark: sc === "dark",
+    paper: v["--paper"],
+    card: v["--card"],
+    fg: v["--fg"],
+    muted: v["--muted"],
+    line: v["--line"],
+    ink: p.hub[0],
+    onInk: v["--on-ink"] || "#FFFFFF",
+    alt: p.subj.english[0],
+    bar: p.hub[2] || v["--bar"] || p.hub[0]
+  };
+}
 function openNative(screen) {
   const plugin = window.Capacitor;
   if (!plugin?.nativePromise) {
@@ -12467,7 +12493,7 @@ function openNative(screen) {
     return;
   }
   const subjects = Object.fromEntries(SUBJECTS.map((s) => [s.name, s.dzialy.map((d) => d.name)]));
-  plugin.nativePromise("SchoolTools", "open", { screen, subjects }).catch(() => alert("Nie udało się otworzyć widoku."));
+  plugin.nativePromise("SchoolTools", "open", { screen, subjects, theme: nativeTheme() }).catch(() => alert("Nie udało się otworzyć widoku."));
 }
 function findTest(id) {
   for (const s of SUBJECTS)
@@ -12751,7 +12777,11 @@ function act(a, el) {
       DZ = SUBJ.dzialy.find((d) => d.id === v) || DZ;
       RUN = null;
       SCH = null;
-      go("dzial");
+      if (DZ.legacy && !DZ.schoolTests?.length) {
+        MATH_CH = DZ.legacy.chapter;
+        go("math");
+      } else
+        go("dzial");
       break;
     case "dtrain":
       startRun("train", DZ.name, skillsOf(DZ), 10);
@@ -12782,6 +12812,7 @@ function act(a, el) {
       break;
     }
     case "math":
+      MATH_CH = el.dataset.ch || "";
       go("math");
       break;
     case "school":

@@ -88,7 +88,7 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
             guard #available(iOS 15.0, *) else { call.reject("Wymagany iOS 15"); return }
             let view: UIViewController
             if call.getString("screen") == "alarms" {
-                view = UIHostingController(rootView: AlarmView())
+                view = UIHostingController(rootView: AlarmView(theme: AlarmTheme(call.options["theme"] as? [String: Any])))
             } else {
                 let subjects = call.options["subjects"] as? [String:[String]] ?? [:]
                 view = UIHostingController(rootView: ArchiveView(subjects: subjects))

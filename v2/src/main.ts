@@ -5,7 +5,7 @@ import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, today
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
-import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, type Mode } from './themes';
+import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, resolved, scheme, type Mode } from './themes';
 import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
@@ -353,7 +353,7 @@ function vDzial(): string {
   ${can ? `<section class="modes"><button class="mode" data-act="dtrain"><span class="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map(s => s.name).join(' · ')}</small></button>` : ''}</section>` : ''}
-  ${d.legacy ? `<section class="card stack"><p>Trening i sprawdziany z tego działu są na razie w module matematyki (przeniosę je tu w kolejnym etapie).</p><div class="row"><button class="primary" data-act="math">Otwórz moduł matematyki</button></div></section>` : ''}
+  ${d.legacy ? `<section class="card stack"><div class="row"><button class="primary" data-act="math" data-ch="${d.legacy.chapter}">Trening i sprawdzian z działu</button></div></section>` : ''}
   ${tests.map(t => `<section class="card stack sq-card"><div class="sq-head"><span class="sym">📝</span><div><b>Sprawdzian z klasy: ${t.title}</b><small>${t.info} · ${new Date(t.date).toLocaleDateString('pl-PL')}</small></div></div>
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ''}
     <div class="sq-vers">${VARIANTS.map(k => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${variantName(k)}${k === 'rand' ? ' 🎲' : ''}</span><b>${k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : 'Inne liczby'}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>`).join('')}</div></section>`).join('')}
@@ -461,13 +461,18 @@ function vProgress(): string {
   <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>`;
 }
 
+let MATH_CH = '';
 function vMath(): string { return '<div id="embed-wrap"></div>'; }
 function mountMath() {
   const w = $('#embed-wrap'); const srcEl = document.getElementById('math-src'); if (!w || !srcEl) return;
   const src = srcEl.textContent!.replace(/<%%\/S/g, '</scr' + 'ipt').replace(/<%%S/g, '<scr' + 'ipt');
   const fr = document.createElement('iframe'); fr.id = 'math-frame'; fr.title = 'Matematyka';
-  fr.srcdoc = src.replace('</head>', `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}\n.set-p,.send-p{display:none!important}.v2-set{display:block!important}\n${looksCSS()}</style></head>`);
-  fr.addEventListener('load', () => { if (fr.contentDocument) applyLook(fr.contentDocument, true); });
+  fr.srcdoc = src.replace('</head>', `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}\n:root{padding-top:0!important;padding-bottom:0!important}body::before{display:none!important}.top{top:0!important}.top-in{padding-top:6px!important}\n.st.new{background:var(--card)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1.5px var(--line)}\n.set-p,.send-p{display:none!important}.v2-set{display:block!important}\n${looksCSS()}</style></head>`);
+  fr.addEventListener('load', () => {
+    if (fr.contentDocument) applyLook(fr.contentDocument, true);
+    const ch = MATH_CH; MATH_CH = '';
+    if (/^[a-z0-9]+$/.test(ch)) try { (fr.contentWindow as unknown as { eval(c: string): void }).eval(`CHV='${ch}';VIEW='ch';render();scrollTo(0,0)`); } catch { /* zostaje start modułu */ }
+  });
   w.appendChild(fr); fitMath();
 }
 function fitMath() { const fr = document.getElementById('math-frame'); if (fr) fr.style.height = Math.max(320, innerHeight - $('.top').getBoundingClientRect().bottom) + 'px'; }
@@ -699,12 +704,18 @@ function buildXlsx(): Blob {
 /* ---------- sprawdzian ze zdjęcia (AI) ---------- */
 let pendingTestDeletion = '';
 let PRINT: string | null = null;
-type NativeTools = { nativePromise(plugin: string, method: string, options: { screen: string, subjects: Record<string, string[]> }): Promise<void> };
+type NativeTools = { nativePromise(plugin: string, method: string, options: { screen: string, subjects: Record<string, string[]>, theme: Record<string, string | boolean> }): Promise<void> };
+/** kolory wybranego stylu dla natywnych ekranów (budzik, archiwum) */
+function nativeTheme(): Record<string, string | boolean> {
+  const id = getLook(), sc = scheme(), p = resolved(LOOKS.find(l => l.id === id) || LOOKS[0], sc), v = p.vars;
+  return { look: id, dark: sc === 'dark', paper: v['--paper'], card: v['--card'], fg: v['--fg'], muted: v['--muted'], line: v['--line'],
+    ink: p.hub[0], onInk: v['--on-ink'] || '#FFFFFF', alt: p.subj.english[0], bar: p.hub[2] || v['--bar'] || p.hub[0] };
+}
 function openNative(screen: string) {
   const plugin = (window as Window & {Capacitor?: NativeTools}).Capacitor;
   if (!plugin?.nativePromise) { alert('Ta funkcja jest dostępna w aplikacji KlasaUp 4 na iPhonie.'); return; }
   const subjects = Object.fromEntries(SUBJECTS.map(s => [s.name, s.dzialy.map(d => d.name)]));
-  plugin.nativePromise('SchoolTools', 'open', {screen, subjects}).catch(() => alert('Nie udało się otworzyć widoku.'));
+  plugin.nativePromise('SchoolTools', 'open', {screen, subjects, theme: nativeTheme()}).catch(() => alert('Nie udało się otworzyć widoku.'));
 }
 function findTest(id: string) { for (const s of SUBJECTS) for (const d of s.dzialy) for (const t of d.schoolTests || []) if (t.id === id) return t; return null; }
 function openPrint(id: string, v: string) {
@@ -827,14 +838,15 @@ function act(a: string, el: HTMLElement) {
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
     case 'back': go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
-    case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null; go('dzial'); break;
+    case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null;
+      if (DZ.legacy && !DZ.schoolTests?.length) { MATH_CH = DZ.legacy.chapter; go('math'); } else go('dzial'); break;
     case 'dtrain': startRun('train', DZ.name, skillsOf(DZ), 10); break;
     case 'dtest': { const sk = playable(skillsOf(DZ)); startRun('test', `Próbny sprawdzian: ${DZ.name}`, sk, Math.min(15, Math.max(8, sk.length))); break; }
     case 'dweak': { const sk = skillsOf(DZ).filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8); startRun('train', 'Słabe strony', sk.length ? sk : skillsOf(DZ), 10); break; }
     case 'quiz': { const l = DZ.lessons.find(x => x.id === v)!; startRun('test', `Kartkówka: ${l.name}`, l.skills, Math.min(8, Math.max(5, playable(l.skills).length * 2))); break; }
     case 'skill': { const s = skillsOf(DZ).find(x => x.id === v)!; startRun('train', s.name, [s], 8); break; }
     case 'fix': { const weak = [...new Set(RUN!.items.filter((_, i) => RUN!.res[i] && RUN!.res[i]!.pts < RUN!.res[i]!.max).map(it => it.skill))]; startRun('train', 'Poprawa', weak, Math.max(6, weak.length * 2)); break; }
-    case 'math': go('math'); break;
+    case 'math': MATH_CH = el.dataset.ch || ''; go('math'); break;
     case 'school': openSchool(el.dataset.t!, v); break;
     case 'scheck': gradeSchoolNow(); break;
     case 'pick': vals()[0] = +v; render(); break;

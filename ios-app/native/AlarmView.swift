@@ -11,12 +11,40 @@ struct SchoolAlarm: Codable, Equatable {
     var on: Bool
 }
 
+/// Kolory i charakter stylu wybranego w aplikacji (przekazywane z widoku web).
+struct AlarmTheme {
+    var look = "komiks", dark = false
+    var paper = 0xEAF3FF, card = 0xFFFFFF, fg = 0x141414, muted = 0x4A4A4A, line = 0x141414
+    var ink = 0x7B2FF7, onInk = 0xFFFFFF, alt = 0x0068E6, bar = 0x4DA6FF
+    init(_ d: [String: Any]? = nil) {
+        guard let d = d else { return }
+        func hex(_ k: String) -> Int? {
+            guard var t = d[k] as? String, t.hasPrefix("#") else { return nil }
+            t.removeFirst(); if t.count == 3 { t = t.map { "\($0)\($0)" }.joined() }
+            return t.count == 6 ? Int(t, radix: 16) : nil
+        }
+        look = d["look"] as? String ?? look; dark = d["dark"] as? Bool ?? dark
+        paper = hex("paper") ?? paper; card = hex("card") ?? card; fg = hex("fg") ?? fg; muted = hex("muted") ?? muted
+        line = hex("line") ?? line; ink = hex("ink") ?? ink; onInk = hex("onInk") ?? onInk; alt = hex("alt") ?? alt; bar = hex("bar") ?? bar
+    }
+    var comic: Bool { look == "komiks" }
+    var glass: Bool { look == "szklo" }
+    var font: Font.Design { look == "sumie" ? .serif : (look == "zeszyt" ? .default : .rounded) }
+    /// czarny albo biały tekst na danym kolorze
+    static func on(_ v: Int) -> Int {
+        func c(_ x: Int) -> Double { let f = Double(x) / 255; return f <= 0.03928 ? f / 12.92 : pow((f + 0.055) / 1.055, 2.4) }
+        let l = 0.2126 * c((v >> 16) & 255) + 0.7152 * c((v >> 8) & 255) + 0.0722 * c(v & 255)
+        return l > 0.4 ? 0x141414 : 0xFFFFFF
+    }
+}
+
 private func rgb(_ v: Int, _ a: Double = 1) -> Color {
     Color(red: Double((v >> 16) & 255) / 255, green: Double((v >> 8) & 255) / 255, blue: Double(v & 255) / 255, opacity: a)
 }
 
 @available(iOS 15.0, *)
 struct AlarmView: View {
+    var theme = AlarmTheme()
     @Environment(\.dismiss) private var dismiss
     @State private var alarms: [SchoolAlarm] = AlarmView.load()
     @State private var sel = 0
@@ -33,10 +61,20 @@ struct AlarmView: View {
     private static let storeKey = "level4.alarms.v2"
     private let order = [2, 3, 4, 5, 6, 7, 1]
     private let short = [1: "Nd", 2: "Pn", 3: "Wt", 4: "Śr", 5: "Cz", 6: "Pt", 7: "Sb"]
-    private let bg = rgb(0x0A0F2E), card = rgb(0x18204F), line = rgb(0x34407F)
-    private let yellow = rgb(0xFFD66B), blue = rgb(0x7CC4FF), ink = rgb(0x1B1B1B)
+    private var bg: Color { rgb(theme.paper) }
+    private var card: Color { rgb(theme.card, theme.glass ? 0.62 : 1) }
+    private var line: Color { rgb(theme.line, theme.comic ? 1 : 0.55) }
+    private var fg: Color { rgb(theme.fg) }
+    private var muted: Color { rgb(theme.muted) }
+    private var yellow: Color { rgb(theme.ink) }
+    private var blue: Color { rgb(theme.alt) }
+    private var ink: Color { rgb(theme.onInk) }
+    private var onAlt: Color { rgb(AlarmTheme.on(theme.alt)) }
+    private var lw: CGFloat { theme.comic ? 2.5 : 1.5 }
+    private var hard: Color { theme.comic ? rgb(theme.line) : .clear }
     private let feedback = UISelectionFeedbackGenerator()
     private func accent(_ i: Int) -> Color { i == 0 ? yellow : blue }
+    private func onAccent(_ i: Int) -> Color { i == 0 ? ink : onAlt }
 
     static func load() -> [SchoolAlarm] {
         if let d = UserDefaults.standard.data(forKey: storeKey),
@@ -47,7 +85,7 @@ struct AlarmView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [bg, rgb(0x141B4A)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            LinearGradient(colors: theme.glass ? [bg, rgb(theme.alt, 0.25), rgb(theme.ink, 0.2)] : [bg, bg], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 18) {
                     header
@@ -56,25 +94,26 @@ struct AlarmView: View {
                     digital
                     Button { Task { await setAlarm() } } label: {
                         Label("Ustaw alarm", systemImage: "plus.circle")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded))
+                            .font(.system(size: 22, weight: .heavy, design: theme.font))
                             .frame(maxWidth: .infinity, minHeight: 58)
                             .background(yellow, in: Capsule()).foregroundColor(ink)
-                            .shadow(color: yellow.opacity(0.35), radius: 12, y: 4)
+                            .overlay(Capsule().stroke(theme.comic ? rgb(theme.line) : .clear, lineWidth: lw))
+                            .shadow(color: theme.comic ? hard : yellow.opacity(0.35), radius: theme.comic ? 0 : 12, x: theme.comic ? 4 : 0, y: 4)
                     }
                     if !message.isEmpty {
-                        Text(message).font(.footnote.weight(.semibold)).foregroundColor(.white.opacity(0.8)).multilineTextAlignment(.center)
+                        Text(message).font(.footnote.weight(.semibold)).foregroundColor(fg.opacity(0.8)).multilineTextAlignment(.center)
                     }
                     HStack(spacing: 8) {
                         Image(systemName: "alarm")
                         Text("Twoje alarmy").fontWeight(.heavy)
-                        Text("(maks. 2)").foregroundColor(.white.opacity(0.6))
+                        Text("(maks. 2)").foregroundColor(fg.opacity(0.6))
                         Spacer()
-                    }.font(.system(size: 19, design: .rounded)).foregroundColor(.white)
+                    }.font(.system(size: 19, design: theme.font)).foregroundColor(fg)
                     ForEach(0..<2, id: \.self) { alarmCard($0) }
                 }.padding(.horizontal, 18).padding(.bottom, 30)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(theme.dark ? .dark : .light)
         .sheet(isPresented: $showWheel) { wheel }
         .sheet(isPresented: $showRename) { rename }
         .onChange(of: sel) { _ in pick() }
@@ -86,18 +125,18 @@ struct AlarmView: View {
         HStack(spacing: 14) {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left").font(.title3.weight(.bold)).frame(width: 50, height: 50)
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: 2))
+                    .background(card, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: lw))
             }.accessibilityLabel("Wstecz")
             VStack(alignment: .leading, spacing: 2) {
-                Text("Budzik").font(.system(size: 30, weight: .heavy, design: .rounded))
-                Label("Twój szkolny budzik", systemImage: "graduationcap").font(.subheadline).foregroundColor(.white.opacity(0.75))
+                Text("Budzik").font(theme.comic ? .system(size: 32, weight: .black, design: theme.font).italic() : .system(size: 30, weight: .heavy, design: theme.font))
+                Label("Twój szkolny budzik", systemImage: "graduationcap").font(.subheadline).foregroundColor(fg.opacity(0.75))
             }
             Spacer()
             Button { Task { await test() } } label: {
                 Image(systemName: "bell.badge").font(.title3.weight(.semibold)).frame(width: 50, height: 50)
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: 2))
+                    .background(card, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: lw))
             }.accessibilityLabel("Sprawdź dźwięk")
-        }.foregroundColor(.white).padding(.top, 8)
+        }.foregroundColor(fg).padding(.top, 8)
     }
 
     private var tabs: some View {
@@ -105,13 +144,13 @@ struct AlarmView: View {
             ForEach(0..<2, id: \.self) { i in
                 Button { withAnimation(.easeOut(duration: 0.2)) { sel = i } } label: {
                     Label("Alarm \(i + 1)", systemImage: "alarm")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .font(.system(size: 18, weight: .bold, design: theme.font))
                         .frame(maxWidth: .infinity, minHeight: 46)
                         .background(sel == i ? yellow : .clear, in: Capsule())
-                        .foregroundColor(sel == i ? ink : .white.opacity(0.75))
+                        .foregroundColor(sel == i ? ink : muted)
                 }
             }
-        }.padding(5).background(card, in: Capsule()).overlay(Capsule().stroke(line, lineWidth: 1.5))
+        }.padding(5).background(card, in: Capsule()).overlay(Capsule().stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 3, y: 3)
     }
 
     // MARK: tarcza – przeciąganie wskazówek
@@ -119,20 +158,20 @@ struct AlarmView: View {
         GeometryReader { g in
             let r = min(g.size.width, g.size.height) / 2
             ZStack {
-                Circle().fill(RadialGradient(colors: [rgb(0x1E2760), bg], center: .center, startRadius: 0, endRadius: r))
-                Circle().stroke(LinearGradient(colors: [blue, rgb(0x8E7CFF, 0.5)], startPoint: .top, endPoint: .bottom), lineWidth: 3)
-                    .shadow(color: blue.opacity(0.7), radius: 16)
+                Circle().fill(RadialGradient(colors: [rgb(theme.card), bg], center: .center, startRadius: 0, endRadius: r))
+                Circle().stroke(theme.comic ? AnyShapeStyle(rgb(theme.line)) : AnyShapeStyle(LinearGradient(colors: [blue, yellow.opacity(0.6)], startPoint: .top, endPoint: .bottom)), lineWidth: theme.comic ? 4 : 3)
+                    .shadow(color: theme.comic ? .clear : blue.opacity(0.5), radius: 14)
                 ForEach(0..<60, id: \.self) { i in
-                    Capsule().fill(Color.white.opacity(i % 5 == 0 ? 0.9 : 0.25))
+                    Capsule().fill(fg.opacity(i % 5 == 0 ? 0.9 : 0.3))
                         .frame(width: i % 5 == 0 ? 3 : 1.5, height: i % 5 == 0 ? 11 : 6)
                         .offset(y: -r + 14).rotationEffect(.degrees(Double(i) * 6))
                 }
                 ForEach(1...12, id: \.self) { n in
-                    Text("\(n)").font(.system(size: 24, weight: .bold, design: .rounded)).foregroundColor(.white)
+                    Text("\(n)").font(.system(size: 24, weight: .bold, design: theme.font)).foregroundColor(fg)
                         .position(x: r + CGFloat(sin(Double(n) * .pi / 6)) * r * 0.72,
                                   y: r - CGFloat(cos(Double(n) * .pi / 6)) * r * 0.72)
                 }
-                hand(Double(hour % 12) * 30 + Double(minute) / 2, length: r * 0.48, width: 10, color: rgb(0xC9CFFF), active: dragMinutes == false)
+                hand(Double(hour % 12) * 30 + Double(minute) / 2, length: r * 0.48, width: 10, color: fg, active: dragMinutes == false)
                 hand(Double(minute) * 6, length: r * 0.7, width: 7, color: yellow, active: dragMinutes == true)
                 Circle().fill(bg).frame(width: 22, height: 22).overlay(Circle().stroke(yellow, lineWidth: 5))
             }
@@ -187,12 +226,12 @@ struct AlarmView: View {
     private var digital: some View {
         Button { showWheel = true } label: {
             HStack(spacing: 14) {
-                Image(systemName: "alarm").font(.system(size: 30, weight: .semibold)).foregroundColor(.white.opacity(0.8))
-                Text(String(format: "%02d:%02d", hour, minute)).font(.system(size: 50, weight: .heavy, design: .rounded)).monospacedDigit()
+                Image(systemName: "alarm").font(.system(size: 30, weight: .semibold)).foregroundColor(fg.opacity(0.8))
+                Text(String(format: "%02d:%02d", hour, minute)).font(.system(size: 50, weight: .heavy, design: theme.font)).monospacedDigit()
             }
-            .foregroundColor(.white).padding(.horizontal, 28).padding(.vertical, 8)
+            .foregroundColor(fg).padding(.horizontal, 28).padding(.vertical, 8)
             .background(card, in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22).stroke(line, lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 4, y: 4)
         }.accessibilityHint("Stuknij, aby wybrać godzinę z listy")
     }
 
@@ -214,24 +253,25 @@ struct AlarmView: View {
     private func alarmCard(_ i: Int) -> some View {
         let a = alarms[i], c = accent(i)
         return HStack(spacing: 12) {
-            Image(systemName: "alarm").font(.system(size: 30, weight: .semibold)).foregroundColor(ink)
+            Image(systemName: "alarm").font(.system(size: 30, weight: .semibold)).foregroundColor(onAccent(i))
                 .frame(width: 62, height: 62).background(c, in: RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(theme.comic ? rgb(theme.line) : .clear, lineWidth: lw))
             VStack(alignment: .leading, spacing: 6) {
-                Text(String(format: "%02d:%02d", a.hour, a.minute)).font(.system(size: 32, weight: .heavy, design: .rounded))
-                    .foregroundColor(i == 0 ? yellow : .white).monospacedDigit()
+                Text(String(format: "%02d:%02d", a.hour, a.minute)).font(.system(size: 32, weight: .heavy, design: theme.font))
+                    .foregroundColor(i == 0 ? yellow : fg).monospacedDigit()
                 Button { renameIndex = i; nameDraft = a.name; showRename = true } label: {
                     HStack(spacing: 6) { Text(a.name).lineLimit(1); Image(systemName: "pencil") }
-                        .font(.system(size: 16, weight: .semibold)).foregroundColor(.white.opacity(0.9))
+                        .font(.system(size: 16, weight: .semibold)).foregroundColor(fg.opacity(0.9))
                 }.accessibilityLabel("Zmień nazwę: \(a.name)")
                 HStack(spacing: 4) {
                     ForEach(order, id: \.self) { d in
                         let onDay = a.days.contains(d)
                         Button { toggleDay(i, d) } label: {
-                            Text(short[d] ?? "").font(.system(size: 13, weight: .bold, design: .rounded))
+                            Text(short[d] ?? "").font(.system(size: 13, weight: .bold, design: theme.font))
                                 .frame(minWidth: 32, minHeight: 30)
-                                .background(onDay ? rgb(0x2F3D8F) : .clear, in: Capsule())
-                                .overlay(Capsule().stroke(onDay ? blue.opacity(0.7) : line, lineWidth: 1))
-                                .foregroundColor(onDay ? .white : .white.opacity(0.4))
+                                .background(onDay ? blue.opacity(0.22) : .clear, in: Capsule())
+                                .overlay(Capsule().stroke(onDay ? blue : line, lineWidth: theme.comic ? 1.5 : 1))
+                                .foregroundColor(onDay ? fg : muted)
                         }.accessibilityLabel("\(short[d] ?? ""), \(onDay ? "włączony" : "wyłączony")")
                     }
                 }
@@ -241,10 +281,10 @@ struct AlarmView: View {
                 .labelsHidden().tint(c)
         }
         .padding(14)
-        .background(LinearGradient(colors: [i == 0 ? rgb(0x2A2440) : card, card], startPoint: .leading, endPoint: .trailing),
-                    in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(sel == i ? c : line, lineWidth: sel == i ? 2.5 : 1.5))
-        .shadow(color: sel == i ? c.opacity(0.3) : .clear, radius: 12)
+        .background(RoundedRectangle(cornerRadius: 24).fill(card)
+            .overlay(RoundedRectangle(cornerRadius: 24).fill(LinearGradient(colors: [c.opacity(sel == i ? 0.16 : 0.06), .clear], startPoint: .leading, endPoint: .trailing))))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(sel == i ? c : line, lineWidth: sel == i ? lw + 1 : lw))
+        .shadow(color: theme.comic ? hard : (sel == i ? c.opacity(0.3) : .clear), radius: theme.comic ? 0 : 12, x: theme.comic ? 4 : 0, y: theme.comic ? 4 : 0)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { sel = i } }
     }
