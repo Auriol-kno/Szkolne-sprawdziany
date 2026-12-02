@@ -89,7 +89,7 @@ Weryfikacja przy każdej zmianie: `cd v2 && bun run build.ts && bun test && tsc 
 - **Brak testów na fizycznym iPhonie** dla: pełnej kopii ze zdjęciami (Face ID + archiveExport/Import), nowej ikony (iOS może pamiętać starą – wtedy reinstalacja, po wcześniejszej kopii), pisania odręcznego i rysowania zasłon palcem, safe area przy nowym dolnym pasku.
 - **APKG (Anki)** nieobsługiwany – tylko eksport tekstowy dla Anki.
 - **Własne przedmioty:** brak generatorów zadań i gier (tylko materiały + fiszki); sprawdziany z kalendarza dla własnego przedmiotu (`p:c-…`) nie wpływają na kolejność fiszek; usunięcie przedmiotu usuwa jego fiszki przy następnym wczytaniu.
-- **Ostrzeżenia Apple od kwietnia 2027:** budowanie na iOS 27 SDK (Xcode 27) i minimalny iOS 15 (obecnie 14.0) – do zmiany w konfiguracji projektu.
+- **Ostrzeżenia Apple od kwietnia 2027:** konfiguracja migracji przygotowana na gałęzi fix/apple-sdk27-ios15; niepotwierdzona do czasu CI i weryfikacji IPA.
 - Kolejka runnerów macOS na GitHub bywa zajęta – TestFlight czasem trzeba uruchomić ponownie (rerun), to nie błąd kodu.
 - Matematyka nadal w osobnym module `src/math_app.html` (iframe); motywy wstrzykiwane przez `looksCSS()`.
 - Pełny plik kopii z wieloma zdjęciami może być duży (dziesiątki MB) – wysyłka e-mailem może przekroczyć limit załącznika.
@@ -108,3 +108,6 @@ Weryfikacja przy każdej zmianie: `cd v2 && bun run build.ts && bun test && tsc 
 ## 7. Zasady pracy (skrót)
 
 Osobna gałąź na zmianę → PR → testy → scalenie **tylko za zgodą właściciela** → (na żądanie) TestFlight z `main` (`level4-testflight.yml`, workflow_dispatch). Nie edytuj `index.html` ręcznie. Nie kasuj danych użytkownika. Bez płatnych API i zewnętrznego AI w aplikacji. Po każdej zmianie: wpis w dzienniku AGENTS.md i aktualizacja tego pliku.
+
+## Aktualizacja konfiguracji wydania
+2026-12-02 — migracja Apple: runner xcode-27, Xcode 27.2, kontrola SDK >=27, minimalny iOS 15 w generowanym projekcie i Podfile; weryfikacja CI i podpisanego IPA nadal wymagana. Bez zmiany Bundle ID, danych i certyfikatów.
