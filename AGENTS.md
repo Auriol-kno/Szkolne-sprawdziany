@@ -158,6 +158,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-02: **Własne przedmioty** (`src/core/custom.ts`, localStorage `sprawdziany-custom`, w pełnej kopii): Ustawienia → Plan lekcji → „Własne przedmioty” (dodaj/usuń; usunięcie zablokowane, gdy przedmiot jest w planie). Przedmiot trafia do `PSUBJ` (plan, kalendarz, „Przygotuj się na jutro”), na „Dzisiaj” (kafelek → widok `custom`: fiszki + materiały) i do Akademii (`setCustomSubjects`, id `c-…`; materiał = dział fiszek). Ustawienia → Materiały w aplikacji: dopisywanie materiałów (tytuł + notatka) do własnych przedmiotów; to samo w widoku przedmiotu. **Nowa ikona aplikacji** (kalendarz, schody, pióro, „4”): `ios-app/AppIcon-1024.png` → `generate-icons.swift` (AppIcon KlasaUp4.png, www), `icon-512.png`, `apple-touch-icon.png` (cache `?v=3`); logo w nagłówku = ta ikona. Test `tests/custom.test.ts`.
 
+- 2026-12-02: Usunięty podpis „Made by tomek.kno” (stopka i panel Ustawień) – w stopce tylko numer kompilacji. **AI_HANDOFF.md** przepisany jako pełna dokumentacja przekazania: architektura, decyzje graficzne, wykonane zadania, znane błędy, plany.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
