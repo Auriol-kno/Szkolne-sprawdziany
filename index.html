@@ -10482,11 +10482,11 @@ function vLearnHome() {
   ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map((e) => {
     const s = e.subj;
     const st = stats(m, s, Date.now(), e.dz || undefined);
-    return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? " – " + esc(deckName({ subject: s, deck: e.dz })) : ""}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? "" : " disabled"}>Powtórz</button></div>`;
+    return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? " – " + esc(deckName({ subject: s, deck: e.dz })) : ""}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, "fiszka", "fiszki", "fiszek")} · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? "" : " disabled"}>Powtórz</button></div>`;
   }).join("")}</section>` : ""}
   <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map((s) => {
     const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
-    return `<div class="mm-subj" style="--c:var(--c-${s})"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} fiszek · opanowanie ${st.pct}%</small></span></div>
+    return `<div class="mm-subj" style="--c:var(--c-${s})"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, "fiszka", "fiszki", "fiszek")} · opanowanie ${st.pct}%</small></span></div>
     <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? "" : " disabled"}>Cały przedmiot${q ? ` <b>${q}</b>` : ""}</button>${decksOf(s).map((d, i) => {
       const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length;
       const t = stats(m, s, Date.now(), d.id).total;
