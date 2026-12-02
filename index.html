@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KlasaUp 4</title>
-<link rel="icon" type="image/png" href="icon-512.png?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="icon-512.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KlasaUp 4">
@@ -1013,6 +1013,23 @@ html body .games-panel .subj-grid{gap:10px}
 html body .my-subj .ms,html body .games-panel .subj.sq{padding-top:22px}
 html[data-look="czysty"] body .my-subj .ms,html[data-look="czysty"] body .games-panel .subj.sq{padding-top:12px}
 html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .games-panel .subj.sq{grid-template-columns:40px minmax(0,1fr)}html body .games-panel .subj.sq .big-ic{width:40px;height:40px}
+/* logo i własne przedmioty */
+.brand-logo{width:32px;height:32px;border-radius:8px;display:block;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.brand .ic{display:inline-flex;vertical-align:middle}
+.cs-box{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.cs-box h3{margin:0;font-size:1.05rem}
+.cs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cs-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.cs-list li span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.cs-list small,.mat.cm small{color:var(--muted);font-weight:600}
+.cs-add{display:flex;gap:8px}
+.cs-add input,.cm-form input,.cm-form textarea{flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);min-height:42px;box-sizing:border-box}
+.cm-form{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cm-form .primary{align-self:flex-start}
+.mat.cm li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cm-item{border-top:1px solid var(--line);padding:6px 0}
+.cm-item summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+.cm-text{padding:6px 0 8px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -1028,7 +1045,7 @@ html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidde
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made">Made by tomek.kno<small class="build" id="build">Kompilacja: web 20261202.1051</small></footer>
+<footer class="made">Made by tomek.kno<small class="build" id="build">Kompilacja: web 20261202.1226</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -9433,6 +9450,75 @@ function whenTxt(date) {
   return n === 0 ? "dziś!" : n === 1 ? "jutro!" : n < 0 ? n === -1 ? "wczoraj" : `${-n} dni temu` : `za ${n} dni`;
 }
 
+// src/core/custom.ts
+var KEY4 = "sprawdziany-custom";
+var CUSTOM_ICON = "M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2v14M16.5 8.5l.7 1.4 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z";
+var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function load2() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY4) || "null");
+    if (d && d.v === 1 && Array.isArray(d.subjects))
+      return d.subjects.filter((s) => s && /^c-[a-z0-9]+$/.test(s.id) && typeof s.name === "string").map((s) => ({ id: s.id, name: s.name.slice(0, 40), materials: (Array.isArray(s.materials) ? s.materials : []).filter((m) => m && typeof m.id === "string" && typeof m.title === "string").map((m) => ({ id: m.id, title: m.title.slice(0, 80), text: String(m.text || "").slice(0, 5000), d: +m.d || 0 })) }));
+  } catch {}
+  return [];
+}
+var CUSTOM = load2();
+function register() {
+  for (const s of CUSTOM)
+    PSUBJ[s.id] = { name: s.name, icon: CUSTOM_ICON };
+}
+register();
+function save2() {
+  register();
+  try {
+    localStorage.setItem(KEY4, JSON.stringify({ v: 1, subjects: CUSTOM }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+var isCustom = (id) => /^c-/.test(id);
+var customById = (id) => CUSTOM.find((s) => s.id === id);
+function addSubject(name) {
+  const n = name.trim().replace(/\s+/g, " ").slice(0, 40);
+  if (n.length < 2)
+    return { ok: false, error: "Wpisz nazwę przedmiotu (min. 2 znaki)." };
+  if (Object.values(PSUBJ).some((p) => p.name.toLowerCase() === n.toLowerCase()))
+    return { ok: false, error: "Taki przedmiot już jest." };
+  if (CUSTOM.length >= 12)
+    return { ok: false, error: "Można dodać najwyżej 12 własnych przedmiotów." };
+  const id = uid("c-").replace(/[^a-z0-9-]/g, "");
+  CUSTOM.push({ id, name: n, materials: [] });
+  return save2() ? { ok: true, id } : { ok: false, error: "Nie udało się zapisać." };
+}
+function deleteSubject(id) {
+  if (PLAN2.some((day) => day.some((l) => l[1] === id)))
+    return "Ten przedmiot jest w planie lekcji – najpierw usuń go z planu.";
+  CUSTOM = CUSTOM.filter((s) => s.id !== id);
+  delete PSUBJ[id];
+  save2();
+  return "";
+}
+function addMaterial(sid, title, text) {
+  const s = customById(sid);
+  if (!s)
+    return "Nie ma takiego przedmiotu.";
+  const t = title.trim().slice(0, 80);
+  if (!t)
+    return "Wpisz tytuł materiału (np. temat lekcji).";
+  if (s.materials.some((m) => m.title.toLowerCase() === t.toLowerCase()))
+    return "Materiał o takim tytule już jest.";
+  s.materials.push({ id: uid("m-"), title: t, text: text.trim().slice(0, 5000), d: Date.now() });
+  return save2() ? "" : "Nie udało się zapisać (brak miejsca).";
+}
+function deleteMaterial(sid, mid) {
+  const s = customById(sid);
+  if (s) {
+    s.materials = s.materials.filter((m) => m.id !== mid);
+    save2();
+  }
+}
+
 // src/core/mytests.ts
 var MY_KEY = "sprawdziany-mytests";
 function loadMy() {
@@ -9600,8 +9686,12 @@ function preview(c, now = Date.now(), p = DEFAULT_PARAMS) {
 var cardR = (c, at = Date.now()) => c.state === 0 ? 0 : retrievability(elapsedDays(c.last, at), c.stab);
 
 // src/core/memory.ts
-var SUBJ_IDS = ["math", "english", "hist", "przyroda"];
-var KEY4 = "sprawdziany-memory-v2";
+var BASE_SUBJ = ["math", "english", "hist", "przyroda"];
+var SUBJ_IDS = [...BASE_SUBJ];
+function setCustomSubjects(ids) {
+  SUBJ_IDS.splice(0, SUBJ_IDS.length, ...BASE_SUBJ, ...ids.filter((i) => /^c-/.test(i)));
+}
+var KEY5 = "sprawdziany-memory-v2";
 var OLD_KEY = "sprawdziany-memory-v1";
 var LOG_MAX = 4000;
 var DAY2 = 86400000;
@@ -9722,10 +9812,10 @@ var setStarter = (f, version) => {
   STARTER_VER = version;
 };
 var STARTER_VER = 0;
-function load2() {
+function load3() {
   let m = null;
   try {
-    const raw = localStorage.getItem(KEY4);
+    const raw = localStorage.getItem(KEY5);
     if (raw)
       m = sane(JSON.parse(raw));
   } catch {}
@@ -9745,7 +9835,7 @@ function load2() {
         m.cards.push(...o.cards.filter((c) => c.note === n.id));
       }
     m.cnt.v1 = 1;
-    save2(m);
+    save3(m);
   }
   for (const n of m.notes)
     if (!n.deck && n.id.startsWith("v1-") && V1_DECKS[n.id.slice(3)])
@@ -9753,15 +9843,15 @@ function load2() {
   if (STARTER && m.starter < STARTER_VER) {
     addStarter(m, STARTER());
     m.starter = STARTER_VER;
-    save2(m);
+    save3(m);
   }
   return m;
 }
-function save2(m) {
+function save3(m) {
   if (m.log.length > LOG_MAX)
     m.log = m.log.slice(-LOG_MAX);
   try {
-    localStorage.setItem(KEY4, JSON.stringify(m));
+    localStorage.setItem(KEY5, JSON.stringify(m));
     return true;
   } catch {
     return false;
@@ -10543,14 +10633,19 @@ function starterNotes() {
 
 // src/memoryUI.ts
 setStarter(starterNotes, STARTER_VERSION);
+setCustomSubjects(CUSTOM.map((c) => c.id));
+function memRefreshSubjects() {
+  setCustomSubjects(CUSTOM.map((c) => c.id));
+  M = null;
+}
 var C = { render: () => {}, open: () => {}, settings: () => {} };
 var initMemory = (c) => {
   C = c;
 };
 var M = null;
-var mem = () => M ||= load2();
+var mem = () => M ||= load3();
 var persist = () => {
-  if (!save2(mem())) {
+  if (!save3(mem())) {
     MSG = "Nie udało się zapisać – pamięć przeglądarki jest pełna. Zrób kopię i usuń niepotrzebne obrazki.";
     return false;
   }
@@ -10570,8 +10665,9 @@ var ED = null;
 var FIL = { subject: "", deck: "*", q: "", n: 40 };
 var DELC = "";
 var IO = { subject: "math", deck: "mat-c1", msg: "", exp: "", fmt: "csv" };
-var sName = (s) => SUBJECTS.find((x) => x.id === s)?.name || s;
-var decksOf = (s) => SUBJECTS.find((x) => x.id === s)?.dzialy || [];
+var sName = (s) => SUBJECTS.find((x) => x.id === s)?.name || customById(s)?.name || s;
+var decksOf = (s) => SUBJECTS.find((x) => x.id === s)?.dzialy || customById(s)?.materials.map((m) => ({ id: m.id, name: m.title })) || [];
+var cv = (s) => isCustom(s) ? "var(--ink)" : `var(--c-${s})`;
 var firstDeck = (s) => decksOf(s)[0]?.id || "";
 var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 var deckName = (n) => decksOf(n.subject).find((d) => d.id === n.deck)?.name || "Ogólne";
@@ -10597,7 +10693,7 @@ var opts = (list, v) => list.map(([k, t]) => `<option value="${esc(k)}"${k === v
 var subjOpts = (v, any = false) => opts([...any ? [["", "Wszystkie przedmioty"]] : [], ...SUBJ_IDS.map((s) => [s, sName(s)])], v);
 var deckOpts = (s, v, any = false) => opts([...any ? [["*", "Cały przedmiot"]] : [], ...any || v === "" ? [["", "Ogólne"]] : [], ...s ? decksOf(s).map((d) => [d.id, d.name]) : []], v);
 function startMemory(o = {}) {
-  M = load2();
+  M = load3();
   Q = buildSession(mem(), { ...o, exams: exams(), lessonSoon: lessonSoon() });
   QI = 0;
   FLIP = false;
@@ -10610,7 +10706,7 @@ function startMemory(o = {}) {
   resetPair();
 }
 function openMemory(tab = "learn", subject) {
-  M = load2();
+  M = load3();
   TAB = tab;
   ACTIVE = false;
   ED = null;
@@ -10651,7 +10747,7 @@ function calMemory(ymd) {
 function memMistakes(subject, deck, pairs) {
   if (!pairs.length || !SUBJ_IDS.includes(subject))
     return 0;
-  M = load2();
+  M = load3();
   const k = addMistakes(mem(), subject, deck, pairs);
   persist();
   return k;
@@ -10680,7 +10776,7 @@ function vLearnHome() {
   }).join("")}</section>` : ""}
   <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map((s) => {
     const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
-    return `<div class="mm-subj" style="--c:var(--c-${s})"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, "fiszka", "fiszki", "fiszek")} · opanowanie ${st.pct}%</small></span></div>
+    return `<div class="mm-subj" style="--c:${cv(s)}"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, "fiszka", "fiszki", "fiszek")} · opanowanie ${st.pct}%</small></span></div>
     <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? "" : " disabled"}>Cały przedmiot${q ? ` <b>${q}</b>` : ""}</button>${decksOf(s).map((d, i) => {
       const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length;
       const t = stats(m, s, Date.now(), d.id).total;
@@ -10720,7 +10816,7 @@ function vSession() {
   const pv = FLIP ? preview(c.f) : [];
   const sug = n.type === "pairs" && FLIP ? PAIR.err === 0 ? 3 : PAIR.err <= 2 ? 2 : 1 : 0;
   const tag = c.f.state === 0 ? "nowa" : c.f.state === 2 ? "powtórka" : "w nauce";
-  return `<section class="card stack mm-card" style="--c:var(--c-${n.subject})">
+  return `<section class="card stack mm-card" style="--c:${cv(n.subject)}">
     <div class="row mm-top"><span class="note-s">${QI + 1} / ${Q.length} · ${esc(sName(n.subject))} · ${esc(deckName(n))}</span><span class="mm-tag">${tag}</span>${ex ? `<span class="mm-tag ex">sprawdzian ${shortDate(ex.date)}</span>` : ""}</div>
     ${bar(QI / Q.length * 100)}
     <div class="mm-face">${cardFace(c, n)}</div>
@@ -10799,7 +10895,7 @@ function vStats() {
     ${SUBJ_IDS.map((s) => {
     const a = stats(m, s, now);
     const seg = (k, c) => a.total ? `<i class="${c}" style="width:${k / a.total * 100}%"></i>` : "";
-    return `<details class="mm-sub" style="--c:var(--c-${s})"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, "k1")}${seg(a.young, "k2")}${seg(a.learning, "k3")}${seg(a.fresh, "k4")}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
+    return `<details class="mm-sub" style="--c:${cv(s)}"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, "k1")}${seg(a.young, "k2")}${seg(a.learning, "k3")}${seg(a.fresh, "k4")}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
       ${["", ...decksOf(s).map((d) => d.id)].map((dk) => {
       const b = stats(m, s, now, dk);
       return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ""}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : "";
@@ -10855,7 +10951,7 @@ var SLUG = { math: "matematyka", english: "angielski", hist: "historia", przyrod
 function exportFile(how) {
   const notes = mem().notes.filter((x) => !IO.exp || x.subject === IO.exp), kind = IO.fmt;
   let blob, skipped = 0;
-  const base = `fiszki-${IO.exp ? SLUG[IO.exp] : "wszystkie"}-${stamp()}`;
+  const base = `fiszki-${IO.exp ? SLUG[IO.exp] || "wlasny-" + sName(IO.exp).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-") : "wszystkie"}-${stamp()}`;
   if (kind === "json")
     blob = new Blob([JSON.stringify({ app: "level4-fiszki", format: 1, date: new Date().toISOString(), notes })], { type: "application/json" });
   else if (kind === "csv") {
@@ -11458,6 +11554,39 @@ function planDate(day) {
   return ymd2(mon);
 }
 var noteCount = (day) => notesInPlan().filter((x) => x[0] === day).length;
+var CMSG = "";
+var CDEL = "";
+var CMOPEN = "";
+function vCustomSubjects() {
+  return `<div class="cs-box"><h3>Własne przedmioty</h3><p class="note">Dodaj przedmiot, którego nie ma na liście (np. Hiszpański, Szachy). Pojawi się w planie lekcji, kalendarzu, na stronie Dzisiaj i w fiszkach.</p>
+    ${CUSTOM.length ? `<ul class="cs-list">${CUSTOM.map((c) => `<li><span>${ico(CUSTOM_ICON, 18)} <b>${esc(c.name)}</b> <small>${c.materials.length} ${plural(c.materials.length, "materiał", "materiały", "materiałów")}</small></span>
+      <button class="soft" data-act="cs-del" data-v="${c.id}" aria-label="Usuń przedmiot ${esc(c.name)}">${CDEL === c.id ? "Usunąć? (też fiszki)" : "✕"}</button></li>`).join("")}</ul>` : ""}
+    <div class="cs-add"><input id="cs-name" maxlength="40" placeholder="Nazwa przedmiotu" aria-label="Nazwa nowego przedmiotu"><button class="primary" data-act="cs-add">＋ Dodaj</button></div>
+    ${CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : ""}</div>`;
+}
+function matForm(sid) {
+  return `<div class="cm-form"><input id="cm-title-${sid}" maxlength="80" placeholder="Tytuł, np. Rozdział 1 – liczebniki" aria-label="Tytuł materiału"><textarea id="cm-text-${sid}" rows="3" maxlength="5000" placeholder="Notatka: najważniejsze wiadomości, słówka, daty…" aria-label="Treść materiału"></textarea><button class="primary" data-act="cm-add" data-s="${sid}">＋ Dodaj materiał</button></div>`;
+}
+function vCustomMaterials() {
+  if (!CUSTOM.length)
+    return `<div class="mat"><b>Własne przedmioty</b><p class="note">Najpierw dodaj przedmiot w sekcji „Plan lekcji i karteczki” → Własne przedmioty.</p></div>`;
+  return CUSTOM.map((c) => `<div class="mat cm"><b>${ico(CUSTOM_ICON, 18)} ${esc(c.name)}</b>
+    ${c.materials.length ? `<ul>${c.materials.map((m) => `<li><span>${esc(m.title)}${m.text ? ` <small>(${m.text.length} znaków)</small>` : ""}</span><button class="soft" data-act="cm-del" data-s="${c.id}" data-v="${m.id}" aria-label="Usuń materiał ${esc(m.title)}">✕</button></li>`).join("")}</ul>` : '<p class="note">Brak materiałów.</p>'}
+    ${matForm(c.id)}<p class="note">Każdy materiał to też dział fiszek – fiszki dodasz w Nauka → Fiszki.</p></div>`).join("") + (CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : "");
+}
+var CSUB = "";
+function vCustomView() {
+  const c = customById(CSUB);
+  if (!c)
+    return vHub();
+  const m = memSubject(c.id);
+  return `<section class="hello"><span class="eyebrow">Własny przedmiot</span><h1>${esc(c.name)}</h1></section>
+  <section class="card stack"><div class="row sec-row"><h2 class="sec-h">Fiszki</h2><span class="note-s">${m.total} ${plural(m.total, "fiszka", "fiszki", "fiszek")}</span></div>
+    <div class="row"><button class="primary" data-act="mem-start" data-s="${c.id}"${m.due ? "" : " disabled"}>${m.due ? `Ucz się (${m.due})` : "Brak fiszek na dziś"}</button><button class="soft" data-act="mem-tab" data-v="cards" data-s="${c.id}">Dodaj / edytuj fiszki</button></div></section>
+  <section class="card stack"><h2 class="sec-h">Materiały</h2>
+    ${c.materials.length ? c.materials.map((x) => `<details class="cm-item"${CMOPEN === x.id ? " open" : ""}><summary><b>${esc(x.title)}</b></summary>${x.text ? `<div class="cm-text">${esc(x.text).replace(/\n/g, "<br>")}</div>` : '<p class="note-s">Bez notatki.</p>'}<div class="row"><button class="soft" data-act="mem-start" data-s="${c.id}" data-d="${x.id}">Fiszki z tego materiału</button><button class="soft" data-act="cm-del" data-s="${c.id}" data-v="${x.id}">Usuń</button></div></details>`).join("") : '<p class="note-s">Nie ma jeszcze materiałów – dodaj pierwszy poniżej.</p>'}
+    ${matForm(c.id)}${CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : ""}</section>`;
+}
 var dayKey = () => "info-" + todayYmd();
 function noteEditor(key, label, val, ph) {
   return `<div class="lnote-ed tn-ed"><label class="lnote-l" for="lnote-in">${label}</label>
@@ -11501,7 +11630,7 @@ function vHub() {
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN2[nd] || [];
   const tmWord = we || di === 4 ? "na poniedziałek" : "na jutro";
-  const appTomorrow = [...new Set(tomorrow.map((l) => PSUBJ[l[1]]?.subj).filter(Boolean))];
+  const appTomorrow = [...new Set(tomorrow.map((l) => PSUBJ[l[1]]?.subj || (customById(l[1]) ? l[1] : "")).filter(Boolean))];
   const cnt = today.length;
   const dayCard = `<button class="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
     <span class="day-eb">Twój dzień</span>
@@ -11512,10 +11641,11 @@ function vHub() {
   </button>`;
   const rows = [
     ...appTomorrow.map((id) => {
-      const s = SUBJECTS.find((x) => x.id === id);
+      const cu = customById(id);
+      const name = cu ? esc(cu.name) : SUBJECTS.find((x) => x.id === id).name;
       const m = memSubject(id);
       const e = upcoming(id)[0];
-      return `<button class="prep-r" data-act="mem-start" data-s="${id}" style="--c:var(--c-${id})"><span class="prep-ic">${ico(ICONS[id], 24)}</span><span class="prep-t"><b>${s.name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ""}${m.due ? `${m.due} ${plural(m.due, "fiszka", "fiszki", "fiszek")} · ${Math.max(2, Math.round(m.due * 0.5))} min` : "Fiszki powtórzone ✓"}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`;
+      return `<button class="prep-r" data-act="${cu && !m.due ? "csubj" : "mem-start"}" data-${cu && !m.due ? "v" : "s"}="${id}" style="--c:${cu ? "var(--ink)" : `var(--c-${id})`}"><span class="prep-ic">${ico(cu ? CUSTOM_ICON : ICONS[id], 24)}</span><span class="prep-t"><b>${name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ""}${m.due ? `${m.due} ${plural(m.due, "fiszka", "fiszki", "fiszek")} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? "Zobacz materiały" : "Fiszki powtórzone ✓"}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`;
     })
   ];
   return `${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ""}
@@ -11531,6 +11661,11 @@ function vHub() {
     return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ""}">
       <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
       <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`;
+  }).join("")}${CUSTOM.map((c) => {
+    const f = memSubject(c.id);
+    return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
+      <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, "materiał", "materiały", "materiałów")} · ${f.total} fiszek</span></button>`;
   }).join("")}</div></section>
 `;
 }
@@ -11993,6 +12128,7 @@ function vPlanEdit() {
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join("")}</div></details>
     ${PRESET ? `<div class="confirm"><p>Przywrócić plan i karteczki ze zdjęcia? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ""}
+    ${vCustomSubjects()}
   </details>`;
 }
 function planField(el, rerender) {
@@ -12380,7 +12516,7 @@ function vSettings() {
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? " ✓" : ""}</b><small>${l.desc}</small></button>`).join("")}</div></details>
     <details data-fold="materials" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDA</span>Materiały w aplikacji</summary><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
-      ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">\uD83D\uDCD6 ${s.book}</p>` : ""}<ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}</details>
+      ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">\uD83D\uDCD6 ${s.book}</p>` : ""}<ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}${vCustomMaterials()}</details>
     <details data-fold="archive" class="stack set-sec"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDDC2</span>Prywatne archiwum zdjęć</summary><button class="primary" data-act="archive">Otwórz archiwum</button></details>
     <details data-fold="tests" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany z klasy</summary>
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. \uD83D\uDDA8 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
@@ -12407,9 +12543,9 @@ function renderSettings() {
   }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
-var PARENT = { plan: "hub", hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
+var PARENT = { custom: "hub", plan: "hub", hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
 function render() {
-  const inSubj = VIEW !== "hub" && VIEW !== "plan" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
+  const inSubj = VIEW !== "hub" && VIEW !== "plan" && VIEW !== "custom" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
   if (inSubj)
     document.documentElement.dataset.subj = SUBJ.id;
   else
@@ -12417,7 +12553,7 @@ function render() {
   const ROOT = ["hub", "plan", "progress", "memory"];
   $("#back").hidden = ROOT.includes(VIEW) && (VIEW !== "memory" || ROOT.includes(MFROM));
   const now = new Date;
-  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> KlasaUp 4';
+  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=3" alt="" width="32" height="32"></span> KlasaUp 4';
   $("#brand-d").textContent = inSubj ? "" : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf = VIEW === "plan" || VIEW === "progress" ? VIEW : VIEW === "memory" ? "memory" : "hub";
   document.querySelectorAll("#tabbar button").forEach((b) => {
@@ -12428,7 +12564,7 @@ function render() {
     else
       b.removeAttribute("aria-current");
   });
-  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView };
+  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   $("#main").innerHTML = V[VIEW]();
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
@@ -12753,6 +12889,46 @@ function act(a, el) {
         go("game");
       break;
     }
+    case "cs-add": {
+      const r = addSubject(document.getElementById("cs-name")?.value || "");
+      CMSG = r.ok ? "Dodano przedmiot – wybierz go w planie lekcji i dodaj materiały." : r.error;
+      CDEL = "";
+      memRefreshSubjects();
+      render();
+      break;
+    }
+    case "cs-del":
+      if (CDEL !== v) {
+        CDEL = v;
+        renderSettings();
+        break;
+      }
+      {
+        const e = deleteSubject(v);
+        CMSG = e || "Usunięto przedmiot.";
+        CDEL = "";
+        memRefreshSubjects();
+        render();
+      }
+      break;
+    case "cm-add": {
+      const sid = el.dataset.s;
+      CMSG = addMaterial(sid, document.getElementById("cm-title-" + sid)?.value || "", document.getElementById("cm-text-" + sid)?.value || "") || "Dodano materiał.";
+      memRefreshSubjects();
+      render();
+      break;
+    }
+    case "cm-del":
+      deleteMaterial(el.dataset.s, v);
+      CMSG = "Usunięto materiał.";
+      memRefreshSubjects();
+      render();
+      break;
+    case "csubj":
+      CSUB = v;
+      CMSG = "";
+      go("custom");
+      break;
     case "games-open":
       GSUB = v;
       SUBJ = SUBJECTS.find((s) => s.id === v) || SUBJ;

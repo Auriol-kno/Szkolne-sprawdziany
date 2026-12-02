@@ -10,14 +10,15 @@ import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPr
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
+import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes } from './memoryUI';
+import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes } from './memoryUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games';
+type View = 'custom' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
 let MFROM: View = 'hub';
@@ -120,6 +121,35 @@ function vPlan(): string {
 /** data dnia PDAY w bieżącym tygodniu (w weekend – w następnym) */
 function planDate(day: number): string { const d = new Date(); const wd = (d.getDay() + 6) % 7; const mon = new Date(d); mon.setDate(d.getDate() - wd + (wd > 4 ? 7 : 0)); mon.setDate(mon.getDate() + day); return ymd(mon); }
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
+/* ---------- własne przedmioty (Ustawienia → Plan lekcji, Materiały; widok przedmiotu) ---------- */
+let CMSG = '', CDEL = '', CMOPEN = '';
+function vCustomSubjects(): string {
+  return `<div class="cs-box"><h3>Własne przedmioty</h3><p class="note">Dodaj przedmiot, którego nie ma na liście (np. Hiszpański, Szachy). Pojawi się w planie lekcji, kalendarzu, na stronie Dzisiaj i w fiszkach.</p>
+    ${CUSTOM.length ? `<ul class="cs-list">${CUSTOM.map(c => `<li><span>${ico(CUSTOM_ICON, 18)} <b>${esc(c.name)}</b> <small>${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')}</small></span>
+      <button class="soft" data-act="cs-del" data-v="${c.id}" aria-label="Usuń przedmiot ${esc(c.name)}">${CDEL === c.id ? 'Usunąć? (też fiszki)' : '✕'}</button></li>`).join('')}</ul>` : ''}
+    <div class="cs-add"><input id="cs-name" maxlength="40" placeholder="Nazwa przedmiotu" aria-label="Nazwa nowego przedmiotu"><button class="primary" data-act="cs-add">＋ Dodaj</button></div>
+    ${CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : ''}</div>`;
+}
+function matForm(sid: string): string {
+  return `<div class="cm-form"><input id="cm-title-${sid}" maxlength="80" placeholder="Tytuł, np. Rozdział 1 – liczebniki" aria-label="Tytuł materiału"><textarea id="cm-text-${sid}" rows="3" maxlength="5000" placeholder="Notatka: najważniejsze wiadomości, słówka, daty…" aria-label="Treść materiału"></textarea><button class="primary" data-act="cm-add" data-s="${sid}">＋ Dodaj materiał</button></div>`;
+}
+function vCustomMaterials(): string {
+  if (!CUSTOM.length) return `<div class="mat"><b>Własne przedmioty</b><p class="note">Najpierw dodaj przedmiot w sekcji „Plan lekcji i karteczki” → Własne przedmioty.</p></div>`;
+  return CUSTOM.map(c => `<div class="mat cm"><b>${ico(CUSTOM_ICON, 18)} ${esc(c.name)}</b>
+    ${c.materials.length ? `<ul>${c.materials.map(m => `<li><span>${esc(m.title)}${m.text ? ` <small>(${m.text.length} znaków)</small>` : ''}</span><button class="soft" data-act="cm-del" data-s="${c.id}" data-v="${m.id}" aria-label="Usuń materiał ${esc(m.title)}">✕</button></li>`).join('')}</ul>` : '<p class="note">Brak materiałów.</p>'}
+    ${matForm(c.id)}<p class="note">Każdy materiał to też dział fiszek – fiszki dodasz w Nauka → Fiszki.</p></div>`).join('') + (CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : '');
+}
+let CSUB = '';
+function vCustomView(): string {
+  const c = customById(CSUB); if (!c) return vHub();
+  const m = memSubject(c.id as any);
+  return `<section class="hello"><span class="eyebrow">Własny przedmiot</span><h1>${esc(c.name)}</h1></section>
+  <section class="card stack"><div class="row sec-row"><h2 class="sec-h">Fiszki</h2><span class="note-s">${m.total} ${plural(m.total, 'fiszka', 'fiszki', 'fiszek')}</span></div>
+    <div class="row"><button class="primary" data-act="mem-start" data-s="${c.id}"${m.due ? '' : ' disabled'}>${m.due ? `Ucz się (${m.due})` : 'Brak fiszek na dziś'}</button><button class="soft" data-act="mem-tab" data-v="cards" data-s="${c.id}">Dodaj / edytuj fiszki</button></div></section>
+  <section class="card stack"><h2 class="sec-h">Materiały</h2>
+    ${c.materials.length ? c.materials.map(x => `<details class="cm-item"${CMOPEN === x.id ? ' open' : ''}><summary><b>${esc(x.title)}</b></summary>${x.text ? `<div class="cm-text">${esc(x.text).replace(/\n/g, '<br>')}</div>` : '<p class="note-s">Bez notatki.</p>'}<div class="row"><button class="soft" data-act="mem-start" data-s="${c.id}" data-d="${x.id}">Fiszki z tego materiału</button><button class="soft" data-act="cm-del" data-s="${c.id}" data-v="${x.id}">Usuń</button></div></details>`).join('') : '<p class="note-s">Nie ma jeszcze materiałów – dodaj pierwszy poniżej.</p>'}
+    ${matForm(c.id)}${CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : ''}</section>`;
+}
 /** żółte karteczki na dziś: zajęcia poza szkołą, karteczki przy dzisiejszych lekcjach, informacja ucznia na dziś */
 const dayKey = () => 'info-' + todayYmd();
 function noteEditor(key: string, label: string, val: string, ph: string): string {
@@ -160,7 +190,7 @@ function vHub(): string {
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
   const tmWord = we || di === 4 ? 'na poniedziałek' : 'na jutro';
-  const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj).filter(Boolean) as string[])];
+  const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj || (customById(l[1]) ? l[1] : '')).filter(Boolean) as string[])];
   const cnt = today.length;
   const dayCard = `<button class="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
     <span class="day-eb">Twój dzień</span>
@@ -170,8 +200,8 @@ function vHub(): string {
     ${ex ? `<span class="day-i">${svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>')}Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${esc(sInfo(ex.subj).name)}</span>` : ''}
   </button>`;
   const rows = [
-    ...appTomorrow.map(id => { const s = SUBJECTS.find(x => x.id === id)!; const m = memSubject(id as any); const e = upcoming(id)[0];
-      return `<button class="prep-r" data-act="mem-start" data-s="${id}" style="--c:var(--c-${id})"><span class="prep-ic">${ico(ICONS[id], 24)}</span><span class="prep-t"><b>${s.name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
+    ...appTomorrow.map(id => { const cu = customById(id); const name = cu ? esc(cu.name) : SUBJECTS.find(x => x.id === id)!.name; const m = memSubject(id as any); const e = upcoming(id)[0];
+      return `<button class="prep-r" data-act="${cu && !m.due ? 'csubj' : 'mem-start'}" data-${cu && !m.due ? 'v' : 's'}="${id}" style="--c:${cu ? 'var(--ink)' : `var(--c-${id})`}"><span class="prep-ic">${ico(cu ? CUSTOM_ICON : ICONS[id], 24)}</span><span class="prep-t"><b>${name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
   ];
   return `${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
   ${dayCard}
@@ -183,7 +213,9 @@ function vHub(): string {
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
       return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
       <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
-      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}</div></section>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}${CUSTOM.map(c => { const f = memSubject(c.id as any); return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
+      <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div></section>
 `;
 }
 /** zakładka „Plan”: plan lekcji z karteczkami, kalendarz, najbliższe sprawdziany i prace domowe */
@@ -499,6 +531,7 @@ function vPlanEdit(): string {
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join('')}</div></details>
     ${PRESET ? `<div class="confirm"><p>Przywrócić plan i karteczki ze zdjęcia? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ''}
+    ${vCustomSubjects()}
   </details>`;
 }
 /** zapis pola edytora; select (zmiana numeru/przedmiotu) przebudowuje widok */
@@ -716,7 +749,7 @@ function vSettings(): string {
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? ' ✓' : ''}</b><small>${l.desc}</small></button>`).join('')}</div></details>
     <details data-fold="materials" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">📚</span>Materiały w aplikacji</summary><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
-      ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">📖 ${s.book}</p>` : ''}<ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</details>
+      ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">📖 ${s.book}</p>` : ''}<ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}${vCustomMaterials()}</details>
     <details data-fold="archive" class="stack set-sec"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗂</span>Prywatne archiwum zdjęć</summary><button class="primary" data-act="archive">Otwórz archiwum</button></details>
     <details data-fold="tests" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</summary>
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
@@ -737,18 +770,18 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { plan: 'hub', hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'hub' };
+const PARENT: Record<View, View> = { custom: 'hub', plan: 'hub', hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'hub' };
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games');
+  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games');
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
   const now = new Date();
-  $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> KlasaUp 4';
+  $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=3" alt="" width="32" height="32"></span> KlasaUp 4';
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' ? VIEW : VIEW === 'memory' ? 'memory' : 'hub';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath();
@@ -828,6 +861,11 @@ function act(a: string, el: HTMLElement) {
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
     case 'game': { const d = el.dataset.d ? SUBJ.dzialy.find(x => x.id === el.dataset.d) : DZ; if (d) DZ = d;
       GAME_FROM = VIEW === 'games' ? 'games' : 'subject'; GAME = DZ.games?.find(g => g.id === v) || null; if (GAME) go('game'); break; }
+    case 'cs-add': { const r = addSubject((document.getElementById('cs-name') as HTMLInputElement | null)?.value || ''); CMSG = r.ok ? 'Dodano przedmiot – wybierz go w planie lekcji i dodaj materiały.' : r.error; CDEL = ''; memRefreshSubjects(); render(); break; }
+    case 'cs-del': if (CDEL !== v) { CDEL = v; renderSettings(); break; } { const e = deleteSubject(v); CMSG = e || 'Usunięto przedmiot.'; CDEL = ''; memRefreshSubjects(); render(); } break;
+    case 'cm-add': { const sid = el.dataset.s!; CMSG = addMaterial(sid, (document.getElementById('cm-title-' + sid) as HTMLInputElement | null)?.value || '', (document.getElementById('cm-text-' + sid) as HTMLTextAreaElement | null)?.value || '') || 'Dodano materiał.'; memRefreshSubjects(); render(); break; }
+    case 'cm-del': deleteMaterial(el.dataset.s!, v); CMSG = 'Usunięto materiał.'; memRefreshSubjects(); render(); break;
+    case 'csubj': CSUB = v; CMSG = ''; go('custom'); break;
     case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); break;
     case 'gsub': GSUB = GSUB === v ? '' : v; if (GSUB) SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; render(); if (GSUB) document.querySelector('.sg-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
     case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); EXF = null; } renderCal(); break;

@@ -6,13 +6,17 @@ import { esc, plural } from './core/kit';
 import { loadExams, shortDate, whenTxt, todayYmd } from './core/exams';
 import { saveBlob, shareBlob } from './core/backup';
 import {
-  load, save, setStarter, rate, buildSession, stats, forecast, heatmap, dueOn, levelOf, finishDay, addNote, updateNote, deleteNote, addMistakes, checkAch,
+  load, save, setStarter, rate, buildSession, stats, forecast, heatmap, dueOn, levelOf, finishDay, addNote, updateNote, deleteNote, addMistakes, checkAch, setCustomSubjects,
   clozeRender, clozeAnswers, examFor, toCSV, toAnki, parseCSV, importRows, newToday, noteError, ACHS, SUBJ_IDS, plain,
   type Mem, type Note, type Card, type NoteType, type SubjId, type ExamInfo, type Mask, type Rating,
 } from './core/memory';
 import { preview, cardR } from './core/fsrs';
+import { CUSTOM, customById, isCustom } from './core/custom';
 
 setStarter(starterNotes, STARTER_VERSION);
+setCustomSubjects(CUSTOM.map(c => c.id));
+/** po zmianie własnych przedmiotów: nowa lista przedmiotów i ponowne wczytanie fiszek */
+export function memRefreshSubjects() { setCustomSubjects(CUSTOM.map(c => c.id)); M = null; }
 
 interface Ctx { render: () => void; open: () => void; settings: () => void; extra?: () => string }
 let C: Ctx = { render: () => {}, open: () => {}, settings: () => {} };
@@ -34,8 +38,11 @@ let DELC = '';
 let IO = { subject: 'math' as SubjId, deck: 'mat-c1', msg: '', exp: '' as '' | SubjId, fmt: 'csv' as 'csv' | 'anki' | 'json' };
 
 /* ---------- pomocnicze ---------- */
-const sName = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.name || s;
-const decksOf = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.dzialy || [];
+const sName = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.name || customById(s)?.name || s;
+/** działy przedmiotu; dla własnego przedmiotu działy = jego materiały */
+const decksOf = (s: SubjId): { id: string; name: string }[] => SUBJECTS.find(x => x.id === s)?.dzialy || customById(s)?.materials.map(m => ({ id: m.id, name: m.title })) || [];
+/** kolor przedmiotu (własne przedmioty – kolor akcentu motywu) */
+const cv = (s: string) => isCustom(s) ? 'var(--ink)' : `var(--c-${s})`;
 const firstDeck = (s: SubjId) => decksOf(s)[0]?.id || '';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const deckName = (n: Pick<Note, 'subject' | 'deck'>) => decksOf(n.subject).find(d => d.id === n.deck)?.name || 'Ogólne';
@@ -113,7 +120,7 @@ function vLearnHome(): string {
   ${memoryPanel()}
   ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined); return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? ' – ' + esc(deckName({ subject: s, deck: e.dz })) : ''}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? '' : ' disabled'}>Powtórz</button></div>`; }).join('')}</section>` : ''}
   <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
-    return `<div class="mm-subj" style="--c:var(--c-${s})"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span></div>
+    return `<div class="mm-subj" style="--c:${cv(s)}"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span></div>
     <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? '' : ' disabled'}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ''}</button>` : ''; }).join('')}</div></div>`; }).join('')}</section>
   ${C.extra ? C.extra() : ''}
   <section class="card stack"><h2>Ustawienia nauki</h2><p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
@@ -144,7 +151,7 @@ function vSession(): string {
   const pv = FLIP ? preview(c.f) : [];
   const sug = n.type === 'pairs' && FLIP ? (PAIR.err === 0 ? 3 : PAIR.err <= 2 ? 2 : 1) : 0;
   const tag = c.f.state === 0 ? 'nowa' : c.f.state === 2 ? 'powtórka' : 'w nauce';
-  return `<section class="card stack mm-card" style="--c:var(--c-${n.subject})">
+  return `<section class="card stack mm-card" style="--c:${cv(n.subject)}">
     <div class="row mm-top"><span class="note-s">${QI + 1} / ${Q.length} · ${esc(sName(n.subject))} · ${esc(deckName(n))}</span><span class="mm-tag">${tag}</span>${ex ? `<span class="mm-tag ex">sprawdzian ${shortDate(ex.date)}</span>` : ''}</div>
     ${bar(QI / Q.length * 100)}
     <div class="mm-face">${cardFace(c, n)}</div>
@@ -207,7 +214,7 @@ function vStats(): string {
   <section class="card stack"><h2>Prognoza powtórek</h2><div class="mm-fc">${fc.map((n, i) => `<div><span class="mm-fcb" style="height:${Math.round(n / mx * 70) + 2}px"></span><b>${n}</b><small>${i === 0 ? 'dziś' : i === 1 ? 'jutro' : WD[(new Date(now + i * 864e5).getDay() + 6) % 7]}</small></div>`).join('')}</div></section>
   <section class="card stack"><h2>Opanowanie materiału</h2><p class="note-s mm-leg"><span class="k k1"></span>utrwalone <span class="k k2"></span>w powtórkach <span class="k k3"></span>w nauce <span class="k k4"></span>nowe</p>
     ${SUBJ_IDS.map(s => { const a = stats(m, s, now); const seg = (k: number, c: string) => a.total ? `<i class="${c}" style="width:${k / a.total * 100}%"></i>` : '';
-      return `<details class="mm-sub" style="--c:var(--c-${s})"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, 'k1')}${seg(a.young, 'k2')}${seg(a.learning, 'k3')}${seg(a.fresh, 'k4')}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
+      return `<details class="mm-sub" style="--c:${cv(s)}"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, 'k1')}${seg(a.young, 'k2')}${seg(a.learning, 'k3')}${seg(a.fresh, 'k4')}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
       ${['', ...decksOf(s).map(d => d.id)].map(dk => { const b = stats(m, s, now, dk); return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ''}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : ''; }).join('')}</details>`; }).join('')}</section>
   <section class="card stack"><h2>Osiągnięcia</h2><div class="mm-achs">${ACHS.map(a => `<div class="mm-ach${m.ach[a.id] ? ' on' : ''}"><span>${m.ach[a.id] ? a.icon : '🔒'}</span><b>${a.name}</b><small>${a.desc}</small></div>`).join('')}</div></section>
   <section class="card stack"><h2>Historia nauki</h2>${hist.length ? `<table class="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>${hist.map(([d, x]) => `<tr><td>${shortDate(d)}</td><td>${x.n}</td><td>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</td><td>${x.nw}</td><td>${x.xp}</td></tr>`).join('')}</tbody></table>` : '<p class="note-s">Jeszcze nie było nauki.</p>'}</section>`;
@@ -241,10 +248,10 @@ function doImport(text: string, name = '') {
   persist(); C.render(); C.settings();
 }
 const stamp = () => new Date().toISOString().slice(0, 10);
-const SLUG: Record<SubjId, string> = { math: 'matematyka', english: 'angielski', hist: 'historia', przyroda: 'przyroda' };
+const SLUG: Record<string, string> = { math: 'matematyka', english: 'angielski', hist: 'historia', przyroda: 'przyroda' };
 function exportFile(how: 'share' | 'save') {
   const notes = mem().notes.filter(x => !IO.exp || x.subject === IO.exp), kind = IO.fmt; let blob: Blob, skipped = 0;
-  const base = `fiszki-${IO.exp ? SLUG[IO.exp] : 'wszystkie'}-${stamp()}`;
+  const base = `fiszki-${IO.exp ? (SLUG[IO.exp] || 'wlasny-' + sName(IO.exp).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')) : 'wszystkie'}-${stamp()}`;
   if (kind === 'json') blob = new Blob([JSON.stringify({ app: 'level4-fiszki', format: 1, date: new Date().toISOString(), notes })], { type: 'application/json' });
   else if (kind === 'csv') { const r = toCSV(notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' }); }
   else { const r = toAnki(notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.txt], { type: 'text/plain;charset=utf-8' }); }

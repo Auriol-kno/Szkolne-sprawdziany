@@ -156,6 +156,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-02: Domyślny styl nadal **Komiks**. „Dodaj karteczkę” na Dzisiaj = mała ikona karteczki z „+”. „Popraw fiszkę” usunięte z sesji nauki (edycja tylko w zakładce Fiszki → ✏️). Treść kafelków przedmiotów i gier odsunięta od kolorowej listewki (padding-top 22 px; w „Czystym” 12 px). **Numer kompilacji w stopce** pod „Made by tomek.kno”: `Kompilacja: web RRRRMMDD.GGMM` (czas budowania UTC, `STAMP` w build.ts); w aplikacji iOS prepare-web.mjs dopisuje `iOS 0.1.0 (numer przebiegu.próba)` – ten sam numer co build w TestFlight.
 
+- 2026-12-02: **Własne przedmioty** (`src/core/custom.ts`, localStorage `sprawdziany-custom`, w pełnej kopii): Ustawienia → Plan lekcji → „Własne przedmioty” (dodaj/usuń; usunięcie zablokowane, gdy przedmiot jest w planie). Przedmiot trafia do `PSUBJ` (plan, kalendarz, „Przygotuj się na jutro”), na „Dzisiaj” (kafelek → widok `custom`: fiszki + materiały) i do Akademii (`setCustomSubjects`, id `c-…`; materiał = dział fiszek). Ustawienia → Materiały w aplikacji: dopisywanie materiałów (tytuł + notatka) do własnych przedmiotów; to samo w widoku przedmiotu. **Nowa ikona aplikacji** (kalendarz, schody, pióro, „4”): `ios-app/AppIcon-1024.png` → `generate-icons.swift` (AppIcon KlasaUp4.png, www), `icon-512.png`, `apple-touch-icon.png` (cache `?v=3`); logo w nagłówku = ta ikona. Test `tests/custom.test.ts`.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
