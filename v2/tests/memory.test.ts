@@ -95,3 +95,15 @@ test('materiały startowe: wszystkie 4 przedmioty, poprawne i bez duplikatów id
   expect(new Set(s.map(n => n.id)).size).toBe(s.length); expect(s.filter(n => noteError(n)).length).toBe(0);
   const m = blank(); const k = addStarter(m, s); deleteNote(m, m.notes[0].id); expect(addStarter(m, s)).toBe(0); expect(k).toBeGreaterThan(600);
 });
+test('matematyka: co najmniej 300 fiszek, każda fiszka startowa ma dział', () => {
+  const s = starterNotes(); expect(s.filter(n => n.subject === 'math').length).toBeGreaterThanOrEqual(300); expect(s.filter(n => !n.deck).length).toBe(0);
+});
+test('sesja: kolejność losowa przy kolejnych uruchomieniach, wybór działu', () => {
+  const m = blank(); addStarter(m, starterNotes()); m.set.newPerDay = 20;
+  const a = new Set(Array.from({ length: 6 }, () => buildSession(m, {}, T).join(','))); expect(a.size).toBeGreaterThan(1);
+  const q = buildSession(m, { subject: 'math', deck: 'mat-c5' }, T); expect(q.length).toBeGreaterThan(0);
+  expect(q.every(id => m.notes.find(n => n.id === m.cards.find(c => c.id === id)!.note)!.deck === 'mat-c5')).toBe(true);
+});
+test('migracja v1: fiszki startowe dostają dział', () => {
+  const m = migrateV1(JSON.stringify([{ id: 'hist-1', subject: 'hist', front: 'Pismo Egipcjan', back: 'Hieroglify', due: 0, interval: 0, reviews: 0 }])); expect(m.notes[0].deck).toBe('his-r3');
+});

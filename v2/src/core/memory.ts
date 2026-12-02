@@ -89,6 +89,9 @@ function sane(m: any): Mem | null {
   const cards: Card[] = m.cards.filter((c: any) => c && ids.has(c.note) && c.f && Number.isFinite(c.f.due) && Number.isFinite(c.f.stab));
   return { ...b, ...m, notes, cards, log: Array.isArray(m.log) ? m.log : [], days: m.days || {}, ach: m.ach || {}, cnt: m.cnt || {}, del: Array.isArray(m.del) ? m.del : [], set: { ...b.set, ...(m.set || {}) }, xp: +m.xp || 0 };
 }
+/** działy fiszek startowych z wersji 1 */
+const V1_DECKS: Record<string, string> = { 'math-0': 'mat-c1', 'math-1': 'mat-c2', 'math-2': 'mat-c2', 'math-3': 'mat-c1', 'english-0': 'ang-u0', 'english-1': 'ang-u0', 'english-2': 'ang-u2', 'english-3': 'ang-u2',
+  'hist-0': 'his-r1', 'hist-1': 'his-r3', 'hist-2': 'his-r5', 'hist-3': 'his-r4', 'przyroda-0': 'prz-d1', 'przyroda-1': 'prz-d3', 'przyroda-2': 'prz-d3', 'przyroda-3': 'prz-d6' };
 /** przeniesienie kart z wersji 1 (uproszczony harmonogram) – historia zachowana jako przybliżona stabilność */
 export function migrateV1(raw: string | null): Mem {
   const m = blank();
@@ -97,7 +100,7 @@ export function migrateV1(raw: string | null): Mem {
     if (Array.isArray(a)) for (const c of a) {
       if (!c || typeof c.id !== 'string' || !isSubj(c.subject) || typeof c.front !== 'string' || typeof c.back !== 'string') continue;
       const src: NoteSrc = c.id.startsWith('mistake-') ? 'mistake' : c.id.startsWith('custom-') ? 'user' : 'starter';
-      const note: Note = { id: 'v1-' + c.id, subject: c.subject, deck: '', type: 'basic', front: c.front, back: c.back, src, created: Date.now() };
+      const note: Note = { id: 'v1-' + c.id, subject: c.subject, deck: V1_DECKS[c.id] || '', type: 'basic', front: c.front, back: c.back, src, created: Date.now() };
       if (m.notes.some(n => noteKey(n) === noteKey(note))) continue;
       const f = newState();
       if (c.reviews > 0) Object.assign(f, { state: 2, stab: Math.max(1, +c.interval || 1), diff: 5, reps: +c.reviews || 1, due: +c.due || 0, last: Math.max(0, (+c.due || Date.now()) - Math.max(1, +c.interval || 1) * DAY) });
@@ -117,6 +120,7 @@ export function load(): Mem {
   let old: string | null = null; try { old = localStorage.getItem(OLD_KEY); } catch { /* */ }
   if (!m) { m = migrateV1(old); if (old) m.cnt.v1 = 1; }
   else if (!m.cnt.v1 && old) { const o = migrateV1(old), keys = new Set(m.notes.map(noteKey)); for (const n of o.notes) if (!keys.has(noteKey(n)) && !m.notes.some(x => x.id === n.id)) { m.notes.push(n); m.cards.push(...o.cards.filter(c => c.note === n.id)); } m.cnt.v1 = 1; save(m); }
+  for (const n of m.notes) if (!n.deck && n.id.startsWith('v1-') && V1_DECKS[n.id.slice(3)]) n.deck = V1_DECKS[n.id.slice(3)];
   if (STARTER && m.starter < STARTER_VER) { addStarter(m, STARTER()); m.starter = STARTER_VER; save(m); }
   return m;
 }
@@ -241,21 +245,22 @@ export function buildSession(m: Mem, o: SessionOpts = {}, now = Date.now()): str
   const prio = (c: Card) => { const n = nt(c), ex = examFor(n, exams, now); let p = 0; if (ex) p -= 100 - Math.min(60, Math.round((examStart(ex.date) - now) / DAY)); if (o.lessonSoon?.includes(n.subject)) p -= 20; if (n.src === 'mistake') p -= 5; return p; };
   const endToday = dayStart(now, 1);
   const learning = pool.filter(c => (c.f.state === 1 || c.f.state === 3) && c.f.due < endToday).sort((a, b) => a.f.due - b.f.due);
-  const due = pool.filter(c => c.f.state === 2 && c.f.due <= now).sort((a, b) => prio(a) - prio(b) || cardR(a.f, now) - cardR(b.f, now));
+  // losowa kolejność w obrębie tego samego priorytetu – sesje nie są za każdym razem takie same
+  const rk = new Map<string, number>(); const rnd = (c: Card) => { let v = rk.get(c.id); if (v == null) { v = Math.random(); rk.set(c.id, v); } return v; };
+  const due = pool.filter(c => c.f.state === 2 && c.f.due <= now).sort((a, b) => prio(a) - prio(b) || Math.round(cardR(a.f, now) * 5) - Math.round(cardR(b.f, now) * 5) || rnd(a) - rnd(b));
   const out = [...learning, ...due];
   if (o.exam) { const at = examStart(o.exam.date); out.push(...pool.filter(c => c.f.state === 2 && c.f.due > now && cardR(c.f, at) < 0.9).sort((a, b) => cardR(a.f, at) - cardR(b.f, at)).slice(0, 20)); }
   const left = o.exam ? 15 : Math.max(0, m.set.newPerDay - newToday(m, now));
   const seenNotes = new Set(out.map(c => c.note));
   // wprowadzone dziś notatki – rodzeństwo (druga strona, inne luki) czeka do jutra
   const today = dayStart(now); for (const c of m.cards) if (c.f.last >= today) seenNotes.add(c.note);
-  const fresh = pool.filter(c => c.f.state === 0).sort((a, b) => prio(a) - prio(b) || subjOrder(nt(a).subject) - subjOrder(nt(b).subject) || a.ord - b.ord);
+  const fresh = pool.filter(c => c.f.state === 0).sort((a, b) => prio(a) - prio(b) || rnd(a) - rnd(b));
   // przeplatanie przedmiotów, gdy brak priorytetów
   const picked: Card[] = [];
   for (const c of fresh) { if (picked.length >= left) break; if (seenNotes.has(c.note)) continue; seenNotes.add(c.note); picked.push(c); }
   const res = [...out, ...interleave(picked, c => nt(c).subject)];
   return [...new Set(res.map(c => c.id))].slice(0, o.limit ?? m.set.maxReviews);
 }
-const subjOrder = (s: SubjId) => SUBJ_IDS.indexOf(s);
 function interleave<T>(a: T[], key: (x: T) => string): T[] {
   if (a.length < 3) return a; const groups = new Map<string, T[]>(); for (const x of a) { const k = key(x); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(x); }
   const gs = [...groups.values()], out: T[] = []; for (let i = 0; out.length < a.length; i++) for (const g of gs) if (g[i]) out.push(g[i]);
