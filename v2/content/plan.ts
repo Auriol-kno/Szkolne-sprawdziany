@@ -1,4 +1,4 @@
-/* Plan lekcji klasy 4f (SP 358, Warszawa) – ze zdjęcia planu (aSc e-Plan), z karteczkami „poza szkołą”.
+/* Plan lekcji – ze zdjęcia planu (aSc e-Plan), z karteczkami „poza szkołą”.
    `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
    Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
 
