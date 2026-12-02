@@ -22,8 +22,6 @@ jobs:
           bun test
           bunx --package typescript tsc --noEmit
   verify:
-    # gałąź Akademii pamięci: tylko web (bez kompilacji iOS) do czasu akceptacji
-    if: github.head_ref != 'feature/academy-memory'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4

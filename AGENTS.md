@@ -142,6 +142,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-02: **Komiks – niebieski zamiast żółtego**: pasek `--bar` i tekst aktywnego przycisku `--bar-on-fg` #4DA6FF, tło `--paper` #EAF3FF, kropki `--grid` #A9CBF2, wyróżnienie `--hl` #BFDFFF (ciemny: #163A5C). Żółte karteczki zostają żółte. Kontrast sprawdzony (test + Playwright).
 
+- 2026-12-02: **Ustawienia – wszystkie sekcje zwijane** (`<details data-fold>`, zamknięte na starcie, strzałka › / ⌄; stan otwarcia zachowany przy odświeżeniu panelu). Komiks pozostaje domyślnym stylem (`DEFAULT_LOOK`). PR #3 scalony do main, uruchomiony TestFlight.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

@@ -566,3 +566,9 @@ html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
 .mm-ach.on{border:2px solid var(--ink)}.mm-ach span{font-size:1.5rem}.mm-ach small{color:var(--muted);font-weight:700}
 .mm-tab{width:100%;border-collapse:collapse;font-size:.92rem}.mm-tab th,.mm-tab td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
 #main [data-act^="mem-"]{min-height:42px}#main .mm-heat [data-act],#main .io-x{min-height:0}
+/* sekcje ustawień: zwijane */
+.drawer details.set-sec>summary{cursor:pointer;list-style:none;min-height:40px;margin:0}
+.drawer details.set-sec>summary::-webkit-details-marker{display:none}
+.drawer details.set-sec>summary::after{content:'›';margin-left:auto;font-size:1.5rem;line-height:1;transition:transform .15s;color:var(--fg)}
+.drawer details.set-sec[open]>summary::after{transform:rotate(90deg)}
+.drawer details.set-sec:not([open]){padding-bottom:10px}
