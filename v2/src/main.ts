@@ -669,7 +669,7 @@ function vSettings(): string {
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
     <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
-      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. <b>Pełna kopia profilu</b> to jeden plik z całością: postępy i historia nauki, ustawienia aplikacji i wygląd, plan lekcji i karteczki, sprawdziany i prace domowe, fiszki (także obrazkowe) ${hasNativeArchive() ? 'oraz <b>prywatne archiwum zdjęć sprawdzianów</b> (aplikacja poprosi o Face ID, jeśli archiwum jest zablokowane)' : '– a w aplikacji na iPhonie także prywatne archiwum zdjęć sprawdzianów'}. Plik ma też czytelny raport postępów.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
+      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia profilu to jeden plik z całością: postępy i historia nauki, ustawienia aplikacji i wygląd, plan lekcji i karteczki, sprawdziany i prace domowe, fiszki (także obrazkowe) ${hasNativeArchive() ? 'oraz prywatne archiwum zdjęć sprawdzianów (aplikacja poprosi o Face ID, jeśli archiwum jest zablokowane)' : '– a w aplikacji na iPhonie także prywatne archiwum zdjęć sprawdzianów'}. Plik ma też czytelny raport postępów.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
       <p class="note">⚠️ Plik zawiera dane dziecka${hasNativeArchive() ? ' i zdjęcia sprawdzianów' : ''} – wysyłaj go tylko sobie lub zaufanej osobie.</p>
       <div class="row"><button class="primary" data-act="bk-share">📤 Wyślij pełną kopię (e-mail)</button><button class="soft" data-act="bk-file">💾 Zapisz kopię do pliku</button></div>
       <div class="row"><button class="ghost" data-act="bk-pick">📂 Wczytaj kopię z pliku</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ''}</div>
@@ -708,7 +708,7 @@ function renderSettings() {
 /* ---------- render i nawigacja ---------- */
 const PARENT: Record<View, View> = { plan: 'hub', hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'hub' };
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games');
+  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games');
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));

@@ -7945,12 +7945,12 @@ var LOOKS = [
     name: "Czysty",
     desc: "Spokojny i przejrzysty: jasne tło, granatowe akcenty, pastelowe przedmioty",
     light: {
-      vars: { "--paper": "#F1F3F9", "--grid": "#F1F3F9", "--card": "#FFFFFF", "--fg": "#1F2A44", "--muted": "#5B6478", "--line": "#E2E6EF", "--ol": "#E2E6EF", "--bar": "#F1F3F9", "--bar-fg": "#1F2A44", "--bar-line": "#E2E6EF", "--bar-on": "#2D3A63", "--bar-on-fg": "#FFFFFF", "--hl": "#E4E9F8", "--on-ink": "#FFFFFF", "--day": "#2D3A63", "--day-fg": "#FFFFFF" },
+      vars: { "--paper": "#F1F3F9", "--grid": "#F1F3F9", "--card": "#FFFFFF", "--fg": "#1F2A44", "--muted": "#5B6478", "--line": "#E2E6EF", "--ol": "#E2E6EF", "--bar": "#F1F3F9", "--bar-fg": "#1F2A44", "--bar-line": "#E2E6EF", "--bar-on": "#2D3A63", "--bar-on-fg": "#FFFFFF", "--hl": "#E4E9F8", "--on-ink": "#FFFFFF", "--day": "#2D3A63", "--day-fg": "#FFFFFF", "--display": "'Inter',system-ui,sans-serif", "--body": "'Inter',system-ui,sans-serif" },
       hub: ["#2D3A63", "#E4E9F8"],
       subj: { math: ["#3550A0", "#DFE7FA"], english: ["#6A4FA3", "#ECE5F8"], hist: ["#9A4A26", "#F6E5DA"], przyroda: ["#356B3F", "#E3EFE5"] }
     },
     dark: {
-      vars: { "--paper": "#11151E", "--grid": "#11151E", "--card": "#1A2030", "--fg": "#E8ECF5", "--muted": "#A6AFC2", "--line": "#2A3247", "--ol": "#2A3247", "--bar": "#11151E", "--bar-fg": "#E8ECF5", "--bar-line": "#2A3247", "--bar-on": "#AFC2F5", "--bar-on-fg": "#11151E", "--hl": "#26304A", "--on-ink": "#11151E", "--day": "#24305A", "--day-fg": "#FFFFFF" },
+      vars: { "--paper": "#11151E", "--grid": "#11151E", "--card": "#1A2030", "--fg": "#E8ECF5", "--muted": "#A6AFC2", "--line": "#2A3247", "--ol": "#2A3247", "--bar": "#11151E", "--bar-fg": "#E8ECF5", "--bar-line": "#2A3247", "--bar-on": "#AFC2F5", "--bar-on-fg": "#11151E", "--hl": "#26304A", "--on-ink": "#11151E", "--day": "#24305A", "--day-fg": "#FFFFFF", "--display": "'Inter',system-ui,sans-serif", "--body": "'Inter',system-ui,sans-serif" },
       hub: ["#AFC2F5", "#232C45"],
       subj: { math: ["#A9BDF5", "#1F2A47"], english: ["#C7B2F0", "#2A2340"], hist: ["#EDB28F", "#38261C"], przyroda: ["#9ED3A8", "#1C3022"] }
     },
@@ -12249,7 +12249,7 @@ function vSettings() {
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
     <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCBE</span>Kopia zapasowa postępów</summary>
-      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. <b>Pełna kopia profilu</b> to jeden plik z całością: postępy i historia nauki, ustawienia aplikacji i wygląd, plan lekcji i karteczki, sprawdziany i prace domowe, fiszki (także obrazkowe) ${hasNativeArchive() ? "oraz <b>prywatne archiwum zdjęć sprawdzianów</b> (aplikacja poprosi o Face ID, jeśli archiwum jest zablokowane)" : "– a w aplikacji na iPhonie także prywatne archiwum zdjęć sprawdzianów"}. Plik ma też czytelny raport postępów.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
+      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia profilu to jeden plik z całością: postępy i historia nauki, ustawienia aplikacji i wygląd, plan lekcji i karteczki, sprawdziany i prace domowe, fiszki (także obrazkowe) ${hasNativeArchive() ? "oraz prywatne archiwum zdjęć sprawdzianów (aplikacja poprosi o Face ID, jeśli archiwum jest zablokowane)" : "– a w aplikacji na iPhonie także prywatne archiwum zdjęć sprawdzianów"}. Plik ma też czytelny raport postępów.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()).toLocaleDateString("pl-PL")}.` : ""}</p>
       <p class="note">⚠️ Plik zawiera dane dziecka${hasNativeArchive() ? " i zdjęcia sprawdzianów" : ""} – wysyłaj go tylko sobie lub zaufanej osobie.</p>
       <div class="row"><button class="primary" data-act="bk-share">\uD83D\uDCE4 Wyślij pełną kopię (e-mail)</button><button class="soft" data-act="bk-file">\uD83D\uDCBE Zapisz kopię do pliku</button></div>
       <div class="row"><button class="ghost" data-act="bk-pick">\uD83D\uDCC2 Wczytaj kopię z pliku</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ""}</div>
@@ -12294,7 +12294,7 @@ function renderSettings() {
 }
 var PARENT = { plan: "hub", hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
 function render() {
-  const inSubj = VIEW !== "hub" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
+  const inSubj = VIEW !== "hub" && VIEW !== "plan" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
   if (inSubj)
     document.documentElement.dataset.subj = SUBJ.id;
   else

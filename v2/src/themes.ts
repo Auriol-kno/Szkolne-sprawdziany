@@ -80,9 +80,9 @@ export const LOOKS: Look[] = [
   },
   {
     id: 'czysty', name: 'Czysty', desc: 'Spokojny i przejrzysty: jasne tło, granatowe akcenty, pastelowe przedmioty',
-    light: { vars: { '--paper': '#F1F3F9', '--grid': '#F1F3F9', '--card': '#FFFFFF', '--fg': '#1F2A44', '--muted': '#5B6478', '--line': '#E2E6EF', '--ol': '#E2E6EF', '--bar': '#F1F3F9', '--bar-fg': '#1F2A44', '--bar-line': '#E2E6EF', '--bar-on': '#2D3A63', '--bar-on-fg': '#FFFFFF', '--hl': '#E4E9F8', '--on-ink': '#FFFFFF', '--day': '#2D3A63', '--day-fg': '#FFFFFF' },
+    light: { vars: { '--paper': '#F1F3F9', '--grid': '#F1F3F9', '--card': '#FFFFFF', '--fg': '#1F2A44', '--muted': '#5B6478', '--line': '#E2E6EF', '--ol': '#E2E6EF', '--bar': '#F1F3F9', '--bar-fg': '#1F2A44', '--bar-line': '#E2E6EF', '--bar-on': '#2D3A63', '--bar-on-fg': '#FFFFFF', '--hl': '#E4E9F8', '--on-ink': '#FFFFFF', '--day': '#2D3A63', '--day-fg': '#FFFFFF', '--display': "'Inter',system-ui,sans-serif", '--body': "'Inter',system-ui,sans-serif" },
       hub: ['#2D3A63', '#E4E9F8'], subj: { math: ['#3550A0', '#DFE7FA'], english: ['#6A4FA3', '#ECE5F8'], hist: ['#9A4A26', '#F6E5DA'], przyroda: ['#356B3F', '#E3EFE5'] } },
-    dark: { vars: { '--paper': '#11151E', '--grid': '#11151E', '--card': '#1A2030', '--fg': '#E8ECF5', '--muted': '#A6AFC2', '--line': '#2A3247', '--ol': '#2A3247', '--bar': '#11151E', '--bar-fg': '#E8ECF5', '--bar-line': '#2A3247', '--bar-on': '#AFC2F5', '--bar-on-fg': '#11151E', '--hl': '#26304A', '--on-ink': '#11151E', '--day': '#24305A', '--day-fg': '#FFFFFF' },
+    dark: { vars: { '--paper': '#11151E', '--grid': '#11151E', '--card': '#1A2030', '--fg': '#E8ECF5', '--muted': '#A6AFC2', '--line': '#2A3247', '--ol': '#2A3247', '--bar': '#11151E', '--bar-fg': '#E8ECF5', '--bar-line': '#2A3247', '--bar-on': '#AFC2F5', '--bar-on-fg': '#11151E', '--hl': '#26304A', '--on-ink': '#11151E', '--day': '#24305A', '--day-fg': '#FFFFFF', '--display': "'Inter',system-ui,sans-serif", '--body': "'Inter',system-ui,sans-serif" },
       hub: ['#AFC2F5', '#232C45'], subj: { math: ['#A9BDF5', '#1F2A47'], english: ['#C7B2F0', '#2A2340'], hist: ['#EDB28F', '#38261C'], przyroda: ['#9ED3A8', '#1C3022'] } },
     css: `body{background:var(--paper);font-family:'Inter',system-ui,-apple-system,sans-serif}
       ${CARDS}{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(20,30,60,.06)}
