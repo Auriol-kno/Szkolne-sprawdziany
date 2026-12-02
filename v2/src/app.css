@@ -579,3 +579,17 @@ html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
 .mm-rom span{font-family:'Shippori Mincho',Georgia,serif;font-size:1.05rem;letter-spacing:.02em}
 .mm-decks .chip b{font-size:.78rem;background:var(--fg);color:var(--card);border-radius:99px;padding:1px 7px;min-width:20px}
 .mm-decks .chip:disabled{opacity:1;color:var(--muted);border-style:dashed}
+/* Gry w głównym menu */
+html .top .nav{grid-template-columns:52px 52px 52px repeat(2,minmax(0,1fr))}
+@media (min-width:621px){html .top .nav{grid-template-columns:52px 52px 52px repeat(2,minmax(0,200px))}}
+html .top .nav .gmb{flex-direction:column;gap:1px;color:var(--bar-fg)}
+html .top .nav .gmb.on{color:var(--bar-on-fg)}
+.gmb-t{font-size:.7rem;font-weight:800;line-height:1}
+.gsub{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:621px){.gsub{grid-template-columns:repeat(4,1fr)}}
+.gsub-b.on{outline:4px solid var(--c);outline-offset:2px}
+@media (max-width:440px){html .top .nav{grid-template-columns:46px 46px 46px repeat(2,minmax(0,1fr));gap:6px}
+  html .top .nav .calb{width:46px;height:52px;min-height:52px}
+  html .top .nav button:not(.calb){padding:4px 2px;font-size:clamp(.7rem,3.6vw,.95rem);letter-spacing:-.01em}}
+@media (max-width:340px){html .top .nav{gap:4px}html .top .nav button:not(.calb){padding:2px 0;letter-spacing:-.03em}}
+.mm-paste{display:flex;flex-direction:column;gap:4px;font-weight:700}.mm-paste textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}.drawer .set-sec h3{margin:10px 0 0}

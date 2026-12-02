@@ -879,6 +879,20 @@ html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
 .mm-rom span{font-family:'Shippori Mincho',Georgia,serif;font-size:1.05rem;letter-spacing:.02em}
 .mm-decks .chip b{font-size:.78rem;background:var(--fg);color:var(--card);border-radius:99px;padding:1px 7px;min-width:20px}
 .mm-decks .chip:disabled{opacity:1;color:var(--muted);border-style:dashed}
+/* Gry w głównym menu */
+html .top .nav{grid-template-columns:52px 52px 52px repeat(2,minmax(0,1fr))}
+@media (min-width:621px){html .top .nav{grid-template-columns:52px 52px 52px repeat(2,minmax(0,200px))}}
+html .top .nav .gmb{flex-direction:column;gap:1px;color:var(--bar-fg)}
+html .top .nav .gmb.on{color:var(--bar-on-fg)}
+.gmb-t{font-size:.7rem;font-weight:800;line-height:1}
+.gsub{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:621px){.gsub{grid-template-columns:repeat(4,1fr)}}
+.gsub-b.on{outline:4px solid var(--c);outline-offset:2px}
+@media (max-width:440px){html .top .nav{grid-template-columns:46px 46px 46px repeat(2,minmax(0,1fr));gap:6px}
+  html .top .nav .calb{width:46px;height:52px;min-height:52px}
+  html .top .nav button:not(.calb){padding:4px 2px;font-size:clamp(.7rem,3.6vw,.95rem);letter-spacing:-.01em}}
+@media (max-width:340px){html .top .nav{gap:4px}html .top .nav button:not(.calb){padding:2px 0;letter-spacing:-.03em}}
+.mm-paste{display:flex;flex-direction:column;gap:4px;font-weight:700}.mm-paste textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}.drawer .set-sec h3{margin:10px 0 0}
 
 </style>
 </head>
@@ -889,6 +903,7 @@ html body .pr-bar { padding-top: calc(8px + var(--modal-top)); }
   <nav class="nav" id="nav" aria-label="Widoki">
     <button data-act="cal" class="calb" id="calb" aria-label="Kalendarz: sprawdziany i prace domowe" title="Kalendarz"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="26" rx="4" fill="#fff" stroke="#1B1B1B" stroke-width="2"/><path d="M3 9a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H3z" fill="#D7261E" stroke="#1B1B1B" stroke-width="2"/><rect x="9" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><rect x="22" y="2" width="3" height="6" rx="1.5" fill="#1B1B1B"/><text id="calb-day" x="17" y="27.5" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1B1B" font-family="system-ui,sans-serif">1</text></svg><span class="calb-n" id="calb-n" hidden></span></button>
     <button data-act="alarms" class="calb alb" aria-label="Budzik" title="Budzik"><svg aria-hidden="true" class="calb-ic" width="34" height="34" viewBox="0 0 34 34"><path d="M4 9.5a5.5 5.5 0 0 1 8-4.6M30 9.5a5.5 5.5 0 0 0-8-4.6" fill="none" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round"/><path d="M9 29l2.5-3M25 29l-2.5-3" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="18" r="11" fill="#FFD66B" stroke="#1B1B1B" stroke-width="2"/><circle cx="17" cy="18" r="7.6" fill="#fff"/><path d="M17 13v5l3.2 2" fill="none" stroke="#1B1B1B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button data-act="go" data-v="games" class="calb gmb" aria-label="Gry" title="Gry"><svg aria-hidden="true" width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h14a6 6 0 0 1 6 6.5l-.8 6.6a3.5 3.5 0 0 1-6.3 1.6L19 15h-8l-1.9 2.7a3.5 3.5 0 0 1-6.3-1.6L2 9.5A6 6 0 0 1 8 3z"/><path d="M9 7v5M6.5 9.5h5"/><circle cx="20" cy="8.5" r="1" fill="currentColor"/><circle cx="23" cy="11.5" r="1" fill="currentColor"/></svg><span class="gmb-t">Gry</span></button>
     <button data-act="go" data-v="hub">Przedmioty</button>
     <button data-act="go" data-v="progress">Postępy</button>
   </nav>
@@ -10349,7 +10364,7 @@ function starterNotes() {
 
 // src/memoryUI.ts
 setStarter(starterNotes, STARTER_VERSION);
-var C = { render: () => {}, open: () => {} };
+var C = { render: () => {}, open: () => {}, settings: () => {} };
 var initMemory = (c) => {
   C = c;
 };
@@ -10375,7 +10390,7 @@ var PAIR = { sel: -1, done: [], err: 0, order: [], bad: -1 };
 var ED = null;
 var FIL = { subject: "", deck: "*", q: "", n: 40 };
 var DELC = "";
-var IO = { subject: "math", deck: "mat-c1", msg: "" };
+var IO = { subject: "math", deck: "mat-c1", msg: "", exp: "", fmt: "csv" };
 var sName = (s) => SUBJECTS.find((x) => x.id === s)?.name || s;
 var decksOf = (s) => SUBJECTS.find((x) => x.id === s)?.dzialy || [];
 var firstDeck = (s) => decksOf(s)[0]?.id || "";
@@ -10441,7 +10456,7 @@ function memoryPanel(subject, deck) {
   const ex = exams().filter((e) => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const soon = !subject ? lessonSoon() : [];
   const scope = deck != null ? `data-s="${subject}" data-d="${esc(deck)}"` : subject ? `data-s="${subject}"` : "";
-  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>\uD83E\uDDE0 Akademia pamięci</h2>${subject ? "" : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
+  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>\uD83E\uDDE0 (Fiszki) Akademia pamięci</h2>${subject ? "" : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
     <p class="mm-today">${q.length ? `Na dziś: <b>${nRev}</b> ${plural(nRev, "powtórka", "powtórki", "powtórek")} i <b>${nNew}</b> ${plural(nNew, "nowa fiszka", "nowe fiszki", "nowych fiszek")}` : "Na dziś wszystko powtórzone! \uD83C\uDF89"}${st.streak > 1 ? ` · seria ${st.streak} dni` : ""}</p>
     <div class="mm-prog">${bar(st.pct)}<span class="note-s">opanowanie ${st.pct}% · ${st.mastered}/${st.total} fiszek utrwalonych</span></div>
     ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj))}${ex.dz ? " – " + esc(deckName({ subject: ex.subj, deck: ex.dz })) : ""} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ""}
@@ -10464,11 +10479,11 @@ function memMistakes(subject, deck, pairs) {
 }
 function vMemory() {
   const lv = levelOf(mem().xp);
-  const tabs = [["learn", "Nauka"], ["cards", "Fiszki"], ["stats", "Postępy"], ["io", "Import / eksport"]];
-  return `<section class="hello mm-hello"><h1>Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
+  const tabs = [["learn", "Nauka"], ["cards", "Fiszki"], ["stats", "Postępy"]];
+  return `<section class="hello mm-hello"><h1>(Fiszki) Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
   <div class="seg mm-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${TAB === k ? "on" : ""}" aria-selected="${TAB === k}" data-act="mem-tab" data-v="${k}">${t}</button>`).join("")}</div>
   ${MSG ? `<p class="mm-msg" role="status">${esc(MSG)}</p>` : ""}
-  ${TAB === "learn" ? ACTIVE ? vSession() : vLearnHome() : TAB === "cards" ? ED ? vEditor() : vCards() : TAB === "stats" ? vStats() : vIO()}`;
+  ${TAB === "learn" ? ACTIVE ? vSession() : vLearnHome() : TAB === "cards" ? ED ? vEditor() : vCards() : vStats()}`;
 }
 function vLearnHome() {
   const m = mem(), done = SES.n > 0;
@@ -10613,15 +10628,21 @@ function vStats() {
   <section class="card stack"><h2>Osiągnięcia</h2><div class="mm-achs">${ACHS.map((a) => `<div class="mm-ach${m.ach[a.id] ? " on" : ""}"><span>${m.ach[a.id] ? a.icon : "\uD83D\uDD12"}</span><b>${a.name}</b><small>${a.desc}</small></div>`).join("")}</div></section>
   <section class="card stack"><h2>Historia nauki</h2>${hist.length ? `<table class="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>${hist.map(([d, x]) => `<tr><td>${shortDate(d)}</td><td>${x.n}</td><td>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</td><td>${x.nw}</td><td>${x.xp}</td></tr>`).join("")}</tbody></table>` : '<p class="note-s">Jeszcze nie było nauki.</p>'}</section>`;
 }
-function vIO() {
-  return `<section class="card stack"><h2>Eksport</h2><p class="note-s">Fiszki z obrazkami zostają w kopii zapasowej aplikacji (Ustawienia → Kopia zapasowa), do CSV trafia tylko tekst.</p>
-    <div class="row"><button class="soft" data-act="mem-csv">\uD83D\uDCC4 CSV (Excel, Arkusze)</button><button class="soft" data-act="mem-anki">\uD83D\uDDC2 Anki (.txt)</button><button class="soft" data-act="mem-json">\uD83D\uDCBE Kopia fiszek (.json)</button></div>
-    <p class="note-s">Plik dla Anki otworzysz w Anki: Plik → Importuj (talie i typy kart ustawią się same). Format .apkg nie jest obsługiwany – wymagałby bazy SQLite.</p></section>
-  <section class="card stack"><h2>Import</h2><p class="note-s">CSV lub TXT: kolumny <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy fiszki trafią do przedmiotu i działu wybranego niżej. Separator: średnik, przecinek lub tabulator. Duplikaty są pomijane.</p>
+function memSettings() {
+  const n = mem().notes.filter((x) => !IO.exp || x.subject === IO.exp).length;
+  return `<p class="note">Fiszki zapisują się tylko na tym urządzeniu (i w kopii zapasowej). Tu przeniesiesz je do pliku, wyślesz e-mailem albo dodasz z pliku.</p>
+    <h3>Eksport</h3>
+    <div class="mm-filters"><label>Przedmiot <select id="mem-es">${opts([["", "Wszystkie przedmioty"], ...SUBJ_IDS.map((x) => [x, sName(x)])], IO.exp)}</select></label>
+    <label>Format <select id="mem-ef">${opts([["csv", "CSV (Excel, Arkusze)"], ["anki", "Anki (.txt)"], ["json", "Kopia fiszek (.json)"]], IO.fmt)}</select></label></div>
+    <p class="note-s">${n} ${plural(n, "fiszka", "fiszki", "fiszek")} do eksportu${IO.fmt !== "json" ? " (bez fiszek obrazkowych – są w pliku .json i w kopii zapasowej)" : ""}.</p>
+    <div class="row"><button class="primary" data-act="mem-exp" data-v="share">✉️ Wyślij e-mailem</button><button class="soft" data-act="mem-exp" data-v="save">\uD83D\uDCBE Zapisz plik</button></div>
+    <p class="note-s">„Wyślij e-mailem” otwiera Udostępnij – wybierz Mail, plik będzie załącznikiem. Plik Anki: w Anki Plik → Importuj. Format .apkg nie jest obsługiwany.</p>
+    <h3>Import</h3>
+    <p class="note-s">CSV/TXT z kolumnami <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy do przedmiotu i działu wybranego niżej. Plik .json z eksportu też zadziała. Duplikaty są pomijane.</p>
     <div class="mm-filters"><label>Przedmiot <select id="mem-is">${subjOpts(IO.subject)}</select></label><label>Dział <select id="mem-id">${deckOpts(IO.subject, IO.deck)}</select></label></div>
-    <div class="row"><label class="soft mm-file">\uD83D\uDCC2 Wybierz plik<input type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden></label></div>
-    <label>albo wklej tekst<textarea id="mem-paste" rows="4" placeholder="pies;dog&#10;kot;cat"></textarea></label><button class="soft" data-act="mem-paste">Importuj wklejony tekst</button>
-    ${IO.msg ? `<p class="mm-msg" role="status">${esc(IO.msg)}</p>` : ""}</section>`;
+    <div class="row"><label class="primary mm-file">\uD83D\uDCC2 Wybierz plik<input type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden></label></div>
+    <label class="mm-paste">albo wklej tekst<textarea id="mem-paste" rows="3" placeholder="pies;dog&#10;kot;cat"></textarea></label><button class="soft" data-act="mem-paste">Importuj wklejony tekst</button>
+    ${IO.msg ? `<p class="mm-msg" role="status">${esc(IO.msg)}</p>` : ""}`;
 }
 function doImport(text, name = "") {
   const m = mem();
@@ -10647,28 +10668,37 @@ function doImport(text, name = "") {
   }
   persist();
   C.render();
+  C.settings();
 }
 var stamp = () => new Date().toISOString().slice(0, 10);
-function exportFile(kind) {
-  const m = mem();
-  let blob, name, skipped = 0;
-  if (kind === "json") {
-    blob = new Blob([JSON.stringify({ app: "level4-fiszki", format: 1, date: new Date().toISOString(), notes: m.notes })], { type: "application/json" });
-    name = `fiszki-${stamp()}.json`;
-  } else if (kind === "csv") {
-    const r = toCSV(m.notes, deckName, sName);
+var SLUG = { math: "matematyka", english: "angielski", hist: "historia", przyroda: "przyroda" };
+function exportFile(how) {
+  const notes = mem().notes.filter((x) => !IO.exp || x.subject === IO.exp), kind = IO.fmt;
+  let blob, skipped = 0;
+  const base = `fiszki-${IO.exp ? SLUG[IO.exp] : "wszystkie"}-${stamp()}`;
+  if (kind === "json")
+    blob = new Blob([JSON.stringify({ app: "level4-fiszki", format: 1, date: new Date().toISOString(), notes })], { type: "application/json" });
+  else if (kind === "csv") {
+    const r = toCSV(notes, deckName, sName);
     skipped = r.skipped;
     blob = new Blob([r.csv], { type: "text/csv;charset=utf-8" });
-    name = `fiszki-${stamp()}.csv`;
   } else {
-    const r = toAnki(m.notes, deckName, sName);
+    const r = toAnki(notes, deckName, sName);
     skipped = r.skipped;
     blob = new Blob([r.txt], { type: "text/plain;charset=utf-8" });
-    name = `fiszki-anki-${stamp()}.txt`;
   }
-  shareBlob(blob, name, "Fiszki LEVEL 4", "Fiszki z Akademii pamięci").then((r) => {
-    IO.msg = (r === "cancel" ? "" : r === "ok" ? "Wysłano plik." : "Pobrano plik.") + (skipped ? ` Pominięto fiszki obrazkowe: ${skipped}.` : "");
-    C.render();
+  const name = base + (kind === "json" ? ".json" : kind === "csv" ? ".csv" : "-anki.txt");
+  const tail = skipped ? ` Pominięto fiszki obrazkowe: ${skipped}.` : "";
+  if (how === "save") {
+    saveBlob(blob, name);
+    IO.msg = `Zapisano plik ${name}.` + tail;
+    C.settings();
+    return;
+  }
+  const subj = IO.exp ? sName(IO.exp) : "wszystkie przedmioty";
+  shareBlob(blob, name, `Fiszki: ${subj}`, `Fiszki z Akademii pamięci (${subj}), ${notes.length} szt.`).then((r) => {
+    IO.msg = (r === "cancel" ? "" : r === "ok" ? "Wysłano plik." : `Ten telefon nie umie wysłać pliku – pobrałem ${name}. Dołącz go do e-maila.`) + tail;
+    C.settings();
   }).catch(() => {
     saveBlob(blob, name);
   });
@@ -10893,14 +10923,8 @@ function memAct(a, el) {
       MSG = "Usunięto fiszkę.";
       C.render();
       break;
-    case "mem-csv":
-      exportFile("csv");
-      break;
-    case "mem-anki":
-      exportFile("anki");
-      break;
-    case "mem-json":
-      exportFile("json");
+    case "mem-exp":
+      exportFile(v === "save" ? "save" : "share");
       break;
     case "mem-paste":
       doImport(document.getElementById("mem-paste")?.value || "");
@@ -10971,7 +10995,19 @@ function memChange(el) {
   if (t.id === "mem-is") {
     IO.subject = t.value;
     IO.deck = firstDeck(IO.subject);
-    C.render();
+    C.settings();
+    return true;
+  }
+  if (t.id === "mem-es") {
+    IO.exp = t.value;
+    IO.msg = "";
+    C.settings();
+    return true;
+  }
+  if (t.id === "mem-ef") {
+    IO.fmt = t.value;
+    IO.msg = "";
+    C.settings();
     return true;
   }
   if (t.id === "mem-id") {
@@ -11270,14 +11306,16 @@ function vGames(d, bare = false) {
       <span class="gm-st">${st ? `<span class="gm-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span> najlepiej ${st.best}% · zagrane ${st.plays}×` : "jeszcze nie grane"}</span>${st ? bar2(st.best) : ""}</span></button>`;
   }).join("")}</div>${bare ? "" : "</section>"}`;
 }
-function vSubjectGames() {
-  const ds = SUBJ.dzialy.filter((d) => d.games?.length);
-  if (!ds.length)
-    return "";
-  const n = ds.reduce((a, d) => a + d.games.length, 0);
-  return `<section class="stack sg-sec"><h2>\uD83C\uDFAE Gry <small class="note">${n} ${plural(n, "gra", "gry", "gier")} · wyniki zapisują się w Postępach</small></h2>${ds.map((d) => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join("")}</section>`;
-}
 var GAME_FROM = "subject";
+var GSUB = "";
+function vAllGames() {
+  const withGames = SUBJECTS.filter((s) => s.dzialy.some((d) => d.games?.length));
+  const cnt = (s) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
+  const cur = withGames.find((s) => s.id === GSUB);
+  return `<section class="hello"><h1>\uD83C\uDFAE Gry</h1><p class="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
+  <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map((s) => `<button class="subj sq gsub-b${cur?.id === s.id ? " on" : ""}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), "gra", "gry", "gier")}</span></button>`).join("")}</div>
+  ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter((d) => d.games?.length).map((d) => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join("")}</section>` : ""}`;
+}
 function startGame() {
   const root = document.getElementById("game-root");
   if (!root || !GAME)
@@ -11402,7 +11440,7 @@ function vSubject() {
     const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar2(m.pct)}</span></button>`;
   }).join("")}</section>
-  ${vSubjectGames()}`;
+  `;
 }
 function skillChip(sk, act) {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
@@ -12075,6 +12113,7 @@ function vSettings() {
       ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ""}
       ${BK2 ? `<p class="okmsg">${esc(BK2)}</p>` : ""}
       <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">\uD83D\uDDD1 Wyczyść wyniki…</button>'}</div></details>
+    <details data-fold="cards" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83E\uDDE0</span>Fiszki: import i eksport</summary>${memSettings()}</details>
     <details data-fold="look" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83C\uDFA8</span>Wygląd</summary><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? "on" : ""}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join("")}</div>
       <div class="lp-grid">${LOOKS.map((l) => `<button class="lp${cur === l.id ? " on" : ""}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
@@ -12108,9 +12147,9 @@ function renderSettings() {
   }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
-var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub" };
+var PARENT = { hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
 function render() {
-  const inSubj = VIEW !== "hub" && VIEW !== "progress" && VIEW !== "memory";
+  const inSubj = VIEW !== "hub" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
   if (inSubj)
     document.documentElement.dataset.subj = SUBJ.id;
   else
@@ -12118,7 +12157,7 @@ function render() {
   $("#back").hidden = VIEW === "hub";
   $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
-  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory };
+  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames };
   $("#main").innerHTML = V[VIEW]();
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
@@ -12454,12 +12493,20 @@ function act(a, el) {
       const d = el.dataset.d ? SUBJ.dzialy.find((x) => x.id === el.dataset.d) : DZ;
       if (d)
         DZ = d;
-      GAME_FROM = "subject";
+      GAME_FROM = VIEW === "games" ? "games" : "subject";
       GAME = DZ.games?.find((g) => g.id === v) || null;
       if (GAME)
         go("game");
       break;
     }
+    case "gsub":
+      GSUB = GSUB === v ? "" : v;
+      if (GSUB)
+        SUBJ = SUBJECTS.find((s) => s.id === v) || SUBJ;
+      render();
+      if (GSUB)
+        document.querySelector(".sg-sec")?.scrollIntoView({ block: "start", behavior: "smooth" });
+      break;
     case "cal":
       CAL.open = !CAL.open;
       if (CAL.open) {
@@ -12694,7 +12741,7 @@ addEventListener("message", (e) => {
     renderSettings();
   }
 });
-initMemory({ render, open: () => {
+initMemory({ render, settings: renderSettings, open: () => {
   if (VIEW !== "memory")
     MFROM = VIEW;
   CAL.open = false;
