@@ -1,4 +1,4 @@
-/* Plan lekcji klasy 4f (SP 358, Warszawa) – ze zdjęcia planu (aSc e-Plan), z karteczkami „poza szkołą”.
+/* Plan lekcji – ze zdjęcia planu (aSc e-Plan), z karteczkami „poza szkołą”.
    `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
    Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
 
@@ -79,6 +79,8 @@ export function loadPlan() {
       while (EXTRAS.length < 5) EXTRAS.push([]);
     }
   } catch { /* zostaje plan ze zdjęcia */ }
+  // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
+  try { if (localStorage.getItem(PLAN_KEY) == null) savePlan(); } catch { /* */ }
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));
