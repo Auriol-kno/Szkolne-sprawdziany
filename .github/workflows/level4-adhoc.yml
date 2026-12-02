@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   release:
-    runs-on: xcode-27
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -21,12 +21,12 @@ jobs:
       - name: Generate iOS app
         working-directory: ios-app
         run: |
-          X=$(ls -d /Applications/Xcode_2[7-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1); if [ -z "$X" ]; then echo "::error::Brak Xcode 27 na maszynie"; ls /Applications; exit 1; fi; sudo xcode-select -s "$X/Contents/Developer"
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer  # Xcode 27 wymaga UIScene (Capacitor ≥ 8.5) – do czasu migracji budujemy na 26.6
           npm install
           npm run ios:init
           swift generate-icons.swift
           xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version | grep -E '^(27|2[89]|[3-9][0-9])\.'
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^(2[6-9]|[3-9][0-9])\.'
       - name: Sign, archive and export
         working-directory: ios-app
         env:
