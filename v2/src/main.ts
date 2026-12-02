@@ -11,14 +11,16 @@ import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
+import { initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes } from './memoryUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game';
+type View = 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
+let MFROM: View = 'hub';
 let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
 interface Item { skill: Skill; q: Question; level: Level }
@@ -124,6 +126,7 @@ function vHub(): string {
     <p class="lead">${isWeekend() ? 'Weekend! Dobry moment na krótką powtórkę.' : 'Oto Twój plan. Przy kolorowych przedmiotach kliknij „Ćwicz”.'}${st > 1 ? ` Seria nauki: <b>${st}</b> ${plural(st, 'dzień', 'dni', 'dni')} z rzędu.` : ''}</p></section>
   ${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
   ${vPlan()}
+  ${memoryPanel()}
   <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Przedmioty i materiały</h2><span class="note-s">Wybierz przedmiot: działy, treningi i sprawdziany</span></div>
     <div class="subj-grid">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const tests = s.dzialy.reduce((a, d) => a + (d.schoolTests?.length || 0), 0); const nd = nextLessonDay(s.id);
     return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}${hwPending(s.id)[0] ? `, praca domowa na ${shortDate(hwPending(s.id)[0].date)}` : ''}">
@@ -221,7 +224,7 @@ function renderCal() {
     <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
     <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
-    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Tego dnia nic nie ma.</p>'}
+    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${calMemory(CAL.sel)}
       ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel, EXF!.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? '' : ' disabled'}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ''}</div>
     ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
 }
@@ -229,6 +232,7 @@ function renderCal() {
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
+  ${memoryPanel(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian z klasy' : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
   ${vSubjectGames()}`;
@@ -251,7 +255,8 @@ function vDzial(): string {
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ''}
     <div class="sq-vers">${VARIANTS.map(k => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${variantName(k)}${k === 'rand' ? ' 🎲' : ''}</span><b>${k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : 'Inne liczby'}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>`).join('')}</div></section>`).join('')}
   ${d.lessons.map(l => `<section class="stack"><div class="row" style="justify-content:space-between"><h2>${l.name}</h2>${playable(l.skills).length && d.lessons.length > 1 ? `<button class="soft" data-act="quiz" data-v="${l.id}">Kartkówka z lekcji</button>` : ''}</div>
-    <div class="tmap">${l.skills.map(s => skillChip(s, s.gens.length > 0)).join('')}</div></section>`).join('')}`;
+    <div class="tmap">${l.skills.map(s => skillChip(s, s.gens.length > 0)).join('')}</div></section>`).join('')}
+  ${memoryPanel(SUBJ.id, d.id)}`;
 }
 
 function startRun(mode: 'train' | 'test', label: string, skills: Skill[], n: number, fixedLevel?: Level) {
@@ -282,9 +287,27 @@ function vRun(): string {
     <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? '' : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button></div>
   </section>`;
 }
+function memoryText(html:string):string {
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ doc.querySelectorAll('script,style,svg').forEach(n=>n.remove());
+ return (doc.body.textContent||'').replace(/\s+/g,' ').trim();
+}
+function memoryPair(q:Question):[string,string] {
+ const front=memoryText(q.html);
+ let answer='';
+ if(q.type==='one')answer=memoryText(q.opts?.[q.fields[0].ans]||'');
+ else if(q.type==='order')answer=(q.steps||[]).map(memoryText).join(' → ');
+ else if(q.type==='sort')answer=q.fields.map(f=>memoryText(f.item||'')+': '+memoryText(q.cats?.[f.ans]||'')).join('; ');
+ else answer=q.fields.map(f=>[memoryText(f.label||''),String(f.ans),f.unit||''].filter(Boolean).join(' ')).join('; ');
+ return [front,answer];
+}
+function collectMemory(pairs:[string,string][]) {
+ memMistakes(SUBJ.id, DZ.id, pairs);
+}
 function finish() {
   const r = RUN!; r.done = true;
   if (r.mode === 'test') r.items.forEach((it, i) => { const g = gradeQ(it.q, r.vals[i]); r.res[i] = g; record(SUBJ.id, it.skill.id, g.pts / g.max, false); });
+  collectMemory(r.items.flatMap((it,i)=>r.res[i]&&r.res[i]!.pts<r.res[i]!.max?[memoryPair(it.q)]:[]));
   const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
   const tasks = r.items.map((it, i) => it && r.res[i] ? { s: it.skill.name, p: r.res[i]!.pts, m: r.res[i]!.max } : null).filter(Boolean) as { s: string; p: number; m: number }[];
   addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0, tasks, sec: (r as any).t0 ? Math.round((Date.now() - (r as any).t0) / 1000) : undefined });
@@ -319,6 +342,7 @@ function vSchool(): string {
 }
 function gradeSchoolNow() {
   const s = SCH!; s.res = gradeSchool(s.tasks, s.vals, s.test.max);
+  collectMemory(s.tasks.flatMap((q,i)=>s.res!.per[i]<q.pts?[[memoryText(q.q),q.f.map(f=>[memoryText(f.l||''),f.k==='sel'&&typeof f.a==='number'?memoryText(f.o?.[f.a]||String(f.a)):String(f.a)].filter(Boolean).join(': ')).join('; ') ] as [string,string]]:[]));
   const k = `${s.test.id}/${s.variant}`; S.school[k] = Math.max(S.school[k] || 0, s.res.pct); save();
   addSession({ subj: SUBJ.id, dzial: DZ.id, mode: 'school', label: `${s.test.title} – ${variantName(s.variant)}`, pts: s.res.tot, max: s.test.max, pct: s.res.pct });
   render(); scrollTo(0, 0);
@@ -328,6 +352,7 @@ function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian z klasy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+  ${memoryPanel()}
   ${SUBJECTS.map(s => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join('')}</section>`).join('')}
   <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>`;
@@ -465,14 +490,14 @@ function vStudent(): string {
       <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
       <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></details>
     ${vPlanEdit()}
-    <section class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</h2>
+    <details data-fold="send" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary>
       <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
       <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
       <label class="fld-s"><span class="lbl">Telefon rodzica (SMS)</span><input data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" value="${esc(CONTACT.tel)}"></label>
       <div class="row"><button class="primary" data-act="smail">✉ Wyślij e-mailem</button><button class="primary" data-act="ssms">💬 Wyślij SMS-em</button><button class="ghost" data-act="scopy">Kopiuj zestawienie</button></div>
       ${SEND.msg ? `<p class="warn">${esc(SEND.msg)}</p>` : ''}${SEND.copied ? '<p class="okmsg">Skopiowano – wklej w wiadomości.</p>' : ''}
       ${SEND.show ? `<textarea class="bk-in" rows="8" readonly>${esc(summaryText())}</textarea>` : ''}
-      <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></section>`;
+      <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></details>`;
 }
 
 /* ---------- czytelny raport w pliku kopii (dla rodzica) ---------- */
@@ -599,7 +624,7 @@ function vSettings(): string {
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
-    <section class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</h2>
+    <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
       <p class="note">Wyniki i rozpoczęte ćwiczenia zapisują się same na tym urządzeniu i zostają po aktualizacji aplikacji. Kopia służy do przeniesienia ich na inny telefon lub komputer albo do odtworzenia.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
       <p class="note">Plik kopii zawiera też czytelny raport: ustawienia wyglądu i aplikacji, wszystkie sprawdziany i treningi z wynikami (które zadania, ile punktów) oraz postępy w każdym przedmiocie.</p>
       <div class="row"><button class="primary" data-act="bk-share">📤 Wyślij kopię (e-mail, komunikator)</button></div>
@@ -611,19 +636,19 @@ function vSettings(): string {
       ${BKPASTE ? '<textarea id="bk-in" class="bk-in" rows="4" placeholder="Wklej tutaj tekst kopii"></textarea><div class="row"><button class="primary" data-act="bk-load">Wczytaj</button></div>' : ''}
       ${BKTXT ? `<textarea class="bk-in" rows="4" readonly>${esc(BKTXT)}</textarea>` : ''}
       ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}
-      <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></section>
-    <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">🎨</span>Wygląd</h2><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
+      <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></details>
+    <details data-fold="look" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🎨</span>Wygląd</summary><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? 'on' : ''}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join('')}</div>
       <div class="lp-grid">${LOOKS.map(l => `<button class="lp${cur === l.id ? ' on' : ''}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
-        <b>${l.name}${cur === l.id ? ' ✓' : ''}</b><small>${l.desc}</small></button>`).join('')}</div></section>
-    <section class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📚</span>Materiały w aplikacji</h2><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
-      ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">📖 ${s.book}</p>` : ''}<ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</section>
-    <section class="stack set-sec"><h2>Prywatne archiwum zdjęć</h2><button class="primary" data-act="archive">Otwórz archiwum</button></section>
-    <section class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><h2 class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</h2>
+        <b>${l.name}${cur === l.id ? ' ✓' : ''}</b><small>${l.desc}</small></button>`).join('')}</div></details>
+    <details data-fold="materials" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">📚</span>Materiały w aplikacji</summary><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
+      ${SUBJECTS.map(s => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">📖 ${s.book}</p>` : ''}<ul>${s.dzialy.map(d => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ''}</span><small>${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}</small></li>`).join('')}</ul></div>`).join('')}</details>
+    <details data-fold="archive" class="stack set-sec"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗂</span>Prywatne archiwum zdjęć</summary><button class="primary" data-act="archive">Otwórz archiwum</button></details>
+    <details data-fold="tests" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">📝</span>Sprawdziany z klasy</summary>
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
-        <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">🖨 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">🖨 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">🖨 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">🖨 Losowy</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</section>
+        <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">🖨 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">🖨 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">🖨 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">🖨 Losowy</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</details>
     <p class="made">Made by tomek.kno</p>
   </aside>`;
 }
@@ -639,17 +664,18 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject' };
+const PARENT: Record<View, View> = { hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub' };
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'progress';
+  const inSubj = VIEW !== 'hub' && VIEW !== 'progress' && VIEW !== 'memory';
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   $('#back').hidden = VIEW === 'hub';
   $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 84 84"><rect width="84" height="84" rx="18" fill="#141B2D"/><path d="M19 62V46H34V32H49V18H65V62Z" fill="#A6F568"/></svg></span> LEVEL 4';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', (b as HTMLElement).dataset.v === VIEW));
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>` };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory };
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath();
+  memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();
   if (VIEW === 'game' && GAME) startGame(); else stopGames();
   renderCal();
   renderSettings();
@@ -660,6 +686,7 @@ function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); }
 function act(a: string, el: HTMLElement) {
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
+  if (memAct(a, el)) return;
   switch (a) {
     case 'go': go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; render(); break;
@@ -693,7 +720,7 @@ function act(a: string, el: HTMLElement) {
     case 'draft': resumeDraft(); break;
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
-    case 'back': go(VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
+    case 'back': go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
     case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null; go('dzial'); break;
     case 'dtrain': startRun('train', DZ.name, skillsOf(DZ), 10); break;
@@ -752,6 +779,7 @@ function act(a: string, el: HTMLElement) {
 document.addEventListener('click', e => { const el = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null; if (!el || (el as HTMLButtonElement).disabled) return; act(el.dataset.act!, el); });
 document.addEventListener('input', e => {
   const el = e.target as HTMLInputElement;
+  if (memInput(el)) return;
   if (el.id === 'name-in') { setName(el.value); if (VIEW === 'hub') { const h = document.querySelector('.hello h1'); if (h) h.textContent = `Cześć, ${S.name}!`; } return; }
   if (el.dataset.ct === 'mail' || el.dataset.ct === 'tel') { CONTACT[el.dataset.ct] = el.value; saveContact(); return; }
   if (el.dataset.pe && el.tagName === 'INPUT') { planField(el, false); return; }
@@ -761,6 +789,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target as HTMLInputElement;
+  if (memChange(el)) return;
   if (el.dataset.sf != null && SCH) { SCH.vals[el.dataset.sf] = el.value; saveDraft(); }
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
   if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
@@ -781,6 +810,9 @@ document.addEventListener('keydown', e => {
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
+initMemory({ render, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
+// offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
+try { if (location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();

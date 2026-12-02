@@ -30,6 +30,8 @@ v2/
   content/games.ts      które gry są w którym dziale + dane gier (oś czasu, bogowie, postacie, tropy, termometr)
   src/core/mytests.ts   sprawdziany ze zdjęć (rodzic → AI → JSON): polecenie dla AI, import, warianty, arkusz do druku; localStorage 'sprawdziany-mytests'
   src/core/backup.ts    kopia zapasowa / synchronizacja (eksport/import JSON)
+  src/core/fsrs.ts      FSRS-5 (harmonogram powtórek), src/core/memory.ts – fiszki (localStorage 'sprawdziany-memory-v2'), src/memoryUI.ts – widok Akademii pamięci
+  content/memory.ts     fiszki startowe z treści 4 przedmiotów (STARTER_VERSION)
   src/legacy.css        style przejęte ze starej wersji, src/app.css – style v2
   content/index.ts      lista przedmiotów i PODZIAŁ NA DZIAŁY
   content/<przedmiot>/data.js   umiejętności (TOPICS), lekcje (CHAPTERS), generatory (B)
@@ -72,6 +74,7 @@ W środowisku bez sieci nie da się instalować pakietów – projekt nie ma zal
 - `sprawdziany-backup-prev` – stan sprzed ostatniego wczytania kopii (przycisk „Cofnij”)
 - `sprawdziany-migrated-legacy` – znacznik jednorazowego przeniesienia postępów ze starej wersji (`migrateLegacy()` w store.ts)
 - `sprawdziany-mytests` – sprawdziany dodane ze zdjęć (przez AI)
+- `sprawdziany-memory-v2` – fiszki, harmonogram FSRS, historia, XP (`sprawdziany-memory-v1` – stara wersja, tylko do migracji)
 - dawne klucze: `lid4-v1` (matematyka – nadal używany przez moduł), `hist4-v1`, `prz4-v1`, `ang4-v1`, `school-tests-v1`, `subj-order-v2`
 Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-sprawdziany', format:1, date, data}`). Zmieniając format danych, podnieś `FORMAT` i dodaj migrację w `store.ts`/`backup.ts` – nie kasuj starych kluczy.
 
@@ -134,6 +137,12 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-12-01: **Gry jako osobna sekcja** „🎮 Gry” pod listą działów w widoku przedmiotu (pogrupowane według działów, `vSubjectGames`); gra uruchomiona stąd wraca „Wstecz” do przedmiotu (`GAME_FROM`). Gry są **tylko** tam (rodzic: nie w widoku działu); „Wstecz” z gry → przedmiot. Pasek wyniku tylko dla gier już granych.
 
 - 2026-12-01: Przegląd gier: po złej odpowiedzi z klawiatury komunikat pokazuje „Twoja odpowiedź: …” i wyjaśnienie; poprawna odmiana (kropka/kropki/kropek, kratka/kratki/kratek…); „Ułóż zdanie” uznaje takie same wyrazy w dowolnej kolejności; Bingo bez powtórzonych słów. Test `tests/games-solve.test.ts` – „idealny gracz” w każdej grze musi mieć 100% (25 rozgrywek na grę).
+
+- 2026-12-01: **Akademia pamięci (PR #3, gałąź feature/academy-memory)** – FSRS-5 (`src/core/fsrs.ts`, domyślne wagi, retencja 90%, kroki 1/5/10 min, powtórki od początku dnia, maks. 365 dni). Notatka → karty: zwykła, dwustronna (2 karty), luki `[tekst]`/`{{c1::…}}` (karta na lukę), obrazkowa z zasłonami (karta na zasłonę, obraz zmniejszony do 900 px JPEG, tylko lokalnie), pary (dopasowywanie). Oceny: Nie pamiętam/Trudne/Umiem/Bardzo łatwe z podglądem odstępu. Sesja dzienna: karty w nauce → zaległe (najpierw działy z zapowiedzianym sprawdzianem, potem przedmioty z jutrzejszą lekcją wg planu, najniższe R) → nowe (limit dzienny 5–20, rodzeństwo czeka do jutra). Przed sprawdzianem: powtórka najpóźniej dzień wcześniej + tryb „Powtórka przed sprawdzianem” (karty z R w dniu sprawdzianu < 90%). Fiszki z błędów (trening, próbny i szkolny sprawdzian) z deduplikacją. Statystyki: opanowanie (przedmiot/dział), retencja 30 dni, mapa aktywności 18 tyg., prognoza 7 dni, historia; XP, poziomy, 18 osiągnięć; pisanie odręczne (canvas, porównanie po odkryciu – bez rozpoznawania). Import CSV/TXT (typ;przedmiot;dział;przód;tył lub przód;tył), eksport CSV, Anki .txt (nagłówki #notetype/#deck) i JSON; APKG niewspierane (wymaga SQLite). Starter: 693 notatki (słówka Unit 0–8, daty, bogowie, ślady, przemiany wody, po 2 zadania z każdej umiejętności, fakty z matematyki). Panel pod planem lekcji, w przedmiocie i w dziale; prognoza w kalendarzu. Migracja z `sprawdziany-memory-v1` (klucz zostaje). `sw.js` – offline (najpierw sieć). Fiszki dźwiękowe wykluczone.
+
+- 2026-12-02: **Komiks – niebieski zamiast żółtego**: pasek `--bar` i tekst aktywnego przycisku `--bar-on-fg` #4DA6FF, tło `--paper` #EAF3FF, kropki `--grid` #A9CBF2, wyróżnienie `--hl` #BFDFFF (ciemny: #163A5C). Żółte karteczki zostają żółte. Kontrast sprawdzony (test + Playwright).
+
+- 2026-12-02: **Ustawienia – wszystkie sekcje zwijane** (`<details data-fold>`, zamknięte na starcie, strzałka › / ⌄; stan otwarcia zachowany przy odświeżeniu panelu). Komiks pozostaje domyślnym stylem (`DEFAULT_LOOK`). PR #3 scalony do main, uruchomiony TestFlight.
 
 ## Zasady od rodzica (obowiązkowe)
 

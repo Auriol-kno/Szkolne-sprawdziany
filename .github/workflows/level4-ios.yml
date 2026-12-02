@@ -10,6 +10,17 @@ on:
 permissions:
   contents: read
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Build and test web application
+        working-directory: v2
+        run: |
+          bun run build.ts
+          bun test
+          bunx --package typescript tsc --noEmit
   verify:
     runs-on: macos-26
     steps:
