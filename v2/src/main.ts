@@ -120,7 +120,36 @@ function vPlan(): string {
 /** data dnia PDAY w bieżącym tygodniu (w weekend – w następnym) */
 function planDate(day: number): string { const d = new Date(); const wd = (d.getDay() + 6) % 7; const mon = new Date(d); mon.setDate(d.getDate() - wd + (wd > 4 ? 7 : 0)); mon.setDate(mon.getDate() + day); return ymd(mon); }
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
-/** ekran „Dzisiaj”: Twój dzień → Przygotuj się na jutro → Moje przedmioty → Gry */
+/** żółte karteczki na dziś: zajęcia poza szkołą, karteczki przy dzisiejszych lekcjach, informacja ucznia na dziś */
+const dayKey = () => 'info-' + todayYmd();
+function noteEditor(key: string, label: string, val: string, ph: string): string {
+  return `<div class="lnote-ed tn-ed"><label class="lnote-l" for="lnote-in">${label}</label>
+    <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="${ph}">${esc(val)}</textarea>
+    <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${val ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`;
+}
+function vTodayNotes(day: number): string {
+  const ext = day >= 0 ? EXTRAS[day] : [];
+  const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
+  const info = LNOTES[dayKey()] || '';
+  const edit = NEDIT && (NEDIT === dayKey() || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const editLes = edit && edit !== dayKey() ? les.find(l => lessonKey(day, l) === edit) : null;
+  const notes = [
+    ...ext.map(([h, w]) => `<div class="tn tn-ext"><span class="tn-k">${esc(h)}</span>${esc(w)}</div>`),
+    ...les.map(l => `<button class="tn tn-les" data-act="lnote" data-v="${lessonKey(day, l)}" aria-label="Karteczka – ${esc(PSUBJ[l[1]]?.name || l[1])}: ${esc(LNOTES[lessonKey(day, l)])}. Dotknij, aby zmienić"><span class="tn-k">${esc(PSUBJ[l[1]]?.name || l[1])}</span>${esc(LNOTES[lessonKey(day, l)])}</button>`),
+    info ? `<button class="tn tn-info" data-act="lnote" data-v="${dayKey()}" aria-label="Moja informacja na dziś: ${esc(info)}. Dotknij, aby zmienić"><span class="tn-k">Pamiętaj</span>${esc(info)}</button>` : '',
+    !info ? `<button class="tn tn-add" data-act="lnote" data-v="${dayKey()}">＋ Dodaj karteczkę</button>` : '',
+  ].filter(Boolean);
+  return `<section class="today-notes" aria-label="Karteczki na dziś"><h2 class="sec-h">Karteczki na dziś</h2><div class="tn-l">${notes.join('')}</div>
+    ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || '')}` : 'Moja karteczka na dziś', edit === dayKey() ? info : LNOTES[edit] || '', 'np. strój na W-F, oddać książkę, trening o 17:10') : ''}</section>`;
+}
+/** prace domowe do zrobienia (z kalendarza) */
+function vHomework(): string {
+  const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
+  if (!list.length) return '';
+  return `<section class="card hw-card"><div class="row sec-row"><h2 class="sec-h">Prace domowe</h2><button class="soft" data-act="cal">＋ Dodaj</button></div><div class="hw-l">${list.slice(0, 5).map(e => { const si = sInfo(e.subj), n = daysTo(e.date);
+    return `<div class="hw-r${n <= 1 ? ' soon' : ''}"><span class="hw-dot" aria-hidden="true">!</span><span class="hw-t"><b>${esc(si.name)}</b><small>${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + esc(e.note) : ''}</small></span><button class="hw-ok" data-act="hw-done" data-v="${e.id}" aria-label="Oznacz jako zrobione: ${esc(si.name)}">✓</button></div>`; }).join('')}</div>${list.length > 5 ? `<p class="note-s">i jeszcze ${list.length - 5} w kalendarzu</p>` : ''}</section>`;
+}
+/** ekran „Dzisiaj”: Twój dzień → karteczki → prace domowe → Przygotuj się na jutro → Moje przedmioty (gry są w Nauce) */
 const svgI = (inner: string, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 const toMin = (h: string) => { const [a, b] = (h || '0:0').split(':').map(Number); return a * 60 + b; };
 function vHub(): string {
@@ -129,35 +158,33 @@ function vHub(): string {
   const next = today.find(l => toMin(HOURS[l[0]]) + 45 > nowMin);
   const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
-  const hw = hwPending().sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
   const tmWord = we || di === 4 ? 'na poniedziałek' : 'na jutro';
   const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj).filter(Boolean) as string[])];
-  const hwTomorrow = hwPending().filter(e => e.date === planDate(nd) || daysTo(e.date) === 1);
   const cnt = today.length;
   const dayCard = `<button class="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
     <span class="day-eb">Twój dzień</span>
     <span class="day-h">${we ? 'Weekend – dziś bez lekcji' : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji'}</span>
     <span class="day-s">${we ? 'Dobry moment na krótką powtórkę.' : next ? `${toMin(HOURS[next[0]]) <= nowMin ? 'Teraz' : 'Następna'}: ${esc(lname(next))} · ${HOURS[next[0]]}${next[2] ? ' · ' + esc(next[2]) : ''}` : cnt ? 'Lekcje na dziś skończone 🎉' : ''}</span>
-    ${ex || hw ? `<span class="day-sep"></span>` : ''}
+    ${ex ? `<span class="day-sep"></span>` : ''}
     ${ex ? `<span class="day-i">${svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>')}Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${esc(sInfo(ex.subj).name)}</span>` : ''}
-    ${hw ? `<span class="day-i">${svgI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-4"/>')}Praca domowa ${whenTxt(hw.date).replace('!', '')}: ${esc(sInfo(hw.subj).name)}</span>` : ''}
   </button>`;
   const rows = [
     ...appTomorrow.map(id => { const s = SUBJECTS.find(x => x.id === id)!; const m = memSubject(id as any); const e = upcoming(id)[0];
       return `<button class="prep-r" data-act="mem-start" data-s="${id}" style="--c:var(--c-${id})"><span class="prep-ic">${ico(ICONS[id], 24)}</span><span class="prep-t"><b>${s.name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
-    ...hwTomorrow.map(e => `<button class="prep-r" data-act="cal" style="--c:#F28C28"><span class="prep-ic">${svgI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 12l2 2 4-4"/>', 24)}</span><span class="prep-t"><b>Praca domowa: ${esc(sInfo(e.subj).name)}</b><small>${esc(e.note || 'do zrobienia')}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`),
   ];
   return `${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
   ${dayCard}
+  ${vTodayNotes(we ? -1 : di)}
+  ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join('') : `<p class="note-s">${tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>`}</section>
   <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span></div>
     <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
       return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
-      <span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 34) : s.icon}</span>${examBadge(s.id)}<b>${s.name}</b>
+      <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
       <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}</div></section>
-  ${vGamesPanel()}`;
+`;
 }
 /** zakładka „Plan”: plan lekcji z karteczkami, kalendarz, najbliższe sprawdziany i prace domowe */
 function vPlanView(): string {
@@ -669,15 +696,19 @@ function vSettings(): string {
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
     <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
-      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia profilu to jeden plik z całością: postępy i historia nauki, ustawienia aplikacji i wygląd, plan lekcji i karteczki, sprawdziany i prace domowe, fiszki (także obrazkowe) ${hasNativeArchive() ? 'oraz prywatne archiwum zdjęć sprawdzianów (aplikacja poprosi o Face ID, jeśli archiwum jest zablokowane)' : '– a w aplikacji na iPhonie także prywatne archiwum zdjęć sprawdzianów'}. Plik ma też czytelny raport postępów.${lastBackup() ? ` Ostatnia kopia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}.` : ''}</p>
-      <p class="note">⚠️ Plik zawiera dane dziecka${hasNativeArchive() ? ' i zdjęcia sprawdzianów' : ''} – wysyłaj go tylko sobie lub zaufanej osobie.</p>
-      <div class="row"><button class="primary" data-act="bk-share">📤 Wyślij pełną kopię (e-mail)</button><button class="soft" data-act="bk-file">💾 Zapisz kopię do pliku</button></div>
-      <div class="row"><button class="ghost" data-act="bk-pick">📂 Wczytaj kopię z pliku</button>${hasPrev() ? '<button class="soft" data-act="bk-undo">↶ Cofnij wczytanie</button>' : ''}</div>
+      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.</p>
+      <p class="bk-has"><b>Zawiera:</b> ${['postępy i historię', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.</p>
+      <div class="bk-list">
+        <button class="bk-act main" data-act="bk-share"><span class="bk-ic" aria-hidden="true">📤</span><span class="bk-t"><b>Wyślij pełną kopię</b><small>E-mail lub komunikator – plik jako załącznik</small></span></button>
+        <button class="bk-act" data-act="bk-file"><span class="bk-ic" aria-hidden="true">💾</span><span class="bk-t"><b>Zapisz kopię do pliku</b><small>Na tym urządzeniu (Pliki / Pobrane)</small></span></button>
+        <button class="bk-act" data-act="bk-pick"><span class="bk-ic" aria-hidden="true">📂</span><span class="bk-t"><b>Wczytaj kopię z pliku</b><small>Zastępuje obecne dane – można cofnąć</small></span></button>
+        ${hasPrev() ? '<button class="bk-act" data-act="bk-undo"><span class="bk-ic" aria-hidden="true">↶</span><span class="bk-t"><b>Cofnij wczytanie</b><small>Przywraca stan sprzed ostatniego wczytania</small></span></button>' : ''}
+        <button class="bk-act" data-act="bk-xlsx"><span class="bk-ic" aria-hidden="true">📊</span><span class="bk-t"><b>Postępy w tabelach</b><small>Arkusz .xlsx dla opiekuna – tylko do odczytu</small></span></button>
+      </div>
       <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
-      <div class="row"><button class="ghost" data-act="bk-xlsx">📊 Postępy w tabelach (Excel .xlsx)</button></div>
-      <p class="note">Arkusz dla opiekuna lub nauczyciela – tylko do odczytu; do przenoszenia danych służy pełna kopia.</p>
+      <p class="bk-warn">${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.</p>
       ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}
-      <div class="reset-box">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></details>
+      <div class="reset-box bk-reset">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></details>
     <details data-fold="cards" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🧠</span>Fiszki: import i eksport</summary>${memSettings()}</details>
     <details data-fold="look" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🎨</span>Wygląd</summary><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? 'on' : ''}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join('')}</div>
@@ -854,7 +885,7 @@ document.addEventListener('keydown', e => {
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
-initMemory({ render, settings: renderSettings, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
+initMemory({ render, settings: renderSettings, extra: vGamesPanel, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
 try { if (location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();

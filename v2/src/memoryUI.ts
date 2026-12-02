@@ -14,7 +14,7 @@ import { preview, cardR } from './core/fsrs';
 
 setStarter(starterNotes, STARTER_VERSION);
 
-interface Ctx { render: () => void; open: () => void; settings: () => void }
+interface Ctx { render: () => void; open: () => void; settings: () => void; extra?: () => string }
 let C: Ctx = { render: () => {}, open: () => {}, settings: () => {} };
 export const initMemory = (c: Ctx) => { C = c; };
 
@@ -115,6 +115,7 @@ function vLearnHome(): string {
   <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
     return `<div class="mm-subj" style="--c:var(--c-${s})"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span></div>
     <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? '' : ' disabled'}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ''}</button>` : ''; }).join('')}</div></div>`; }).join('')}</section>
+  ${C.extra ? C.extra() : ''}
   <section class="card stack"><h2>Ustawienia nauki</h2><p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
     <div class="seg">${[5, 10, 15, 20].map(k => `<button class="${m.set.newPerDay === k ? 'on' : ''}" data-act="mem-new" data-v="${k}">${k}</button>`).join('')}</div>
     <label class="mm-check"><input type="checkbox" id="mem-hand"${m.set.hand ? ' checked' : ''}> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>

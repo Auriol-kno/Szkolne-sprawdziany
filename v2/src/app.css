@@ -631,3 +631,76 @@ body.drawer-open .tabbar,body.printing .tabbar{display:none}
 .ms-pct{font-weight:700;font-size:.92rem;color:var(--c)}
 .my-subj .ms .ex-badges{position:absolute;top:10px;right:10px}
 .my-subj .ms{position:relative}
+/* ---- Dzisiaj: ciaśniej i spokojniej ---- */
+#main:has(.day-card){gap:14px}
+.sec-h{font-size:1.15rem;margin:0}
+.sec-row{justify-content:space-between;align-items:center;flex-wrap:nowrap}
+.day-card{padding:16px 18px;gap:4px;border-radius:20px}
+.day-eb{font-size:.72rem}
+.day-h{font-size:1.3rem}
+.day-s{font-size:.95rem}
+.day-i{font-size:.95rem;gap:8px}
+.day-i .ico{width:20px;height:20px}
+.day-sep{margin:6px 0 4px}
+.prep,.hw-card{padding:14px 16px}
+.prep h2{font-size:1.15rem;margin:0 0 2px}
+.prep-r{padding:9px 0;min-height:48px;gap:10px}
+.prep-t b{font-size:1rem}.prep-t small{font-size:.85rem}
+.prep-ch{font-size:1.3rem}
+.hw-card{display:flex;flex-direction:column;gap:6px}
+.hw-card .ex-row{padding:6px 0}
+.subj-panel-h h2{font-size:1.15rem}
+.my-subj{gap:10px}
+.my-subj .ms{min-height:112px;padding:12px 14px;gap:6px;border-radius:18px}
+.my-subj .ms b{font-size:1.05rem}
+.ms-ic .ico{width:26px;height:26px}
+.ms-pct{font-size:.82rem}
+.ms-bar{height:6px}
+/* karteczki na dziś */
+.today-notes{display:flex;flex-direction:column;gap:8px}
+.tn-l{display:flex;flex-wrap:wrap;gap:10px}
+.tn{display:flex;flex-direction:column;gap:2px;text-align:left;background:#FFF3A8;color:#26323A;border:0;border-radius:4px;padding:8px 12px 10px;min-width:120px;max-width:200px;font-family:var(--hand);font-size:1.15rem;line-height:1.15;box-shadow:0 3px 8px rgba(0,0,0,.14);transform:rotate(-1deg)}
+.tn:nth-child(2n){transform:rotate(1deg)}
+.tn-k{font-family:var(--body);font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5A4A00}
+.tn-ext{background:#FFE7B3}
+.tn-info{background:#DDF3C9}.tn-info .tn-k{color:#2F5418}
+.tn-add{background:transparent;color:var(--fg);border:2px dashed var(--line);box-shadow:none;transform:none;font-family:var(--body);font-size:.92rem;font-weight:700;justify-content:center;min-height:56px}
+.tn-ed{width:100%;align-self:stretch}
+/* kopia zapasowa – jedna kolumna, równe przyciski */
+.bk-has{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.bk-has li{font-size:.8rem;font-weight:700;color:var(--fg);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.bk-list{display:flex;flex-direction:column;gap:8px}
+.drawer .bk-act{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);box-shadow:none;transform:none;font-family:var(--body)}
+.drawer .bk-act.main{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.bk-ic{font-size:1.35rem;width:30px;text-align:center;flex:none}
+.bk-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.bk-t b{font-size:1rem}.bk-t small{font-size:.82rem;font-weight:600;color:inherit;opacity:.85}
+.bk-warn{font-size:.82rem;color:var(--fg);margin:0;padding:8px 10px;border-radius:10px;background:var(--amber-soft)}
+.bk-reset{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+/* Dzisiaj – poprawki: kafelki przedmiotów niższe, prace domowe w jednej linii */
+html body .my-subj .ms{aspect-ratio:auto;min-height:0;align-items:stretch;justify-content:flex-start;text-align:left;padding:12px 14px 12px}
+.ms-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;width:100%;min-height:30px}
+.ms-top .ex-badges{position:static;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.ms-top .ex-badge{font-size:.72rem;padding:1px 6px}
+.ms-ic{margin:0}
+.hw-l{display:flex;flex-direction:column}
+.hw-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hw-r:first-child{border-top:0}
+.hw-dot{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:#F28C28;color:#1B1B1B;font-size:.9rem}
+.hw-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hw-t b{font-size:1rem}.hw-t small{color:var(--muted);font-weight:600;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hw-ok{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;border:2px solid var(--green);background:var(--card);color:var(--green);font-size:1.2rem;font-weight:900;padding:0}
+.hw-card .sec-row .soft{min-height:40px;padding:6px 12px}
+/* kopia: lista „zawiera” w dwóch kolumnach */
+.bk-has{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.bk-has li{background:none;border:0;padding:0;border-radius:0;font-size:.85rem;font-weight:600;color:var(--fg)}
+@media (max-width:340px){.bk-has{grid-template-columns:1fr}}
+.bk-has{display:block;font-size:.85rem;line-height:1.5;color:var(--fg);margin:0}
+html body .my-subj .ms-top .ex-badges{position:static;display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin:0;transform:none}
+/* gry w Nauce – kompaktowe kafelki */
+html body .games-panel .subj.sq{aspect-ratio:auto;min-height:0;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center;justify-items:start;text-align:left;padding:10px 12px}
+html body .games-panel .subj.sq .big-ic{grid-row:1/3;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+html body .games-panel .subj.sq .big-ic .ico{width:28px;height:28px}
+html body .games-panel .subj.sq b{font-size:1rem}
+html body .games-panel .subj-grid{gap:10px}
+.games-panel .subj-panel-h{flex-wrap:wrap}
