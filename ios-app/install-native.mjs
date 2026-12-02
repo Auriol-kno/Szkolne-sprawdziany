@@ -18,3 +18,14 @@ for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sp
 xml = xml.replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDisplayName</key>\n\t<string>KlasaUp 4</string>');
 if (!xml.includes('<key>CFBundleDisplayName</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleDisplayName</key><string>KlasaUp 4</string>\n</dict>\n</plist>');
 await writeFile(plist,xml);
+
+// Apple App Store: minimum supported iOS version is 15.0.
+// Capacitor generates this project on every CI build; update it before archive.
+const project = new URL('./ios/App/App.xcodeproj/project.pbxproj', import.meta.url);
+const pbx = await readFile(project, 'utf8');
+if (!/IPHONEOS_DEPLOYMENT_TARGET\s*=\s*[\d.]+;/.test(pbx)) throw new Error('Missing iOS deployment target');
+await writeFile(project, pbx.replace(/(IPHONEOS_DEPLOYMENT_TARGET\s*=\s*)([\d.]+);/g, (_, prefix, version) => prefix + (Number.parseFloat(version) < 15 ? '15.0' : version) + ';'));
+const podfile = new URL('./ios/App/Podfile', import.meta.url);
+let pods = await readFile(podfile, 'utf8');
+pods = pods.replace(/(platform\s+:ios,\s*['"])([\d.]+)(['"])/, (_, prefix, version, suffix) => prefix + (Number.parseFloat(version) < 15 ? '15.0' : version) + suffix);
+await writeFile(podfile, pods);
