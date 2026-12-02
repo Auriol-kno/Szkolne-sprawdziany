@@ -21,7 +21,9 @@ jobs:
           bun run build.ts
           bun test
           bunx --package typescript tsc --noEmit
+  # macOS liczy się 10× drożej – pełna kompilacja iOS tylko na żądanie (Run workflow), przy PR tylko szybki test web.
   verify:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
