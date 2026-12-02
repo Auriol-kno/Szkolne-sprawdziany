@@ -96,9 +96,10 @@ struct AlarmView: View {
                         Label("Ustaw alarm", systemImage: "plus.circle")
                             .font(.system(size: 22, weight: .heavy, design: theme.font))
                             .frame(maxWidth: .infinity, minHeight: 58)
-                            .background(yellow, in: Capsule()).foregroundColor(ink)
-                            .overlay(Capsule().stroke(theme.comic ? rgb(theme.line) : .clear, lineWidth: lw))
-                            .shadow(color: theme.comic ? hard : yellow.opacity(0.35), radius: theme.comic ? 0 : 12, x: theme.comic ? 4 : 0, y: 4)
+                            .foregroundColor(ink)
+                            .background(Capsule().fill(yellow)
+                                .overlay(Capsule().stroke(theme.comic ? rgb(theme.line) : .clear, lineWidth: lw))
+                                .shadow(color: theme.comic ? hard : yellow.opacity(0.35), radius: theme.comic ? 0 : 12, x: theme.comic ? 4 : 0, y: 4))
                     }
                     if !message.isEmpty {
                         Text(message).font(.footnote.weight(.semibold)).foregroundColor(fg.opacity(0.8)).multilineTextAlignment(.center)
@@ -110,7 +111,7 @@ struct AlarmView: View {
                         Spacer()
                     }.font(.system(size: 19, design: theme.font)).foregroundColor(fg)
                     ForEach(0..<2, id: \.self) { alarmCard($0) }
-                }.padding(.horizontal, 18).padding(.bottom, 30)
+                }.padding(.horizontal, 20).padding(.bottom, 30)
             }
         }
         .preferredColorScheme(theme.dark ? .dark : .light)
@@ -125,7 +126,7 @@ struct AlarmView: View {
         HStack(spacing: 14) {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left").font(.title3.weight(.bold)).frame(width: 50, height: 50)
-                    .background(card, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: lw))
+                    .background(RoundedRectangle(cornerRadius: 14).fill(card).overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 3, y: 3))
             }.accessibilityLabel("Wstecz")
             VStack(alignment: .leading, spacing: 2) {
                 Text("Budzik").font(theme.comic ? .system(size: 32, weight: .black, design: theme.font).italic() : .system(size: 30, weight: .heavy, design: theme.font))
@@ -134,7 +135,7 @@ struct AlarmView: View {
             Spacer()
             Button { Task { await test() } } label: {
                 Image(systemName: "bell.badge").font(.title3.weight(.semibold)).frame(width: 50, height: 50)
-                    .background(card, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: lw))
+                    .background(RoundedRectangle(cornerRadius: 14).fill(card).overlay(RoundedRectangle(cornerRadius: 14).stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 3, y: 3))
             }.accessibilityLabel("Sprawdź dźwięk")
         }.foregroundColor(fg).padding(.top, 8)
     }
@@ -150,7 +151,7 @@ struct AlarmView: View {
                         .foregroundColor(sel == i ? ink : muted)
                 }
             }
-        }.padding(5).background(card, in: Capsule()).overlay(Capsule().stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 3, y: 3)
+        }.padding(5).background(Capsule().fill(card).overlay(Capsule().stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 3, y: 3))
     }
 
     // MARK: tarcza – przeciąganie wskazówek
@@ -230,8 +231,8 @@ struct AlarmView: View {
                 Text(String(format: "%02d:%02d", hour, minute)).font(.system(size: 50, weight: .heavy, design: theme.font)).monospacedDigit()
             }
             .foregroundColor(fg).padding(.horizontal, 28).padding(.vertical, 8)
-            .background(card, in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22).stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 4, y: 4)
+            .background(RoundedRectangle(cornerRadius: 22).fill(card)
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(line, lineWidth: lw)).shadow(color: hard, radius: 0, x: 4, y: 4))
         }.accessibilityHint("Stuknij, aby wybrać godzinę z listy")
     }
 
@@ -252,39 +253,42 @@ struct AlarmView: View {
     // MARK: karta budzika: godzina, nazwa (ołówek), dni, przełącznik
     private func alarmCard(_ i: Int) -> some View {
         let a = alarms[i], c = accent(i)
-        return HStack(spacing: 12) {
-            Image(systemName: "alarm").font(.system(size: 30, weight: .semibold)).foregroundColor(onAccent(i))
-                .frame(width: 62, height: 62).background(c, in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(theme.comic ? rgb(theme.line) : .clear, lineWidth: lw))
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(format: "%02d:%02d", a.hour, a.minute)).font(.system(size: 32, weight: .heavy, design: theme.font))
-                    .foregroundColor(i == 0 ? yellow : fg).monospacedDigit()
-                Button { renameIndex = i; nameDraft = a.name; showRename = true } label: {
-                    HStack(spacing: 6) { Text(a.name).lineLimit(1); Image(systemName: "pencil") }
-                        .font(.system(size: 16, weight: .semibold)).foregroundColor(fg.opacity(0.9))
-                }.accessibilityLabel("Zmień nazwę: \(a.name)")
-                HStack(spacing: 4) {
-                    ForEach(order, id: \.self) { d in
-                        let onDay = a.days.contains(d)
-                        Button { toggleDay(i, d) } label: {
-                            Text(short[d] ?? "").font(.system(size: 13, weight: .bold, design: theme.font))
-                                .frame(minWidth: 32, minHeight: 30)
-                                .background(onDay ? blue.opacity(0.22) : .clear, in: Capsule())
-                                .overlay(Capsule().stroke(onDay ? blue : line, lineWidth: theme.comic ? 1.5 : 1))
-                                .foregroundColor(onDay ? fg : muted)
-                        }.accessibilityLabel("\(short[d] ?? ""), \(onDay ? "włączony" : "wyłączony")")
-                    }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "alarm").font(.system(size: 26, weight: .semibold)).foregroundColor(onAccent(i))
+                    .frame(width: 54, height: 54)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(c)
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(theme.comic ? rgb(theme.line) : .clear, lineWidth: lw)))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(format: "%02d:%02d", a.hour, a.minute)).font(.system(size: 30, weight: .heavy, design: theme.font))
+                        .foregroundColor(fg).monospacedDigit()
+                    Button { renameIndex = i; nameDraft = a.name; showRename = true } label: {
+                        HStack(spacing: 6) { Text(a.name).lineLimit(1); Image(systemName: "pencil") }
+                            .font(.system(size: 16, weight: .semibold)).foregroundColor(fg.opacity(0.85))
+                    }.accessibilityLabel("Zmień nazwę: \(a.name)")
+                }
+                Spacer(minLength: 0)
+                Toggle("", isOn: Binding(get: { alarms[i].on }, set: { v in alarms[i].on = v; Task { await apply() } }))
+                    .labelsHidden().tint(c)
+            }
+            HStack(spacing: 5) {
+                ForEach(order, id: \.self) { d in
+                    let onDay = a.days.contains(d)
+                    Button { toggleDay(i, d) } label: {
+                        Text(short[d] ?? "").font(.system(size: 14, weight: .bold, design: theme.font))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .background(Capsule().fill(onDay ? c : .clear))
+                            .overlay(Capsule().stroke(onDay ? c : line, lineWidth: theme.comic ? 1.5 : 1))
+                            .foregroundColor(onDay ? onAccent(i) : muted)
+                    }.accessibilityLabel("\(short[d] ?? ""), \(onDay ? "włączony" : "wyłączony")")
                 }
             }
-            Spacer(minLength: 0)
-            Toggle("", isOn: Binding(get: { alarms[i].on }, set: { v in alarms[i].on = v; Task { await apply() } }))
-                .labelsHidden().tint(c)
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 24).fill(card)
-            .overlay(RoundedRectangle(cornerRadius: 24).fill(LinearGradient(colors: [c.opacity(sel == i ? 0.16 : 0.06), .clear], startPoint: .leading, endPoint: .trailing))))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(sel == i ? c : line, lineWidth: sel == i ? lw + 1 : lw))
-        .shadow(color: theme.comic ? hard : (sel == i ? c.opacity(0.3) : .clear), radius: theme.comic ? 0 : 12, x: theme.comic ? 4 : 0, y: theme.comic ? 4 : 0)
+            .overlay(RoundedRectangle(cornerRadius: 24).fill(LinearGradient(colors: [c.opacity(sel == i ? 0.14 : 0.05), .clear], startPoint: .leading, endPoint: .trailing)))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(sel == i ? c : line, lineWidth: sel == i ? lw + 1 : lw))
+            .shadow(color: theme.comic ? hard : (sel == i ? c.opacity(0.25) : .clear), radius: theme.comic ? 0 : 12, x: theme.comic ? 4 : 0, y: theme.comic ? 4 : 0))
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { sel = i } }
     }

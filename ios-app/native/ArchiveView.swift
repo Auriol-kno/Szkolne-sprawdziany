@@ -161,6 +161,49 @@ private struct PaperEditor: View {
 private struct DraftImage: Identifiable { let id = UUID(); let image: UIImage }
 private struct PaperRow: Identifiable { let id: UUID; let name, subject, chapter: String; let count: Int }
 private struct PreviewPages: Identifiable { let id = UUID(); let images: [UIImage] }
+
+/// Podgląd zdjęć sprawdzianu z systemowym drukowaniem i udostępnianiem (AirDrop, Wiadomości, Mail, Zdjęcia…).
+@available(iOS 15.0, *)
+private struct PreviewSheet: View {
+    let images: [UIImage]
+    let close: () -> Void
+    @State private var page = 0
+    var body: some View {
+        NavigationView {
+            TabView(selection: $page) { ForEach(images.indices, id: \.self) { i in Image(uiImage: images[i]).resizable().scaledToFit().tag(i) } }
+                .tabViewStyle(.page(indexDisplayMode: images.count > 1 ? .always : .never)).indexViewStyle(.page(backgroundDisplayMode: .always))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Zamknij", action: close) }
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button { PreviewSheet.printPages(images) } label: { Image(systemName: "printer") }.accessibilityLabel("Drukuj")
+                        Button { PreviewSheet.share(images) } label: { Image(systemName: "square.and.arrow.up") }.accessibilityLabel("Udostępnij")
+                    }
+                }
+        }
+    }
+    private static func top() -> UIViewController? {
+        var vc = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+        while let next = vc?.presentedViewController { vc = next }
+        return vc
+    }
+    static func share(_ images: [UIImage]) {
+        guard let vc = top() else { return }
+        let sheet = UIActivityViewController(activityItems: images, applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = vc.view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: vc.view.bounds.maxX - 40, y: 50, width: 1, height: 1)
+        vc.present(sheet, animated: true)
+    }
+    static func printPages(_ images: [UIImage]) {
+        let printer = UIPrintInteractionController.shared
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = "Sprawdzian"
+        printer.printInfo = info
+        printer.printingItems = images
+        printer.present(animated: true)
+    }
+}
 @available(iOS 15.0, *)
 struct ArchiveView: View {
     let subjects: [String:[String]]
@@ -210,10 +253,7 @@ struct ArchiveView: View {
             SourcePicker(camera:camera) { image in if token == generation { pendingImage = image; picker = false } }
         }
         .sheet(item:$draft) { item in NavigationView { PaperEditor(image:item.image,subjects:subjects,saved:refresh).navigationTitle("Nowy sprawdzian").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement:.cancellationAction) { Button("Anuluj") { draft = nil } } } } }
-        .sheet(item:$preview) { item in NavigationView {
-            TabView { ForEach(item.images.indices,id:\.self) { i in Image(uiImage:item.images[i]).resizable().scaledToFit().tag(i) } }
-                .tabViewStyle(.page(indexDisplayMode:item.images.count > 1 ? .always : .never)).indexViewStyle(.page(backgroundDisplayMode:.always))
-                .toolbar { Button("Zamknij") { preview = nil } } } }
+        .sheet(item:$preview) { item in PreviewSheet(images:item.images) { preview = nil } }
         .alert(item:$deletion) { row in Alert(title:Text("Usunąć zdjęcie „"+row.name+"”?"),primaryButton:.destructive(Text("Usuń")) {
             do { try FileManager.default.removeItem(at:Vault.file(row.id)); refresh() } catch { self.error = error.localizedDescription }
         },secondaryButton:.cancel(Text("Anuluj"))) }
