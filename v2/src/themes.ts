@@ -24,9 +24,9 @@ export const BASE_LOOK: Look = {
 export const LOOKS: Look[] = [
   {
     id: 'komiks', name: 'Komiks', desc: 'Grube kontury, mocne kolory i cień jak w komiksie',
-    light: { vars: { '--paper': '#FFF8D9', '--grid': '#EADB8E', '--card': '#FFFFFF', '--fg': '#141414', '--muted': '#4A4A4A', '--line': '#141414', '--ol': '#141414', '--bar': '#FFD23F', '--bar-fg': '#141414', '--bar-line': '#141414', '--bar-on': '#141414', '--bar-on-fg': '#FFD23F', '--hl': '#FFE45E', '--on-ink': '#FFFFFF' },
+    light: { vars: { '--paper': '#EAF3FF', '--grid': '#A9CBF2', '--card': '#FFFFFF', '--fg': '#141414', '--muted': '#4A4A4A', '--line': '#141414', '--ol': '#141414', '--bar': '#4DA6FF', '--bar-fg': '#141414', '--bar-line': '#141414', '--bar-on': '#141414', '--bar-on-fg': '#4DA6FF', '--hl': '#BFDFFF', '--on-ink': '#FFFFFF' },
       hub: ['#7B2FF7', '#EFE4FF'], subj: { math: ['#7B2FF7', '#EFE4FF'], english: ['#0068E6', '#DDEBFF'], hist: ['#E35D00', '#FFE6D2'], przyroda: ['#00995F', '#D9F5E8'] } },
-    dark: { vars: { '--paper': '#1A1A1A', '--grid': '#2C2C2C', '--card': '#262626', '--fg': '#F5F5F5', '--muted': '#BDBDBD', '--line': '#F5F5F5', '--ol': '#F5F5F5', '--bar': '#FFD23F', '--bar-fg': '#141414', '--bar-line': '#141414', '--bar-on': '#141414', '--bar-on-fg': '#FFD23F', '--hl': '#5C4F12', '--on-ink': '#141414' },
+    dark: { vars: { '--paper': '#1A1A1A', '--grid': '#2C2C2C', '--card': '#262626', '--fg': '#F5F5F5', '--muted': '#BDBDBD', '--line': '#F5F5F5', '--ol': '#F5F5F5', '--bar': '#4DA6FF', '--bar-fg': '#141414', '--bar-line': '#141414', '--bar-on': '#141414', '--bar-on-fg': '#4DA6FF', '--hl': '#163A5C', '--on-ink': '#141414' },
       hub: ['#B98BFF', '#33264D'], subj: { math: ['#B98BFF', '#33264D'], english: ['#5AA8FF', '#1B2D47'], hist: ['#FF9A4D', '#43291A'], przyroda: ['#3FD99A', '#173B2C'] } },
     css: `body{background-color:var(--paper);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.4px);background-size:14px 14px}
       ${CARDS},.primary,.ghost,.soft,.chip,.slot,.step,.srow{border:3px solid var(--ol);box-shadow:4px 4px 0 var(--ol)}
