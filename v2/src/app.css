@@ -713,3 +713,20 @@ html body .games-panel .subj-grid{gap:10px}
 html body .my-subj .ms,html body .games-panel .subj.sq{padding-top:22px}
 html[data-look="czysty"] body .my-subj .ms,html[data-look="czysty"] body .games-panel .subj.sq{padding-top:12px}
 html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .games-panel .subj.sq{grid-template-columns:40px minmax(0,1fr)}html body .games-panel .subj.sq .big-ic{width:40px;height:40px}
+/* logo i własne przedmioty */
+.brand-logo{width:32px;height:32px;border-radius:8px;display:block;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.brand .ic{display:inline-flex;vertical-align:middle}
+.cs-box{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.cs-box h3{margin:0;font-size:1.05rem}
+.cs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cs-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.cs-list li span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.cs-list small,.mat.cm small{color:var(--muted);font-weight:600}
+.cs-add{display:flex;gap:8px}
+.cs-add input,.cm-form input,.cm-form textarea{flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);min-height:42px;box-sizing:border-box}
+.cm-form{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cm-form .primary{align-self:flex-start}
+.mat.cm li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cm-item{border-top:1px solid var(--line);padding:6px 0}
+.cm-item summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+.cm-text{padding:6px 0 8px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
