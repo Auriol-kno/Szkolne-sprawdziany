@@ -144,6 +144,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-02: **Ustawienia – wszystkie sekcje zwijane** (`<details data-fold>`, zamknięte na starcie, strzałka › / ⌄; stan otwarcia zachowany przy odświeżeniu panelu). Komiks pozostaje domyślnym stylem (`DEFAULT_LOOK`). PR #3 scalony do main, uruchomiony TestFlight.
 
+- 2026-12-02: **Akademia – poprawki po teście na iPhonie.** Czarne prostokąty na liście fiszek: klasa statusu `top` łapała styl paska `.top` z motywów → klasy `st-new/st-top/st-mid/st-low`. Sesja losowa (kolejność w obrębie priorytetu, nowe karty losowo). Wybór zakresu w zakładce Nauka: „Cały przedmiot” albo dział I, II, III… (cyfry rzymskie, liczba fiszek na dziś). Wszystkie fiszki startowe mają dział (fiszki z v1 przypisane – `V1_DECKS`); w edytorze i imporcie domyślnie pierwszy dział, bez „Ogólne”. Matematyka: 352 fiszki (`mathFacts()` w content/memory.ts, wyniki liczone w kodzie), `STARTER_VERSION = 2`. **Archiwum (iOS, ArchiveView.swift):** na górze edytora duże przyciski Cofnij / Dodaj stronę / Zapisz; sprawdzian może mieć wiele stron (`Paper.more`, zgodne ze starymi plikami), przełącznik stron, usuwanie strony, podgląd stron w archiwum (przesuwanie).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

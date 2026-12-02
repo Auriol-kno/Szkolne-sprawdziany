@@ -31,11 +31,13 @@ interface Ed { id?: string; type: NoteType; subject: SubjId; deck: string; front
 let ED: Ed | null = null;
 let FIL = { subject: '' as '' | SubjId, deck: '*', q: '', n: 40 };
 let DELC = '';
-let IO = { subject: 'math' as SubjId, deck: '', msg: '' };
+let IO = { subject: 'math' as SubjId, deck: 'mat-c1', msg: '' };
 
 /* ---------- pomocnicze ---------- */
 const sName = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.name || s;
 const decksOf = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.dzialy || [];
+const firstDeck = (s: SubjId) => decksOf(s)[0]?.id || '';
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const deckName = (n: Pick<Note, 'subject' | 'deck'>) => decksOf(n.subject).find(d => d.id === n.deck)?.name || 'Ogólne';
 const subjOf = (name: string): SubjId | null => { const t = name.trim().toLowerCase(); return (SUBJ_IDS.find(s => s === t || sName(s).toLowerCase() === t) as SubjId) || null; };
 const deckOf = (s: SubjId, name: string) => { const t = name.trim().toLowerCase(); if (!t || t === 'ogólne') return ''; return decksOf(s).find(d => d.id === t || d.name.toLowerCase() === t)?.id ?? null; };
@@ -49,7 +51,7 @@ const tIcon = (t: NoteType) => TYPES.find(x => x[0] === t)![2];
 const bar = (pct: number) => `<span class="mm-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></span>`;
 const opts = (list: [string, string][], v: string) => list.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
 const subjOpts = (v: string, any = false) => opts([...(any ? [['', 'Wszystkie przedmioty']] as [string, string][] : []), ...SUBJ_IDS.map(s => [s, sName(s)] as [string, string])], v);
-const deckOpts = (s: SubjId | '', v: string, any = false) => opts([...(any ? [['*', 'Wszystkie działy']] as [string, string][] : []), ['', 'Ogólne'], ...(s ? decksOf(s).map(d => [d.id, d.name] as [string, string]) : [])], v);
+const deckOpts = (s: SubjId | '', v: string, any = false) => opts([...(any ? [['*', 'Cały przedmiot']] as [string, string][] : []), ...(any || v === '' ? [['', 'Ogólne']] as [string, string][] : []), ...(s ? decksOf(s).map(d => [d.id, d.name] as [string, string]) : [])], v);
 
 /* ---------- start sesji ---------- */
 export function startMemory(o: { subject?: SubjId; deck?: string; exam?: ExamInfo } = {}) {
@@ -110,7 +112,9 @@ function vLearnHome(): string {
     ${SES.ach.length ? `<div class="mm-achs">${SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return `<div class="mm-ach on"><span>${a.icon}</span><b>${a.name}</b><small>${a.desc}</small></div>`; }).join('')}</div>` : ''}</section>` : ''}
   ${memoryPanel()}
   ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined); return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? ' – ' + esc(deckName({ subject: s, deck: e.dz })) : ''}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? '' : ' disabled'}>Powtórz</button></div>`; }).join('')}</section>` : ''}
-  <section class="card stack"><h2>Przedmioty</h2>${SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s); return `<div class="mm-row" style="--c:var(--c-${s})"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b><br>${bar(st.pct)}<small class="note-s">${st.total} fiszek · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>${q ? `Ucz się (${q})` : 'Gotowe'}</button></div>`; }).join('')}</section>
+  <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+    return `<div class="mm-subj" style="--c:var(--c-${s})"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} fiszek · opanowanie ${st.pct}%</small></span></div>
+    <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? '' : ' disabled'}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ''}</button>` : ''; }).join('')}</div></div>`; }).join('')}</section>
   <section class="card stack"><h2>Ustawienia nauki</h2><p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
     <div class="seg">${[5, 10, 15, 20].map(k => `<button class="${m.set.newPerDay === k ? 'on' : ''}" data-act="mem-new" data-v="${k}">${k}</button>`).join('')}</div>
     <label class="mm-check"><input type="checkbox" id="mem-hand"${m.set.hand ? ' checked' : ''}> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>
@@ -154,7 +158,7 @@ function vCards(): string {
   const m = mem(); const qn = FIL.q.trim().toLowerCase();
   const list = m.notes.filter(n => (!FIL.subject || n.subject === FIL.subject) && (!FIL.subject || FIL.deck === '*' || n.deck === FIL.deck) && (!qn || (n.front + ' ' + n.back + ' ' + (n.pairs || []).flat().join(' ')).toLowerCase().includes(qn)));
   const cs = new Map<string, Card[]>(); for (const c of m.cards) { const a = cs.get(c.note) || []; a.push(c); cs.set(c.note, a); }
-  const st = (n: Note) => { const a = cs.get(n.id) || []; if (a.every(c => c.f.state === 0)) return ['nowa', 'new']; const r = Math.min(...a.map(c => c.f.state === 2 && c.f.stab >= 21 ? 1 : cardR(c.f))); return r >= 1 ? ['utrwalona', 'top'] : r >= 0.8 ? ['w powtórkach', 'mid'] : ['do powtórki', 'low']; };
+  const st = (n: Note) => { const a = cs.get(n.id) || []; if (a.every(c => c.f.state === 0)) return ['nowa', 'st-new']; const r = Math.min(...a.map(c => c.f.state === 2 && c.f.stab >= 21 ? 1 : cardR(c.f))); return r >= 1 ? ['utrwalona', 'st-top'] : r >= 0.8 ? ['w powtórkach', 'st-mid'] : ['do powtórki', 'st-low']; };
   const counts = SUBJ_IDS.map(s => m.notes.filter(n => n.subject === s).length);
   return `<section class="card stack"><div class="row"><button class="primary" data-act="mem-new-card">＋ Nowa fiszka</button></div>
     <div class="mm-filters"><label>Przedmiot <select id="mem-fs">${subjOpts(FIL.subject, true)}</select></label>
@@ -252,7 +256,7 @@ function readEd() { document.querySelectorAll<HTMLInputElement | HTMLTextAreaEle
 function edField(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
   if (!ED) return; const k = el.dataset.mf!;
   if (k === 'front' || k === 'back') ED[k] = el.value;
-  else if (k === 'subject') { ED.subject = el.value as SubjId; ED.deck = ''; }
+  else if (k === 'subject') { ED.subject = el.value as SubjId; ED.deck = firstDeck(ED.subject); }
   else if (k === 'deck') ED.deck = el.value;
   else if (/^p[ab]\d+$/.test(k)) ED.pairs[+k.slice(2)][k[1] === 'a' ? 0 : 1] = el.value;
 }
@@ -282,7 +286,7 @@ export function memAct(a: string, el: HTMLElement): boolean {
     case 'mem-pr': { if (PAIR.sel < 0) break; if (+v === PAIR.sel) { PAIR.done.push(+v); PAIR.sel = -1; PAIR.bad = -1; const n = noteById(cardById(Q[QI])!.note)!; if (PAIR.done.length >= (n.pairs || []).length) FLIP = true; } else { PAIR.err++; PAIR.bad = +v; } C.render(); break; }
     case 'mem-new': mem().set.newPerDay = +v; persist(); C.render(); break;
     case 'mem-more': FIL.n += 60; C.render(); break;
-    case 'mem-new-card': ED = { type: 'basic', subject: FIL.subject || 'math', deck: FIL.deck === '*' ? '' : FIL.deck, front: '', back: '', masks: [], pairs: [['', ''], ['', ''], ['', '']], err: '' }; TAB = 'cards'; C.render(); break;
+    case 'mem-new-card': ED = { type: 'basic', subject: FIL.subject || 'math', deck: FIL.subject && FIL.deck !== '*' && FIL.deck ? FIL.deck : firstDeck(FIL.subject || 'math'), front: '', back: '', masks: [], pairs: [['', ''], ['', ''], ['', '']], err: '' }; TAB = 'cards'; C.render(); break;
     case 'mem-edit': { const n = noteById(v); if (!n) break; ED = { id: n.id, type: n.type, subject: n.subject, deck: n.deck, front: n.front, back: n.back, img: n.img, masks: (n.masks || []).map(k => ({ ...k })), pairs: (n.pairs || []).map(p => [...p] as [string, string]), err: '' }; TAB = 'cards'; if (ACTIVE) ACTIVE = false; C.open(); break; }
     case 'mem-type': readEd(); if (ED) { ED.type = v as NoteType; ED.err = ''; } C.render(); break;
     case 'mem-pair-add': readEd(); ED?.pairs.push(['', '']); C.render(); break;
@@ -325,7 +329,7 @@ export function memChange(el: HTMLElement): boolean {
   if (t.id === 'mem-fs') { FIL.subject = t.value as SubjId | ''; FIL.deck = '*'; FIL.n = 40; C.render(); return true; }
   if (t.id === 'mem-fd') { FIL.deck = t.value; FIL.n = 40; C.render(); return true; }
   if (t.id === 'mem-hand') { mem().set.hand = t.checked; persist(); return true; }
-  if (t.id === 'mem-is') { IO.subject = t.value as SubjId; IO.deck = ''; C.render(); return true; }
+  if (t.id === 'mem-is') { IO.subject = t.value as SubjId; IO.deck = firstDeck(IO.subject); C.render(); return true; }
   if (t.id === 'mem-id') { IO.deck = t.value; return true; }
   if (t.id === 'mem-img' && t.files?.[0]) { readEd(); loadImage(t.files[0]); t.value = ''; return true; }
   if (t.id === 'mem-import' && t.files?.[0]) { const f = t.files[0]; f.text().then(x => doImport(x, f.name)); t.value = ''; return true; }
