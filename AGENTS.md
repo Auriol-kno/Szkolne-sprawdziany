@@ -148,6 +148,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-02: **Gry w głównym menu** – przycisk z ikoną pada „Gry” w pasku (obok kalendarza i budzika), widok `games` (`vAllGames`): najpierw kafelki przedmiotów, potem gry wybranego przedmiotu według działów; „Wstecz” z gry wraca do Gier. Sekcja gier usunięta z widoku przedmiotu. Na wąskich ekranach (≤440 px) ikony 46 px i mniejsza czcionka „Przedmioty/Postępy” (bez ucinania od 320 px). **Ustawienia → „Fiszki: import i eksport”** (`memSettings()` w memoryUI.ts): eksport wybranego przedmiotu lub wszystkich (CSV / Anki .txt / JSON), „Wyślij e-mailem” (Udostępnij z załącznikiem, inaczej pobranie) i „Zapisz plik”; import pliku lub wklejonego tekstu do przedmiotu i działu. Zakładka „Import / eksport” usunięta z Akademii. Nazwa: **„(Fiszki) Akademia pamięci”**.
 
+- 2026-12-02: **Gry przeniesione z paska na stronę główną** – panel „🎮 Gry” pod „Przedmioty i materiały” (`vGamesPanel`, kafelki przedmiotów z liczbą gier) → widok gier przedmiotu według działów; „Wstecz” z gry → Gry → strona główna. Przycisk Gry usunięty z paska. Pasek mieści się od 320 px.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

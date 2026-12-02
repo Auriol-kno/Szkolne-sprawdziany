@@ -132,7 +132,8 @@ function vHub(): string {
     return `<button class="subj sq" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}: ${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${m.pct != null ? `, ${m.pct}%` : ''}${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}${hwPending(s.id)[0] ? `, praca domowa na ${shortDate(hwPending(s.id)[0].date)}` : ''}">
       <span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b>${examBadge(s.id)}
       <span class="sq-meta">${s.dzialy.length} ${plural(s.dzialy.length, 'dział', 'działy', 'działów')}${tests ? ` · 📝 ${tests}` : ''}${nd != null ? ` · ${DAYS_SHORT[nd]}` : ''}</span>
-      ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ''}</button>`; }).join('')}</div></section>`;
+      ${m.pct != null ? `<span class="sq-prog"><span class="sq-bar" aria-hidden="true"><i style="width:${Math.max(4, m.pct)}%"></i></span><span class="sq-pct">${m.pct}%</span></span>` : ''}</button>`; }).join('')}</div></section>
+  ${vGamesPanel()}`;
 }
 /* ---------- gry ---------- */
 const gKey = (d: Dzial, g: GameDef) => `${d.id}/${g.id}`;
@@ -146,6 +147,13 @@ function vGames(d: Dzial, bare = false): string {
 let GAME_FROM: View = 'subject';
 /** Gry z głównego menu: najpierw lista przedmiotów, potem gry wybranego przedmiotu według działów */
 let GSUB = '';
+/** panel „Gry” na stronie głównej, pod „Przedmioty i materiały” */
+function vGamesPanel(): string {
+  const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
+  const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
+  return `<section class="subj-panel games-panel" aria-labelledby="games-h"><div class="subj-panel-h"><h2 id="games-h">🎮 Gry</h2><span class="note-s">Nauka przez zabawę – wybierz przedmiot</span></div>
+    <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div></section>`;
+}
 function vAllGames(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
@@ -760,6 +768,7 @@ function act(a: string, el: HTMLElement) {
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
     case 'game': { const d = el.dataset.d ? SUBJ.dzialy.find(x => x.id === el.dataset.d) : DZ; if (d) DZ = d;
       GAME_FROM = VIEW === 'games' ? 'games' : 'subject'; GAME = DZ.games?.find(g => g.id === v) || null; if (GAME) go('game'); break; }
+    case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); break;
     case 'gsub': GSUB = GSUB === v ? '' : v; if (GSUB) SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; render(); if (GSUB) document.querySelector('.sg-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
     case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); EXF = null; } renderCal(); break;
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
