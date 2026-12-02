@@ -1,4 +1,4 @@
-/* Akademia pamięci – widoki: Nauka (sesja FSRS), Fiszki (zestawy, edycja), Postępy (statystyki, mapa, osiągnięcia), Import/eksport. */
+/* Akademia pamięci – widoki: Nauka (sesja FSRS), Fiszki (zestawy, edycja), Postępy (statystyki, mapa, osiągnięcia), import/eksport – w Ustawieniach (sekcja Fiszki). */
 import { SUBJECTS } from '../content/index';
 import { starterNotes, STARTER_VERSION } from '../content/memory';
 import { nextLessonDay, isWeekend } from '../content/plan';
@@ -14,15 +14,15 @@ import { preview, cardR } from './core/fsrs';
 
 setStarter(starterNotes, STARTER_VERSION);
 
-interface Ctx { render: () => void; open: () => void }
-let C: Ctx = { render: () => {}, open: () => {} };
+interface Ctx { render: () => void; open: () => void; settings: () => void }
+let C: Ctx = { render: () => {}, open: () => {}, settings: () => {} };
 export const initMemory = (c: Ctx) => { C = c; };
 
 let M: Mem | null = null;
 const mem = () => (M ||= load());
 const persist = () => { if (!save(mem())) { MSG = 'Nie udało się zapisać – pamięć przeglądarki jest pełna. Zrób kopię i usuń niepotrzebne obrazki.'; return false; } return true; };
 
-type Tab = 'learn' | 'cards' | 'stats' | 'io';
+type Tab = 'learn' | 'cards' | 'stats';
 let TAB: Tab = 'learn';
 let Q: string[] = [], QI = 0, FLIP = false, T0 = 0, ACTIVE = false, HAND = '', MSG = '';
 let SES = { n: 0, xp: 0, ach: [] as string[], exam: null as ExamInfo | null, scope: '' as string, label: '' };
@@ -31,7 +31,7 @@ interface Ed { id?: string; type: NoteType; subject: SubjId; deck: string; front
 let ED: Ed | null = null;
 let FIL = { subject: '' as '' | SubjId, deck: '*', q: '', n: 40 };
 let DELC = '';
-let IO = { subject: 'math' as SubjId, deck: 'mat-c1', msg: '' };
+let IO = { subject: 'math' as SubjId, deck: 'mat-c1', msg: '', exp: '' as '' | SubjId, fmt: 'csv' as 'csv' | 'anki' | 'json' };
 
 /* ---------- pomocnicze ---------- */
 const sName = (s: SubjId) => SUBJECTS.find(x => x.id === s)?.name || s;
@@ -77,7 +77,7 @@ export function memoryPanel(subject?: SubjId, deck?: string): string {
   const ex = exams().filter(e => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const soon = !subject ? lessonSoon() : [];
   const scope = deck != null ? `data-s="${subject}" data-d="${esc(deck)}"` : subject ? `data-s="${subject}"` : '';
-  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 Akademia pamięci</h2>${subject ? '' : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
+  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 (Fiszki) Akademia pamięci</h2>${subject ? '' : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
     <p class="mm-today">${q.length ? `Na dziś: <b>${nRev}</b> ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i <b>${nNew}</b> ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}` : 'Na dziś wszystko powtórzone! 🎉'}${st.streak > 1 ? ` · seria ${st.streak} dni` : ''}</p>
     <div class="mm-prog">${bar(st.pct)}<span class="note-s">opanowanie ${st.pct}% · ${st.mastered}/${st.total} fiszek utrwalonych</span></div>
     ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj as SubjId))}${ex.dz ? ' – ' + esc(deckName({ subject: ex.subj as SubjId, deck: ex.dz })) : ''} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ''}
@@ -98,11 +98,11 @@ export function memMistakes(subject: string, deck: string, pairs: [string, strin
 /* ---------- główny widok ---------- */
 export function vMemory(): string {
   const lv = levelOf(mem().xp);
-  const tabs: [Tab, string][] = [['learn', 'Nauka'], ['cards', 'Fiszki'], ['stats', 'Postępy'], ['io', 'Import / eksport']];
-  return `<section class="hello mm-hello"><h1>Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
+  const tabs: [Tab, string][] = [['learn', 'Nauka'], ['cards', 'Fiszki'], ['stats', 'Postępy']];
+  return `<section class="hello mm-hello"><h1>(Fiszki) Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
   <div class="seg mm-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}" data-act="mem-tab" data-v="${k}">${t}</button>`).join('')}</div>
   ${MSG ? `<p class="mm-msg" role="status">${esc(MSG)}</p>` : ''}
-  ${TAB === 'learn' ? (ACTIVE ? vSession() : vLearnHome()) : TAB === 'cards' ? (ED ? vEditor() : vCards()) : TAB === 'stats' ? vStats() : vIO()}`;
+  ${TAB === 'learn' ? (ACTIVE ? vSession() : vLearnHome()) : TAB === 'cards' ? (ED ? vEditor() : vCards()) : vStats()}`;
 }
 
 function vLearnHome(): string {
@@ -213,15 +213,22 @@ function vStats(): string {
 }
 
 /* ---------- import / eksport ---------- */
-function vIO(): string {
-  return `<section class="card stack"><h2>Eksport</h2><p class="note-s">Fiszki z obrazkami zostają w kopii zapasowej aplikacji (Ustawienia → Kopia zapasowa), do CSV trafia tylko tekst.</p>
-    <div class="row"><button class="soft" data-act="mem-csv">📄 CSV (Excel, Arkusze)</button><button class="soft" data-act="mem-anki">🗂 Anki (.txt)</button><button class="soft" data-act="mem-json">💾 Kopia fiszek (.json)</button></div>
-    <p class="note-s">Plik dla Anki otworzysz w Anki: Plik → Importuj (talie i typy kart ustawią się same). Format .apkg nie jest obsługiwany – wymagałby bazy SQLite.</p></section>
-  <section class="card stack"><h2>Import</h2><p class="note-s">CSV lub TXT: kolumny <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy fiszki trafią do przedmiotu i działu wybranego niżej. Separator: średnik, przecinek lub tabulator. Duplikaty są pomijane.</p>
+/** sekcja „Fiszki” w Ustawieniach: eksport (plik / e-mail) i import, dla jednego przedmiotu albo wszystkich */
+export function memSettings(): string {
+  const n = mem().notes.filter(x => !IO.exp || x.subject === IO.exp).length;
+  return `<p class="note">Fiszki zapisują się tylko na tym urządzeniu (i w kopii zapasowej). Tu przeniesiesz je do pliku, wyślesz e-mailem albo dodasz z pliku.</p>
+    <h3>Eksport</h3>
+    <div class="mm-filters"><label>Przedmiot <select id="mem-es">${opts([['', 'Wszystkie przedmioty'], ...SUBJ_IDS.map(x => [x, sName(x)] as [string, string])], IO.exp)}</select></label>
+    <label>Format <select id="mem-ef">${opts([['csv', 'CSV (Excel, Arkusze)'], ['anki', 'Anki (.txt)'], ['json', 'Kopia fiszek (.json)']], IO.fmt)}</select></label></div>
+    <p class="note-s">${n} ${plural(n, 'fiszka', 'fiszki', 'fiszek')} do eksportu${IO.fmt !== 'json' ? ' (bez fiszek obrazkowych – są w pliku .json i w kopii zapasowej)' : ''}.</p>
+    <div class="row"><button class="primary" data-act="mem-exp" data-v="share">✉️ Wyślij e-mailem</button><button class="soft" data-act="mem-exp" data-v="save">💾 Zapisz plik</button></div>
+    <p class="note-s">„Wyślij e-mailem” otwiera Udostępnij – wybierz Mail, plik będzie załącznikiem. Plik Anki: w Anki Plik → Importuj. Format .apkg nie jest obsługiwany.</p>
+    <h3>Import</h3>
+    <p class="note-s">CSV/TXT z kolumnami <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy do przedmiotu i działu wybranego niżej. Plik .json z eksportu też zadziała. Duplikaty są pomijane.</p>
     <div class="mm-filters"><label>Przedmiot <select id="mem-is">${subjOpts(IO.subject)}</select></label><label>Dział <select id="mem-id">${deckOpts(IO.subject, IO.deck)}</select></label></div>
-    <div class="row"><label class="soft mm-file">📂 Wybierz plik<input type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden></label></div>
-    <label>albo wklej tekst<textarea id="mem-paste" rows="4" placeholder="pies;dog&#10;kot;cat"></textarea></label><button class="soft" data-act="mem-paste">Importuj wklejony tekst</button>
-    ${IO.msg ? `<p class="mm-msg" role="status">${esc(IO.msg)}</p>` : ''}</section>`;
+    <div class="row"><label class="primary mm-file">📂 Wybierz plik<input type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden></label></div>
+    <label class="mm-paste">albo wklej tekst<textarea id="mem-paste" rows="3" placeholder="pies;dog&#10;kot;cat"></textarea></label><button class="soft" data-act="mem-paste">Importuj wklejony tekst</button>
+    ${IO.msg ? `<p class="mm-msg" role="status">${esc(IO.msg)}</p>` : ''}`;
 }
 function doImport(text: string, name = '') {
   const m = mem();
@@ -230,15 +237,23 @@ function doImport(text: string, name = '') {
       let a = 0, d = 0; for (const n of notes) { const r = addNote(m, { ...n, id: undefined, src: n.src === 'starter' ? 'import' : n.src } as any); if (r.ok) a++; else if (r.dup) d++; }
       IO.msg = notes.length ? `Dodano ${a} fiszek, pominięto ${d} duplikatów.` : 'To nie jest plik z fiszkami LEVEL 4.'; } catch { IO.msg = 'Nie udało się odczytać pliku JSON.'; }
   } else { const r = importRows(m, parseCSV(text), { subject: IO.subject, deck: IO.deck, subjOf, deckOf }); IO.msg = `Dodano ${r.added} ${plural(r.added, 'fiszkę', 'fiszki', 'fiszek')}, pominięto duplikaty: ${r.dup}, błędne wiersze: ${r.bad}.`; }
-  persist(); C.render();
+  persist(); C.render(); C.settings();
 }
 const stamp = () => new Date().toISOString().slice(0, 10);
-function exportFile(kind: 'csv' | 'anki' | 'json') {
-  const m = mem(); let blob: Blob, name: string, skipped = 0;
-  if (kind === 'json') { blob = new Blob([JSON.stringify({ app: 'level4-fiszki', format: 1, date: new Date().toISOString(), notes: m.notes })], { type: 'application/json' }); name = `fiszki-${stamp()}.json`; }
-  else if (kind === 'csv') { const r = toCSV(m.notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' }); name = `fiszki-${stamp()}.csv`; }
-  else { const r = toAnki(m.notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.txt], { type: 'text/plain;charset=utf-8' }); name = `fiszki-anki-${stamp()}.txt`; }
-  shareBlob(blob, name, 'Fiszki LEVEL 4', 'Fiszki z Akademii pamięci').then(r => { IO.msg = (r === 'cancel' ? '' : r === 'ok' ? 'Wysłano plik.' : 'Pobrano plik.') + (skipped ? ` Pominięto fiszki obrazkowe: ${skipped}.` : ''); C.render(); }).catch(() => { saveBlob(blob, name); });
+const SLUG: Record<SubjId, string> = { math: 'matematyka', english: 'angielski', hist: 'historia', przyroda: 'przyroda' };
+function exportFile(how: 'share' | 'save') {
+  const notes = mem().notes.filter(x => !IO.exp || x.subject === IO.exp), kind = IO.fmt; let blob: Blob, skipped = 0;
+  const base = `fiszki-${IO.exp ? SLUG[IO.exp] : 'wszystkie'}-${stamp()}`;
+  if (kind === 'json') blob = new Blob([JSON.stringify({ app: 'level4-fiszki', format: 1, date: new Date().toISOString(), notes })], { type: 'application/json' });
+  else if (kind === 'csv') { const r = toCSV(notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' }); }
+  else { const r = toAnki(notes, deckName, sName); skipped = r.skipped; blob = new Blob([r.txt], { type: 'text/plain;charset=utf-8' }); }
+  const name = base + (kind === 'json' ? '.json' : kind === 'csv' ? '.csv' : '-anki.txt');
+  const tail = skipped ? ` Pominięto fiszki obrazkowe: ${skipped}.` : '';
+  if (how === 'save') { saveBlob(blob, name); IO.msg = `Zapisano plik ${name}.` + tail; C.settings(); return; }
+  const subj = IO.exp ? sName(IO.exp) : 'wszystkie przedmioty';
+  shareBlob(blob, name, `Fiszki: ${subj}`, `Fiszki z Akademii pamięci (${subj}), ${notes.length} szt.`)
+    .then(r => { IO.msg = (r === 'cancel' ? '' : r === 'ok' ? 'Wysłano plik.' : `Ten telefon nie umie wysłać pliku – pobrałem ${name}. Dołącz go do e-maila.`) + tail; C.settings(); })
+    .catch(() => { saveBlob(blob, name); });
 }
 
 /* ---------- obrazki ---------- */
@@ -304,9 +319,7 @@ export function memAct(a: string, el: HTMLElement): boolean {
     case 'mem-del': DELC = v; C.render(); break;
     case 'mem-del-no': DELC = ''; C.render(); break;
     case 'mem-del-ok': deleteNote(mem(), v); DELC = ''; persist(); MSG = 'Usunięto fiszkę.'; C.render(); break;
-    case 'mem-csv': exportFile('csv'); break;
-    case 'mem-anki': exportFile('anki'); break;
-    case 'mem-json': exportFile('json'); break;
+    case 'mem-exp': exportFile(v === 'save' ? 'save' : 'share'); break;
     case 'mem-paste': doImport((document.getElementById('mem-paste') as HTMLTextAreaElement)?.value || ''); break;
     default: return false;
   }
@@ -329,7 +342,9 @@ export function memChange(el: HTMLElement): boolean {
   if (t.id === 'mem-fs') { FIL.subject = t.value as SubjId | ''; FIL.deck = '*'; FIL.n = 40; C.render(); return true; }
   if (t.id === 'mem-fd') { FIL.deck = t.value; FIL.n = 40; C.render(); return true; }
   if (t.id === 'mem-hand') { mem().set.hand = t.checked; persist(); return true; }
-  if (t.id === 'mem-is') { IO.subject = t.value as SubjId; IO.deck = firstDeck(IO.subject); C.render(); return true; }
+  if (t.id === 'mem-is') { IO.subject = t.value as SubjId; IO.deck = firstDeck(IO.subject); C.settings(); return true; }
+  if (t.id === 'mem-es') { IO.exp = t.value as '' | SubjId; IO.msg = ''; C.settings(); return true; }
+  if (t.id === 'mem-ef') { IO.fmt = t.value as 'csv' | 'anki' | 'json'; IO.msg = ''; C.settings(); return true; }
   if (t.id === 'mem-id') { IO.deck = t.value; return true; }
   if (t.id === 'mem-img' && t.files?.[0]) { readEd(); loadImage(t.files[0]); t.value = ''; return true; }
   if (t.id === 'mem-import' && t.files?.[0]) { const f = t.files[0]; f.text().then(x => doImport(x, f.name)); t.value = ''; return true; }
