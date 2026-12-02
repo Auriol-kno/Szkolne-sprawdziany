@@ -79,6 +79,8 @@ export function loadPlan() {
       while (EXTRAS.length < 5) EXTRAS.push([]);
     }
   } catch { /* zostaje plan ze zdjęcia */ }
+  // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
+  try { if (localStorage.getItem(PLAN_KEY) == null) savePlan(); } catch { /* */ }
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));

@@ -15,6 +15,8 @@ export function load(): Store {
 }
 export let S: Store = load();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* tryb prywatny */ } }
+// Krok 1 prywatności: imię ucznia zostaje w telefonie, nawet gdy zniknie z domyślnych ustawień w kodzie.
+try { if (localStorage.getItem(KEY) == null) save(); } catch { /* */ }
 export function reset() { S = blank(); save(); }
 
 const sk = (subj: string, id: string) => `${subj}/${id}`;
