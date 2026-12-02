@@ -24,7 +24,7 @@ jobs:
   # macOS liczy się 10× drożej – pełna kompilacja iOS tylko na żądanie (Run workflow), przy PR tylko szybki test web.
   verify:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-27
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
