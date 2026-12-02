@@ -37,4 +37,7 @@ if (!pods.includes("build_settings['IPHONEOS_DEPLOYMENT_TARGET']")) {
     : pods + `\npost_install do |installer|\n${force}end\n`;
 }
 await writeFile(podfile, pods);
+// Manifest prywatności Apple (UserDefaults: CA92.1, brak śledzenia i zbierania danych) – plik + wpis w projekcie Xcode.
+await writeFile(file('PrivacyInfo.xcprivacy'), await readFile(new URL('./PrivacyInfo.xcprivacy', import.meta.url), 'utf8'));
+execSync(`ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", false); unless g.files.any? { |f| f.path == "PrivacyInfo.xcprivacy" }; t.resources_build_phase.add_file_reference(g.new_reference("PrivacyInfo.xcprivacy")); p.save; end'`, { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
 execSync('pod install', { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
