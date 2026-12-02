@@ -151,7 +151,7 @@ function vSession(): string {
     ${hand ? (FLIP ? (HAND ? `<div class="mm-hand-res"><span class="eyebrow">Twoja odpowiedź</span><img src="${HAND}" alt="Twoja odpowiedź napisana odręcznie"></div>` : '') : `<div class="mm-hand"><span class="eyebrow">Napisz odpowiedź</span><canvas id="mm-canvas" aria-label="Pole do pisania odręcznego"></canvas><button class="soft" data-act="mem-hand-clear">Wyczyść</button></div>`) : ''}
     ${FLIP ? `<div class="mm-rate">${(['Nie pamiętam', 'Trudne', 'Umiem', 'Bardzo łatwe'] as const).map((t, i) => `<button class="mm-r r${i + 1}${sug === i + 1 ? ' sug' : ''}" data-act="mem-rate" data-v="${i + 1}"><b>${t}</b><small>${pv[i]}</small></button>`).join('')}</div>`
       : n.type === 'pairs' ? '' : `<button class="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>`}
-    <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button><button class="soft" data-act="mem-edit" data-v="${n.id}">Popraw fiszkę</button></div></section>`;
+    <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button></div></section>`;
 }
 
 /* ---------- fiszki: lista i edytor ---------- */

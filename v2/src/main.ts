@@ -137,7 +137,7 @@ function vTodayNotes(day: number): string {
     ...ext.map(([h, w]) => `<div class="tn tn-ext"><span class="tn-k">${esc(h)}</span>${esc(w)}</div>`),
     ...les.map(l => `<button class="tn tn-les" data-act="lnote" data-v="${lessonKey(day, l)}" aria-label="Karteczka – ${esc(PSUBJ[l[1]]?.name || l[1])}: ${esc(LNOTES[lessonKey(day, l)])}. Dotknij, aby zmienić"><span class="tn-k">${esc(PSUBJ[l[1]]?.name || l[1])}</span>${esc(LNOTES[lessonKey(day, l)])}</button>`),
     info ? `<button class="tn tn-info" data-act="lnote" data-v="${dayKey()}" aria-label="Moja informacja na dziś: ${esc(info)}. Dotknij, aby zmienić"><span class="tn-k">Pamiętaj</span>${esc(info)}</button>` : '',
-    !info ? `<button class="tn tn-add" data-act="lnote" data-v="${dayKey()}">＋ Dodaj karteczkę</button>` : '',
+    !info ? `<button class="tn-add" data-act="lnote" data-v="${dayKey()}" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę">${ico(NOTE_IC, 22)}<span class="tn-plus" aria-hidden="true">+</span></button>` : '',
   ].filter(Boolean);
   return `<section class="today-notes" aria-label="Karteczki na dziś"><h2 class="sec-h">Karteczki na dziś</h2><div class="tn-l">${notes.join('')}</div>
     ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || '')}` : 'Moja karteczka na dziś', edit === dayKey() ? info : LNOTES[edit] || '', 'np. strój na W-F, oddać książkę, trening o 17:10') : ''}</section>`;

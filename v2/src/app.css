@@ -704,3 +704,12 @@ html body .games-panel .subj.sq .big-ic .ico{width:28px;height:28px}
 html body .games-panel .subj.sq b{font-size:1rem}
 html body .games-panel .subj-grid{gap:10px}
 .games-panel .subj-panel-h{flex-wrap:wrap}
+.made .build{display:block;font-size:.72rem;font-weight:600;letter-spacing:.02em;margin-top:2px;color:var(--muted)}
+/* mała karteczka „+” */
+.tn-l{align-items:flex-start}
+.tn-add{position:relative;flex:none;width:48px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:10px;border:2px dashed var(--line);background:var(--card);color:var(--fg);align-self:center}
+.tn-plus{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--on-ink);font-weight:900;font-size:.9rem;line-height:20px;text-align:center}
+/* treść kafelków nie dotyka kolorowej listewki u góry (motywy z paskiem ::before) */
+html body .my-subj .ms,html body .games-panel .subj.sq{padding-top:22px}
+html[data-look="czysty"] body .my-subj .ms,html[data-look="czysty"] body .games-panel .subj.sq{padding-top:12px}
+html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .games-panel .subj.sq{grid-template-columns:40px minmax(0,1fr)}html body .games-panel .subj.sq .big-ic{width:40px;height:40px}
