@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 const root = new URL('./ios/App/App/', import.meta.url);
 const file = name => new URL(name, root);
@@ -28,4 +29,12 @@ await writeFile(project, pbx.replace(/(IPHONEOS_DEPLOYMENT_TARGET\s*=\s*)([\d.]+
 const podfile = new URL('./ios/App/Podfile', import.meta.url);
 let pods = await readFile(podfile, 'utf8');
 pods = pods.replace(/(platform\s+:ios,\s*['"])([\d.]+)(['"])/, (_, prefix, version, suffix) => prefix + (Number.parseFloat(version) < 15 ? '15.0' : version) + suffix);
+// Pody (Capacitor, Cordova) deklarują własne 14.0 – wymuś 15.0 w każdym celu i zainstaluj je ponownie.
+const force = "  installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' if c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15 } }\n";
+if (!pods.includes("build_settings['IPHONEOS_DEPLOYMENT_TARGET']")) {
+  pods = /post_install do \|installer\|\n/.test(pods)
+    ? pods.replace(/post_install do \|installer\|\n/, m => m + force)
+    : pods + `\npost_install do |installer|\n${force}end\n`;
+}
 await writeFile(podfile, pods);
+execSync('pod install', { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
