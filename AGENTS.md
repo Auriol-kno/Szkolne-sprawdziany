@@ -154,6 +154,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-02: **KlasaUp 4 – poprawki „Dzisiaj”**: sekcja „Karteczki na dziś” (`vTodayNotes`): zajęcia poza szkołą z planu, karteczki przy dzisiejszych lekcjach, własna karteczka ucznia na dziś (klucz `info-RRRR-MM-DD` w `sprawdziany-lnotes`, edycja na miejscu); „Prace domowe” (`vHomework`) – kompaktowe wiersze z ✓ Zrobione i „＋ Dodaj” (kalendarz), widoczne tylko gdy są prace. Mniejsze, ciaśniejsze karty i kafelki. Gry przeniesione do zakładki Nauka (pod „Przedmioty i działy”, kompaktowe kafelki). Ustawienia → Kopia: jedna kolumna jednakowych przycisków z opisem, lista „Zawiera:”, ostrzeżenie o danych.
 
+- 2026-12-02: Domyślny styl nadal **Komiks**. „Dodaj karteczkę” na Dzisiaj = mała ikona karteczki z „+”. „Popraw fiszkę” usunięte z sesji nauki (edycja tylko w zakładce Fiszki → ✏️). Treść kafelków przedmiotów i gier odsunięta od kolorowej listewki (padding-top 22 px; w „Czystym” 12 px). **Numer kompilacji w stopce** pod „Made by tomek.kno”: `Kompilacja: web RRRRMMDD.GGMM` (czas budowania UTC, `STAMP` w build.ts); w aplikacji iOS prepare-web.mjs dopisuje `iOS 0.1.0 (numer przebiegu.próba)` – ten sam numer co build w TestFlight.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

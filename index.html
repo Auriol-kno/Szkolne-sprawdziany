@@ -1004,6 +1004,15 @@ html body .games-panel .subj.sq .big-ic .ico{width:28px;height:28px}
 html body .games-panel .subj.sq b{font-size:1rem}
 html body .games-panel .subj-grid{gap:10px}
 .games-panel .subj-panel-h{flex-wrap:wrap}
+.made .build{display:block;font-size:.72rem;font-weight:600;letter-spacing:.02em;margin-top:2px;color:var(--muted)}
+/* mała karteczka „+” */
+.tn-l{align-items:flex-start}
+.tn-add{position:relative;flex:none;width:48px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:10px;border:2px dashed var(--line);background:var(--card);color:var(--fg);align-self:center}
+.tn-plus{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--on-ink);font-weight:900;font-size:.9rem;line-height:20px;text-align:center}
+/* treść kafelków nie dotyka kolorowej listewki u góry (motywy z paskiem ::before) */
+html body .my-subj .ms,html body .games-panel .subj.sq{padding-top:22px}
+html[data-look="czysty"] body .my-subj .ms,html[data-look="czysty"] body .games-panel .subj.sq{padding-top:12px}
+html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .games-panel .subj.sq{grid-template-columns:40px minmax(0,1fr)}html body .games-panel .subj.sq .big-ic{width:40px;height:40px}
 
 </style>
 </head>
@@ -1019,7 +1028,7 @@ html body .games-panel .subj-grid{gap:10px}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made">Made by tomek.kno</footer>
+<footer class="made">Made by tomek.kno<small class="build" id="build">Kompilacja: web 20261202.1051</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -10717,7 +10726,7 @@ function vSession() {
     <div class="mm-face">${cardFace(c, n)}</div>
     ${hand ? FLIP ? HAND ? `<div class="mm-hand-res"><span class="eyebrow">Twoja odpowiedź</span><img src="${HAND}" alt="Twoja odpowiedź napisana odręcznie"></div>` : "" : `<div class="mm-hand"><span class="eyebrow">Napisz odpowiedź</span><canvas id="mm-canvas" aria-label="Pole do pisania odręcznego"></canvas><button class="soft" data-act="mem-hand-clear">Wyczyść</button></div>` : ""}
     ${FLIP ? `<div class="mm-rate">${["Nie pamiętam", "Trudne", "Umiem", "Bardzo łatwe"].map((t, i) => `<button class="mm-r r${i + 1}${sug === i + 1 ? " sug" : ""}" data-act="mem-rate" data-v="${i + 1}"><b>${t}</b><small>${pv[i]}</small></button>`).join("")}</div>` : n.type === "pairs" ? "" : `<button class="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>`}
-    <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button><button class="soft" data-act="mem-edit" data-v="${n.id}">Popraw fiszkę</button></div></section>`;
+    <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button></div></section>`;
 }
 function vCards() {
   const m = mem();
@@ -11465,7 +11474,7 @@ function vTodayNotes(day) {
     ...ext.map(([h, w]) => `<div class="tn tn-ext"><span class="tn-k">${esc(h)}</span>${esc(w)}</div>`),
     ...les.map((l) => `<button class="tn tn-les" data-act="lnote" data-v="${lessonKey(day, l)}" aria-label="Karteczka – ${esc(PSUBJ[l[1]]?.name || l[1])}: ${esc(LNOTES[lessonKey(day, l)])}. Dotknij, aby zmienić"><span class="tn-k">${esc(PSUBJ[l[1]]?.name || l[1])}</span>${esc(LNOTES[lessonKey(day, l)])}</button>`),
     info ? `<button class="tn tn-info" data-act="lnote" data-v="${dayKey()}" aria-label="Moja informacja na dziś: ${esc(info)}. Dotknij, aby zmienić"><span class="tn-k">Pamiętaj</span>${esc(info)}</button>` : "",
-    !info ? `<button class="tn tn-add" data-act="lnote" data-v="${dayKey()}">＋ Dodaj karteczkę</button>` : ""
+    !info ? `<button class="tn-add" data-act="lnote" data-v="${dayKey()}" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę">${ico(NOTE_IC, 22)}<span class="tn-plus" aria-hidden="true">+</span></button>` : ""
   ].filter(Boolean);
   return `<section class="today-notes" aria-label="Karteczki na dziś"><h2 class="sec-h">Karteczki na dziś</h2><div class="tn-l">${notes.join("")}</div>
     ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || "")}` : "Moja karteczka na dziś", edit === dayKey() ? info : LNOTES[edit] || "", "np. strój na W-F, oddać książkę, trening o 17:10") : ""}</section>`;
