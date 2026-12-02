@@ -755,7 +755,6 @@ function vSettings(): string {
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
         <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">🖨 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">🖨 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">🖨 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">🖨 Losowy</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</details>
-    <p class="made">Made by tomek.kno</p>
   </aside>`;
 }
 function renderSettings() {
