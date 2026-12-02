@@ -302,14 +302,14 @@ struct AlarmView: View {
         guard alarms.contains(where: { $0.on && !$0.days.isEmpty }) else { message = "Budziki są wyłączone."; return }
         do {
             guard try await center.requestAuthorization(options: [.alert, .sound]) else {
-                message = "Włącz powiadomienia dla LEVEL 4 w ustawieniach iPhone’a."; return
+                message = "Włącz powiadomienia dla KlasaUp 4 w ustawieniach iPhone’a."; return
             }
             for (i, a) in alarms.enumerated() where a.on {
                 for d in a.days {
                     var c = DateComponents(); c.weekday = d; c.hour = a.hour; c.minute = a.minute
                     let n = UNMutableNotificationContent()
                     n.title = "⏰ " + a.name
-                    n.body = String(format: "LEVEL 4 · %02d:%02d", a.hour, a.minute)
+                    n.body = String(format: "KlasaUp 4 · %02d:%02d", a.hour, a.minute)
                     n.sound = .default
                     try await center.add(UNNotificationRequest(identifier: "level4.alarm.\(i).\(d)", content: n,
                                                                trigger: UNCalendarNotificationTrigger(dateMatching: c, repeats: true)))
@@ -337,7 +337,7 @@ struct AlarmView: View {
     /// Dzwonek w nagłówku: próbne powiadomienie za 5 sekund.
     @MainActor private func test() async {
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else {
-            message = "Włącz powiadomienia dla LEVEL 4 w ustawieniach iPhone’a."; return
+            message = "Włącz powiadomienia dla KlasaUp 4 w ustawieniach iPhone’a."; return
         }
         let n = UNMutableNotificationContent(); n.title = "⏰ " + alarms[sel].name; n.body = "Tak zabrzmi budzik."; n.sound = .default
         try? await center.add(UNNotificationRequest(identifier: "level4.test", content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))

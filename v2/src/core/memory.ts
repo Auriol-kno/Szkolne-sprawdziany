@@ -325,7 +325,7 @@ export function toAnki(notes: Note[], deckName: (n: Note) => string, subjName: (
   const h = (s: string) => s.replace(/[\t\r\n]+/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   for (const n of notes) {
     if (n.type === 'image') { skipped++; continue; }
-    const deck = ['LEVEL4', subjName(n.subject), deckName(n)].filter(Boolean).join('::').replace(/\t/g, ' ');
+    const deck = ['KlasaUp4', subjName(n.subject), deckName(n)].filter(Boolean).join('::').replace(/\t/g, ' ');
     if (n.type === 'cloze') { let i = 0; const front = n.front.replace(CZ, (_m, c, a, hint, b) => `{{c${c || ++i}::${a ?? b}${hint ? '::' + hint : ''}}}`); lines.push(['Cloze', deck, h(front), h(n.back), 'level4'].join('\t')); }
     else if (n.type === 'pairs') for (const p of n.pairs || []) lines.push(['Basic', deck, h(p[0]), h(p[1]), 'level4 pary'].join('\t'));
     else lines.push([n.type === 'reverse' ? 'Basic (and reversed card)' : 'Basic', deck, h(n.front), h(n.back), 'level4'].join('\t'));

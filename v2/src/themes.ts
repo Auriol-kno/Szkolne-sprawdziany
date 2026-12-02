@@ -1,4 +1,4 @@
-/* Wygląd: 4 warianty kolorystyczne × 3 tryby (jasny, ciemny, jak w systemie).
+/* Wygląd: 5 wariantów kolorystyczne × 3 tryby (jasny, ciemny, jak w systemie).
    Wariant → <html data-look="...">, tryb → <html data-scheme="light|dark"> (dla „systemowego” liczony z prefers-color-scheme). */
 
 type Subj = 'math' | 'english' | 'hist' | 'przyroda';
@@ -77,6 +77,22 @@ export const LOOKS: Look[] = [
       h1,h2,.subj b,.dz-b b{font-family:var(--hand);font-weight:700;letter-spacing:.01em} h1{font-size:2.7rem} h2{font-size:1.7rem}
       .brand{font-family:var(--hand);font-size:1.7rem;font-weight:700}
       ${CARDS}{border-color:var(--line);box-shadow:0 2px 0 var(--line)} main{border-left:2px solid var(--margin);padding-left:18px}`,
+  },
+  {
+    id: 'czysty', name: 'Czysty', desc: 'Spokojny i przejrzysty: jasne tło, granatowe akcenty, pastelowe przedmioty',
+    light: { vars: { '--paper': '#F1F3F9', '--grid': '#F1F3F9', '--card': '#FFFFFF', '--fg': '#1F2A44', '--muted': '#5B6478', '--line': '#E2E6EF', '--ol': '#E2E6EF', '--bar': '#F1F3F9', '--bar-fg': '#1F2A44', '--bar-line': '#E2E6EF', '--bar-on': '#2D3A63', '--bar-on-fg': '#FFFFFF', '--hl': '#E4E9F8', '--on-ink': '#FFFFFF', '--day': '#2D3A63', '--day-fg': '#FFFFFF', '--display': "'Inter',system-ui,sans-serif", '--body': "'Inter',system-ui,sans-serif" },
+      hub: ['#2D3A63', '#E4E9F8'], subj: { math: ['#3550A0', '#DFE7FA'], english: ['#6A4FA3', '#ECE5F8'], hist: ['#9A4A26', '#F6E5DA'], przyroda: ['#356B3F', '#E3EFE5'] } },
+    dark: { vars: { '--paper': '#11151E', '--grid': '#11151E', '--card': '#1A2030', '--fg': '#E8ECF5', '--muted': '#A6AFC2', '--line': '#2A3247', '--ol': '#2A3247', '--bar': '#11151E', '--bar-fg': '#E8ECF5', '--bar-line': '#2A3247', '--bar-on': '#AFC2F5', '--bar-on-fg': '#11151E', '--hl': '#26304A', '--on-ink': '#11151E', '--day': '#24305A', '--day-fg': '#FFFFFF', '--display': "'Inter',system-ui,sans-serif", '--body': "'Inter',system-ui,sans-serif" },
+      hub: ['#AFC2F5', '#232C45'], subj: { math: ['#A9BDF5', '#1F2A47'], english: ['#C7B2F0', '#2A2340'], hist: ['#EDB28F', '#38261C'], przyroda: ['#9ED3A8', '#1C3022'] } },
+    css: `body{background:var(--paper);font-family:'Inter',system-ui,-apple-system,sans-serif}
+      ${CARDS}{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+      .primary,.ghost,.soft,.chip,.days button,.seg{border-radius:14px}
+      .primary{border:0} .soft,.ghost{border-width:1.5px}
+      h1,h2,h3,.brand,.subj b,.mode b,.dz-b b{font-family:'Inter',system-ui,sans-serif;letter-spacing:-.01em}
+      h1{font-weight:800} h2{font-weight:700} .brand,.brand small{color:var(--bar-fg)} .brand{font-weight:800;letter-spacing:.01em}
+      .top{border-bottom:0;box-shadow:none} .subj::before{display:none}
+      .tabbar{border:0;box-shadow:0 6px 24px rgba(20,30,60,.12)}
+      .subj-panel{background:transparent;border:0;padding:0;box-shadow:none}`,
   },
 ];
 
@@ -159,4 +175,4 @@ export function setLook(id: string) { try { localStorage.setItem(KEY, id); } cat
 export function setMode(m: Mode) { try { localStorage.setItem(MKEY, m); } catch { /* */ } applyAll(); }
 mq?.addEventListener?.('change', () => { if (getMode() === 'system') applyAll(); });
 
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap';
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap';
