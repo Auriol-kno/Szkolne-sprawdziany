@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -21,11 +21,12 @@ jobs:
       - name: Generate iOS app
         working-directory: ios-app
         run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
           npm install
           npm run ios:init
           swift generate-icons.swift
           xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version | grep -E '^(26|27)\.'
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^(27|2[89]|[3-9][0-9])\.'
       - name: Sign, archive and export
         working-directory: ios-app
         env:
