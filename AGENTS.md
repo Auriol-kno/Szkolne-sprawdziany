@@ -20,7 +20,7 @@ v2/
   build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
   src/main.ts           widoki i logika v2 (hub → przedmiot → dział → trening/sprawdzian/sprawdzian szkolny, ustawienia)
   content/plan.ts       plan lekcji (ekran startowy), ikony przedmiotów
-  src/themes.ts         4 warianty (domyślny: Komiks; Płynne szkło, Sumi-e, Zeszyt w kratkę) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
+  src/themes.ts         warianty (domyślny: KlasaUp – kolory logo; Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę, Czysty) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
   src/core/types.ts     SCHEMAT TREŚCI (czytaj najpierw)
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
   src/core/store.ts     postępy (localStorage 'sprawdziany-v2'), poziomy trudności
@@ -159,6 +159,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-12-02: **Własne przedmioty** (`src/core/custom.ts`, localStorage `sprawdziany-custom`, w pełnej kopii): Ustawienia → Plan lekcji → „Własne przedmioty” (dodaj/usuń; usunięcie zablokowane, gdy przedmiot jest w planie). Przedmiot trafia do `PSUBJ` (plan, kalendarz, „Przygotuj się na jutro”), na „Dzisiaj” (kafelek → widok `custom`: fiszki + materiały) i do Akademii (`setCustomSubjects`, id `c-…`; materiał = dział fiszek). Ustawienia → Materiały w aplikacji: dopisywanie materiałów (tytuł + notatka) do własnych przedmiotów; to samo w widoku przedmiotu. **Nowa ikona aplikacji** (kalendarz, schody, pióro, „4”): `ios-app/AppIcon-1024.png` → `generate-icons.swift` (AppIcon KlasaUp4.png, www), `icon-512.png`, `apple-touch-icon.png` (cache `?v=3`); logo w nagłówku = ta ikona. Test `tests/custom.test.ts`.
 
 - 2026-12-02: Usunięty podpis „Made by tomek.kno” (stopka i panel Ustawień) – w stopce tylko numer kompilacji. **AI_HANDOFF.md** przepisany jako pełna dokumentacja przekazania: architektura, decyzje graficzne, wykonane zadania, znane błędy, plany.
+
+- 2026-12-03: **Nowa identyfikacja KlasaUp 4 (logo K⁴).** Ikona = koncepcja K⁴ wybrana przez rodzica (K ze strzałką w górę, spirala złotego podziału, siatka konstrukcyjna, „4” w limonkowym kółku) – `ios-app/AppIcon-1024.png` (pełny kwadrat bez przezroczystości), `icon-512.png`, `apple-touch-icon.png`, cache `?v=4`, `sw.js` → `level4-offline-v2`. **Nowy motyw „KlasaUp”** (`id: 'klasaup'`, pierwszy w `LOOKS`) = domyślny: fiolet #5B12D6 / gradient paska, limonka #D4FF1F (aktywna zakładka, aktywny przycisk paska), tło z siatką 32 px jak na rysunku konstrukcyjnym; jasny i ciemny przechodzą test kontrastu. Jednorazowo (`sprawdziany-look-ident-v1`) każdy dostaje motyw KlasaUp, potem zapisany wybór ma pierwszeństwo. **Math Adventure – odnośnik połączony z logo:** emblemat `advEmblem()` w adventure.ts (tarcza z π z koncepcji gry + spirala, strzałka i „4” z K⁴) na banerze w zakładce Nauka (fioletowo-limonkowy, siatka), w nagłówku mapy („KlasaUp 4 / MATH ADVENTURE” zamiast „LEVEL 4”) i w pasku podczas misji. Mapa misji zostaje kosmiczna.
 
 ## Zasady od rodzica (obowiązkowe)
 

@@ -54,7 +54,7 @@ export function nextMission(c: AdvCtx): { d: Dzial; g: GameDef } | null {
 function header(c: AdvCtx) {
   const s = stats(c);
   return `<header class="adv-hud">
-    <div class="adv-brand"><b>LEVEL 4</b><span>MATEMATYKA</span></div>
+    <div class="adv-brand">${advEmblem(44, 'hud')}<span><b>KlasaUp 4</b><span>MATH ADVENTURE</span></span></div>
     <div class="adv-pills"><span class="adv-pill" aria-label="${s.stars} gwiazdek"><i class="adv-star" aria-hidden="true">★</i>${s.stars}</span>
       <span class="adv-pill" aria-label="${fmtN(s.coins)} monet"><i class="adv-coin" aria-hidden="true">✦</i>${fmtN(s.coins)}</span></div>
     <div class="adv-xp"><span class="adv-shield" aria-label="Poziom ${s.lvl}">${s.lvl}</span>
@@ -178,3 +178,14 @@ const SHIP = `<svg viewBox="0 0 220 130" width="220" height="130">
   <ellipse cx="110" cy="40" rx="9" ry="14" fill="#1C2D5E" stroke="#7FE3FF" stroke-width="2"/>
   <circle cx="110" cy="92" r="11" fill="#2A3352" stroke="#7FE3FF" stroke-width="3"/><circle cx="72" cy="90" r="7" fill="#2A3352" stroke="#7FE3FF" stroke-width="2"/><circle cx="148" cy="90" r="7" fill="#2A3352" stroke="#7FE3FF" stroke-width="2"/>
   <path d="M28 94 l6 -2 M186 92 l6 2" stroke="#FF5A5A" stroke-width="3" stroke-linecap="round"/></svg>`;
+/** Emblemat Math Adventure: tarcza z π (koncepcja gry) + spirala złotego podziału, strzałka i „4” z logo KlasaUp K⁴ */
+export function advEmblem(size: number, id = 'ae'): string {
+  const h = Math.round(size * 112 / 108);
+  return `<svg class="adv-emblem" width="${size}" height="${h}" viewBox="0 0 108 112" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B12D6"/><stop offset=".6" stop-color="#3A0C9E"/><stop offset="1" stop-color="#22085E"/></linearGradient><clipPath id="${id}c"><path d="M48 6 L88 19 V55 C88 80 71 97 48 106 C25 97 8 80 8 55 V19 Z"/></clipPath></defs>
+<path d="M48 6 L88 19 V55 C88 80 71 97 48 106 C25 97 8 80 8 55 V19 Z" fill="url(#${id}g)"/>
+<g clip-path="url(#${id}c)" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width=".8"><path d="M48 0V112M0 58H108"/><circle cx="48" cy="58" r="31"/><rect x="20" y="30" width="56" height="56"/><path d="M60.0 63.5 L59.9 63.5 L59.9 63.5 L59.8 63.5 L59.7 63.5 L59.6 63.5 L59.6 63.5 L59.5 63.6 L59.4 63.6 L59.4 63.7 L59.3 63.8 L59.2 63.9 L59.2 64.0 L59.2 64.1 L59.2 64.2 L59.2 64.3 L59.2 64.4 L59.2 64.5 L59.2 64.6 L59.3 64.8 L59.4 64.9 L59.5 65.0 L59.6 65.1 L59.7 65.2 L59.8 65.2 L60.0 65.3 L60.2 65.3 L60.4 65.4 L60.5 65.4 L60.7 65.3 L60.9 65.3 L61.1 65.2 L61.3 65.1 L61.5 65.0 L61.7 64.8 L61.8 64.6 L62.0 64.4 L62.1 64.1 L62.2 63.9 L62.2 63.6 L62.2 63.3 L62.2 63.0 L62.1 62.7 L62.0 62.3 L61.9 62.0 L61.7 61.7 L61.4 61.4 L61.1 61.2 L60.8 60.9 L60.4 60.7 L60.0 60.6 L59.6 60.5 L59.1 60.4 L58.6 60.4 L58.1 60.5 L57.6 60.6 L57.0 60.9 L56.5 61.1 L56.1 61.5 L55.6 61.9 L55.2 62.4 L54.9 63.0 L54.6 63.7 L54.4 64.4 L54.2 65.1 L54.2 65.9 L54.3 66.7 L54.4 67.5 L54.7 68.4 L55.1 69.2 L55.6 70.0 L56.3 70.7 L57.1 71.4 L57.9 72.0 L58.9 72.6 L60.0 73.0 L61.2 73.3 L62.4 73.4 L63.7 73.4 L65.0 73.2 L66.4 72.8 L67.7 72.2 L69.1 71.5 L70.3 70.5 L71.5 69.4 L72.5 68.1 L73.5 66.6 L74.2 64.9 L74.8 63.1 L75.1 61.1 L75.2 59.1 L75.0 56.9 L74.6 54.7 L73.8 52.6 L72.8 50.4 L71.4 48.3 L69.7 46.4 L67.7 44.5 L65.4 42.9 L62.8 41.6 L60.0 40.5 L56.9 39.8 L53.7 39.4 L50.3 39.5 L46.8 40.0 L43.3 41.0 L39.7 42.4 L36.3 44.4 L33.0 46.9 L29.9 49.9 L27.2 53.3" stroke="#D4FF1F" stroke-opacity=".95" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="40" y="82" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="46" fill="#fff">π</text>
+<polygon points="54.5,58.5 77.2,35.8 80.0,38.6 86.0,22.0 69.4,28.0 72.2,30.8 49.5,53.5" fill="#D4FF1F" stroke="#2B0B73" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M48 6 L88 19 V55 C88 80 71 97 48 106 C25 97 8 80 8 55 V19 Z" fill="none" stroke="#D4FF1F" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="93" cy="15" r="12" fill="#D4FF1F" stroke="#2B0B73" stroke-width="1.2"/><text x="93" y="20.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="15" fill="#2B0B73">4</text></svg>`;
+}

@@ -20,8 +20,25 @@ export const BASE_LOOK: Look = {
       hub: ['#8FD0CA', '#1E3A38', '#1E3A38'], subj: { hist: ['#E0B27E', '#3A2A18', '#3A2A18'], przyroda: ['#8BD1A4', '#17301F', '#17301F'], english: ['#9DB9EE', '#1C2B47', '#1C2B47'], math: ['#BBA6E8', '#2C2347', '#2C2347'] } },
   };
 
-/* 4 warianty (2026-12-02): Komiks (domyślny), Płynne szkło, Sumi-e, Zeszyt w kratkę */
+/* Warianty: KlasaUP (domyślny od 2026-12-03, kolory logo K⁴), Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę, Czysty */
 export const LOOKS: Look[] = [
+  {
+    id: 'klasaup', name: 'KlasaUp', desc: 'Kolory logo: fiolet i limonka, siatka jak na rysunku konstrukcyjnym',
+    light: { vars: { '--paper': '#F5F1FF', '--grid': '#E7DEFC', '--card': '#FFFFFF', '--fg': '#1E1240', '--muted': '#574A78', '--line': '#DDD2F6', '--ol': '#DDD2F6', '--bar': '#5B12D6', '--bar-grad': 'linear-gradient(135deg,#8B2CF5 0%,#5B12D6 55%,#4510B8 100%)', '--bar-fg': '#FFFFFF', '--bar-line': 'rgba(255,255,255,.28)', '--bar-on': '#D4FF1F', '--bar-on-fg': '#2B0B73', '--hl': '#EEFFB8', '--on-ink': '#FFFFFF', '--day': '#5B12D6', '--day-fg': '#FFFFFF', '--lime': '#D4FF1F', '--lime-fg': '#2B0B73' },
+      hub: ['#5B12D6', '#EEE6FF'], subj: { math: ['#6A1FE0', '#EFE6FF'], english: ['#1F5FD6', '#E2ECFF'], hist: ['#B4470F', '#FFE9DC'], przyroda: ['#16804F', '#DDF5E8'] } },
+    dark: { vars: { '--paper': '#110A24', '--grid': '#1C1238', '--card': '#1C1236', '--fg': '#F2EDFF', '--muted': '#B8ADDA', '--line': '#33255C', '--ol': '#33255C', '--bar': '#2A0D6B', '--bar-grad': 'linear-gradient(135deg,#4A16A8 0%,#2A0D6B 60%,#1E0A4D 100%)', '--bar-fg': '#F2EDFF', '--bar-line': 'rgba(242,237,255,.22)', '--bar-on': '#D4FF1F', '--bar-on-fg': '#1A0B40', '--hl': '#3A4710', '--on-ink': '#110A24', '--day': '#3B0F8F', '--day-fg': '#FFFFFF', '--lime': '#D4FF1F', '--lime-fg': '#1A0B40' },
+      hub: ['#D4FF1F', '#2A1F4D'], subj: { math: ['#C9A8FF', '#2C1E52'], english: ['#8EB8FF', '#1B2A50'], hist: ['#FFB085', '#40261A'], przyroda: ['#7EE3AE', '#15382A'] } },
+    css: `body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+      .top{background:var(--bar-grad);border-bottom:0;box-shadow:0 4px 18px rgba(69,16,184,.28)}
+      .brand,.brand small{color:var(--bar-fg)} .brand{font-family:'Inter',system-ui,sans-serif;font-weight:800;letter-spacing:.01em}
+      h1,h2,h3,.subj b,.mode b,.dz-b b{font-family:'Inter',system-ui,sans-serif;letter-spacing:-.015em} h1{font-weight:800} h2{font-weight:800}
+      ${CARDS}{border:1.5px solid var(--line);border-radius:18px;box-shadow:0 2px 0 var(--line)}
+      .primary,.ghost,.soft,.chip,.days button,.seg{border-radius:14px}
+      .day-card{background:var(--bar-grad);box-shadow:0 6px 20px rgba(69,16,184,.3)}
+      .tabbar{border:1.5px solid var(--line);box-shadow:0 8px 28px rgba(69,16,184,.18)}
+      .tabbar .tab.on{background:var(--lime);color:var(--lime-fg);box-shadow:0 3px 12px rgba(160,200,0,.45)}
+      .brand-logo{border-radius:9px;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.3)}`,
+  },
   {
     id: 'komiks', name: 'Komiks', desc: 'Grube kontury, mocne kolory i cień jak w komiksie',
     light: { vars: { '--paper': '#EAF3FF', '--grid': '#A9CBF2', '--card': '#FFFFFF', '--fg': '#141414', '--muted': '#4A4A4A', '--line': '#141414', '--ol': '#141414', '--bar': '#4DA6FF', '--bar-fg': '#141414', '--bar-line': '#141414', '--bar-on': '#141414', '--bar-on-fg': '#4DA6FF', '--hl': '#BFDFFF', '--on-ink': '#FFFFFF' },
@@ -151,8 +168,11 @@ export function looksCSS(): string {
 
 const KEY = 'sprawdziany-look', MKEY = 'sprawdziany-mode';
 const get = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
-/** domyślny wygląd aplikacji: Komiks */
-export const DEFAULT_LOOK = 'komiks';
+/** domyślny wygląd aplikacji: KlasaUP (kolory logo); wcześniej Komiks */
+export const DEFAULT_LOOK = 'klasaup';
+/** jednorazowo (nowa identyfikacja 2026-12-03) każdy dostaje motyw KlasaUP; potem zapisany wybór ma pierwszeństwo */
+const IDENT_KEY = 'sprawdziany-look-ident-v1';
+try { if (typeof localStorage !== 'undefined' && !localStorage.getItem(IDENT_KEY)) { localStorage.setItem(KEY, DEFAULT_LOOK); localStorage.setItem(IDENT_KEY, '1'); } } catch { /* */ }
 export const getLook = () => { const v = get(KEY, DEFAULT_LOOK); return LOOKS.some(l => l.id === v) ? v : DEFAULT_LOOK; };
 export const getMode = (): Mode => { const v = get(MKEY, 'system'); return (MODES.some(m => m[0] === v) ? v : 'system') as Mode; };
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
