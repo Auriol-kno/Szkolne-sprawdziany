@@ -5,7 +5,9 @@ type Subj = 'math' | 'english' | 'hist' | 'przyroda';
 /** [kolor przedmiotu, tło jasne, (opcjonalnie) kolor paska] */
 type Ink = [string, string, string?];
 interface Palette { vars: Record<string, string>; hub: Ink; subj: Record<Subj, Ink> }
-export interface Look { id: string; name: string; desc: string; light: Palette; dark: Palette; css?: string }
+/** kolory Math Adventure w danym wariancie: tło (deep, mid), akcent, tekst, opis */
+interface Adv { deep: string; mid: string; cy: string; ink: string; mut: string }
+export interface Look { id: string; name: string; desc: string; light: Palette; dark: Palette; css?: string; adv?: Adv }
 
 export const LIGHT_STATUS = { '--red': '#B8372D', '--red-soft': '#FBE8E5', '--green': '#1D7A4C', '--green-soft': '#E0F2E7', '--amber': '#97620F', '--amber-soft': '#FBF1DA', '--shadow': 'rgba(38,50,58,.10)', 'color-scheme': 'light' };
 export const DARK_STATUS = { '--red': '#FF8B80', '--red-soft': '#3A1F22', '--green': '#6CD29A', '--green-soft': '#16321F', '--amber': '#F0BC5A', '--amber-soft': '#382B15', '--shadow': 'rgba(0,0,0,.45)', 'color-scheme': 'dark' };
@@ -23,6 +25,7 @@ export const BASE_LOOK: Look = {
 /* Warianty: KlasaUP (domyślny od 2026-12-03, kolory logo K⁴), Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę, Czysty */
 export const LOOKS: Look[] = [
   {
+    adv: { deep: '#14062F', mid: '#3B0F8F', cy: '#D4FF1F', ink: '#F4EFFF', mut: '#C9BCF0' },
     id: 'klasaup', name: 'KlasaUp', desc: 'Kolory logo: fiolet i limonka, siatka jak na rysunku konstrukcyjnym',
     light: { vars: { '--paper': '#F5F1FF', '--grid': '#E7DEFC', '--card': '#FFFFFF', '--fg': '#1E1240', '--muted': '#574A78', '--line': '#DDD2F6', '--ol': '#DDD2F6', '--bar': '#5B12D6', '--bar-grad': 'linear-gradient(135deg,#8B2CF5 0%,#5B12D6 55%,#4510B8 100%)', '--bar-fg': '#FFFFFF', '--bar-line': 'rgba(255,255,255,.28)', '--bar-on': '#D4FF1F', '--bar-on-fg': '#2B0B73', '--hl': '#EEFFB8', '--on-ink': '#FFFFFF', '--day': '#5B12D6', '--day-fg': '#FFFFFF', '--lime': '#D4FF1F', '--lime-fg': '#2B0B73' },
       hub: ['#5B12D6', '#EEE6FF'], subj: { math: ['#6A1FE0', '#EFE6FF'], english: ['#1F5FD6', '#E2ECFF'], hist: ['#B4470F', '#FFE9DC'], przyroda: ['#16804F', '#DDF5E8'] } },
@@ -40,6 +43,7 @@ export const LOOKS: Look[] = [
       .brand-logo{border-radius:9px;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.3)}`,
   },
   {
+    adv: { deep: '#071B36', mid: '#0F3F7A', cy: '#4DA6FF', ink: '#EAF3FF', mut: '#A9CBF2' },
     id: 'komiks', name: 'Komiks', desc: 'Grube kontury, mocne kolory i cień jak w komiksie',
     light: { vars: { '--paper': '#EAF3FF', '--grid': '#A9CBF2', '--card': '#FFFFFF', '--fg': '#141414', '--muted': '#4A4A4A', '--line': '#141414', '--ol': '#141414', '--bar': '#4DA6FF', '--bar-fg': '#141414', '--bar-line': '#141414', '--bar-on': '#141414', '--bar-on-fg': '#4DA6FF', '--hl': '#BFDFFF', '--on-ink': '#FFFFFF' },
       hub: ['#7B2FF7', '#EFE4FF'], subj: { math: ['#7B2FF7', '#EFE4FF'], english: ['#0068E6', '#DDEBFF'], hist: ['#E35D00', '#FFE6D2'], przyroda: ['#00995F', '#D9F5E8'] } },
@@ -56,6 +60,7 @@ export const LOOKS: Look[] = [
       h2{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.05em;font-size:1.7rem}`,
   },
   {
+    adv: { deep: '#0D1020', mid: '#2C2F78', cy: '#B8A8FF', ink: '#EEF2FF', mut: '#AEB6D4' },
     id: 'szklo', name: 'Płynne szkło', desc: 'Trend 2026 (Liquid Glass): przezroczyste karty na kolorowej zorzy',
     light: { vars: { '--paper': '#EEF1FA', '--grid': '#EEF1FA', '--card': '#F7F8FC', '--glass': 'rgba(255,255,255,.62)', '--glass-bar': 'rgba(255,255,255,.55)', '--glass-edge': 'rgba(255,255,255,.85)', '--fg': '#1A2033', '--muted': '#4D566E', '--line': '#D5DBEA', '--bar': '#EEF1F8', '--bar-fg': '#1A2033', '--bar-line': 'rgba(26,32,51,.18)', '--bar-on': '#1A2033', '--bar-on-fg': '#FFFFFF', '--hl': '#FFF1A6', '--on-ink': '#FFFFFF',
         '--aurora': 'radial-gradient(40% 35% at 15% 10%,#B9D4FF 0,transparent 70%),radial-gradient(35% 30% at 85% 20%,#FFC7E6 0,transparent 70%),radial-gradient(45% 40% at 70% 85%,#BFF3E0 0,transparent 70%),radial-gradient(40% 35% at 10% 90%,#E3D2FF 0,transparent 70%)' },
@@ -72,6 +77,7 @@ export const LOOKS: Look[] = [
       .subj::before{height:0}`,
   },
   {
+    adv: { deep: '#141311', mid: '#3A1E1A', cy: '#F08A80', ink: '#EFEADF', mut: '#B5AD9E' },
     id: 'sumie', name: 'Sumi-e', desc: 'Japonia: czarny tusz, pędzel i czerwona pieczątka hanko',
     light: { vars: { '--paper': '#F7F4EC', '--grid': '#F7F4EC', '--card': '#FFFFFF', '--fg': '#1C1A17', '--muted': '#5F594F', '--line': '#D8D1C2', '--bar': '#1C1A17', '--bar-fg': '#F7F4EC', '--bar-line': 'rgba(247,244,236,.3)', '--bar-on': '#B32A24', '--bar-on-fg': '#FFFFFF', '--hl': '#F3E3A0', '--on-ink': '#FFFFFF' },
       hub: ['#B32A24', '#F8E3DF'], subj: { math: ['#4B3F8F', '#E8E5F3'], english: ['#1F4E79', '#E1EAF2'], hist: ['#8A4B1F', '#F2E5D8'], przyroda: ['#2E5E3A', '#E0ECE2'] } },
@@ -85,6 +91,7 @@ export const LOOKS: Look[] = [
       .brand{font-family:'Yuji Syuku','Shippori Mincho',serif;font-weight:400;font-size:1.5rem}`,
   },
   {
+    adv: { deep: '#0F1F44', mid: '#24448A', cy: '#9DB6F0', ink: '#E6ECF8', mut: '#A9B8D2' },
     id: 'zeszyt', name: 'Zeszyt w kratkę', desc: 'Kratka, niebieska okładka, odręczne nagłówki',
     light: { vars: { '--paper': '#FBFCFF', '--grid': '#DCE7F7', '--card': '#FFFFFF', '--fg': '#1E2A44', '--muted': '#55627A', '--line': '#C9D6EC', '--bar': '#2A4D8F', '--bar-fg': '#E3ECFA', '--bar-line': 'rgba(255,255,255,.35)', '--bar-on': '#FFFFFF', '--bar-on-fg': '#1E2A44', '--hl': '#FFF3A8', '--on-ink': '#FFFFFF', '--margin': '#F3A6A6' },
       hub: ['#2A4D8F', '#E3EAF7'], subj: { math: ['#3F51B5', '#E6E9F8'], english: ['#1E6FB8', '#E1EEFA'], hist: ['#A0522D', '#F6E7DD'], przyroda: ['#2E7D4F', '#E1F2E8'] } },
@@ -96,6 +103,7 @@ export const LOOKS: Look[] = [
       ${CARDS}{border-color:var(--line);box-shadow:0 2px 0 var(--line)} main{border-left:2px solid var(--margin);padding-left:18px}`,
   },
   {
+    adv: { deep: '#11151E', mid: '#2D3A63', cy: '#AFC2F5', ink: '#E8ECF5', mut: '#A6AFC2' },
     id: 'czysty', name: 'Czysty', desc: 'Spokojny i przejrzysty: jasne tło, granatowe akcenty, pastelowe przedmioty',
     light: { vars: { '--paper': '#F1F3F9', '--grid': '#F1F3F9', '--card': '#FFFFFF', '--fg': '#1F2A44', '--muted': '#5B6478', '--line': '#E2E6EF', '--ol': '#E2E6EF', '--bar': '#F1F3F9', '--bar-fg': '#1F2A44', '--bar-line': '#E2E6EF', '--bar-on': '#2D3A63', '--bar-on-fg': '#FFFFFF', '--hl': '#E4E9F8', '--on-ink': '#FFFFFF', '--day': '#2D3A63', '--day-fg': '#FFFFFF', '--display': "'Inter',system-ui,sans-serif", '--body': "'Inter',system-ui,sans-serif" },
       hub: ['#2D3A63', '#E4E9F8'], subj: { math: ['#3550A0', '#DFE7FA'], english: ['#6A4FA3', '#ECE5F8'], hist: ['#9A4A26', '#F6E5DA'], przyroda: ['#356B3F', '#E3EFE5'] } },
@@ -158,6 +166,7 @@ export function looksCSS(): string {
       out += `${R}:not([data-subj]),${L}{${inkDecl(p.hub)}}\n`;
       for (const [k, i] of Object.entries(p.subj)) out += `${R}[data-subj="${k}"]{${inkDecl(i)}}\n`;
     }
+    if (l.adv) out += `html:root[data-look="${l.id}"]{--adv-deep:${l.adv.deep};--adv-mid:${l.adv.mid};--adv-cy:${l.adv.cy};--adv-ink:${l.adv.ink};--adv-mut:${l.adv.mut}}\n`;
     if (l.css) out += l.css.split('}').map(r => r.trim()).filter(Boolean).map(r => {
       const [sel, body] = r.split('{');
       return sel.split(',').map(x => `html[data-look="${l.id}"] ${x.trim()}`).join(',') + '{' + body + '}';

@@ -77,20 +77,28 @@ function resetPair() {
 }
 
 /* ---------- panel na stronie głównej / w przedmiocie / w dziale ---------- */
-export function memoryPanel(subject?: SubjId, deck?: string): string {
+export function memoryPanel(subject?: SubjId, deck?: string, fold?: string): string {
   const m = mem(), st = stats(m, subject, Date.now(), deck), lv = levelOf(m.xp);
   const q = buildSession(m, { subject, deck, exams: exams(), lessonSoon: lessonSoon() });
   const cs = q.map(id => cardById(id)!); const nNew = cs.filter(c => c.f.state === 0).length, nRev = cs.length - nNew;
   const ex = exams().filter(e => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const soon = !subject ? lessonSoon() : [];
   const scope = deck != null ? `data-s="${subject}" data-d="${esc(deck)}"` : subject ? `data-s="${subject}"` : '';
-  return `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 (Fiszki) Akademia pamięci</h2>${subject ? '' : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`}</div>
-    <p class="mm-today">${q.length ? `Na dziś: <b>${nRev}</b> ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i <b>${nNew}</b> ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}` : 'Na dziś wszystko powtórzone! 🎉'}${st.streak > 1 ? ` · seria ${st.streak} dni` : ''}</p>
+  const lvl = subject ? '' : `<span class="mm-lv" title="Poziom">Poz. ${lv.level} · ${m.xp} XP</span>`;
+  const body = `<p class="mm-today">${q.length ? `Na dziś: <b>${nRev}</b> ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i <b>${nNew}</b> ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}` : 'Na dziś wszystko powtórzone! 🎉'}${st.streak > 1 ? ` · seria ${st.streak} dni` : ''}</p>
     <div class="mm-prog">${bar(st.pct)}<span class="note-s">opanowanie ${st.pct}% · ${st.mastered}/${st.total} fiszek utrwalonych</span></div>
     ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj as SubjId))}${ex.dz ? ' – ' + esc(deckName({ subject: ex.subj as SubjId, deck: ex.dz })) : ''} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ''}
     ${soon.length ? `<p class="note-s">Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.</p>` : ''}
-    <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length ? '' : ' disabled'}>${q.length ? `Ucz się (${q.length})` : 'Gotowe na dziś'}</button><button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy</button></div></section>`;
+    <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length ? '' : ' disabled'}>${q.length ? `Ucz się (${q.length})` : 'Gotowe na dziś'}</button><button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy</button></div>`;
+  return fold ? foldSec(fold, '🧠 (Fiszki) Akademia pamięci', '', body, lvl, 'mm-panel')
+    : `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 (Fiszki) Akademia pamięci</h2>${lvl}</div>
+    ${body}</section>`;
 }
+/** zwijana sekcja (jak „Moje przedmioty” na ekranie Dzisiaj) – stan w 'lvl4-home-fold', zapisuje go nasłuchiwacz w main.ts */
+const FOLD_KEY = 'lvl4-home-fold';
+const foldOpen = (k: string) => { try { return !(JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') as Record<string, boolean>)[k]; } catch { return true; } };
+export const foldSec = (k: string, title: string, note: string, body: string, extra = '', cls = '') =>
+  `<details class="subj-panel fold mm-fold${cls ? ' ' + cls : ''}" data-home-fold="${k}"${foldOpen(k) ? ' open' : ''}><summary class="subj-panel-h"><h2>${title}</h2>${extra}${note ? `<span class="note-s">${note}</span>` : ''}<span class="fold-ar" aria-hidden="true">›</span></summary><div class="stack">${body}</div></details>`;
 /** wiersz w kalendarzu: prognoza powtórek na dzień */
 export function calMemory(ymd: string): string {
   const n = dueOn(mem(), ymd); if (!n) return '';
@@ -117,16 +125,16 @@ function vLearnHome(): string {
   const ex = exams().slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   return `${done ? `<section class="card stack mm-done"><h2>Brawo! Sesja zakończona</h2><p>${SES.label}: ${SES.n} ${plural(SES.n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} · +${SES.xp} XP</p>
     ${SES.ach.length ? `<div class="mm-achs">${SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return `<div class="mm-ach on"><span>${a.icon}</span><b>${a.name}</b><small>${a.desc}</small></div>`; }).join('')}</div>` : ''}</section>` : ''}
-  ${memoryPanel()}
-  ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined); return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? ' – ' + esc(deckName({ subject: s, deck: e.dz })) : ''}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? '' : ' disabled'}>Powtórz</button></div>`; }).join('')}</section>` : ''}
-  <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+  ${memoryPanel(undefined, undefined, 'mem-panel')}
+  ${ex.length ? foldSec('mem-exams', 'Przed sprawdzianem', '', ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined); return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? ' – ' + esc(deckName({ subject: s, deck: e.dz })) : ''}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? '' : ' disabled'}>Powtórz</button></div>`; }).join('')) : ''}
+  ${foldSec('mem-subj', 'Przedmioty i działy', 'Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.', SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
     return `<div class="mm-subj" style="--c:${cv(s)}"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span></div>
-    <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? '' : ' disabled'}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ''}</button>` : ''; }).join('')}</div></div>`; }).join('')}</section>
+    <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? '' : ' disabled'}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ''}</button>` : ''; }).join('')}</div></div>`; }).join(''))}
   ${C.extra ? C.extra() : ''}
-  <section class="card stack"><h2>Ustawienia nauki</h2><p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
+  ${foldSec('mem-set', 'Ustawienia nauki', '', `<p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
     <div class="seg">${[5, 10, 15, 20].map(k => `<button class="${m.set.newPerDay === k ? 'on' : ''}" data-act="mem-new" data-v="${k}">${k}</button>`).join('')}</div>
     <label class="mm-check"><input type="checkbox" id="mem-hand"${m.set.hand ? ' checked' : ''}> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>
-    <p class="note-s">Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.</p></section>`;
+    <p class="note-s">Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.</p>`)}`;
 }
 
 function cardFace(c: Card, n: Note): string {

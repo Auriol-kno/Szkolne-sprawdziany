@@ -32,3 +32,12 @@ describe('kontrast wariantów wyglądu', () => {
     });
   }
 });
+
+describe('kontrast Math Adventure w każdym wariancie', () => {
+  for (const l of LOOKS) test(l.name, () => {
+    expect(l.adv).toBeDefined(); const a = l.adv!; const bad: string[] = [];
+    const chk = (x: string, y: string, what: string) => { const r = ratio(x, y); if (r < 4.5) bad.push(`${what} ${x}/${y} = ${r.toFixed(2)}`); };
+    chk(a.ink, a.deep, 'tekst na tle'); chk(a.ink, a.mid, 'tekst na karcie'); chk(a.mut, a.deep, 'opis na tle'); chk(a.deep, a.cy, 'napis na przycisku'); chk(a.cy, a.deep, 'akcent na tle');
+    expect(bad).toEqual([]);
+  });
+});

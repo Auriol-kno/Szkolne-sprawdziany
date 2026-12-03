@@ -13,7 +13,7 @@ import { vAdvMap, vAdvPlanet, planets as advPlanets, nextMission, bossDef, final
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes } from './memoryUI';
+import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec } from './memoryUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -250,9 +250,8 @@ let GSUB = '';
 function vGamesPanel(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return `<section class="subj-panel games-panel" aria-labelledby="games-h"><div class="subj-panel-h"><h2 id="games-h">🎮 Gry</h2><span class="note-s">Nauka przez zabawę – wybierz przedmiot</span></div>
-    ${advEntry()}
-    <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div></section>`;
+  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `${advEntry()}
+    <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>`, '', 'games-panel');
 }
 function vAllGames(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
@@ -828,6 +827,12 @@ function render() {
   saveDraft();
 }
 function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
+/** zakładka w dolnym pasku: zawsze strona startowa zakładki – także z gry, treningu, sprawdzianu, misji czy sesji fiszek (rozpoczęte ćwiczenie zostaje w szkicu) */
+function tabGo(v: View) {
+  SETTINGS = false; CAL.open = false; EXF = null; CONFIRM = false; ADVTAB = 'map';
+  if (v === 'memory') { openMemory('learn'); MFROM = 'hub'; }
+  go(v);
+}
 /** mapa misji: przewiń do bieżącej planety (start jest na dole, przy statku) */
 function advScroll() { requestAnimationFrame(() => (document.querySelector('.adv-planet.cur') || document.querySelector('.adv-launch'))?.scrollIntoView({ block: 'center' })); }
 
@@ -836,7 +841,7 @@ function act(a: string, el: HTMLElement) {
   const vals = () => RUN!.vals[ns];
   if (memAct(a, el)) return;
   switch (a) {
-    case 'go': if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
+    case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; render(); break;
     case 'lnote': NEDIT = NEDIT === v ? null : v; render(); if (NEDIT) { const t = document.getElementById('lnote-in') as HTMLTextAreaElement | null; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
     case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || ''); NEDIT = null; render(); break;
