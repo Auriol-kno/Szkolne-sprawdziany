@@ -208,16 +208,23 @@ function vHub(): string {
   ${vTodayNotes(we ? -1 : di)}
   ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join('') : `<p class="note-s">${tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>`}</section>
-  <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span></div>
+  <details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
     <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
       return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
       <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
       <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}${CUSTOM.map(c => { const f = memSubject(c.id as any); return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
       <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
-      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div></section>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div></details>
 `;
 }
+/** zwijane sekcje ekranu „Dzisiaj” – stan zapamiętany w telefonie */
+const HOME_FOLD = 'lvl4-home-fold';
+function homeOpen(k: string): boolean { try { return !(JSON.parse(localStorage.getItem(HOME_FOLD) || '{}') as Record<string, boolean>)[k]; } catch { return true; } }
+document.addEventListener('toggle', e => {
+  const d = e.target as HTMLDetailsElement; const k = d?.dataset?.homeFold; if (!k) return;
+  try { const m = JSON.parse(localStorage.getItem(HOME_FOLD) || '{}'); m[k] = !d.open; localStorage.setItem(HOME_FOLD, JSON.stringify(m)); } catch { /* */ }
+}, true);
 /** zakładka „Plan”: plan lekcji z karteczkami, kalendarz, najbliższe sprawdziany i prace domowe */
 function vPlanView(): string {
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);

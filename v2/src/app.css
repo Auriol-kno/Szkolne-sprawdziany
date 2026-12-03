@@ -142,7 +142,7 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
 .reset-box{margin-top:6px}
 /* strona główna: przedmioty z materiałami – osobny panel, kwadratowe przyciski */
-.subj-panel{margin-top:10px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.subj-panel{margin-top:22px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .subj-panel-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 .subj-panel-h h2{margin:0}
 .note-s{color:var(--muted);font-size:.88rem;font-weight:700}
@@ -731,3 +731,29 @@ html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidde
 .cm-item{border-top:1px solid var(--line);padding:6px 0}
 .cm-item summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
 .cm-text{padding:6px 0 8px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+
+/* zwijana sekcja „Moje przedmioty” */
+details.subj-panel>summary{list-style:none;cursor:pointer;min-height:44px;align-items:center}
+details.subj-panel>summary::-webkit-details-marker{display:none}
+details.subj-panel>summary h2{flex:1 1 auto}
+details.subj-panel .fold-ar{order:3;margin-left:auto;font-size:1.7rem;line-height:1;font-weight:800;color:var(--fg);transition:transform .15s;transform:rotate(90deg)}
+details.subj-panel:not([open]) .fold-ar{transform:rotate(0)}
+details.subj-panel:not([open]) .subj-panel-h .note-s{display:none}
+details.subj-panel:not([open]) .fold-ar::before{content:'rozwiń ';font-size:.8rem;font-weight:700;vertical-align:middle;margin-right:4px}
+details.subj-panel>summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:10px}
+details.subj-panel{display:block}
+details.subj-panel[open]>summary{margin-bottom:12px}
+
+/* gry matematyczne (mathq) */
+.g-box{display:inline-block;min-width:1.3em;padding:0 .15em;border-radius:10px;background:var(--ink-soft);color:var(--ink);border:2px dashed var(--ink)}
+.g-col{display:inline-grid;justify-items:end;margin:0 auto;font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,2.6rem);line-height:1.15;letter-spacing:.06em;color:var(--fg);border-bottom:3px solid var(--fg);padding:0 8px 4px}
+.g-q:has(.g-col){display:flex;justify-content:center}
+.g-col i{font-style:normal;margin-right:.4em;color:var(--ink)}
+.g-fig{display:flex;justify-content:center;color:var(--fg);margin-top:6px}
+.g-fig svg{max-width:100%;height:auto}
+.g-track{position:relative;height:40px;border-radius:999px;background:var(--ink-soft);border:2px solid var(--line);margin-bottom:10px}
+.g-track i{position:absolute;top:3px;font-style:normal;font-size:1.5rem;transition:left .4s}
+.g-track b{position:absolute;right:8px;top:3px;font-size:1.5rem}
+.g-stars{text-align:center;color:var(--ink);font-size:1.3rem;letter-spacing:.12em;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.g-track i{transition:none}}
+details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}

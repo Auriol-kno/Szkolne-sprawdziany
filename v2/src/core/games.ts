@@ -350,7 +350,7 @@ function sorter(cfg: any, dz: Dzial): Engine {
 function order(cfg: any, dz: Dzial): Engine {
   const make = (): { q: string; steps: string[]; ex: string } => {
     if (cfg?.events) { const e = shuffle(cfg.events as { t: string; y: number }[]).slice(0, cfg.k || 4).sort((a, b) => a.y - b.y);
-      const lab = (y: number) => y < 0 ? `${-y} p.n.e.` : `${y}`; return { q: cfg.q || 'Ułóż od najdawniejszego.', steps: e.map(x => x.t), ex: e.map(x => `${x.t} (${lab(x.y)})`).join(' → ') }; }
+      const lab = (y: number) => y < 0 ? `${-y} p.n.e.` : `${y}`; return { q: cfg.q || 'Ułóż od najdawniejszego.', steps: e.map(x => x.t), ex: e.map(x => cfg.plain ? x.t : `${x.t} (${lab(x.y)})`).join(cfg.plain ? ' < ' : ' → ') }; }
     if (cfg?.cycles) { const c = P(cfg.cycles as { q: string; steps: string[] }[]); return { q: c.q, steps: c.steps, ex: c.steps.join(' → ') }; }
     const gens = dz.lessons.flatMap(l => l.skills).filter(s => !cfg?.skills || cfg.skills.includes(s.id)).flatMap(s => s.gens);
     for (let g = 0; g < 200 && gens.length; g++) { const q = P(gens).f(); if (q.type === 'order' && q.steps && q.steps.length <= 9) return { q: q.html, steps: q.steps, ex: q.expl }; }
@@ -459,12 +459,57 @@ function bingo(cfg: any): Engine {
 function uniqBy<T>(a: T[], k: (x: T) => string): T[] { const s = new Set<string>(); return a.filter(x => { const v = k(x); if (s.has(v)) return false; s.add(v); return true; }); }
 
 /* ---------- powłoka ---------- */
+
+/* ---------- Gry matematyczne z generatorów (content/mathgames.ts) ---------- */
+interface MItem { q: string; a: string; opts?: string[]; ex: string; keys?: string; unit?: string }
+/** porównanie odpowiedzi: liczby z przecinkiem lub kropką, bez spacji i zbędnych zer */
+const sameAns = (x: string, y: string) => {
+  const n = (s: string) => s.replace(/\s/g, '').replace(',', '.');
+  const a = n(x), b = n(y);
+  return a === b || (a !== '' && !isNaN(+a) && !isNaN(+b) && Math.abs(+a - +b) < 1e-9);
+};
+function mathq(cfg: any): Engine {
+  const race = cfg?.skin === 'race', typed = cfg?.mode === 'pad' && !race;
+  const st = { ...base(race ? 999 : cfg?.n || 8), cur: null as null | (MItem & { ok: string }), opts: [] as string[], val: '', pick: '', left: cfg?.sec || 60, answered: 0, seen: new Set<string>() };
+  const round = () => {
+    let c: MItem = cfg.gen(); for (let g = 0; g < 20 && st.seen.has(c.q); g++) c = cfg.gen();
+    st.seen.add(c.q); st.cur = { ...c, ok: c.a }; st.opts = c.opts ? shuffle(c.opts.includes(c.a) ? c.opts : [...c.opts.slice(0, 3), c.a]) : []; st.val = ''; st.pick = ''; st.fb = null;
+  };
+  round();
+  const reward = () => {
+    if (race) return `<div class="g-duel"><span>Dobrze: <b>${st.score}</b></span><span class="g-timer${st.left < 10 ? ' low' : ''}">0:${String(st.left).padStart(2, '0')}</span><span>Odpowiedzi: <b>${st.answered}</b></span></div>`;
+    if (cfg?.skin === 'rocket') return `<div class="g-track" aria-label="Postęp ${st.done} z ${st.total}"><i style="left:${Math.round(st.done / st.total * 88)}%">🚀</i><b>🪐</b></div>`;
+    return `<div class="g-stars" aria-label="${st.score} gwiazdek">${'★'.repeat(st.score)}${'☆'.repeat(Math.max(0, st.total - st.score))}</div>`;
+  };
+  const answer = (v: string) => {
+    const c = st.cur!, ok = sameAns(v, c.a); st.answered++; if (ok) st.score++;
+    if (race) { round(); return; }
+    st.fb = { ok, msg: (ok || !typed ? '' : yours(v, c.unit ? ' ' + c.unit : '')) + c.ex };
+  };
+  return Object.assign(st, {
+    view() {
+      const c = st.cur!;
+      const body = typed ? (st.fb ? '' : pad(st.val, c.keys || '1234567890', c.unit))
+        : `<div class="g-opts${st.opts.some(o => o.length > 14) ? ' col' : ''}">${st.opts.map(o => btn('pick', o, esc(o), st.fb ? (sameAns(o, c.a) ? 'ok' : o === st.pick ? 'bad' : '') : '', st.fb ? ' disabled' : '')).join('')}</div>`;
+      return `${reward()}<div class="g-q">${c.q}</div>${body}${race ? '' : fbBox(st.fb) + (st.fb ? nextBtn(st.done + 1 >= st.total) : '')}`;
+    },
+    on(a: string, v: string) {
+      if (a === 'k' && !st.fb) st.val = typeKey(st.val, v, 10);
+      else if (a === 'ok' && st.val && !st.fb) answer(st.val);
+      else if (a === 'pick' && !st.fb) { st.pick = v; answer(v); }
+      else if (a === 'next') { st.done++; if (st.done >= st.total) st.over = true; else round(); }
+    },
+    tick: race ? () => { if (st.over) return; if (--st.left <= 0) { st.over = true; st.total = 10; st.score = Math.min(st.score, 10); } } : undefined,
+    result() { return race ? `W minutę: ${st.score} dobrych odpowiedzi na ${st.answered}.` : `Wynik: ${st.score} z ${st.total}.`; },
+  });
+}
+
 export function makeEngine(g: GameDef, dz: Dzial): Engine {
   const c = g.cfg || {};
   switch (g.engine) {
     case 'cards': return cards(c); case 'duel': return duel(c); case 'pizza': return pizza(c); case 'garden': return garden(c); case 'shop': return shop(c);
     case 'machine': return machine(c); case 'ownsys': return ownsys(c); case 'quiz': return quiz(c, dz); case 'memory': return memory(c);
-    case 'sort': return sorter(c, dz); case 'order': return order(c, dz); case 'hangman': return hangman(c); case 'clock': return clock(c); case 'bingo': return bingo(c);
+    case 'sort': return sorter(c, dz); case 'order': return order(c, dz); case 'hangman': return hangman(c); case 'clock': return clock(c); case 'bingo': return bingo(c); case 'mathq': return mathq(c);
   }
   throw new Error('Nieznana gra: ' + g.engine);
 }

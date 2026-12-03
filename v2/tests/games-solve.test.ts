@@ -17,6 +17,7 @@ function solve(engine: string, e: any) {
     case 'machine': if (e.kind === 'build') { let g = 0; while (e.box.some((x: number) => x >= e.b) && g++ < 500) { const i = e.box.findIndex((x: number, k: number) => k > 0 && x >= e.b); e.on('ex', String(i)); } type(e.n.toString(e.b)); } else type(String(e.n)); next(); break;
     case 'ownsys': if (e.kind === 'read') e.on('pick', String(e.n)); else type(e.n.toString(e.b).split('').map((d: string) => SYM[+d]).join('')); next(); break;
     case 'quiz': e.on('pick', e.cur.ok); next(); break;
+    case 'mathq': if (e.opts.length) e.on('pick', e.cur.ok); else type(e.cur.ok.replace(/\s/g, '')); next(); break;
     case 'order': for (let i = 0; i < e.cur.steps.length; i++) e.on('put', String(i)); e.on('check', ''); next(); break;
     case 'hangman': for (const ch of new Set(e.w[0].toLowerCase().replace(/[^a-z]/g, ''))) e.on('l', ch as string); next(); break;
     case 'clock': if (e.kind === 'read') e.on('pick', timeEn(e.h, e.m)); else { while (e.sh % 12 !== e.h % 12) e.on('h', '1'); while (e.sm !== e.m) e.on('m', '5'); e.on('check', ''); } next(); break;

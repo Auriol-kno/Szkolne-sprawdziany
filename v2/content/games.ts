@@ -77,11 +77,14 @@ const sysGames: GameDef[] = [
 ];
 const VOC: Record<number, [string, string][]> = (english as any).VOC;
 
+import { MATH_GAMES } from './mathgames';
+
 export function attachGames(subjects: Subject[]) {
   const dz = (s: string, d: string) => subjects.find(x => x.id === s)?.dzialy.find(x => x.id === d);
   const add = (s: string, d: string, ...g: GameDef[]) => { const x = dz(s, d); if (x) x.games = [...(x.games || []), ...g]; };
   /* matematyka */
   add('math', 'mat-c2', ...sysGames);
+  for (const [d, gs] of Object.entries(MATH_GAMES)) add('math', d, ...gs);
   add('math', 'mat-c5', G('pizza', '🍕', 'Pizzeria ułamków', 'Nakładaj części pizzy, dodawaj ułamki i odczytuj, ile zostało.', 'pizza', {}));
   add('math', 'mat-c7', G('ogrod', '🌱', 'Ogród z kratek', 'Pole i obwód grządek: policz kratki albo zamaluj prostokąt.', 'garden', {}));
   /* historia */

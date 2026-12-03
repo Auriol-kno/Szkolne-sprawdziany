@@ -442,7 +442,7 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
 .reset-box{margin-top:6px}
 /* strona główna: przedmioty z materiałami – osobny panel, kwadratowe przyciski */
-.subj-panel{margin-top:10px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.subj-panel{margin-top:22px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .subj-panel-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 .subj-panel-h h2{margin:0}
 .note-s{color:var(--muted);font-size:.88rem;font-weight:700}
@@ -1032,6 +1032,32 @@ html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidde
 .cm-item summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
 .cm-text{padding:6px 0 8px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
 
+/* zwijana sekcja „Moje przedmioty” */
+details.subj-panel>summary{list-style:none;cursor:pointer;min-height:44px;align-items:center}
+details.subj-panel>summary::-webkit-details-marker{display:none}
+details.subj-panel>summary h2{flex:1 1 auto}
+details.subj-panel .fold-ar{order:3;margin-left:auto;font-size:1.7rem;line-height:1;font-weight:800;color:var(--fg);transition:transform .15s;transform:rotate(90deg)}
+details.subj-panel:not([open]) .fold-ar{transform:rotate(0)}
+details.subj-panel:not([open]) .subj-panel-h .note-s{display:none}
+details.subj-panel:not([open]) .fold-ar::before{content:'rozwiń ';font-size:.8rem;font-weight:700;vertical-align:middle;margin-right:4px}
+details.subj-panel>summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:10px}
+details.subj-panel{display:block}
+details.subj-panel[open]>summary{margin-bottom:12px}
+
+/* gry matematyczne (mathq) */
+.g-box{display:inline-block;min-width:1.3em;padding:0 .15em;border-radius:10px;background:var(--ink-soft);color:var(--ink);border:2px dashed var(--ink)}
+.g-col{display:inline-grid;justify-items:end;margin:0 auto;font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,2.6rem);line-height:1.15;letter-spacing:.06em;color:var(--fg);border-bottom:3px solid var(--fg);padding:0 8px 4px}
+.g-q:has(.g-col){display:flex;justify-content:center}
+.g-col i{font-style:normal;margin-right:.4em;color:var(--ink)}
+.g-fig{display:flex;justify-content:center;color:var(--fg);margin-top:6px}
+.g-fig svg{max-width:100%;height:auto}
+.g-track{position:relative;height:40px;border-radius:999px;background:var(--ink-soft);border:2px solid var(--line);margin-bottom:10px}
+.g-track i{position:absolute;top:3px;font-style:normal;font-size:1.5rem;transition:left .4s}
+.g-track b{position:absolute;right:8px;top:3px;font-size:1.5rem}
+.g-stars{text-align:center;color:var(--ink);font-size:1.3rem;letter-spacing:.12em;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.g-track i{transition:none}}
+details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
+
 </style>
 </head>
 <body>
@@ -1046,7 +1072,7 @@ html body .games-panel .subj.sq b{font-size:.95rem;max-width:100%;overflow:hidde
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261202.2218</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0606</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -7372,6 +7398,314 @@ var mathDzialy = CH.map(([id, name, pages]) => ({
   schoolTests: id === "c2" ? [systemyLiczb] : []
 }));
 
+// content/mathgames.ts
+var R2 = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+var P2 = (a) => a[Math.floor(Math.random() * a.length)];
+var shuffle2 = (a) => {
+  a = a.slice();
+  for (let i = a.length - 1;i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+var fmt = (x, d = 0) => {
+  const [i, f] = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d).split(".");
+  return i.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (f ? "," + f : "");
+};
+var near2 = (a, d = 0, steps = [1, -1, 2, -2, 10, -10]) => {
+  const s = new Set([fmt(a, d)]);
+  let g = 0;
+  while (s.size < 4 && g++ < 100) {
+    const v = a + P2(steps);
+    if (v >= 0)
+      s.add(fmt(v, d));
+  }
+  return [...s];
+};
+var it = (q, a, ex, more = {}) => ({ q, a: typeof a === "number" ? fmt(a) : a, ex, ...more });
+var decs = (v) => Math.abs(v * 10 - Math.round(v * 10)) > 0.000000001 ? 2 : 1;
+var fd = (v) => Math.abs(v - Math.round(v)) < 0.000000001 ? fmt(Math.round(v)) : fmt(v, decs(v));
+var big = (t) => `<div class="g-big">${t}</div>`;
+var col = (rows, op) => `<div class="g-col" aria-label="Działanie pisemne"><span>${rows[0]}</span><span><i>${op}</i>${rows[1]}</span></div>`;
+var c1race = () => {
+  const k = R2(0, 3);
+  if (k === 0) {
+    const a = R2(12, 89), b = R2(11, 99 - a > 11 ? 99 - a : 11);
+    return it(big(`${a} + ${b}`), a + b, `${a} + ${b} = ${a + b}`, { opts: near2(a + b) });
+  }
+  if (k === 1) {
+    const a = R2(40, 99), b = R2(11, a - 5);
+    return it(big(`${a} − ${b}`), a - b, `${a} − ${b} = ${a - b}`, { opts: near2(a - b) });
+  }
+  if (k === 2) {
+    const a = R2(3, 9), b = R2(3, 9);
+    return it(big(`${a} · ${b}`), a * b, `${a} · ${b} = ${a * b}`, { opts: near2(a * b, 0, [a, -a, b, -b, 1]) });
+  }
+  const b = R2(3, 9), c = R2(3, 9);
+  return it(big(`${b * c} : ${b}`), c, `${b * c} : ${b} = ${c}, bo ${b} · ${c} = ${b * c}`, { opts: near2(c) });
+};
+var c1miss = () => {
+  const k = R2(0, 3), box = '<b class="g-box">?</b>';
+  if (k === 0) {
+    const a = R2(3, 9), b = R2(3, 9);
+    return it(big(`${a} · ${box} = ${a * b}`), b, `${a * b} : ${a} = ${b}`);
+  }
+  if (k === 1) {
+    const a = R2(15, 85), s = 100;
+    return it(big(`${box} + ${a} = ${s}`), s - a, `${s} − ${a} = ${s - a}`);
+  }
+  if (k === 2) {
+    const a = R2(110, 190), b = R2(20, 90);
+    return it(big(`${a} − ${box} = ${a - b}`), b, `${a} − ${a - b} = ${b}`);
+  }
+  const b = R2(3, 9), c = R2(4, 12);
+  return it(big(`${box} : ${b} = ${c}`), b * c, `${c} · ${b} = ${b * c}`);
+};
+var bigNums = Array.from({ length: 40 }, () => {
+  const v = R2(1, 4) === 1 ? R2(100, 999) : R2(1, 3) === 1 ? R2(1000, 99999) : R2(1e5, 2000000);
+  return { t: fmt(v), y: v };
+}).filter((x, i, a) => a.findIndex((y) => y.y === x.y) === i);
+var c1mem = (() => {
+  const out = [];
+  const seen = new Set;
+  for (let a = 3;a <= 9; a++)
+    for (let b = a;b <= 9; b++)
+      if (!seen.has(a * b)) {
+        seen.add(a * b);
+        out.push([`${a} · ${b}`, String(a * b)]);
+      }
+  return out;
+})();
+var c3col = () => {
+  if (R2(0, 1)) {
+    const a = R2(1200, 8999), b = R2(300, 9999 - a);
+    return it(col([fmt(a), fmt(b)], "+"), a + b, `${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}. Dodawaj od jedności, pamiętaj o przeniesieniu.`);
+  }
+  const a = R2(2000, 9999), b = R2(300, a - 100);
+  return it(col([fmt(a), fmt(b)], "−"), a - b, `${fmt(a)} − ${fmt(b)} = ${fmt(a - b)}. Sprawdź: ${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}.`);
+};
+var c3mul = () => {
+  const a = R2(0, 1) ? R2(12, 99) : R2(102, 499), b = R2(3, 9);
+  return it(big(`${a} · ${b}`), a * b, `${a} · ${b} = ${fmt(a * b)}`, { opts: near2(a * b, 0, [b, -b, 10, -10, 100]) });
+};
+var c3est = () => {
+  const a = R2(2, 8) * 100 + R2(-30, 30), b = R2(2, 8) * 100 + R2(-30, 30), plus = R2(0, 1) === 1 || a < b, ra = Math.round(a / 100) * 100, rb = Math.round(b / 100) * 100;
+  const ans = plus ? ra + rb : ra - rb;
+  const opts = shuffle2([...new Set([ans, ans + 100, ans - 100, ans + 200].filter((x) => x >= 0))]).map((x) => fmt(x));
+  return it(`<p class="g-task">Który wynik jest najbliższy? Zaokrąglij do setek.</p>${big(`${a} ${plus ? "+" : "−"} ${b} ≈ ?`)}`, fmt(ans), `${a} ≈ ${ra}, ${b} ≈ ${rb}, więc wynik ≈ ${fmt(ans)} (dokładnie ${fmt(plus ? a + b : a - b)}).`, { opts });
+};
+var c3div = () => {
+  const b = R2(2, 9), c = R2(12, 199);
+  return it(col([fmt(b * c), String(b)], ":"), c, `${fmt(b * c)} : ${b} = ${c}. Sprawdź: ${c} · ${b} = ${fmt(b * c)}.`);
+};
+var angleSvg = (d) => {
+  const r = 70, x = 20 + r * Math.cos(-d * Math.PI / 180) + 0, y = 100 + r * Math.sin(-d * Math.PI / 180);
+  return `<svg class="g-ang" viewBox="-60 10 230 110" width="230" height="110" role="img" aria-label="Kąt"><line x1="20" y1="100" x2="${20 + r + 30}" y2="100" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <line x1="20" y1="100" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M ${20 + 22} 100 A 22 22 0 ${d > 180 ? 1 : 0} 0 ${(20 + 22 * Math.cos(-d * Math.PI / 180)).toFixed(1)} ${(100 + 22 * Math.sin(-d * Math.PI / 180)).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="3"/>${d === 90 ? "" : ""}</svg>`;
+};
+var KATY = ["ostry", "prosty", "rozwarty", "półpełny"];
+var c4angle = () => {
+  const k = R2(0, 3), d = k === 0 ? R2(2, 8) * 10 : k === 1 ? 90 : k === 2 ? R2(10, 17) * 10 : 180;
+  return it(`<p class="g-task">Jaki to kąt?</p><div class="g-fig">${angleSvg(d)}</div>`, KATY[k], `Kąt ${d}° jest ${KATY[k]}: ostry < 90°, prosty = 90°, rozwarty między 90° a 180°, półpełny = 180°.`, { opts: KATY.slice() });
+};
+var c4mem = [
+  ["kwadrat", "4 równe boki i 4 kąty proste"],
+  ["prostokąt", "kąty proste, przeciwległe boki równe"],
+  ["romb", "4 równe boki, kąty nie muszą być proste"],
+  ["równoległobok", "2 pary boków równoległych"],
+  ["trapez", "co najmniej 1 para boków równoległych"],
+  ["trójkąt równoboczny", "3 równe boki"],
+  ["promień", "odcinek od środka do okręgu"],
+  ["średnica", "2 promienie w jednej linii"],
+  ["okrąg", "punkty w tej samej odległości od środka"]
+];
+var rectSvg = (a, b) => {
+  const w = 40 + a * 14, h = 30 + b * 10;
+  return `<svg viewBox="0 0 ${w + 70} ${h + 50}" width="${Math.min(260, w + 70)}" role="img" aria-label="Prostokąt ${a} na ${b} cm"><rect x="35" y="12" width="${w}" height="${h}" rx="3" fill="var(--ink-soft)" stroke="var(--ink)" stroke-width="3"/>
+  <text x="${35 + w / 2}" y="${h + 38}" text-anchor="middle" fill="currentColor" font-size="16" font-weight="700">${a} cm</text><text x="28" y="${12 + h / 2 + 5}" text-anchor="end" fill="currentColor" font-size="16" font-weight="700">${b} cm</text></svg>`;
+};
+var c4perim = () => {
+  const k = R2(0, 2);
+  if (k === 0) {
+    const a = R2(3, 12), b = R2(2, a - 1 > 2 ? a - 1 : 2);
+    return it(`<p class="g-task">Oblicz obwód prostokąta.</p><div class="g-fig">${rectSvg(a, b)}</div>`, 2 * (a + b), `${a} + ${b} + ${a} + ${b} = ${2 * (a + b)} cm`, { unit: "cm" });
+  }
+  if (k === 1) {
+    const a = R2(3, 15);
+    return it(`<p class="g-task">Kwadrat ma bok ${a} cm. Jaki ma obwód?</p>`, 4 * a, `4 · ${a} = ${4 * a} cm`, { unit: "cm" });
+  }
+  const a = R2(3, 12), b = R2(3, 12), c = R2(Math.abs(a - b) + 1, a + b - 1);
+  return it(`<p class="g-task">Trójkąt ma boki ${a} cm, ${b} cm i ${c} cm. Jaki ma obwód?</p>`, a + b + c, `${a} + ${b} + ${c} = ${a + b + c} cm`, { unit: "cm" });
+};
+var c4circle = () => {
+  const r = R2(2, 15);
+  return R2(0, 1) ? it(`<p class="g-task">Promień okręgu: ${r} cm. Średnica = ?</p>`, `${2 * r} cm`, `Średnica to 2 promienie: 2 · ${r} = ${2 * r} cm.`, { opts: shuffle2([`${2 * r} cm`, `${r} cm`, `${r + 2} cm`, `${4 * r} cm`]) }) : it(`<p class="g-task">Średnica koła: ${2 * r} cm. Promień = ?</p>`, `${r} cm`, `Promień to połowa średnicy: ${2 * r} : 2 = ${r} cm.`, { opts: shuffle2([`${r} cm`, `${2 * r} cm`, `${4 * r} cm`, `${r + 1} cm`]) });
+};
+var FR = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [1, 8], [3, 8]];
+var c5mem = FR.map(([a, b]) => {
+  const k = b <= 4 ? R2(2, 4) : 2;
+  return [`${a}/${b}`, `${a * k}/${b * k}`];
+});
+var c5cmp = () => {
+  const same = R2(0, 2);
+  if (same === 2) {
+    const [a, b] = P2(FR), k = R2(2, 3);
+    return it(big(`${a}/${b} ? ${a * k}/${b * k}`), "=", `Rozszerz ${a}/${b} przez ${k}: ${a * k}/${b * k} – to ten sam ułamek.`, { opts: ["<", "=", ">"] });
+  }
+  if (same) {
+    const b = R2(4, 12), x = R2(1, b - 1);
+    let y = R2(1, b - 1);
+    if (y === x)
+      y = x === 1 ? 2 : x - 1;
+    return it(big(`${x}/${b} ? ${y}/${b}`), x < y ? "<" : ">", `Te same mianowniki – większy jest ułamek z większym licznikiem.`, { opts: ["<", "=", ">"] });
+  }
+  const a = R2(1, 5), b = R2(a + 1, 9);
+  let c = R2(a + 1, 10);
+  if (c === b)
+    c = b === 10 ? b - 1 : b + 1;
+  return it(big(`${a}/${b} ? ${a}/${c}`), b < c ? ">" : "<", `Te same liczniki – większy jest ułamek z mniejszym mianownikiem (większe kawałki).`, { opts: ["<", "=", ">"] });
+};
+var c5of = () => {
+  const [a, b] = P2(FR), k = R2(2, 10);
+  return it(`<p class="g-task">Ile to ${a}/${b} z ${b * k}?</p>`, a * k, `${b * k} : ${b} = ${k}, a ${a} · ${k} = ${a * k}.`);
+};
+var decNums = (() => {
+  const s = new Set;
+  while (s.size < 30)
+    s.add(R2(1, 3) === 1 ? R2(1, 99) / 100 : R2(1, 2) === 1 ? R2(1, 9) / 10 : R2(10, 99) / 10);
+  return [...s].map((v) => ({ t: fd(v), y: v }));
+})();
+var c6mem = [["0,5", "1/2"], ["0,25", "1/4"], ["0,75", "3/4"], ["0,1", "1/10"], ["0,2", "1/5"], ["0,3", "3/10"], ["0,7", "7/10"], ["0,01", "1/100"], ["0,4", "2/5"], ["0,9", "9/10"]];
+var c6shop = () => {
+  const a = R2(50, 990) / 100, b = R2(50, 990) / 100;
+  if (R2(0, 1))
+    return it(`<p class="g-task">Kupujesz za ${fmt(a, 2)} zł i za ${fmt(b, 2)} zł. Ile płacisz?</p>`, fmt(a + b, 2), `${fmt(a, 2)} + ${fmt(b, 2)} = ${fmt(a + b, 2)} zł. Złote do złotych, grosze do groszy.`, { keys: "1234567890,", unit: "zł" });
+  const pay = Math.ceil(a / 10) * 10 || 10;
+  return it(`<p class="g-task">Zakupy kosztują ${fmt(a, 2)} zł. Płacisz ${pay} zł. Ile reszty?</p>`, fmt(pay - a, 2), `${pay},00 − ${fmt(a, 2)} = ${fmt(pay - a, 2)} zł.`, { keys: "1234567890,", unit: "zł" });
+};
+var UNITS2 = [["m", 100, "cm", "1 m = 100 cm"], ["km", 1000, "m", "1 km = 1000 m"], ["kg", 1000, "g", "1 kg = 1000 g"], ["cm", 10, "mm", "1 cm = 10 mm"]];
+var c6units = () => {
+  const [u, k, v, rule] = P2(UNITS2), x = R2(1, 39) / 10 + (R2(0, 1) ? R2(1, 5) : 0);
+  if (R2(0, 1)) {
+    const ans = Math.round(x * k);
+    return it(big(`${fmt(x, 1)} ${u} = ? ${v}`), `${fmt(ans)} ${v}`, `${rule}, więc ${fmt(x, 1)} · ${k} = ${fmt(ans)} ${v}.`, { opts: shuffle2([...new Set([ans, ans * 10, Math.round(ans / 10), ans + k])]).map((o) => `${fmt(o)} ${v}`) });
+  }
+  const n = R2(1, 9) * (k / 10) + (R2(0, 1) ? k : 0);
+  const ans = n / k;
+  return it(big(`${fmt(n)} ${v} = ? ${u}`), `${fd(ans)} ${u}`, `${rule}, więc ${fmt(n)} : ${k} = ${fd(ans)} ${u}.`, { opts: shuffle2([...new Set([fd(ans), fd(ans * 10), fd(ans / 10), fd(ans + 1)])]).map((o) => `${o} ${u}`) });
+};
+var c7rect = () => {
+  const a = R2(2, 12), b = R2(2, 12);
+  return a === b ? it(`<p class="g-task">Kwadrat ma bok ${a} cm. Jakie ma pole?</p>`, a * a, `${a} · ${a} = ${a * a} cm²`, { unit: "cm²" }) : it(`<p class="g-task">Oblicz pole prostokąta.</p><div class="g-fig">${rectSvg(a, b)}</div>`, a * b, `Pole = ${a} · ${b} = ${a * b} cm²`, { unit: "cm²" });
+};
+var AREA = [["m²", 100, "dm²"], ["dm²", 100, "cm²"], ["cm²", 100, "mm²"], ["a", 100, "m²"], ["ha", 100, "a"], ["km²", 100, "ha"], ["m²", 1e4, "cm²"], ["ha", 1e4, "m²"]];
+var c7units = () => {
+  const [u, k, v] = P2(AREA), n = R2(1, 9);
+  return it(big(`${n} ${u} = ? ${v}`), `${fmt(n * k)} ${v}`, `1 ${u} = ${fmt(k)} ${v}, więc ${n} ${u} = ${fmt(n * k)} ${v}.`, { opts: shuffle2([...new Set([n * k, n * 10, n * k * 10, n * k / 10])]).map((o) => `${fmt(o)} ${v}`) });
+};
+var c7pv = () => {
+  const a = R2(3, 9), b = R2(2, 9), area = R2(0, 1) === 1;
+  const P2 = 2 * (a + b), A = a * b;
+  const ans = area ? `${A} cm²` : `${P2} cm`;
+  return it(`<p class="g-task">Prostokąt ${a} cm × ${b} cm. ${area ? "Jakie ma <b>pole</b>?" : "Jaki ma <b>obwód</b>?"}</p>`, ans, area ? `Pole = ${a} · ${b} = ${A} cm² (kratki w środku).` : `Obwód = 2 · (${a} + ${b}) = ${P2} cm (płot dookoła).`, { opts: (() => {
+    const o = [...new Set([ans, `${A} cm²`, `${P2} cm`, `${A} cm`, `${P2} cm²`, `${a + b} cm`])].slice(0, 4);
+    return shuffle2(o);
+  })() });
+};
+var c8count = () => {
+  const k = R2(0, 4);
+  const Q = [
+    ["Ile krawędzi ma prostopadłościan?", "12", "Prostopadłościan ma 12 krawędzi: 4 na górze, 4 na dole i 4 pionowe."],
+    ["Ile ścian ma sześcian?", "6", "Sześcian ma 6 ścian – wszystkie są takimi samymi kwadratami."],
+    ["Ile wierzchołków ma prostopadłościan?", "8", "4 wierzchołki na górze i 4 na dole = 8."],
+    ["Ile krawędzi wychodzi z jednego wierzchołka?", "3", "Z każdego wierzchołka wychodzą 3 krawędzie: długość, szerokość, wysokość."],
+    ["", "", ""]
+  ];
+  if (k < 4) {
+    const [q, a, ex] = Q[k];
+    return it(`<p class="g-task">${q}</p>`, a, ex, { opts: shuffle2([...new Set([a, "6", "8", "12", "3", "4"])].filter((x) => x !== a).slice(0, 3).concat(a)) });
+  }
+  const e = R2(2, 9);
+  return it(`<p class="g-task">Sześcian ma krawędź ${e} cm. Jaka jest suma długości wszystkich krawędzi?</p>`, `${12 * e} cm`, `12 krawędzi · ${e} cm = ${12 * e} cm.`, { opts: shuffle2([`${12 * e} cm`, `${6 * e} cm`, `${8 * e} cm`, `${4 * e} cm`]) });
+};
+var c8vol = () => {
+  const a = R2(2, 6), b = R2(2, 6), c = R2(2, 6);
+  return a === b && b === c ? it(`<p class="g-task">Sześcian ma krawędź ${a} cm. Jaka jest jego objętość?</p>`, a ** 3, `${a} · ${a} · ${a} = ${a ** 3} cm³`, { unit: "cm³" }) : it(`<p class="g-task">Pudełko z klocków ma ${a} × ${b} × ${c} sześcianów po 1 cm³. Jaka jest jego objętość?</p>`, a * b * c, `${a} · ${b} · ${c} = ${a * b * c} cm³`, { unit: "cm³" });
+};
+var c8liter = () => {
+  const k = R2(0, 3);
+  if (k === 0) {
+    const x = R2(1, 9) / 2;
+    return it(big(`${fmt(x, x % 1 ? 1 : 0)} l = ? ml`), `${fmt(x * 1000)} ml`, `1 l = 1000 ml, więc ${fmt(x, 1)} l = ${fmt(x * 1000)} ml.`, { opts: shuffle2([x * 1000, x * 100, x * 10, x * 1e4]).map((o) => `${fmt(o)} ml`) });
+  }
+  if (k === 1) {
+    const n = R2(1, 9) * 250;
+    const d = n % 1000 === 0 ? 0 : n % 100 === 0 ? 1 : 2;
+    return it(big(`${fmt(n)} ml = ? l`), `${fmt(n / 1000, d)} l`, `1000 ml = 1 l, więc ${fmt(n)} ml = ${fmt(n / 1000, d)} l.`, { opts: shuffle2([...new Set([fmt(n / 1000, d), fmt(n / 100, d), fmt(n / 10, d), fmt(n / 1000 + 1, d)])]).map((o) => `${o} l`) });
+  }
+  if (k === 2) {
+    const n = R2(2, 9);
+    return it(big(`${n} dm³ = ? l`), `${n} l`, `1 dm³ = 1 litr.`, { opts: shuffle2([n, n * 10, n * 100, n * 1000]).map((o) => `${fmt(o)} l`) });
+  }
+  const n = R2(2, 9) * 10;
+  return it(big(`${n} cm³ = ? ml`), `${n} ml`, `1 cm³ = 1 ml.`, { opts: shuffle2([`${n} ml`, `${n * 10} ml`, `${n / 10} ml`, `${n * 1000} ml`]) });
+};
+var c8mem = [
+  ["sześcian", "6 jednakowych kwadratów"],
+  ["krawędź", "tu stykają się 2 ściany"],
+  ["wierzchołek", "tu spotykają się 3 krawędzie"],
+  ["1 litr", "1 dm³"],
+  ["1 ml", "1 cm³"],
+  ["siatka", "bryła rozłożona na płasko"],
+  ["objętość", "ile miejsca zajmuje bryła"],
+  ["pole powierzchni", "suma pól wszystkich ścian"]
+];
+var G2 = (id, icon, name, desc, engine, cfg) => ({ id, icon, name, desc, engine, cfg });
+var Q = (id, icon, name, desc, gen, mode, skin = "stars", n = 8) => G2(id, icon, name, desc, "mathq", { gen, mode: mode === "race" ? "opts" : mode, skin: mode === "race" ? "race" : skin, n, sec: 60 });
+var MATH_GAMES = {
+  "mat-c1": [
+    Q("rachmistrz", "⚡", "Błyskawiczny rachmistrz", "Minuta na jak najwięcej działań w pamięci: +, −, ·, :.", c1race, "race"),
+    Q("zagadka", "\uD83D\uDD0D", "Brakująca liczba", "Jaka liczba schowała się pod znakiem zapytania?", c1miss, "pad", "rocket"),
+    G2("os-liczb", "\uD83D\uDCCF", "Od najmniejszej", "Ułóż liczby od najmniejszej do największej – setki, tysiące i miliony.", "order", { events: bigNums, q: "Ułóż liczby od najmniejszej do największej.", k: 5, plain: true }),
+    G2("memory-tab", "\uD83C\uDCCF", "Memory tabliczki", "Pary: działanie i jego wynik.", "memory", { pairs: c1mem, hint: "działanie i wynik" })
+  ],
+  "mat-c3": [
+    Q("slupki", "\uD83E\uDDF1", "Słupki", "Dodawanie i odejmowanie pisemne. Wpisz wynik.", c3col, "pad", "rocket", 6),
+    Q("mnozarka", "✖️", "Mnożarka na czas", "Minuta na mnożenie liczby dwu- i trzycyfrowej przez jednocyfrową.", c3mul, "race"),
+    Q("szacowanie", "\uD83C\uDFAF", "Szacowanie", "Zaokrąglij do setek i wybierz wynik najbliższy prawdziwemu.", c3est, "opts", "stars"),
+    Q("dzielenie", "\uD83C\uDF6C", "Dzielenie cukierków", "Dzielenie pisemne przez liczbę jednocyfrową.", c3div, "pad", "stars", 6)
+  ],
+  "mat-c4": [
+    Q("katomierz", "\uD83D\uDCD0", "Jaki to kąt?", "Ostry, prosty, rozwarty czy półpełny?", c4angle, "opts", "rocket"),
+    G2("memory-fig", "\uD83C\uDCCF", "Memory figur", "Pary: figura i jej cecha.", "memory", { pairs: c4mem, hint: "figura i jej cecha" }),
+    Q("plot", "\uD83E\uDDEE", "Płot dookoła", "Obwód prostokąta, kwadratu i trójkąta.", c4perim, "pad", "stars"),
+    Q("kolo", "⭕", "Promień i średnica", "Minuta na zamianę promienia na średnicę i odwrotnie.", c4circle, "race")
+  ],
+  "mat-c5": [
+    G2("memory-ul", "\uD83C\uDCCF", "Memory ułamków", "Pary ułamków, które oznaczają to samo.", "memory", { pairs: c5mem, hint: "równe ułamki" }),
+    Q("porownaj", "⚖️", "Waga ułamków", "Minuta na porównywanie ułamków: <, = czy >?", c5cmp, "race"),
+    Q("czesc", "\uD83C\uDF6B", "Część z czekolady", "Ile to ułamek z liczby?", c5of, "pad", "rocket")
+  ],
+  "mat-c6": [
+    G2("os-dzies", "\uD83D\uDCCF", "Ułamki na osi", "Ułóż ułamki dziesiętne od najmniejszego.", "order", { events: decNums, q: "Ułóż od najmniejszej do największej.", k: 4, plain: true }),
+    G2("memory-dz", "\uD83C\uDCCF", "Memory: zwykły i dziesiętny", "Pary: ułamek dziesiętny i zwykły.", "memory", { pairs: c6mem, hint: "ułamek dziesiętny i zwykły" }),
+    Q("kasa", "\uD83E\uDDFE", "Kasa w sklepie", "Dodawaj ceny i wydawaj resztę w złotych i groszach.", c6shop, "pad", "stars", 6),
+    Q("jednostki", "\uD83D\uDCE6", "Zamiana jednostek", "Minuta na zamianę m, cm, km, kg i g.", c6units, "race")
+  ],
+  "mat-c7": [
+    Q("pole", "\uD83D\uDFE9", "Pole prostokąta", "Policz pole prostokąta i kwadratu.", c7rect, "pad", "rocket"),
+    Q("ha", "\uD83C\uDF3E", "Ary i hektary", "Jednostki pola: m², dm², a, ha, km².", c7units, "opts", "stars"),
+    Q("pole-obwod", "\uD83E\uDD14", "Pole czy obwód?", "Minuta na rozróżnianie pola i obwodu.", c7pv, "race")
+  ],
+  "mat-c8": [
+    Q("bryly", "\uD83C\uDFB2", "Liczymy w bryłach", "Ściany, krawędzie i wierzchołki.", c8count, "opts", "rocket"),
+    Q("klocki", "\uD83E\uDDCA", "Objętość z klocków", "Ile sześcianików po 1 cm³ mieści się w pudełku?", c8vol, "pad", "stars"),
+    Q("litry", "\uD83E\uDD5B", "Litry i mililitry", "Minuta na zamianę l, ml, dm³ i cm³.", c8liter, "race"),
+    G2("memory-br", "\uD83C\uDCCF", "Memory brył", "Pary: pojęcie i jego wyjaśnienie.", "memory", { pairs: c8mem, hint: "pojęcie i wyjaśnienie" })
+  ]
+};
+
 // content/games.ts
 var EV_ALL = [
   { t: "wynalezienie pisma", y: -3400 },
@@ -7467,16 +7801,16 @@ var CYCLES = [
   { q: "Ułóż przemiany wody od lodu do pary.", steps: ["lód", "topnienie", "woda", "parowanie", "para wodna"] },
   { q: "Ułóż przemiany wody od pary do lodu.", steps: ["para wodna", "skraplanie", "woda", "krzepnięcie", "lód"] }
 ];
-var G2 = (id, icon, name, desc, engine, cfg) => ({ id, icon, name, desc, engine, cfg });
+var G3 = (id, icon, name, desc, engine, cfg) => ({ id, icon, name, desc, engine, cfg });
 var sysGames = [
-  G2("kropki", "\uD83C\uDCCF", "Karty z kropkami", "Przeliczaj 10 → 2 (odkrywasz karty) i 2 → 10 (liczysz kropki).", "cards", { n: 8 }),
-  G2("roboty", "\uD83E\uDD16", "Pojedynek robotów", "Na czas, na zmianę: dwójkowy → dziesiątkowy i odwrotnie. Pokonaj robota!", "duel", { n: 10 }),
-  G2("wybuchy", "\uD83D\uDCA5", "Wybuchające kropki", "Gdy w pudełku jest za dużo kropek, wybuchają w 1 kropkę po lewej. Maszyny 1←2, 1←3, 1←10.", "machine", { skin: "dots", bases: [2, 3, 2, 5, 10, 2] }),
-  G2("kantor", "\uD83E\uDE99", "Kantor u kosmitów", "Wymieniaj monety po kursie planety: Dwójkowo, Trójkowo, Piątkowo.", "machine", { skin: "coins", bases: [2, 3, 5, 2, 4, 3] }),
-  G2("liczydlo", "\uD83E\uDDEE", "Liczydło z przeskokiem", "Pełny pręt spada i podbija pręt wyżej – jak licznik w samochodzie.", "machine", { skin: "abacus", bases: [4, 3, 5, 2, 6, 10] }),
-  G2("plemie", "\uD83D\uDDFF", "Własny system plemienia", "Liczby zapisane znakami ○ △ ◇ – plemię liczy po 3, 4 albo 5.", "ownsys", {}),
-  G2("paczki", "\uD83D\uDCE6", "Paczkowanie w magazynie", "Pakuj cukierki do woreczków, pudeł i skrzyń – po 2, a potem po 10.", "machine", { skin: "packs", bases: [2, 2, 3, 10, 2, 10] }),
-  G2("sklepik", "\uD83D\uDED2", "Sklepik z resztą", "Złote i grosze, gramy i kilogramy, wydawanie reszty.", "shop", {})
+  G3("kropki", "\uD83C\uDCCF", "Karty z kropkami", "Przeliczaj 10 → 2 (odkrywasz karty) i 2 → 10 (liczysz kropki).", "cards", { n: 8 }),
+  G3("roboty", "\uD83E\uDD16", "Pojedynek robotów", "Na czas, na zmianę: dwójkowy → dziesiątkowy i odwrotnie. Pokonaj robota!", "duel", { n: 10 }),
+  G3("wybuchy", "\uD83D\uDCA5", "Wybuchające kropki", "Gdy w pudełku jest za dużo kropek, wybuchają w 1 kropkę po lewej. Maszyny 1←2, 1←3, 1←10.", "machine", { skin: "dots", bases: [2, 3, 2, 5, 10, 2] }),
+  G3("kantor", "\uD83E\uDE99", "Kantor u kosmitów", "Wymieniaj monety po kursie planety: Dwójkowo, Trójkowo, Piątkowo.", "machine", { skin: "coins", bases: [2, 3, 5, 2, 4, 3] }),
+  G3("liczydlo", "\uD83E\uDDEE", "Liczydło z przeskokiem", "Pełny pręt spada i podbija pręt wyżej – jak licznik w samochodzie.", "machine", { skin: "abacus", bases: [4, 3, 5, 2, 6, 10] }),
+  G3("plemie", "\uD83D\uDDFF", "Własny system plemienia", "Liczby zapisane znakami ○ △ ◇ – plemię liczy po 3, 4 albo 5.", "ownsys", {}),
+  G3("paczki", "\uD83D\uDCE6", "Paczkowanie w magazynie", "Pakuj cukierki do woreczków, pudeł i skrzyń – po 2, a potem po 10.", "machine", { skin: "packs", bases: [2, 2, 3, 10, 2, 10] }),
+  G3("sklepik", "\uD83D\uDED2", "Sklepik z resztą", "Złote i grosze, gramy i kilogramy, wydawanie reszty.", "shop", {})
 ];
 var VOC2 = data_default3.VOC;
 function attachGames(subjects) {
@@ -7487,13 +7821,15 @@ function attachGames(subjects) {
       x.games = [...x.games || [], ...g];
   };
   add("math", "mat-c2", ...sysGames);
-  add("math", "mat-c5", G2("pizza", "\uD83C\uDF55", "Pizzeria ułamków", "Nakładaj części pizzy, dodawaj ułamki i odczytuj, ile zostało.", "pizza", {}));
-  add("math", "mat-c7", G2("ogrod", "\uD83C\uDF31", "Ogród z kratek", "Pole i obwód grządek: policz kratki albo zamaluj prostokąt.", "garden", {}));
-  add("hist", "his-r1", G2("os", "\uD83D\uDCC5", "Oś czasu", "Ułóż wydarzenia od najdawniejszego. Uwaga na lata p.n.e.!", "order", { events: EV_ALL, q: "Ułóż wydarzenia od najdawniejszego." }));
-  add("hist", "his-r2", G2("mapa", "\uD83D\uDDFA️", "Mapa Wapowskiego", "Za każdą dobrą odpowiedź odkrywasz fragment najstarszej mapy Polski.", "quiz", { skin: "map", n: 12 }));
-  add("hist", "his-r3", G2("piramida", "\uD83D\uDD3A", "Zbuduj piramidę", "Każda dobra odpowiedź to blok kamienia. Zbuduj piramidę z 10 bloków!", "quiz", { skin: "pyramid", n: 10 }), G2("bogowie-eg", "\uD83C\uDCCF", "Memory: bogowie Egiptu i Mezopotamia", "Pary: bóg i jego rola, wynalazek i lud.", "memory", { pairs: [...GODS_EG, ["Sumerowie", "pismo klinowe"], ["Fenicjanie", "alfabet"], ["Hammurabi", "kodeks praw"], ["Egipcjanie", "hieroglify"]], hint: "kto i co" }));
-  add("hist", "his-r4", G2("bogowie", "\uD83C\uDCCF", "Memory bogów", "Pary: grecki bóg i jego atrybut.", "memory", { pairs: GODS_GR, hint: "bóg i jego atrybut" }), G2("kto", "\uD83D\uDCAC", "Kto to powiedział?", "Rozpoznaj sławnych Greków po słowach i czynach.", "quiz", { items: WHO_GR, n: 9 }), G2("os-gr", "\uD83D\uDCC5", "Oś czasu Grecji", "Igrzyska, Maraton, Termopile – ułóż je po kolei.", "order", { events: EV_GR }));
-  add("hist", "his-r5", G2("bogowie-rz", "\uD83C\uDCCF", "Memory: Grecy i Rzymianie", "Pary: bóg grecki i jego rzymski odpowiednik.", "memory", { pairs: GODS_GR_RZ, hint: "bóg grecki i rzymski" }), G2("kto-rz", "\uD83D\uDCAC", "Kto to powiedział?", "Cezar, August, Konstantyn, Kleopatra – rozpoznaj postacie.", "quiz", { items: WHO_RZ, n: 9 }), G2("os-rz", "\uD83D\uDCC5", "Oś czasu Rzymu", "Od założenia Rzymu do upadku cesarstwa.", "order", { events: EV_RZ }));
+  for (const [d, gs] of Object.entries(MATH_GAMES))
+    add("math", d, ...gs);
+  add("math", "mat-c5", G3("pizza", "\uD83C\uDF55", "Pizzeria ułamków", "Nakładaj części pizzy, dodawaj ułamki i odczytuj, ile zostało.", "pizza", {}));
+  add("math", "mat-c7", G3("ogrod", "\uD83C\uDF31", "Ogród z kratek", "Pole i obwód grządek: policz kratki albo zamaluj prostokąt.", "garden", {}));
+  add("hist", "his-r1", G3("os", "\uD83D\uDCC5", "Oś czasu", "Ułóż wydarzenia od najdawniejszego. Uwaga na lata p.n.e.!", "order", { events: EV_ALL, q: "Ułóż wydarzenia od najdawniejszego." }));
+  add("hist", "his-r2", G3("mapa", "\uD83D\uDDFA️", "Mapa Wapowskiego", "Za każdą dobrą odpowiedź odkrywasz fragment najstarszej mapy Polski.", "quiz", { skin: "map", n: 12 }));
+  add("hist", "his-r3", G3("piramida", "\uD83D\uDD3A", "Zbuduj piramidę", "Każda dobra odpowiedź to blok kamienia. Zbuduj piramidę z 10 bloków!", "quiz", { skin: "pyramid", n: 10 }), G3("bogowie-eg", "\uD83C\uDCCF", "Memory: bogowie Egiptu i Mezopotamia", "Pary: bóg i jego rola, wynalazek i lud.", "memory", { pairs: [...GODS_EG, ["Sumerowie", "pismo klinowe"], ["Fenicjanie", "alfabet"], ["Hammurabi", "kodeks praw"], ["Egipcjanie", "hieroglify"]], hint: "kto i co" }));
+  add("hist", "his-r4", G3("bogowie", "\uD83C\uDCCF", "Memory bogów", "Pary: grecki bóg i jego atrybut.", "memory", { pairs: GODS_GR, hint: "bóg i jego atrybut" }), G3("kto", "\uD83D\uDCAC", "Kto to powiedział?", "Rozpoznaj sławnych Greków po słowach i czynach.", "quiz", { items: WHO_GR, n: 9 }), G3("os-gr", "\uD83D\uDCC5", "Oś czasu Grecji", "Igrzyska, Maraton, Termopile – ułóż je po kolei.", "order", { events: EV_GR }));
+  add("hist", "his-r5", G3("bogowie-rz", "\uD83C\uDCCF", "Memory: Grecy i Rzymianie", "Pary: bóg grecki i jego rzymski odpowiednik.", "memory", { pairs: GODS_GR_RZ, hint: "bóg grecki i rzymski" }), G3("kto-rz", "\uD83D\uDCAC", "Kto to powiedział?", "Cezar, August, Konstantyn, Kleopatra – rozpoznaj postacie.", "quiz", { items: WHO_RZ, n: 9 }), G3("os-rz", "\uD83D\uDCC5", "Oś czasu Rzymu", "Od założenia Rzymu do upadku cesarstwa.", "order", { events: EV_RZ }));
   for (const d of subjects.find((s) => s.id === "przyroda")?.dzialy || []) {
     const hasSort = d.lessons.some((l) => l.skills.some((k) => k.gens.some((g) => {
       try {
@@ -7503,14 +7839,14 @@ function attachGames(subjects) {
       }
     })));
     if (hasSort)
-      add("przyroda", d.id, G2("sortownia", "\uD83D\uDDD1️", "Sortownia", "Wrzucaj rzeczy do właściwych koszy.", "sort", {}));
-    add("przyroda", d.id, G2("wyscig", "⏱️", "Wyścig z czasem", "Minuta na jak najwięcej dobrych odpowiedzi z tego działu.", "quiz", { skin: "race", sec: 60 }));
+      add("przyroda", d.id, G3("sortownia", "\uD83D\uDDD1️", "Sortownia", "Wrzucaj rzeczy do właściwych koszy.", "sort", {}));
+    add("przyroda", d.id, G3("wyscig", "⏱️", "Wyścig z czasem", "Minuta na jak najwięcej dobrych odpowiedzi z tego działu.", "quiz", { skin: "race", sec: 60 }));
   }
-  add("przyroda", "prz-d2", G2("tropiciel", "\uD83D\uDC3E", "Tropiciel", "Po śladach i tropach odgadnij, jakie to zwierzę.", "quiz", { items: TRACKS, n: 9 }));
-  add("przyroda", "prz-d3", G2("termometr", "\uD83C\uDF21️", "Termometr", "Temperatura zmienia wodę: lód, woda, para. Co się dzieje?", "quiz", { skin: "thermo", items: THERMO, n: 10 }), G2("obieg", "\uD83D\uDCA7", "Obieg wody", "Ułóż etapy obiegu wody i przemian w kółko.", "order", { cycles: CYCLES, n: 3 }));
+  add("przyroda", "prz-d2", G3("tropiciel", "\uD83D\uDC3E", "Tropiciel", "Po śladach i tropach odgadnij, jakie to zwierzę.", "quiz", { items: TRACKS, n: 9 }));
+  add("przyroda", "prz-d3", G3("termometr", "\uD83C\uDF21️", "Termometr", "Temperatura zmienia wodę: lód, woda, para. Co się dzieje?", "quiz", { skin: "thermo", items: THERMO, n: 10 }), G3("obieg", "\uD83D\uDCA7", "Obieg wody", "Ułóż etapy obiegu wody i przemian w kółko.", "order", { cycles: CYCLES, n: 3 }));
   (subjects.find((s) => s.id === "english")?.dzialy || []).forEach((d, u) => {
     const voc = VOC2[u] || [];
-    add("english", d.id, G2("wisielec", "\uD83D\uDD24", "Wisielec", "Zgadnij słówko z tego Unitu po literce.", "hangman", { voc }), G2("memory", "\uD83C\uDCCF", "Memory", "Pary: słowo angielskie i polskie.", "memory", { pairs: voc.filter((x, i, a) => a.findIndex((y) => y[1] === x[1]) === i && x[0].length < 18), hint: "angielski i polski" }), G2("bingo", "\uD83C\uDFAF", "Bingo", "Znajdź słowo na planszy – trzy w linii to BINGO!", "bingo", { voc }));
+    add("english", d.id, G3("wisielec", "\uD83D\uDD24", "Wisielec", "Zgadnij słówko z tego Unitu po literce.", "hangman", { voc }), G3("memory", "\uD83C\uDCCF", "Memory", "Pary: słowo angielskie i polskie.", "memory", { pairs: voc.filter((x, i, a) => a.findIndex((y) => y[1] === x[1]) === i && x[0].length < 18), hint: "angielski i polski" }), G3("bingo", "\uD83C\uDFAF", "Bingo", "Znajdź słowo na planszy – trzy w linii to BINGO!", "bingo", { voc }));
     if (d.lessons.some((l) => l.skills.some((k) => k.gens.some((g) => {
       try {
         return g.f().type === "order";
@@ -7518,9 +7854,9 @@ function attachGames(subjects) {
         return false;
       }
     }))))
-      add("english", d.id, G2("zdania", "\uD83E\uDDE9", "Ułóż zdanie", "Wyrazy w rozsypce – ułóż poprawne zdanie.", "order", { n: 6 }));
+      add("english", d.id, G3("zdania", "\uD83E\uDDE9", "Ułóż zdanie", "Wyrazy w rozsypce – ułóż poprawne zdanie.", "order", { n: 6 }));
     if (u === 6)
-      add("english", d.id, G2("zegar", "\uD83D\uDD52", "Zegar", "Godziny po angielsku: odczytaj i ustaw wskazówki.", "clock", {}));
+      add("english", d.id, G3("zegar", "\uD83D\uDD52", "Zegar", "Godziny po angielsku: odczytaj i ustaw wskazówki.", "clock", {}));
   });
 }
 
@@ -8465,9 +8801,9 @@ function makeXlsx(sheets) {
 }
 
 // src/core/games.ts
-var R2 = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-var P2 = (a) => a[Math.floor(Math.random() * a.length)];
-var shuffle2 = (a) => {
+var R3 = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+var P3 = (a) => a[Math.floor(Math.random() * a.length)];
+var shuffle3 = (a) => {
   a = a.slice();
   for (let i = a.length - 1;i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -8501,14 +8837,14 @@ var opts4 = (ok, spread, min = 0, max = 1e9) => {
   const s = new Set([ok]);
   let g = 0;
   while (s.size < 4 && g++ < 200) {
-    const d = ok + P2(spread);
+    const d = ok + P3(spread);
     if (d >= min && d <= max)
       s.add(d);
   }
   let k = 1;
   while (s.size < 4)
     s.add(ok + spread.length + k++);
-  return shuffle2([...s]);
+  return shuffle3([...s]);
 };
 function base(total) {
   return { total, done: 0, score: 0, over: false, fb: null };
@@ -8517,7 +8853,7 @@ function cards(cfg) {
   const bits = cfg?.bits || 5, vals = Array.from({ length: bits }, (_, i) => 2 ** (bits - 1 - i));
   const st = { ...base(cfg?.n || 8), lit: [], t: 0, mode: "bin", opts: [], pick: -1 };
   const round = () => {
-    st.t = R2(1, 2 ** bits - 1);
+    st.t = R3(1, 2 ** bits - 1);
     st.mode = st.done % 2 ? "dec" : "bin";
     st.lit = st.mode === "dec" ? vals.map((v) => st.t & v ? 1 : 0) : vals.map(() => 0);
     st.opts = opts4(st.t, [-1, 1, -2, 2, 4, -4, 8, -8], 1, 2 ** bits - 1);
@@ -8562,9 +8898,9 @@ function cards(cfg) {
   });
 }
 function duel(cfg) {
-  const st = { ...base(cfg?.n || 10), t: 0, mode: "dec", val: "", robot: 0, left: cfg?.sec || 150, next: R2(8, 12) };
+  const st = { ...base(cfg?.n || 10), t: 0, mode: "dec", val: "", robot: 0, left: cfg?.sec || 150, next: R3(8, 12) };
   const round = () => {
-    st.t = R2(2, 31);
+    st.t = R3(2, 31);
     st.mode = st.done % 2 ? "bin" : "dec";
     st.val = "";
     st.fb = null;
@@ -8601,7 +8937,7 @@ function duel(cfg) {
       st.left--;
       if (--st.next <= 0) {
         st.robot = Math.min(st.total, st.robot + 1);
-        st.next = R2(9, 14);
+        st.next = R3(9, 14);
       }
       if (st.left <= 0)
         st.over = true;
@@ -8626,19 +8962,19 @@ function pizzaSvg(n, on, eaten, click) {
 function pizza(cfg) {
   const st = { ...base(cfg?.n || 8), b: 4, a: 1, c: 0, kind: "put", lit: [], eaten: [], opts: [], pick: "" };
   const round = () => {
-    st.b = P2([2, 3, 4, 5, 6, 8]);
+    st.b = P3([2, 3, 4, 5, 6, 8]);
     st.kind = ["put", "left", "sum"][st.done % 3];
     st.fb = null;
     st.pick = "";
-    st.a = R2(1, st.b - 1);
-    st.c = st.kind === "sum" ? R2(1, Math.max(1, st.b - st.a)) : 0;
+    st.a = R3(1, st.b - 1);
+    st.c = st.kind === "sum" ? R3(1, Math.max(1, st.b - st.a)) : 0;
     if (st.a + st.c > st.b)
       st.c = st.b - st.a;
     st.lit = Array(st.b).fill(false);
     st.eaten = Array(st.b).fill(false);
-    shuffle2([...Array(st.b).keys()]).slice(0, st.a).forEach((i) => st.eaten[i] = true);
+    shuffle3([...Array(st.b).keys()]).slice(0, st.a).forEach((i) => st.eaten[i] = true);
     const left = st.b - st.a;
-    st.opts = shuffle2([...new Set([`${left}/${st.b}`, `${st.a}/${st.b}`, `${left}/${st.b + 1 > 8 ? st.b - 1 : st.b + 1}`, `${st.b}/${left}`, `1/${st.b}`])]).slice(0, 4);
+    st.opts = shuffle3([...new Set([`${left}/${st.b}`, `${st.a}/${st.b}`, `${left}/${st.b + 1 > 8 ? st.b - 1 : st.b + 1}`, `${st.b}/${left}`, `1/${st.b}`])]).slice(0, 4);
     if (!st.opts.includes(`${left}/${st.b}`))
       st.opts[0] = `${left}/${st.b}`;
   };
@@ -8683,10 +9019,10 @@ function garden(cfg) {
   const st = { ...base(cfg?.n || 8), kind: "area", w: 3, h: 2, x: 0, y: 0, cells: new Set, val: "" };
   const round = () => {
     st.kind = ["area", "per", "paint"][st.done % 3];
-    st.w = R2(2, 6);
-    st.h = R2(2, 5);
-    st.x = R2(0, W - st.w);
-    st.y = R2(0, H - st.h);
+    st.w = R3(2, 6);
+    st.h = R3(2, 5);
+    st.x = R3(0, W - st.w);
+    st.y = R3(0, H - st.h);
     st.cells = new Set;
     st.val = "";
     st.fb = null;
@@ -8743,13 +9079,13 @@ function shop(cfg) {
     st.val = "";
     st.fb = null;
     if (st.kind === "kg") {
-      const g = P2([100, 200, 300, 400, 500, 250, 750]), pk = P2([10, 12, 16, 20, 24, 30, 40]);
+      const g = P3([100, 200, 300, 400, 500, 250, 750]), pk = P3([10, 12, 16, 20, 24, 30, 40]);
       st.want = Math.round(pk * 100 * g / 1000);
       st.txt = `Ser kosztuje <b>${pk} zł za 1 kg</b>. Ile zapłacisz za <b>${g} g</b>?`;
       st.items = [];
       return;
     }
-    st.items = shuffle2(GOODS).slice(0, st.kind === "sum" ? R2(2, 3) : 2);
+    st.items = shuffle3(GOODS).slice(0, st.kind === "sum" ? R3(2, 3) : 2);
     const tot = st.items.reduce((a, x) => a + x[1], 0);
     if (st.kind === "sum") {
       st.want = tot;
@@ -8810,7 +9146,7 @@ function machine(cfg) {
     st.val = "";
     st.fb = null;
     st.moves = 0;
-    st.n = st.b === 10 ? R2(11, 39) : R2(st.b + 1, Math.min(st.b ** cols - 1, st.b === 2 ? 15 : st.b === 3 ? 26 : 40));
+    st.n = st.b === 10 ? R3(11, 39) : R3(st.b + 1, Math.min(st.b ** cols - 1, st.b === 2 ? 15 : st.b === 3 ? 26 : 40));
     st.box = st.kind === "build" ? [0, 0, 0, st.n] : toBase(st.n, st.b, cols);
   };
   round();
@@ -8869,7 +9205,7 @@ function ownsys(cfg) {
   const round = () => {
     st.b = bases[st.done % bases.length];
     st.kind = st.done % 2 ? "read" : "write";
-    st.n = R2(st.b, st.b ** 3 - 1 > 40 ? 40 : st.b ** 3 - 1);
+    st.n = R3(st.b, st.b ** 3 - 1 > 40 ? 40 : st.b ** 3 - 1);
     st.val = "";
     st.fb = null;
     st.pick = -1;
@@ -8916,7 +9252,7 @@ function itemsFromGens(dz, skills, n = 40) {
   const seen = new Set;
   let g = 0;
   while (out.length < n && g++ < n * 8 && gens.length) {
-    const q = P2(gens).f();
+    const q = P3(gens).f();
     if (q.type !== "one" || !q.opts || seen.has(q.html))
       continue;
     if (/<div class="tree"|<svg/.test(q.html))
@@ -8929,15 +9265,15 @@ function itemsFromGens(dz, skills, n = 40) {
 }
 function quiz(cfg, dz) {
   const skinName = cfg?.skin || "plain", race = skinName === "race";
-  let pool = cfg?.items ? shuffle2(cfg.items) : itemsFromGens(dz, cfg?.skills);
+  let pool = cfg?.items ? shuffle3(cfg.items) : itemsFromGens(dz, cfg?.skills);
   const st = { ...base(race ? 999 : Math.min(cfg?.n || 10, pool.length || 1)), i: 0, cur: null, opts: [], pick: "", left: cfg?.sec || 60, answered: 0 };
   const round = () => {
     if (st.i >= pool.length) {
-      pool = cfg?.items ? shuffle2(cfg.items) : itemsFromGens(dz, cfg?.skills);
+      pool = cfg?.items ? shuffle3(cfg.items) : itemsFromGens(dz, cfg?.skills);
       st.i = 0;
     }
     st.cur = pool[st.i++] || { q: "Brak pytań", ok: "OK", bad: ["–"] };
-    st.opts = shuffle2([st.cur.ok, ...st.cur.bad.slice(0, 3)]);
+    st.opts = shuffle3([st.cur.ok, ...st.cur.bad.slice(0, 3)]);
     st.pick = "";
     st.fb = null;
   };
@@ -9002,8 +9338,8 @@ function quiz(cfg, dz) {
   });
 }
 function memory(cfg) {
-  const pairs = shuffle2(cfg?.pairs || []).slice(0, cfg?.k || 6);
-  const cardsArr = shuffle2(pairs.flatMap((p, i) => [{ t: p[0], p: i }, { t: p[1], p: i }]));
+  const pairs = shuffle3(cfg?.pairs || []).slice(0, cfg?.k || 6);
+  const cardsArr = shuffle3(pairs.flatMap((p, i) => [{ t: p[0], p: i }, { t: p[1], p: i }]));
   const st = { ...base(pairs.length), open: [], found: new Set, moves: 0, lock: false };
   return Object.assign(st, {
     view() {
@@ -9039,9 +9375,9 @@ function memory(cfg) {
 }
 function sorter(cfg, dz) {
   const gens = dz.lessons.flatMap((l) => l.skills).filter((s) => !cfg?.skills || cfg.skills.includes(s.id)).flatMap((s) => s.gens);
-  const rounds = cfg?.sets ? cfg.sets.map((s) => ({ cats: s.cats, items: shuffle2(s.items).slice(0, 6) })) : [];
+  const rounds = cfg?.sets ? cfg.sets.map((s) => ({ cats: s.cats, items: shuffle3(s.items).slice(0, 6) })) : [];
   for (let g = 0;rounds.length < 2 && g < 200 && gens.length; g++) {
-    const q = P2(gens).f();
+    const q = P3(gens).f();
     if (q.type === "sort" && q.cats && !rounds.some((r) => r.cats.join() === q.cats.join()))
       rounds.push({ cats: q.cats, items: q.fields.map((f) => [f.item, f.ans]) });
   }
@@ -9077,17 +9413,17 @@ function sorter(cfg, dz) {
 function order(cfg, dz) {
   const make = () => {
     if (cfg?.events) {
-      const e = shuffle2(cfg.events).slice(0, cfg.k || 4).sort((a, b) => a.y - b.y);
+      const e = shuffle3(cfg.events).slice(0, cfg.k || 4).sort((a, b) => a.y - b.y);
       const lab = (y) => y < 0 ? `${-y} p.n.e.` : `${y}`;
-      return { q: cfg.q || "Ułóż od najdawniejszego.", steps: e.map((x) => x.t), ex: e.map((x) => `${x.t} (${lab(x.y)})`).join(" → ") };
+      return { q: cfg.q || "Ułóż od najdawniejszego.", steps: e.map((x) => x.t), ex: e.map((x) => cfg.plain ? x.t : `${x.t} (${lab(x.y)})`).join(cfg.plain ? " < " : " → ") };
     }
     if (cfg?.cycles) {
-      const c = P2(cfg.cycles);
+      const c = P3(cfg.cycles);
       return { q: c.q, steps: c.steps, ex: c.steps.join(" → ") };
     }
     const gens = dz.lessons.flatMap((l) => l.skills).filter((s) => !cfg?.skills || cfg.skills.includes(s.id)).flatMap((s) => s.gens);
     for (let g = 0;g < 200 && gens.length; g++) {
-      const q = P2(gens).f();
+      const q = P3(gens).f();
       if (q.type === "order" && q.steps && q.steps.length <= 9)
         return { q: q.html, steps: q.steps, ex: q.expl };
     }
@@ -9098,7 +9434,7 @@ function order(cfg, dz) {
     st.cur = make();
     let s;
     do {
-      s = shuffle2(st.cur.steps.map((_, i) => i));
+      s = shuffle3(st.cur.steps.map((_, i) => i));
     } while (s.length > 1 && s.every((v, i) => v === i));
     st.pool = s;
     st.seq = [];
@@ -9137,7 +9473,7 @@ function order(cfg, dz) {
 }
 var ABC = "abcdefghijklmnopqrstuvwxyz";
 function hangman(cfg) {
-  const words = shuffle2((cfg?.voc || []).filter((w) => /^[a-z][a-z -]{2,13}$/i.test(w[0])));
+  const words = shuffle3((cfg?.voc || []).filter((w) => /^[a-z][a-z -]{2,13}$/i.test(w[0])));
   const st = { ...base(Math.min(cfg?.n || 6, words.length || 1)), w: ["", ""], hit: new Set, miss: 0 };
   const round = () => {
     st.w = words[st.done] || ["cat", "kot"];
@@ -9201,8 +9537,8 @@ var clockSvg = (h, m) => {
 function clock(cfg) {
   const st = { ...base(cfg?.n || 8), h: 3, m: 15, kind: "read", opts: [], pick: "", sh: 12, sm: 0 };
   const round = () => {
-    st.h = R2(1, 12);
-    st.m = P2([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+    st.h = R3(1, 12);
+    st.m = P3([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
     st.kind = st.done % 2 ? "set" : "read";
     st.pick = "";
     st.fb = null;
@@ -9210,8 +9546,8 @@ function clock(cfg) {
     st.sm = 0;
     const s = new Set([timeEn(st.h, st.m)]);
     while (s.size < 4)
-      s.add(timeEn(P2([st.h, st.h % 12 + 1, R2(1, 12)]), P2([st.m, (st.m + 30) % 60, 60 - st.m === 60 ? 0 : 60 - st.m, R2(0, 11) * 5])));
-    st.opts = shuffle2([...s]);
+      s.add(timeEn(P3([st.h, st.h % 12 + 1, R3(1, 12)]), P3([st.m, (st.m + 30) % 60, 60 - st.m === 60 ? 0 : 60 - st.m, R3(0, 11) * 5])));
+    st.opts = shuffle3([...s]);
   };
   round();
   return Object.assign(st, {
@@ -9248,9 +9584,9 @@ function clock(cfg) {
   });
 }
 function bingo(cfg) {
-  const voc = shuffle2(uniqBy(uniqBy(cfg?.voc || [], (x) => x[1]), (x) => x[0].toLowerCase())).slice(0, 9);
+  const voc = shuffle3(uniqBy(uniqBy(cfg?.voc || [], (x) => x[1]), (x) => x[0].toLowerCase())).slice(0, 9);
   const st = { ...base(9), call: [], hit: new Set, miss: 0, wrong: -1 };
-  st.call = shuffle2(voc.map((_, i) => i));
+  st.call = shuffle3(voc.map((_, i) => i));
   const lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const bingoNow = () => lines.some((l) => l.every((i) => st.hit.has(i)));
   const speak = (t) => {
@@ -9307,6 +9643,80 @@ function uniqBy(a, k) {
     return true;
   });
 }
+var sameAns = (x, y) => {
+  const n = (s) => s.replace(/\s/g, "").replace(",", ".");
+  const a = n(x), b = n(y);
+  return a === b || a !== "" && !isNaN(+a) && !isNaN(+b) && Math.abs(+a - +b) < 0.000000001;
+};
+function mathq(cfg) {
+  const race = cfg?.skin === "race", typed = cfg?.mode === "pad" && !race;
+  const st = { ...base(race ? 999 : cfg?.n || 8), cur: null, opts: [], val: "", pick: "", left: cfg?.sec || 60, answered: 0, seen: new Set };
+  const round = () => {
+    let c = cfg.gen();
+    for (let g = 0;g < 20 && st.seen.has(c.q); g++)
+      c = cfg.gen();
+    st.seen.add(c.q);
+    st.cur = { ...c, ok: c.a };
+    st.opts = c.opts ? shuffle3(c.opts.includes(c.a) ? c.opts : [...c.opts.slice(0, 3), c.a]) : [];
+    st.val = "";
+    st.pick = "";
+    st.fb = null;
+  };
+  round();
+  const reward = () => {
+    if (race)
+      return `<div class="g-duel"><span>Dobrze: <b>${st.score}</b></span><span class="g-timer${st.left < 10 ? " low" : ""}">0:${String(st.left).padStart(2, "0")}</span><span>Odpowiedzi: <b>${st.answered}</b></span></div>`;
+    if (cfg?.skin === "rocket")
+      return `<div class="g-track" aria-label="Postęp ${st.done} z ${st.total}"><i style="left:${Math.round(st.done / st.total * 88)}%">\uD83D\uDE80</i><b>\uD83E\uDE90</b></div>`;
+    return `<div class="g-stars" aria-label="${st.score} gwiazdek">${"★".repeat(st.score)}${"☆".repeat(Math.max(0, st.total - st.score))}</div>`;
+  };
+  const answer = (v) => {
+    const c = st.cur, ok = sameAns(v, c.a);
+    st.answered++;
+    if (ok)
+      st.score++;
+    if (race) {
+      round();
+      return;
+    }
+    st.fb = { ok, msg: (ok || !typed ? "" : yours(v, c.unit ? " " + c.unit : "")) + c.ex };
+  };
+  return Object.assign(st, {
+    view() {
+      const c = st.cur;
+      const body = typed ? st.fb ? "" : pad2(st.val, c.keys || "1234567890", c.unit) : `<div class="g-opts${st.opts.some((o) => o.length > 14) ? " col" : ""}">${st.opts.map((o) => btn("pick", o, esc3(o), st.fb ? sameAns(o, c.a) ? "ok" : o === st.pick ? "bad" : "" : "", st.fb ? " disabled" : "")).join("")}</div>`;
+      return `${reward()}<div class="g-q">${c.q}</div>${body}${race ? "" : fbBox(st.fb) + (st.fb ? nextBtn(st.done + 1 >= st.total) : "")}`;
+    },
+    on(a, v) {
+      if (a === "k" && !st.fb)
+        st.val = typeKey(st.val, v, 10);
+      else if (a === "ok" && st.val && !st.fb)
+        answer(st.val);
+      else if (a === "pick" && !st.fb) {
+        st.pick = v;
+        answer(v);
+      } else if (a === "next") {
+        st.done++;
+        if (st.done >= st.total)
+          st.over = true;
+        else
+          round();
+      }
+    },
+    tick: race ? () => {
+      if (st.over)
+        return;
+      if (--st.left <= 0) {
+        st.over = true;
+        st.total = 10;
+        st.score = Math.min(st.score, 10);
+      }
+    } : undefined,
+    result() {
+      return race ? `W minutę: ${st.score} dobrych odpowiedzi na ${st.answered}.` : `Wynik: ${st.score} z ${st.total}.`;
+    }
+  });
+}
 function makeEngine(g, dz) {
   const c = g.cfg || {};
   switch (g.engine) {
@@ -9338,6 +9748,8 @@ function makeEngine(g, dz) {
       return clock(c);
     case "bingo":
       return bingo(c);
+    case "mathq":
+      return mathq(c);
   }
   throw new Error("Nieznana gra: " + g.engine);
 }
@@ -10661,7 +11073,7 @@ var persist = () => {
   return true;
 };
 var TAB = "learn";
-var Q = [];
+var Q2 = [];
 var QI = 0;
 var FLIP = false;
 var T0 = 0;
@@ -10703,12 +11115,12 @@ var subjOpts = (v, any = false) => opts([...any ? [["", "Wszystkie przedmioty"]]
 var deckOpts = (s, v, any = false) => opts([...any ? [["*", "Cały przedmiot"]] : [], ...any || v === "" ? [["", "Ogólne"]] : [], ...s ? decksOf(s).map((d) => [d.id, d.name]) : []], v);
 function startMemory(o = {}) {
   M = load3();
-  Q = buildSession(mem(), { ...o, exams: exams(), lessonSoon: lessonSoon() });
+  Q2 = buildSession(mem(), { ...o, exams: exams(), lessonSoon: lessonSoon() });
   QI = 0;
   FLIP = false;
   HAND = "";
   T0 = Date.now();
-  ACTIVE = Q.length > 0;
+  ACTIVE = Q2.length > 0;
   TAB = "learn";
   MSG = "";
   SES = { n: 0, xp: 0, ach: [], exam: o.exam || null, scope: o.subject || "", label: o.exam ? `Przed sprawdzianem: ${sName(o.exam.subj)}${o.exam.dz ? " – " + deckName({ subject: o.exam.subj, deck: o.exam.dz }) : ""}` : o.deck != null && o.subject ? `${sName(o.subject)} – ${deckName({ subject: o.subject, deck: o.deck })}` : o.subject ? sName(o.subject) : "Dzienna porcja" };
@@ -10723,7 +11135,7 @@ function openMemory(tab = "learn", subject) {
     FIL.subject = subject;
 }
 function resetPair() {
-  const c = cardById(Q[QI] || ""), n = c && noteById(c.note);
+  const c = cardById(Q2[QI] || ""), n = c && noteById(c.note);
   const k = n?.pairs?.length || 0;
   const order = [...Array(k).keys()];
   for (let i = order.length - 1;i > 0; i--) {
@@ -10815,7 +11227,7 @@ function cardFace(c, n) {
 }
 var maskStyle = (k) => `left:${k.x * 100}%;top:${k.y * 100}%;width:${k.w * 100}%;height:${k.h * 100}%`;
 function vSession() {
-  const c = cardById(Q[QI]), n = c && noteById(c.note);
+  const c = cardById(Q2[QI]), n = c && noteById(c.note);
   if (!c || !n) {
     ACTIVE = false;
     return vLearnHome();
@@ -10826,8 +11238,8 @@ function vSession() {
   const sug = n.type === "pairs" && FLIP ? PAIR.err === 0 ? 3 : PAIR.err <= 2 ? 2 : 1 : 0;
   const tag = c.f.state === 0 ? "nowa" : c.f.state === 2 ? "powtórka" : "w nauce";
   return `<section class="card stack mm-card" style="--c:${cv(n.subject)}">
-    <div class="row mm-top"><span class="note-s">${QI + 1} / ${Q.length} · ${esc(sName(n.subject))} · ${esc(deckName(n))}</span><span class="mm-tag">${tag}</span>${ex ? `<span class="mm-tag ex">sprawdzian ${shortDate(ex.date)}</span>` : ""}</div>
-    ${bar(QI / Q.length * 100)}
+    <div class="row mm-top"><span class="note-s">${QI + 1} / ${Q2.length} · ${esc(sName(n.subject))} · ${esc(deckName(n))}</span><span class="mm-tag">${tag}</span>${ex ? `<span class="mm-tag ex">sprawdzian ${shortDate(ex.date)}</span>` : ""}</div>
+    ${bar(QI / Q2.length * 100)}
     <div class="mm-face">${cardFace(c, n)}</div>
     ${hand ? FLIP ? HAND ? `<div class="mm-hand-res"><span class="eyebrow">Twoja odpowiedź</span><img src="${HAND}" alt="Twoja odpowiedź napisana odręcznie"></div>` : "" : `<div class="mm-hand"><span class="eyebrow">Napisz odpowiedź</span><canvas id="mm-canvas" aria-label="Pole do pisania odręcznego"></canvas><button class="soft" data-act="mem-hand-clear">Wyczyść</button></div>` : ""}
     ${FLIP ? `<div class="mm-rate">${["Nie pamiętam", "Trudne", "Umiem", "Bardzo łatwe"].map((t, i) => `<button class="mm-r r${i + 1}${sug === i + 1 ? " sug" : ""}" data-act="mem-rate" data-v="${i + 1}"><b>${t}</b><small>${pv[i]}</small></button>`).join("")}</div>` : n.type === "pairs" ? "" : `<button class="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>`}
@@ -11034,14 +11446,14 @@ function edField(el) {
     ED.pairs[+k.slice(2)][k[1] === "a" ? 0 : 1] = el.value;
 }
 function rateNow(g) {
-  const id = Q[QI], c = cardById(id), n = c && noteById(c.note);
+  const id = Q2[QI], c = cardById(id), n = c && noteById(c.note);
   if (!c || !n || !FLIP)
     return;
   const out = rate(mem(), id, g, Date.now(), exams(), Date.now() - T0, { hand: !!HAND, pairs: n.type === "pairs", exam: !!SES.exam });
   if (!out)
     return;
-  if (out.again && Q.filter((x) => x === id).length < 3)
-    Q.push(id);
+  if (out.again && Q2.filter((x) => x === id).length < 3)
+    Q2.push(id);
   SES.n++;
   SES.xp += out.xp;
   SES.ach.push(...out.ach);
@@ -11049,7 +11461,7 @@ function rateNow(g) {
   FLIP = false;
   HAND = "";
   T0 = Date.now();
-  if (QI >= Q.length) {
+  if (QI >= Q2.length) {
     ACTIVE = false;
     if (!buildSession(mem(), { exams: exams() }).length) {
       const b = finishDay(mem());
@@ -11108,7 +11520,7 @@ function memAct(a, el) {
         PAIR.done.push(+v);
         PAIR.sel = -1;
         PAIR.bad = -1;
-        const n = noteById(cardById(Q[QI]).note);
+        const n = noteById(cardById(Q2[QI]).note);
         if (PAIR.done.length >= (n.pairs || []).length)
           FLIP = true;
       } else {
@@ -11662,7 +12074,7 @@ function vHub() {
   ${vTodayNotes(we ? -1 : di)}
   ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join("") : `<p class="note-s">${tomorrow.length ? "Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka." : "Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka."}</p>`}</section>
-  <section class="subj-panel" aria-labelledby="subj-h"><div class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span></div>
+  <details class="subj-panel fold" data-home-fold="subj"${homeOpen("subj") ? " open" : ""}><summary class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
     <div class="subj-grid my-subj">${SUBJECTS.map((s) => {
     const m = mastery(s.id, s.dzialy.flatMap(skillsOf));
     const f = memSubject(s.id);
@@ -11675,9 +12087,28 @@ function vHub() {
     return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
       <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
       <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, "materiał", "materiały", "materiałów")} · ${f.total} fiszek</span></button>`;
-  }).join("")}</div></section>
+  }).join("")}</div></details>
 `;
 }
+var HOME_FOLD = "lvl4-home-fold";
+function homeOpen(k) {
+  try {
+    return !JSON.parse(localStorage.getItem(HOME_FOLD) || "{}")[k];
+  } catch {
+    return true;
+  }
+}
+document.addEventListener("toggle", (e) => {
+  const d = e.target;
+  const k = d?.dataset?.homeFold;
+  if (!k)
+    return;
+  try {
+    const m = JSON.parse(localStorage.getItem(HOME_FOLD) || "{}");
+    m[k] = !d.open;
+    localStorage.setItem(HOME_FOLD, JSON.stringify(m));
+  } catch {}
+}, true);
 function vPlanView() {
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
   return `<section class="hello"><h1>Plan</h1><p class="lead">Plan lekcji, karteczki, sprawdziany i prace domowe.</p></section>
