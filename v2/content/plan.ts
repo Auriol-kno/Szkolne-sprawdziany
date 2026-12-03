@@ -1,4 +1,4 @@
-/* Plan lekcji – ze zdjęcia planu (aSc e-Plan), z karteczkami „poza szkołą”.
+/* Plan lekcji – domyślny plan z karteczkami „poza szkołą”.
    `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
    Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
 
@@ -65,7 +65,7 @@ const DEF_EXTRAS: [string, string][][] = [
 /* ---------- plan edytowany w Ustawieniach (localStorage, trafia do kopii zapasowej) ---------- */
 const PLAN_KEY = 'sprawdziany-plan';
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
-/** aktualny plan: zapisany przez użytkownika albo ten ze zdjęcia */
+/** aktualny plan: zapisany przez użytkownika albo domyślny */
 export let HOURS: string[] = clone(DEF_HOURS);
 export let PLAN: Lesson[][] = clone(DEF_PLAN);
 export let EXTRAS: [string, string][][] = clone(DEF_EXTRAS);
@@ -78,7 +78,7 @@ export function loadPlan() {
       EXTRAS = d.extras.slice(0, 5).map((day: any[]) => (day || []).map(x => [String(x[0] ?? ''), String(x[1] ?? '')] as [string, string]));
       while (EXTRAS.length < 5) EXTRAS.push([]);
     }
-  } catch { /* zostaje plan ze zdjęcia */ }
+  } catch { /* zostaje plan domyślny */ }
   // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
   try { if (localStorage.getItem(PLAN_KEY) == null) savePlan(); } catch { /* */ }
 }

@@ -96,7 +96,7 @@ export function calMemory(ymd: string): string {
   const n = dueOn(mem(), ymd); if (!n) return '';
   return `<p class="mm-cal">🧠 Powtórki fiszek: <b>${n}</b>${ymd === todayYmd() ? ' <button class="soft" data-act="mem-start">Ucz się</button>' : ''}</p>`;
 }
-/** fiszki z błędów (trening, próbny sprawdzian, sprawdzian z klasy) */
+/** fiszki z błędów (trening, próbny sprawdzian, sprawdzian powtórkowy) */
 export function memMistakes(subject: string, deck: string, pairs: [string, string][]) {
   if (!pairs.length || !SUBJ_IDS.includes(subject as SubjId)) return 0;
   M = load(); const k = addMistakes(mem(), subject as SubjId, deck, pairs); persist(); return k;

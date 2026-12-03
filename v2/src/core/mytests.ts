@@ -1,7 +1,7 @@
 /* Sprawdziany dodane przez rodzica ze zdjęć (przez AI).
    Przepływ: Ustawienia → „Sprawdzian ze zdjęcia” → wybór przedmiotu i działu → zdjęcia → „Wyślij do AI”
    (systemowe Udostępnij: zdjęcia + gotowe polecenie) → AI odsyła JSON → „Wklej odpowiedź AI” → zapis w localStorage.
-   Zapisany sprawdzian działa jak sprawdzian z klasy (oryginał, warianty, losowy) i można go wydrukować jako czysty arkusz. */
+   Zapisany sprawdzian działa jak sprawdzian powtórkowy (wersja podstawowa, warianty, losowy) i można go wydrukować jako czysty arkusz. */
 import { esc } from './kit';
 import { ansText, spts, variantName } from './school';
 import type { Dzial, SchoolTest, SField, STask, Subject } from './types';
@@ -58,7 +58,7 @@ export function importAI(text: string, subj: Subject, dz: Dzial): MyTest {
   let j: any; try { j = JSON.parse(s); } catch { throw new Error('To nie jest poprawny JSON. Skopiuj całą odpowiedź AI (blok z kodem).'); }
   const skills = new Set(dz.lessons.flatMap(l => l.skills.map(k => k.id)));
   const v = j.variants || {}; const variants: Record<string, STask[]> = {};
-  variants.orig = cleanTasks(v.orig || j.tasks, 'Oryginał', skills);
+  variants.orig = cleanTasks(v.orig || j.tasks, 'Wersja podstawowa', skills);
   for (const k of ['v1', 'v2', 'v3', 'v4', 'v5']) if (v[k]) variants[k] = cleanTasks(v[k], variantName(k), skills);
   const t: MyTest = { id: 'my-' + Date.now().toString(36), subj: subj.id, dzial: dz.id, title: String(j.title || 'Sprawdzian ze zdjęcia'), info: String(j.info || ''), date: String(j.date || new Date().toISOString().slice(0, 10)), added: new Date().toISOString(), variants };
   const all = loadMy(); all.push(t); saveMy(all); return t;

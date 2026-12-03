@@ -14,7 +14,7 @@ Dotyczy ChatGPT, Claude, Codex, Cursor i innych wykonawców. GitHub jest wspóln
 - Zmieniaj źródła, nie ręcznie generowany index.html. Uruchom cd v2 && bun run build.ts && bun test && bunx --package typescript tsc --noEmit. Dla web zatwierdź przebudowane artefakty; dla iOS zweryfikuj też workflow LEVEL 4 iOS verification.
 - Zachowaj istniejące localStorage, format kopii i kompatybilność. Przy migracji dodaj test. Web/iOS mają osobne magazyny danych.
 - Przy zmianach UI sprawdź jasny/ciemny motyw, wszystkie warianty, safe area, przewijanie, dotyk, powrót, małe ekrany i iPhone. Rozróżnij test symulatora od urządzenia.
-- Nie publikuj prawdziwych danych ucznia, prywatnych zdjęć podręczników, kluczy, certyfikatów ani haseł. Sekrety tylko w GitHub Actions; nie odczytuj ani nie drukuj ich wartości. Zmiany workflow podpisywania wymagają szczególnej weryfikacji.
+- Nie publikuj prawdziwych danych ucznia, prywatnych zdjęć materiałów, kluczy, certyfikatów ani haseł. Sekrety tylko w GitHub Actions; nie odczytuj ani nie drukuj ich wartości. Zmiany workflow podpisywania wymagają szczególnej weryfikacji.
 - Przed merge sprawdź aktualny HEAD PR i wyniki testów. Scalanie i publikację dystrybucyjną wykonuj zgodnie z bieżącą zgodą właściciela; domyślnie nie publikuj automatycznie.
 - Workflow TestFlight: .github/workflows/level4-testflight.yml, ręczny dispatch na main. Nie myl success uploadu z zatwierdzeniem Apple.
 

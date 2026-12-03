@@ -16,7 +16,7 @@ const TOPICS=[
  {id:'kodeks',ch:5,name:'Kodeks młodego przyrodnika',hint:'Trzy zasady: zachowaj bezpieczeństwo, okaż szacunek przyrodzie, zabieraj śmieci ze sobą.'},
  {id:'smieci',ch:5,name:'Śmieci w przyrodzie',hint:'Od najkrótszego: obierki, papier, guma do żucia, opona, puszka, torba foliowa, szkło (około 4000 lat).'},
  {id:'wyprawa',ch:5,name:'Planowanie wyjścia w teren',hint:'Cel → transport → czas → poziom trudności → lista rzeczy → pogoda, telefon, opiekun.'},
- /* ---------- dział II: W terenie i najbliższym otoczeniu (str. 41–77) ---------- */
+ /* ---------- dział II: W terenie i najbliższym otoczeniu ---------- */
  {id:'bioroz',ch:6,name:'Bioróżnorodność',hint:'Bioróżnorodność to występowanie wielu gatunków roślin, zwierząt i grzybów na jednym obszarze. Im więcej gatunków, tym zdrowsze i odporniejsze środowisko.'},
  {id:'drzew',ch:6,name:'Rośliny drzewiaste i zielne',hint:'Drzewo: pień i korona. Krzew: brak pnia, rozgałęzienia od ziemi. Krzewinka: niski krzew 50–60 cm. Pnącze: elastyczne pędy, płoży się lub wspina. Roślina zielna: miękka, zielona, niezdrewniała łodyga.'},
  {id:'iglaste',ch:6,name:'Iglaste i liściaste',hint:'Liściaste mają płaskie liście, które opadają na zimę. Iglaste mają liście w postaci igieł, które u większości gatunków nie opadają na zimę.'},
@@ -24,7 +24,7 @@ const TOPICS=[
  {id:'slady',ch:7,name:'Ślady i tropy zwierząt',hint:'Trop to odcisk kończyn w podłożu (ziemi, śniegu). Pióro – ptak, pajęczyna – pająk, mrowisko – mrówki, obgryziona szyszka – wiewiórka, dziura w liściu – gąsienica.'},
  {id:'bezkr',ch:7,name:'Bezkręgowce: owady, pajęczaki, mięczaki',hint:'Owady: 6 nóg, czułki, zwykle skrzydła, ciało z 3 części. Pajęczaki: 8 nóg, ciało z 2 części. Mięczaki: miękkie ciało, nagie lub w muszli. Bezkręgowce nie mają wewnętrznego szkieletu.'},
  {id:'kreg',ch:7,name:'Kręgowce: ryby, płazy, gady, ptaki, ssaki',hint:'Ryby: woda, łuski, płetwy. Płazy: woda i ląd, wilgotna skóra. Gady: sucha skóra z łuskami. Ptaki: pióra, skrzydła, dziób. Ssaki: futro, karmią młode mlekiem.'},
- {id:'atlas',ch:7,name:'Zwierzęta naszej okolicy',hint:'Przypomnij sobie atlas „Bliscy znajomi” ze str. 52–53: czym się żywi, jak wygląda, gdzie mieszka.'},
+ {id:'atlas',ch:7,name:'Zwierzęta naszej okolicy',hint:'Przypomnij sobie zwierzęta z okolicy: czym się żywią, jak wyglądają, gdzie mieszkają.'},
  {id:'grzyby',ch:8,name:'Świat grzybów',hint:'Grzyby to osobna grupa organizmów – nie rośliny i nie zwierzęta. Nie mają kwiatów ani nasion, tylko zarodniki. Rozkładają opadłe liście i drewno, użyźniają glebę.'},
  {id:'budgrz',ch:8,name:'Budowa grzyba kapeluszowego',hint:'Strzępki tworzą grzybnię (ukrytą w podłożu). Ściśle połączone strzępki tworzą owocnik: kapelusz i trzon. Owocnik służy do rozsiewania zarodników.'},
  {id:'pozgrz',ch:8,name:'Pożyteczne grzyby',hint:'Drożdże – chleb, ciasta. Grzyby pleśniowe – niektóre sery. Pędzlak – antybiotyki (penicylina). Grzyby z lasu i uprawiane – kuchnia.'},
@@ -46,7 +46,7 @@ const CHAPTERS={1:'1. Przyroda wokół nas',2:'2. Jak zostać dobrym obserwatore
  24:'V.1. Życie w wodzie i na lądzie',25:'V.2. Łąka',26:'V.3. Las',27:'V.4. Rzeka Wisła',
  28:'VI.1. W mieście i na wsi',29:'VI.2. Uprawy i hodowle',30:'VI.3. Co warto jeść?',31:'VI.4. Dlaczego segregujemy śmieci?'};
 
-/* ---------- dane z podręcznika ---------- */
+/* ---------- dane ---------- */
 const ALIVE=['dąb','pies','bakteria','grzyb','mucha','jeż','mech','człowiek','ryba','ślimak','mimoza','sikorka','lis','świerk'];
 const NONLIVE=['Słońce','kamień','chmura','woda','powietrze','skała','piasek','gwiazda','Księżyc','śnieg'];
 const MADE=['most','droga','samochód','budynek','pole uprawne','odkurzacz','latarka','plecak','ławka'];
@@ -122,7 +122,7 @@ czynn:[
  {l:2,f:()=>{const fs=pickN(LIFE,3);const pool=fs.flatMap((f,ci)=>f[2].map(e=>[e,ci]));return SQ(2,'Przyporządkuj każdy przykład do czynności życiowej.',fs.map(f=>f[0]),pool,Math.min(4,pool.length),fs.map(f=>`${f[0][0].toUpperCase()+f[0].slice(1)} to ${f[1]}.`).join(' ')).f()}},
  O(2,'Organizm to:','każda żywa istota, która wykonuje wszystkie czynności życiowe',['każdy obiekt, który się porusza','każda rzecz, która jest ciepła','tylko zwierzęta i ludzie'],'Organizmami są też rośliny, grzyby i bakterie.'),
  O(2,'Co się dzieje z organizmem, którego potrzeby nie są zaspokojone?','Gorzej się rozwija, marnieje, a w końcu umiera',['Nic się nie zmienia','Rośnie szybciej','Zaczyna świecić'],'Roślina potrzebuje światła i wody, a zwierzę pożywienia, wody i powietrza. Bez tego organizm marnieje.'),
- O(2,'Czego potrzebuje zwierzę?','pożywienia, wody i powietrza',['tylko światła','tylko wody','niczego, jeśli śpi'],'Tak podaje podręcznik. Roślina potrzebuje przede wszystkim światła i wody.'),
+ O(2,'Czego potrzebuje zwierzę?','pożywienia, wody i powietrza',['tylko światła','tylko wody','niczego, jeśli śpi'],'Zwierzę potrzebuje pożywienia, wody i powietrza. Roślina potrzebuje przede wszystkim światła i wody.'),
  {l:3,f:()=>{const fs=pickN(LIFE,4);const pool=fs.flatMap((f,ci)=>f[2].map(e=>[e,ci]));return SQ(3,'Przyporządkuj każdy przykład do czynności życiowej.',fs.map(f=>f[0]),pool,Math.min(5,pool.length),fs.map(f=>`${f[0][0].toUpperCase()+f[0].slice(1)} to ${f[1]}.`).join(' ')).f()}},
  O(3,'Mimoza nie chodzi. Czy wykonuje ruch?','Tak, porusza liśćmi, np. składa je po dotknięciu',['Nie, rośliny nigdy się nie ruszają','Tak, nocą przesuwa się po doniczce','Nie, ruch mają tylko zwierzęta'],'Ruch to zmiana pozycji ciała. Rośliny poruszają liśćmi i pochylają się do światła.'),
  O(3,'Czy każdą czynność życiową można zobaczyć gołym okiem?','Nie, u niektórych istot części czynności nie da się tak zaobserwować',['Tak, zawsze','Tak, ale tylko u roślin','Nie, bo rośliny nie wykonują czynności życiowych'],'Np. bakterie żyją i wykonują czynności życiowe, ale nie widać ich bez mikroskopu.'),
@@ -137,7 +137,7 @@ zmysly:[
  SQ(2,'Który zmysł cię o tym informuje?',SN,SENSE_EX,6,listExpl),
  O(2,'Jak informacje od narządów zmysłów trafiają do mózgu?','Nerwami',['Krwią','Mięśniami','Kośćmi'],'Nerwy to przewody, którymi płyną sygnały między mózgiem a resztą ciała.'),
  O(2,'Co robi mózg z informacjami od zmysłów?','Analizuje je, porównuje, segreguje, zapamiętuje i wydaje polecenia',['Tylko je wyrzuca','Wysyła je do oczu','Nic, pracują same zmysły'],'Mózg to centrum dowodzenia. Np. łączy sygnały „rude zwierzę”, „zapach dzikiego zwierzęcia” i „szelest” i rozpoznaje lisa.'),
- D(2,()=>{const s=P([['słuch','twój system ostrzegania'],['dotyk','zmysł bliskiego kontaktu'],['smak','zmysł kontrolny'],['węch','twój wykrywacz zapachów']]);return{q:`Który zmysł podręcznik nazywa: <b>${s[1]}</b>?`,ok:s[0],bad:pickN(SN.filter(x=>x!==s[0]),3),expl:`${s[0][0].toUpperCase()+s[0].slice(1)} to ${s[1]}.`}}),
+ D(2,()=>{const s=P([['słuch','twój system ostrzegania'],['dotyk','zmysł bliskiego kontaktu'],['smak','zmysł kontrolny'],['węch','twój wykrywacz zapachów']]);return{q:`Który zmysł można nazwać: <b>${s[1]}</b>?`,ok:s[0],bad:pickN(SN.filter(x=>x!==s[0]),3),expl:`${s[0][0].toUpperCase()+s[0].slice(1)} to ${s[1]}.`}}),
  O(2,'Z zawiązanymi oczami stukasz przedmiotem o ławkę i słyszysz głośny, twardy dźwięk. Co to najpewniej jest?','kamień',['piórko','mech','gałązka świerku'],'Twarde przedmioty, jak kamień, wydają głośny dźwięk. Piórko nie wydaje żadnego odgłosu.'),
  O(2,'Dotykasz kubka z gorącą herbatą. Który narząd zmysłu poczuł ciepło?','skóra',['oko','nos','język'],'Narządem dotyku jest skóra. Informuje o temperaturze, bólu i rodzaju powierzchni.'),
  O(3,'Która część organizmu każe ci szybko cofnąć rękę od gorącego kubka?','mózg',['skóra','ucho','serce'],'Skóra wysyła sygnał nerwami do mózgu, a mózg wydaje polecenie: cofnij rękę, żeby się nie oparzyć.'),
@@ -280,16 +280,16 @@ B.zywe.push(O(3,'Automatyczna kosiarka sama jeździ po ogrodzie, „reaguje” n
 B.zmysly.push(O(3,'Lumo widzi krzak z nieznanymi, apetycznymi czerwonymi jagodami. Co powinien zrobić?','Nie próbować ich ani nie dotykać, obejrzeć z bliska i zapytać opiekuna',['Spróbować jednej, żeby poznać smak','Zjeść, bo w lesie wszystko jest czyste','Zerwać całą garść na później'],'Nieznane rośliny mogą być trujące. Przy nieznanych obiektach nie używa się smaku, a dotyku tylko ostrożnie.'));
 B.metoda.push(O(3,'Aura sprawdza, czy fasola potrzebuje światła do wzrostu i jak działa na nią woda z solą. Na ile pytań badawczych szuka odpowiedzi?','2',['1','3','4'],'Pytanie 1: czy fasola potrzebuje światła? Pytanie 2: jak wpływa na nią słona woda?'));
 B.dosw.push(O(3,'Aura chce sprawdzić, jak słona woda wpływa na fasolę. Jak powinna ułożyć doświadczenie?','Dwie doniczki w tym samym świetle; jedną podlewa zwykłą wodą, drugą słoną',['Jedną doniczkę w ciemności ze słoną wodą, drugą na oknie ze zwykłą','Obie podlewa słoną wodą','Sadzi różne rośliny w różnej ziemi'],'Zmieniamy tylko jedną rzecz naraz. Ziemia, nasiona i światło muszą być takie same.'));
-/* ================= DZIAŁ II: W terenie i najbliższym otoczeniu (str. 41–77) ================= */
+/* ================= DZIAŁ II: W terenie i najbliższym otoczeniu ================= */
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-/* --- II.1 Rośliny naszej okolicy (s. 42–47) --- */
+/* --- II.1 Rośliny naszej okolicy --- */
 const FORMS=[['drzewo','pień i korona z gałęzi'],['krzew','brak pnia, liczne rozgałęzienia od ziemi'],['krzewinka','niski krzew o wysokości 50–60 cm'],['pnącze','wydłużone, elastyczne pędy, które płożą się albo wspinają na podpory'],['roślina zielna','miękka, zielona łodyga, która nie jest zdrewniała']];
 const FN=FORMS.map(f=>f[0]);
 const PFORM=[['dąb szypułkowy',0],['sosna zwyczajna',0],['lipa drobnolistna',0],['bez czarny',1],['jałowiec pospolity',1],['dzika róża',1],['borówka czarna',2],['bluszcz pospolity',3],['tasznik pospolity',4],['kocanka piaskowa',4],['koniczyna biała',4],['mniszek lekarski',4]];
 const LEAF=[['dąb szypułkowy',0],['lipa drobnolistna',0],['bez czarny',0],['dzika róża',0],['sosna zwyczajna',1],['jałowiec pospolity',1],['świerk',1]];
 const SEEDP=[['mech',0],['paproć',0],['skrzyp',0],['dąb szypułkowy',1],['sosna zwyczajna',1],['mniszek lekarski',1],['lipa drobnolistna',1],['dzika róża',1],['koniczyna biała',1],['tasznik pospolity',1]];
 const WOODY=[['Ma twardy, zdrewniały pień i gałęzie pokryte korą.',0],['Dobrze znosi silne mrozy i długi brak wody.',0],['Rośnie przez wiele lat i co roku jest większa.',0],['Ma miękką, zieloną łodygę.',1],['Jej część nad ziemią zwykle obumiera w zimie.',1],['Na wiosnę odradza się z korzeni lub cebulek.',1]];
-/* --- II.2 Zwierzęta naszej okolicy (s. 48–55) --- */
+/* --- II.2 Zwierzęta naszej okolicy --- */
 const TRACK=[['pióro','ptak'],['pajęczyna','pająk'],['mrowisko','mrówki'],['nora w ziemi','lis lub borsuk'],['obgryziona szyszka','wiewiórka'],['dziura w liściu','gąsienica'],['pusta muszla','ślimak']];
 const TRN=TRACK.map(t=>t[1]);
 const INV=[['owady','6 nóg, czułki i zwykle skrzydła; ciało z 3 części: głowa, tułów, odwłok'],['pajęczaki','8 nóg; ciało z 2 części: głowotułów i odwłok'],['mięczaki','miękkie ciało, nagie albo osłonięte muszlą']];
@@ -301,13 +301,13 @@ const VERTA=[['karaś pospolity',0],['żaba wodna',1],['żaba trawna',1],['ropuc
 const BK=[['dżdżownica ziemna',0],['krzyżak ogrodowy',0],['ślimak winniczek',0],['pszczoła miodna',0],['kowal bezskrzydły',0],['żaba wodna',1],['wiewiórka pospolita',1],['wróbel domowy',1],['karaś pospolity',1],['jaszczurka żyworodna',1]];
 const ATLAS=[['krzyżak ogrodowy','pajęczak, który tka sieci o regularnym, kolistym układzie'],['kowal bezskrzydły','czerwony owad z czarnym wzorem, żyje w dużych grupach u podnóża drzew'],['ślimak winniczek','mięczak ze spiralną muszlą, wydziela śluz, żeby nie poranić się o podłoże'],['dżdżownica ziemna','spulchnia ziemię, dzięki czemu rośliny lepiej rosną'],['jaskółka dymówka','ptak z wydłużonymi końcówkami ogona, lepi gniazda z błota i siana na budynkach'],['mazurek','ptak z brązową czapeczką i czarną plamką na policzku'],['wiewiórka pospolita','ssak, który buduje gniazda z gałązek na drzewach i chętnie zasiedla dziuple'],['jeż europejski','ssak, który żywi się owadami i dżdżownicami'],['żaba trawna','płaz, który zjada głównie pająki, dżdżownice i owady']];
 const ATN=ATLAS.map(a=>a[0]);
-/* --- II.3 Grzyby (s. 56–61) --- */
+/* --- II.3 Grzyby --- */
 const FUNGI=[['trufla letnia',0],['siedzuń sosnowy',0],['lakówka ametystowa',0],['czubajka kania',0],['opieńka miodowa',0],['koźlarz pomarańczowożółty',0],['pieprznik jadalny',0],['maślak żółty',0],['koźlarz czarnobrązowy',0],['czarka szkarłatna',1],['muchomor czerwony',2],['tęgoskór cytrynowy',2],['krwistoborowik szatański',2],['muchomor jadowity',2],['muchomor zielonawy',2]];
 const FCAT=['jadalny','niejadalny','trujący'];
 const FPROT=['smardz jadalny','gwiazdosz brodawkowy','buławka pałeczkowata','piestrzenica kasztanowata'];
 const USEF=[['drożdże','pieczenie chleba i ciast'],['grzyby pleśniowe','produkcja niektórych serów'],['pędzlak','produkcja antybiotyków, np. penicyliny'],['grzyby leśne i uprawiane','składnik potraw w kuchni']];
 const FFACT=[['Grzyby kapeluszowe mają rurki lub blaszki na spodzie kapelusza.',0],['Grzybnia składa się ze strzępek.',0],['Niektóre gatunki grzybów są pod ochroną.',0],['Grzyby nie wytwarzają kwiatów ani nasion.',0],['Owocnik grzyba kapeluszowego ma kapelusz i trzon.',0],['Grzyby kapeluszowe są ładniejsze od innych rodzajów grzybów.',1],['Grzyby to tajemnicze organizmy.',1],['Trujące grzyby nie powinny istnieć w przyrodzie.',1],['Kania jest najsmaczniejszym grzybem.',1],['Grzybobranie to najfajniejsza jesienna zabawa.',1]];
-/* --- II.4 Niebezpieczne rośliny, grzyby i zwierzęta (s. 62–69) --- */
+/* --- II.4 Niebezpieczne rośliny, grzyby i zwierzęta --- */
 const POIS=[['barszcz Sosnowskiego','do tej rośliny nie wolno nawet podchodzić – jej sok w słońcu powoduje silne oparzenia skóry'],['cis pospolity','prawie wszystkie części tej rośliny są silnie trujące'],['konwalia majowa','trujące są kwiaty, liście i owoce, a nawet woda w wazonie z tą rośliną'],['śnieguliczka biała','zjedzenie jej białych, kulistych owoców powoduje silne bóle brzucha'],['pokrzyk wilcza jagoda','jej owoce zawierają truciznę – niebezpieczne jest zjedzenie nawet kilku']];
 const PON=POIS.map(p=>p[0]);
 const VENOM=[['żmija zygzakowata',0],['sieciarz jaskiniowy',0],['pszczoła miodna',0],['osa pospolita',0],['ropucha szara',1],['salamandra plamista',1]];
@@ -315,7 +315,7 @@ const DANGER=[['sieciarz jaskiniowy','jeden z najbardziej jadowitych pająków w
 const DGN=DANGER.map(d=>d[0]);
 const AID=[['Umyj miejsce wodą z mydłem.',0],['Przyłóż zimny okład z lodu.',0],['Przy problemach z oddychaniem natychmiast dzwoń po pogotowie.',0],['Natychmiast wezwij pomoc medyczną.',1],['Połóż poszkodowanego.',1],['Trzymaj kończynę nieruchomo, poniżej poziomu serca.',1],['Załóż jałowy opatrunek, nie za ciasno.',1],['Przemyj skórę zimną wodą z mydłem.',2],['Chroń odsłoniętą skórę przed słońcem.',2],['Przy pęcherzach na skórze idź do lekarza.',2]];
 const KODEKS=[['Wyruszam na grzyby z dorosłym, który się na nich zna.',0],['Zbieram tylko grzyby z rurkami pod kapeluszem.',0],['Przed zerwaniem lekko stukam w kapelusz.',0],['Delikatnie wykręcam grzyba z ziemi.',0],['Noszę grzyby w przewiewnym koszyku.',0],['Ucinam grzyba nożem tuż przy ziemi.',1],['Wkładam grzyby do foliowej torby.',1],['Zbieram każdego grzyba, który ładnie wygląda.',1],['Idę na grzyby sam, bez dorosłych.',1],['Zbieram grzyby z blaszkami, bo jest ich więcej.',1]];
-/* --- II.5 Skały (s. 70–75) --- */
+/* --- II.5 Skały --- */
 const ROCKS=[
  {n:'piasek',typ:'osadowa',sp:'sypka',z:'z rozpadu innych skał',w:'różnokolorowe drobne ziarenka (0,1–2 mm)',g:'w glebie, na plażach i w korytach rzek w całej Polsce',u:'do wyrobu szkła, cementu i betonu'},
  {n:'glina',typ:'osadowa',sp:'zwięzła',z:'z rozpadu innych skał',w:'brązowa, czerwona lub żółta mieszanina pyłu, piasku, żwiru i głazów',g:'pod glebą pól i lasów liściastych w całej Polsce',u:'do wyrobu naczyń, rzeźb, dachówek i cegieł'},
@@ -331,7 +331,7 @@ const RSP=[['sypkie','minerały nie są ze sobą połączone, skałę można prz
 const RSPN=RSP.map(r=>r[0]);
 const ROCK_ST=['Narysuj tabelę badacza.','Ponumeruj markerem okazy skał.','Oceń kolor skały.','Sprawdź młotkiem, czy skała jest sypka, czy w jednym kawałku.','Zrób rysę gwoździem, aby ocenić twardość.','Zanurz skałę w wodzie i obserwuj zmiany.','Zapisz inne spostrzeżenia, np. zapach albo ślady na dłoniach.'];
 const ROCK_TF=[['Skały mogą występować w wielu kolorach.',0],['Skały składają się z minerałów.',0],['Większość skał powstała miliony lat temu.',0],['Skały znajdziemy w głębi Ziemi i na jej powierzchni.',0],['Skały zawsze są twarde i zwarte.',1],['Skały można odnaleźć tylko pod powierzchnią Ziemi.',1],['Woda nie ma wpływu na skały.',1],['Wszystkie skały powstają w wyniku dużego nacisku we wnętrzu Ziemi.',1]];
-/* --- II.6 Krajobraz (s. 76–77) --- */
+/* --- II.6 Krajobraz --- */
 const KCARD=[['Wygląd terenu','Teren jest płaski, w oddali widać niewielkie wzniesienia.'],['Roślinność i zwierzęta','Rosną tu drzewa liściaste, na stawie pływają kaczki.'],['Wody','Pod mostem przepływa rzeka.'],['Wytwory człowieka','Stoją tu kamienice, lampy uliczne i bloki mieszkalne.'],['Na niebie','Nie pada deszcz, chmur jest niewiele.']];
 const KCN=KCARD.map(k=>k[0]);
 const KEL=[['wzniesienie',0],['rzeka',0],['jezioro',0],['chmury',0],['skały',0],['dolina',0],['drzewa liściaste',1],['łąka z kwiatami',1],['ptaki',1],['las sosnowy',1],['sarny',1],['bloki mieszkalne',2],['most',2],['droga',2],['pole uprawne',2],['lampy uliczne',2],['zakład przemysłowy',2]];
@@ -550,11 +550,11 @@ krajob:[
  O(2,'Które pytanie pomoże opisać wygląd terenu?','Czy okolica jest płaska, czy widać wzniesienia lub obniżenia?',['Czy pada deszcz?','Ile jest samochodów?','Jakie ptaki śpiewają?'],'Wygląd terenu to np. równina, wzniesienia, doliny.'),
  SQ(2,'Do której grupy należy element krajobrazu?',KELC,KEL,6,listExpl),
  O(3,'Dlaczego badacz zwraca uwagę nawet na najdrobniejsze elementy otoczenia?','Bo one też budują krajobraz',['Bo są najładniejsze','Bo tylko one się liczą','Nie zwraca na nie uwagi'],'Krajobraz to wszystkie elementy przyrody i wytwory człowieka razem.'),
- Ord(3,'Ułóż rubryki karty krajoznawcy w kolejności z podręcznika.',KCN,'Wygląd terenu → Roślinność i zwierzęta → Wody → Wytwory człowieka → Na niebie.')
+ Ord(3,'Ułóż rubryki karty krajoznawcy w kolejności.',KCN,'Wygląd terenu → Roślinność i zwierzęta → Wody → Wytwory człowieka → Na niebie.')
 ]
 });
 
-/* ================= II.6 krajobraz – ciąg dalszy (str. 78–83) ================= */
+/* ================= II.6 krajobraz – ciąg dalszy ================= */
 const TFORMS=[['pagórek','niewielkie wzniesienie','wypukła'],['wzgórze','wzniesienie nieco większe od pagórka','wypukła'],['góra','wysokie, często strome wzniesienie','wypukła'],['dolina','podłużny, obniżony obszar, w którego dnie zwykle płynie rzeka','wklęsła'],['kotlina','obniżony obszar otoczony terenami wyższymi niemal ze wszystkich stron','wklęsła']];
 const TFN=TFORMS.map(f=>f[0]);
 const KEL2=[['ukształtowanie terenu',1],['wody',1],['skały',1],['gleba',1],['pogoda',1],['rośliny',0],['zwierzęta',0],['grzyby',0],['budynki',2],['drogi',2],['mosty',2],['pola uprawne',2],['kopalnie',2],['bagno',1],['mgła',1],['morze',1]];
@@ -591,7 +591,7 @@ typkraj:[
  O(3,'Na miejscu łąki zbudowano osiedle. Jak zmienił się krajobraz?','Z naturalnego stał się antropogeniczny',['Z antropogenicznego stał się pierwotny','Nie zmienił się','Stał się pierwotny'],'Przybyło wytworów człowieka, a ubyło elementów przyrody.')
 ]});
 
-/* ================= DZIAŁ III: materia i woda (str. 90–132) ================= */
+/* ================= DZIAŁ III: materia i woda ================= */
 const ST=['ciało stałe','ciecz','gaz'];
 const STEX=[['lód',0],['kamień',0],['drewno',0],['kostka do gry',0],['łyżka',0],['kubek',0],['karma w granulkach',0],['miska',0],['woda w misce',1],['sok',1],['olej',1],['mleko w kubku',1],['lawa z wulkanu',1],['herbata',1],['powietrze w pokoju',2],['para wodna',2],['hel w balonie',2]];
 const STF=[['Zachowuje kształt i objętość.',0],['Po położeniu na stole zachowuje kształt.',0],['Nie zmienia objętości, ale łatwo zmienia kształt.',1],['Po chwili jej powierzchnia w naczyniu jest płaska i pozioma.',1],['Wypełnia całą dostępną przestrzeń.',2],['Daje się ścisnąć w zatkanej strzykawce.',2],['Nie zachowuje ani kształtu, ani objętości.',2]];
@@ -787,7 +787,7 @@ slodka:[
 
 TOPICS.push(...TOP_K,...TOP3);
 for(const t of [...TOP_K,...TOP3])T[t.id]=t;
-/* ================= DZIAŁ IV: Planeta Ziemia (str. 133–169) ================= */
+/* ================= DZIAŁ IV: Planeta Ziemia ================= */
 const CONT=['Azja','Afryka','Ameryka Północna','Ameryka Południowa','Antarktyda','Europa','Australia'];
 const OCE=['Ocean Spokojny (Pacyfik)','Ocean Atlantycki (Atlantyk)','Ocean Indyjski','Ocean Południowy','Ocean Arktyczny'];
 const PARALLELS=[['równik','najdłuższy równoleżnik, dokładnie w połowie drogi między biegunami'],['zwrotnik Raka','równoleżnik na półkuli północnej, przecina m.in. Afrykę i Azję'],['zwrotnik Koziorożca','równoleżnik na półkuli południowej, przecina m.in. Australię'],['koło podbiegunowe północne','równoleżnik blisko bieguna północnego'],['koło podbiegunowe południowe','równoleżnik blisko bieguna południowego, przecina Antarktydę']];
@@ -987,7 +987,7 @@ pogoda:[
 ]});
 TOPICS.push(...TOP4);for(const t of TOP4)T[t.id]=t;
 
-/* ---------- IV.6 pogoda – zadania ze str. 174–175 i 178 ---------- */
+/* ---------- IV.6 pogoda – zadania ---------- */
 B.pogoda.push(
  SQ(2,'Jakim przyrządem zmierzysz ten składnik pogody?',['termometr','wiatromierz','deszczomierz'],[['temperatura powietrza',0],['prędkość wiatru',1],['siła wiatru',1],['opady atmosferyczne',2],['ilość deszczu po ulewie',2]],4,listExpl),
  O(2,'Po ulewie deszczomierz pokazywał 20 mm, a po upalnym dniu mniej. Dlaczego?','Część wody wyparowała z powodu wysokiej temperatury',['Ktoś wypił wodę','Woda wsiąkła w plastik','Deszczomierz się zepsuł'],'Im cieplej, tym szybciej woda paruje.'),
@@ -999,7 +999,7 @@ B.pogoda.push(
  O(2,'Kiedy najlepiej codziennie obserwować pogodę do kalendarza pogody?','w tym samym miejscu, o tej samej godzinie, najlepiej w środku dnia',['za każdym razem o innej porze','tylko w nocy','tylko gdy pada'],'Zapisuje się zjawiska z jednego momentu dnia.')
 );
 
-/* ================= DZIAŁ V: Środowisko życia organizmów (str. 179–208) ================= */
+/* ================= DZIAŁ V: Środowisko życia organizmów ================= */
 const WL=[['dostęp do wody','nieograniczony, ale są ruchy wody, nurt i opór','ograniczony – wodę trzeba magazynować i unikać jej strat'],['światło','mało – im głębiej, tym mniej; światło rozproszone','więcej światła słonecznego; zależy od pory roku, pory dnia i miejsca'],['temperatura','małe zmiany – woda wolniej się nagrzewa i wychładza','duże zmiany w ciągu dnia i roku'],['tlen','rozpuszczony w wodzie – im zimniejsza woda, tym więcej tlenu','składnik powietrza – jest go więcej niż w wodzie']];
 const ADAPT=[['opływowy kształt ciała','zmniejsza opór wody (lub powietrza)'],['skóra pokryta śluzem','osłabia opór wody'],['płetwy','umożliwiają ruch w wodzie'],['skrzela','umożliwiają oddychanie tlenem rozpuszczonym w wodzie'],['futro','chroni przed przegrzaniem i wyziębieniem'],['płuca','służą do pobierania tlenu z powietrza'],['silne tylne nogi zająca','umożliwiają długie skoki i ucieczkę przed drapieżnikiem'],['kora','zabezpiecza przed utratą wody'],['sztywny pień','utrzymuje roślinę w pionie'],['korzenie','pobierają wodę z gleby'],['elastyczna łodyga roślin wodnych','poddaje się ruchom wody']];
 const ADN=ADAPT.map(a=>a[0]);
@@ -1151,7 +1151,7 @@ iloscw:[
  O(3,'Na świecie są rzeki, w których woda płynie tylko kilka miesięcy w roku. Co się z nimi dzieje przez resztę roku?','wysychają',['zamarzają na zawsze','płyną pod górę','zamieniają się w jeziora'],'Są też rzeki, które płyną raz na wiele lat.')
 ]});
 
-/* ================= DZIAŁ VI: Człowiek w środowisku (str. 209–235) ================= */
+/* ================= DZIAŁ VI: Człowiek w środowisku ================= */
 const CITYV=[['gęsta zabudowa, wysokie budynki',0],['dużo ludzi',0],['szerokie, ruchliwe ulice',0],['komunikacja miejska',0],['osiedla bloków',0],['tereny przemysłowe',0],['tory tramwajowe',0],['parki i skwery',0],['domy jednorodzinne i budynki gospodarcze',1],['pola uprawne i pastwiska',1],['maszyny rolnicze',1],['niewielki ruch na drogach',1],['dużo otwartej przestrzeni',1],['drogi wiejskie i ścieżki polne',1]];
 const CITYPM=[['duży wybór szkół, lekarzy i sklepów',0],['dużo miejsc pracy',0],['wiele wydarzeń kulturalnych i sportowych',0],['komunikacja miejska',0],['zakorkowane ulice',1],['czasami zła jakość powietrza',1],['mały kontakt z naturą',1],['hałas i pośpiech',1],['wysokie koszty życia',1]];
 const GREEN=['parki i skwery','klomby i ogrody','ściany roślinne','zielone dachy','łąki kwietne'];
@@ -1245,7 +1245,7 @@ talerz:[
  SQ(2,'Prawda czy fałsz?',['prawda','fałsz'],[['Połowę tego, co jesz, powinny stanowić warzywa i owoce.',0],['Dieta to głodzenie się.',1],['Słodkie napoje to najlepszy sposób na pragnienie po WF-ie.',1],['Pieczywo pełnoziarniste jest zdrowsze od białego.',0],['Warto jeść 4–5 posiłków dziennie o stałych porach.',0]],4,'Dieta to po prostu sposób odżywiania się. Po WF-ie najlepiej pić wodę.'),
  O(2,'Dieta to:','sposób odżywiania się',['głodzenie się','tylko jedzenie warzyw','picie samej wody'],'Każdy ma jakąś dietę.'),
  O(3,'Darwin zjadł obiad w 3 minuty i krzyczy, że jest głodny. Dlaczego Lumo radzi poczekać 20 minut z dokładką?','Mija ok. 20 minut, zanim mózg zarejestruje uczucie sytości',['Bo obiad stygnie','Bo dokładka jest zakazana','Bo trzeba umyć talerz'],'Gryź dokładnie i powoli.'),
- O(3,'Dlaczego pieczywo pełnoziarniste jest zdrowsze od białego?','Ma więcej błonnika, witamin i minerałów i dłużej daje sytość',['Bo jest słodsze','Bo jest jaśniejsze','Bo ma więcej cukru'],'To ciekawostka z podręcznika.')
+ O(3,'Dlaczego pieczywo pełnoziarniste jest zdrowsze od białego?','Ma więcej błonnika, witamin i minerałów i dłużej daje sytość',['Bo jest słodsze','Bo jest jaśniejsze','Bo ma więcej cukru'],'To ciekawostka o zdrowym jedzeniu.')
 ],
 opak:[
  D(1,()=>{const p=P(PACKS);return{q:`Z czego jest to opakowanie? <b>${cap(p[1])}.</b>`,ok:p[0],bad:PKN.filter(x=>x!==p[0]).concat(['z drewna']),expl:`${cap(p[0])}: ${p[1]}.`}}),
@@ -1277,14 +1277,14 @@ recykl:[
 ]});
 TOPICS.push(...TOP5,...TOP6);for(const t of [...TOP5,...TOP6])T[t.id]=t;
 
-/* ---------- str. 80–81, 86, 116–123 ---------- */
+/* ---------- dodatkowe pytania ---------- */
 B.typkraj.push(
  O(1,'Krajobraz antropogeniczny to krajobraz:','utworzony przez ludzi',['bez śladów człowieka','pustynny','podwodny'],'Powstał, gdy ludzie wycinali lasy, budowali osady, drogi i zakłady przemysłowe.'),
  O(2,'Pustynia to przykład krajobrazu:','pierwotnego',['naturalnego','antropogenicznego','miejskiego'],'Krajobraz pierwotny prawie nie występuje już na Ziemi – mogą to być niektóre pustynie, niezdobyte góry lub obszary w głębi lasów.'),
  O(2,'Jakim krajobrazem cechuje się większość lasów i obszarów górskich?','naturalnym',['pierwotnym','antropogenicznym','żadnym'],'Człowiek zmienił je niewiele – np. wyciął lub zasadził drzewa, wytyczył szlaki.'),
  SQ(2,'Jak człowiek zmienia krajobraz?',['zmiana wprowadzona przez człowieka','element przyrody'],[['tereny zabudowane zamiast lasów i łąk',0],['drogi i linie kolejowe',0],['szlaki turystyczne i schroniska w górach',0],['banery reklamowe',0],['jezioro w dolinie',1],['skaliste szczyty',1],['trawy na łące',1]],5,'Człowiek buduje osiedla, drogi, schroniska, wytycza szlaki i stawia banery.'),
  O(3,'Jakie mogą być negatywne skutki przekształcania krajobrazu przez człowieka?','zniszczenie przyrody, zanieczyszczenia i odpady',['więcej dzikich zwierząt','czystsze powietrze','więcej lasów'],'Często przekształcanie krajobrazu szkodzi środowisku.'),
- O(3,'Na zdjęciu: góry, łąka, jezioro, a na pierwszym planie kilka domków i ścieżka. Jaki to krajobraz?','naturalny – dominuje przyroda, ale są nieliczne elementy antropogeniczne',['pierwotny','antropogeniczny','miejski'],'Przykład z podręcznika (str. 81).'),
+ O(3,'Na zdjęciu: góry, łąka, jezioro, a na pierwszym planie kilka domków i ścieżka. Jaki to krajobraz?','naturalny – dominuje przyroda, ale są nieliczne elementy antropogeniczne',['pierwotny','antropogeniczny','miejski'],'Dominuje przyroda, a ślady człowieka są nieliczne.'),
  O(3,'Na zdjęciu: rzeka, a za nią dźwigi budowlane i wysokie bloki. Jaki to krajobraz?','antropogeniczny – dominują wytwory człowieka',['pierwotny','naturalny','pustynny'],'Dźwigi i bloki to elementy stworzone przez człowieka.')
 );
 B.drzew.push(SQ(3,'Biuro tropicieli: do której grupy należy okaz Aury?',['drzewo','roślina zielna','krzew'],[['potężny, wysoki, twardy pień i rozłożysta korona',0],['rośnie nisko, łodyga miękka i zielona, obumiera na zimę',1],['zamiast pnia ma dużo twardych gałęzi wyrastających z ziemi',2]],3,'Pień i korona – drzewo. Miękka zielona łodyga – roślina zielna. Gałęzie od ziemi bez pnia – krzew.'));
@@ -1295,22 +1295,22 @@ B.krajob.push(SQ(3,'Wieś Lumo: przyroda czy wytwór człowieka?',['przyroda','w
 B.wlwody.push(
  SQ(1,'Które określenia opisują czystą wodę?',['czysta woda','nie'],[['bezwonna',0],['przezroczysta',0],['bezbarwna',0],['zielona',1],['mętna',1],['o zapachu chloru',1]],4,'Czysta woda jest bezbarwna, przezroczysta i bezwonna. Kolor, zapach czy mętność oznaczają dodatkowe składniki.'),
  O(1,'Która woda była w doświadczeniu jednocześnie bezbarwna, przezroczysta i bez zapachu?','destylowana',['z kałuży','ze stawu','mineralna'],'Woda destylowana jest czysta.'),
- O(2,'Dlaczego woda z rzeki była lekko brązowa i mętna?','Niesie drobinki piasku i mułu, a może też zawierać gnijące rośliny',['Bo rzeka jest głęboka','Bo woda w rzece jest słona','Bo rzeka płynie szybko'],'Przykład ze str. 118.'),
+ O(2,'Dlaczego woda z rzeki była lekko brązowa i mętna?','Niesie drobinki piasku i mułu, a może też zawierać gnijące rośliny',['Bo rzeka jest głęboka','Bo woda w rzece jest słona','Bo rzeka płynie szybko'],'Rzeka niesie piasek, muł i resztki roślin.'),
  O(2,'Co jest lżejsze: porcja wody czy porcja lodu o tej samej objętości?','lód – dlatego pływa po wodzie',['woda','oba ważą tyle samo','zależy od koloru'],'Po zamrożeniu masa się nie zmienia, ale objętość rośnie.'),
- O(2,'Butelkę z wodą zważono, zamrożono i zważono znowu. Co się zmieniło?','Objętość wzrosła, a masa została taka sama',['Masa wzrosła','Masa zmalała','Nic się nie zmieniło'],'Doświadczenie „Ile waży woda?” (str. 116).'),
+ O(2,'Butelkę z wodą zważono, zamrożono i zważono znowu. Co się zmieniło?','Objętość wzrosła, a masa została taka sama',['Masa wzrosła','Masa zmalała','Nic się nie zmieniło'],'Doświadczenie „Ile waży woda?”: zamarzając, woda zwiększa objętość, a masa się nie zmienia.'),
  O(2,'Woda w czajniku zaczęła bulgotać przy 100°C. Co pokazywał termometr przy dalszym gotowaniu?','nadal 100°C – temperatura przestała rosnąć',['coraz więcej','mniej niż 100°C','0°C'],'Woda paruje wtedy tak intensywnie, że mimo podgrzewania jej temperatura nie rośnie.'),
  O(2,'Jaką temperaturę ma mieszanina topniejącego lodu i wody?','0°C',['100°C','−18°C','22°C'],'Podczas topnienia temperatura nie wzrastała.'),
  O(2,'Od jakiej temperatury ciekła woda paruje?','już od 0°C – im cieplej, tym szybciej',['tylko od 100°C','tylko od 50°C','nigdy nie paruje'],'Powyżej temperatury wrzenia woda występuje już tylko w stanie gazowym.'),
- O(3,'Lumo gotuje zupę, termometr pokazuje 100°C. Zwiększył moc palnika. Czy zupa będzie gorętsza?','Nie – szybciej tylko paruje',['Tak, o 50°C','Tak, zawsze rośnie','Zupa zamarznie'],'Przykład ze str. 119.'),
+ O(3,'Lumo gotuje zupę, termometr pokazuje 100°C. Zwiększył moc palnika. Czy zupa będzie gorętsza?','Nie – szybciej tylko paruje',['Tak, o 50°C','Tak, zawsze rośnie','Zupa zamarznie'],'Wrząca woda ma 100°C – mocniejszy palnik tylko szybciej ją odparowuje.'),
  O(3,'W jakiej temperaturze wrze woda na Mount Everest?','około 70°C – niższej niż 100°C',['około 140°C','dokładnie 100°C','0°C'],'Wysoko w górach woda wrze w niższej temperaturze, głęboko pod ziemią – w wyższej.'),
  O(3,'Truskawki z zamrażarki (−18°C) leżą w kuchni (22°C). Co się z nimi stanie?','Ogrzeją się do 0°C, rozmrożą (lód się stopi), a potem ogrzeją do temperatury kuchni',['Zostaną zamrożone','Od razu wyparują','Ogrzeją się do 100°C'],'Truskawki składają się głównie z wody.'),
  O(3,'Lumo włożył wodę o temperaturze 20°C do zamrażarki (−18°C). Co się stanie?','Ostygnie do 0°C, zamarznie (zwiększy objętość), a lód ochłodzi się do −18°C',['Woda się zagotuje','Zamarznie od razu w 20°C','Objętość zmaleje'],'Krzepnięcie wody następuje w 0°C.'),
  SQ(3,'Stan skupienia wody w opadach i osadach:',['ciecz (0°C lub więcej)','ciało stałe (0°C lub mniej)'],[['deszcz',0],['mżawka',0],['rosa',0],['śnieg',1],['szron',1],['grad',1]],5,'Deszcz, mżawka i rosa to ciecz. Śnieg, szron i grad to ciało stałe.'),
  SQ(3,'Dobre czy złe skutki parowania i zamarzania?',['pomaga','szkodzi'],[['pot paruje i chłodzi ciało',0],['pies chłodzi się, wysuwając język',0],['suszone owoce się nie psują',0],['lód na stawie chroni ryby jak termos',0],['śnieg jak kołdra chroni rośliny',0],['zamarzająca woda rozrywa komórki roślin',1],['lód rozsadza rury i asfalt',1],['brak wody – roślina więdnie i usycha',1]],5,'Parowanie chłodzi i suszy, lód izoluje staw. Ale zamarzająca woda zwiększa objętość i niszczy.'),
- O(3,'Dlaczego zimą na asfalcie przybywa dziur?','Woda w szczelinach zamarza, zwiększa objętość i rozsadza asfalt',['Bo asfalt topi się na mrozie','Bo jeździ mniej samochodów','Bo śnieg jest ciężki'],'Zadanie 12 ze str. 123.'),
- O(3,'Dlaczego rolnicy martwią się, gdy zimą jest mróz, a nie ma śniegu?','Śnieg działa jak kołdra – bez niego zboże ozime może przemarznąć',['Bo nie ma czym podlać pól','Bo śnieg nawozi glebę','Nie martwią się'],'Zadanie 8 ze str. 123.'),
+ O(3,'Dlaczego zimą na asfalcie przybywa dziur?','Woda w szczelinach zamarza, zwiększa objętość i rozsadza asfalt',['Bo asfalt topi się na mrozie','Bo jeździ mniej samochodów','Bo śnieg jest ciężki'],'Zamarzająca woda zwiększa objętość i rozsadza asfalt.'),
+ O(3,'Dlaczego rolnicy martwią się, gdy zimą jest mróz, a nie ma śniegu?','Śnieg działa jak kołdra – bez niego zboże ozime może przemarznąć',['Bo nie ma czym podlać pól','Bo śnieg nawozi glebę','Nie martwią się'],'Śnieg chroni ozimine przed mrozem.'),
  O(3,'Dlaczego staw zimą nie zamarza do dna?','Lód pływa na powierzchni i izoluje głębszą wodę od mrozu',['Bo ryby ogrzewają wodę','Bo woda na dnie jest słona','Zawsze zamarza do dna'],'Dzięki temu ryby przeżywają zimę.'),
- O(3,'Dlaczego w upalny dzień pies wysuwa język i szybko oddycha?','Chłodzi się dzięki parowaniu wody z języka i dróg oddechowych',['Bo jest głodny','Bo jest zmęczony bieganiem','Bo chce się bawić'],'Str. 120.')
+ O(3,'Dlaczego w upalny dzień pies wysuwa język i szybko oddycha?','Chłodzi się dzięki parowaniu wody z języka i dróg oddechowych',['Bo jest głodny','Bo jest zmęczony bieganiem','Bo chce się bawić'],'Pies chłodzi się, odparowując wodę z języka.')
 );
 T.wlwody.name='Badamy wodę';
 T.wlwody.hint='Czysta woda: bezbarwna, przezroczysta, bez zapachu. 1 litr = 1 kg. Lód ma większą objętość niż woda, a mniejszą masę przy tej samej objętości – pływa. Wrze w 100°C (w górach niżej), topnieje i krzepnie w 0°C. Paruje już od 0°C.';

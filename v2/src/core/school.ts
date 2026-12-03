@@ -3,7 +3,7 @@ import { esc } from './kit';
 import type { SField, STask } from './types';
 
 export const VARIANTS = ['orig', 'v1', 'v2', 'v3', 'v4', 'v5', 'rand'] as const;
-export const variantName = (k: string) => k === 'orig' ? 'Oryginał' : k === 'rand' ? 'Losowy' : `Wariant ${k.slice(1)}`;
+export const variantName = (k: string) => k === 'orig' ? 'Wersja podstawowa' : k === 'rand' ? 'Losowy' : `Wariant ${k.slice(1)}`;
 export const spts = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
 const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const wnorm = (s: unknown) => String(s == null ? '' : s).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;]/g, ' ').replace(/\s+/g, ' ').trim();

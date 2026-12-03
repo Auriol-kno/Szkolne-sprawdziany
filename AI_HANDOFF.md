@@ -9,7 +9,7 @@ Przed pracą przeczytaj: **AGENTS.md** (zasady rodzica, model treści, pełny dz
 
 ## 1. Produkt w skrócie
 
-Aplikacja do nauki dla ucznia klasy 4 (dane ucznia są tylko na urządzeniu). Przedmioty z treścią: **Matematyka, Angielski, Historia, Przyroda** + **własne przedmioty** dodawane przez użytkownika. Najważniejsze: **plan lekcji i kalendarz** (najwyższy priorytet), ćwiczenia i sprawdziany z działów, sprawdziany z klasy (oryginał + warianty), gry, **(Fiszki) Akademia pamięci** (FSRS), budzik i prywatne archiwum zdjęć sprawdzianów (iOS).
+Aplikacja do nauki dla ucznia klasy 4 (dane ucznia są tylko na urządzeniu). Przedmioty z treścią: **Matematyka, Angielski, Historia, Przyroda** + **własne przedmioty** dodawane przez użytkownika. Najważniejsze: **plan lekcji i kalendarz** (najwyższy priorytet), ćwiczenia i sprawdziany z działów, sprawdziany powtórkowe (wersja podstawowa + warianty), gry, **(Fiszki) Akademia pamięci** (FSRS), budzik i prywatne archiwum zdjęć sprawdzianów (iOS).
 
 - Web: GitHub Pages – https://auriol-kno.github.io/Szkolne-sprawdziany/ (`/` = `index.html`, generowany).
 - iOS: Capacitor 7, Bundle ID `com.tomekkno.level4`, nazwa na ekranie „KlasaUp 4”, dystrybucja TestFlight.
@@ -30,10 +30,10 @@ v2/src/core/
   types.ts     schemat treści (Przedmiot → Dział → Lekcja → Umiejętność → generatory)
   kit.ts       narzędzia generatorów (seeded, esc, plural…)
   store.ts     postępy ćwiczeń ('sprawdziany-v2')
-  school.ts    sprawdziany z klasy
+  school.ts    sprawdziany powtórkowe
   games.ts     14 silników gier
   exams.ts     sprawdziany i prace domowe z kalendarza ('sprawdziany-exams')
-  fsrs.ts      FSRS-5 (wagi domyślne, retencja 0,9, maks. 365 dni)
+  fsrs.ts      FSRS-5 (wagi domyślne, retencja 0,9, mak dni)
   memory.ts    fiszki: notatki/karty, sesje, statystyki, osiągnięcia, CSV/Anki ('sprawdziany-memory-v2')
   custom.ts    własne przedmioty + materiały ('sprawdziany-custom'); rejestracja w PSUBJ i w fiszkach
   backup.ts    pełna kopia profilu (FORMAT 2) + archiwum zdjęć z iOS
@@ -72,7 +72,7 @@ ios-app/       capacitor.config.json (appName „KlasaUp 4”), install-native.m
 
 | Obszar | Stan | Gdzie |
 |---|---|---|
-| Treść 4 przedmiotów (całe podręczniki), sprawdziany z klasy, gry | gotowe | AGENTS.md – dziennik |
+| Treść 4 przedmiotów (pełny materiał), sprawdziany powtórkowe, gry | gotowe | AGENTS.md – dziennik |
 | Plan lekcji z karteczkami, kalendarz sprawdzianów i prac domowych | gotowe | main.ts, plan.ts, exams.ts |
 | Akademia pamięci: FSRS-5, typy fiszek (zwykła, dwustronna, luki, obrazkowa z zasłonami, pary), pisanie odręczne, fiszki z błędów, powtórki przed sprawdzianem, statystyki, mapa aktywności, XP/osiągnięcia, CSV/Anki/JSON, ~1000 fiszek startowych (352 z matematyki) | gotowe | PR #3–#6 |
 | Gry: panel w Nauce → przedmiot → gry wg działów | gotowe | PR #6, #7 |
@@ -100,7 +100,7 @@ Weryfikacja przy każdej zmianie: `cd v2 && bun run build.ts && bun test && tsc 
 1. Test na iPhonie: kopia ze zdjęciami, ikona, dolny pasek, budzik na zablokowanym telefonie (L4-001, L4-004).
 2. Podnieść minimalny iOS do 15 i przygotować build na Xcode 27 (przed kwietniem 2027).
 3. Przenieść generatory matematyki z `src/math_app.html` do `v2/content/math/` (bez iframe).
-4. Kolejne sprawdziany z klasy we wszystkich przedmiotach (ze zdjęć od rodzica).
+4. Kolejne sprawdziany powtórkowe we wszystkich przedmiotach.
 5. Własne przedmioty: proste ćwiczenia z materiałów (np. quiz z fiszek), sprawdziany z kalendarza w kolejności fiszek.
 6. Fiszki w raporcie dla rodzica i arkuszu .xlsx; dopasowanie wag FSRS do historii ucznia (lokalnie).
 7. Polityka prywatności zgodna z działaniem aplikacji przed szerszym udostępnieniem (L4-005).

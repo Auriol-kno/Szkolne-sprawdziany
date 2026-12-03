@@ -1259,7 +1259,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0648</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0654</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -1706,17 +1706,17 @@ const DAYS=['poniedziałek','wtorek','środa','czwartek','piątek','sobota','nie
 const DAYS_W=['w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę','w niedzielę'];
 const DAYSEL=(label,ans)=>SEL(label,ans,[['','— wybierz —'],...DAYS.map(d=>[d,d])]);
 
-/* działy podręcznika */
+/* działy */
 const CH=[
- {id:'c1',sym:'+−',name:'Liczby i działania',pages:'s. 10–57'},
- {id:'c2',sym:'XIV',name:'Systemy zapisywania liczb',pages:'s. 58–97'},
- {id:'c3',sym:'×',name:'Działania pisemne',pages:'s. 98–123'},
- {id:'c4',sym:'△',name:'Figury geometryczne',pages:'s. 123–164'},
- {id:'c5',sym:'½',name:'Ułamki zwykłe',pages:'s. 165–192'},
- {id:'c6',sym:'0,5',name:'Ułamki dziesiętne',pages:'s. 193–222'},
- {id:'c7',sym:'cm²',name:'Pola figur',pages:'s. 223–236'},
- {id:'c8',sym:'▣',name:'Prostopadłościany i sześciany',pages:'s. 237–264'},
- {id:'u',sym:'∑',name:'Powtórka – zadania uzupełniające',pages:'s. 265–274'},
+ {id:'c1',sym:'+−',name:'Liczby i działania',pages:''},
+ {id:'c2',sym:'XIV',name:'Systemy zapisywania liczb',pages:''},
+ {id:'c3',sym:'×',name:'Działania pisemne',pages:''},
+ {id:'c4',sym:'△',name:'Figury geometryczne',pages:''},
+ {id:'c5',sym:'½',name:'Ułamki zwykłe',pages:''},
+ {id:'c6',sym:'0,5',name:'Ułamki dziesiętne',pages:''},
+ {id:'c7',sym:'cm²',name:'Pola figur',pages:''},
+ {id:'c8',sym:'▣',name:'Prostopadłościany i sześciany',pages:''},
+ {id:'u',sym:'∑',name:'Powtórka – zadania uzupełniające',pages:''},
  {id:'k',sym:'🦘',name:'Kangur matematyczny',pages:'konkurs'}
 ];
 const C=Object.fromEntries(CH.map(c=>[c.id,c]));
@@ -2505,7 +2505,7 @@ const KANG=[
 ];
 function permute(a){if(a.length<=1)return[a];const r=[];a.forEach((x,i)=>{permute(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>r.push([x].concat(p)))});return r}
 G.kang=function(L){return P(KANG.filter(k=>k.l<=L)).g()};
-/* ====== DZIAŁY 5–8: UŁAMKI ZWYKŁE, UŁAMKI DZIESIĘTNE, POLA FIGUR, PROSTOPADŁOŚCIANY (podręcznik s. 164–264) ====== */
+/* ====== DZIAŁY 5–8: UŁAMKI ZWYKŁE, UŁAMKI DZIESIĘTNE, POLA FIGUR, PROSTOPADŁOŚCIANY  ====== */
 /* Nowe pola odpowiedzi: kind:'frac' (całości / licznik / mianownik; ans=[całości,licznik,mianownik], form: mixed|improper|simple, den, num, nowhole)
    oraz kind:'dec' (ułamek dziesiętny z przecinkiem; ans = liczba). */
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
@@ -2611,7 +2611,7 @@ function netSVG(rects,labs,maxW,maxH){
   (labs||[]).forEach(([x,y,t,an,dx,dy])=>{s+=`<text x="${(pad+x*k+(dx||0)).toFixed(1)}" y="${(pad+y*k+5+(dy||0)).toFixed(1)}" text-anchor="${an||'middle'}">${t}</text>`});
   return s+'</svg>'}
 
-/* ---- DZIAŁ 5: UŁAMKI ZWYKŁE (s. 165–192) ---- */
+/* ---- DZIAŁ 5: UŁAMKI ZWYKŁE ---- */
 const UNITS_F=[
  {u:'godziny',to:'minut',base:60,ds:[2,3,4,5,6,10,12,15,20,30]},
  {u:'metra',to:'centymetrów',base:100,ds:[2,4,5,10,20,25,50]},
@@ -2736,7 +2736,7 @@ frword(L){
 }
 });
 
-/* ---- DZIAŁ 6: UŁAMKI DZIESIĘTNE (s. 193–222) ---- */
+/* ---- DZIAŁ 6: UŁAMKI DZIESIĘTNE ---- */
 const r6=x=>Math.round(x*1e6)/1e6;
 const WORD_DEC={10:['dziesiąta','dziesiąte','dziesiątych'],100:['setna','setne','setnych'],1000:['tysięczna','tysięczne','tysięcznych']};
 Object.assign(G,{
@@ -2838,7 +2838,7 @@ dcword(L){
 }
 });
 
-/* ---- DZIAŁ 7: POLA FIGUR (s. 223–236) ---- */
+/* ---- DZIAŁ 7: POLA FIGUR ---- */
 const SQU=[['dm²','cm²',100],['m²','dm²',100],['cm²','mm²',100],['m²','cm²',10000]];
 Object.assign(G,{
 arunit(L){
@@ -2903,7 +2903,7 @@ arword(L){
 }
 });
 
-/* ---- DZIAŁ 8: PROSTOPADŁOŚCIANY I SZEŚCIANY (s. 237–264) ---- */
+/* ---- DZIAŁ 8: PROSTOPADŁOŚCIANY I SZEŚCIANY ---- */
 function cuboidNet(a,b,c){const r=[[c,0,a,c],[0,c,c,b],[c,c,a,b],[c+a,c,c,b],[2*c+a,c,a,b],[c,c+b,a,c]];return r}
 const BOXL=(a,b,c,u)=>boxSVG(a,b,c,`${a} ${u}`,`${b} ${u}`,`${c} ${u}`);
 const dims3=(lo,hi)=>{let a,b,c;do{a=R(lo,hi);b=R(lo,hi);c=R(lo,hi)}while(a===b&&b===c);return[a,b,c]};
@@ -2990,7 +2990,7 @@ cbliter(L){
     return{html:`Mamy ${l} ${plural(l,'litr','litry','litrów')} soku i napełniamy nim kubki o pojemności ${cup} ml. Ile najwięcej kubków napełnimy?`,fields:[{label:'Kubków',ans:n}],
       path:[{label:`Ile ml to ${l} l?`,ans:l*1000}],hint:'Zamień litry na mililitry i podziel.',expl:`${l*1000} : ${cup} = ${n}${l*1000%cup?` r. ${l*1000%cup}`:''}, więc ${n} pełnych kubków.`}}
   const g=R(1,5),k=R(1,3);
-  return{html:`Dawne jednostki (podręcznik s. 261): 1 garniec = 4 litry, 1 garniec = 4 kwarty. Ile litrów to ${g} ${plural(g,'garniec','garnce','garnców')} i ${k} ${plural(k,'kwarta','kwarty','kwart')}?`,fields:[{label:'Litrów',ans:4*g+k}],
+  return{html:`Dawne jednostki: 1 garniec = 4 litry, 1 garniec = 4 kwarty. Ile litrów to ${g} ${plural(g,'garniec','garnce','garnców')} i ${k} ${plural(k,'kwarta','kwarty','kwart')}?`,fields:[{label:'Litrów',ans:4*g+k}],
     path:[{label:'Ile litrów to 1 kwarta?',ans:1}],hint:'Skoro garniec to 4 litry i 4 kwarty, to kwarta ma 1 litr.',expl:`${g} · 4 = ${4*g} l, ${k} kwart to ${k} l. Razem ${4*g+k} l.`};
 },
 cbword(L){
@@ -3014,7 +3014,7 @@ KANG.push({l:2,g:()=>{let n;do{n=R(4,14)}while(n%3===0);const o=kOpts(n%3,[1,2,3
 G.mix=function(L){const ids=TOPICS.filter(t=>!['k','u'].includes(t.ch)).map(t=>t.id),id=P(ids),q=G[id](L);q.html+=`<span class="src">Temat: ${T[id].name} (${C[T[id].ch].name})</span>`;return q};
 
 
-/* ---------- ciekawostki z podręcznika ---------- */
+/* ---------- ciekawostki ---------- */
 const FUN=[
  {t:'Punkt i prosta według Euklidesa',pg:'s. 126',tx:'Ponad 2000 lat temu grecki uczony Euklides w „Elementach” opisał punkt jako coś, co nie ma żadnych części, a linię jako długość bez szerokości. Narysowany punkt ma zawsze jakąś wielkość, ale w matematyce wyobrażamy go sobie jako idealnie mały.'},
  {t:'Miary angielskie i metryczne',pg:'s. 133',tx:'W Polsce układ metryczny (metry, kilogramy) wprowadzono urzędowo w 1919 roku. W krajach anglosaskich używa się nadal własnych miar: cal to około 25 mm, stopa ma 12 cali, jard ma 3 stopy, a mila 1760 jardów.',ex:'1 stopa = 12 cali ≈ 12 · 25 mm = 300 mm\n1 jard = 3 stopy = 36 cali'},
@@ -3022,7 +3022,7 @@ const FUN=[
  {t:'System dwójkowy',pg:'s. 95',tx:'Komputery zapisują liczby tylko za pomocą dwóch cyfr: 0 i 1. Miejsca w liczbie mają wartości 1, 2, 4, 8, 16… (kolejne potęgi dwójki), a nie 1, 10, 100.',ex:'1011 (dwójkowo) = 8 + 0 + 2 + 1 = 11\n13 = 8 + 4 + 1 = 1101'},
  {t:'Cyfry rzymskie nie mają zera',pg:'dział 2',tx:'W systemie rzymskim używa się liter I, V, X, L, C, D, M. Jeżeli mniejsza cyfra stoi przed większą, odejmujemy ją (IV = 4, IX = 9, XL = 40, XC = 90). Zera nie ma, a dłuższe liczby zapisuje się coraz dłuższym ciągiem liter.',ex:'MCMXCIV = 1000 + 900 + 90 + 4 = 1994'},
  {t:'Dlaczego jest rok przestępny?',pg:'z kalendarzem za pan brat',tx:'Ziemia obiega Słońce w około 365 dni i prawie 6 godzin. Co cztery lata zbiera się prawie dodatkowa doba, więc dodajemy 29 lutego. Lata dzielące się przez 100 przestępne nie są, chyba że dzielą się też przez 400 (rok 2000 był przestępny, 1900 nie).',ex:'Przestępne: 2024, 2028, 2032\nNie przestępne: 2025, 2026, 2027'},
- {t:'Najmniejsza książka świata?',pg:'s. 157',tx:'W podręczniku na stronie 157 pojawia się informacja o najmniejszej książce, której autorem jest Zygmunt Szkocny. Zajrzyj tam i zmierz ją linijką: ile milimetrów ma jej okładka?'},
+ {t:'Najmniejsza książka świata?',pg:'miary',tx:'Najmniejsze książki świata mają okładki mniejsze niż paznokieć – czyta się je przez lupę. Zmierz linijką swój paznokieć: ile ma milimetrów?'},
  {t:'Okrąg i liczba π',pg:'koła i okręgi',tx:'Obwód każdego okręgu jest nieco większy niż trzy jego średnice. To „trochę więcej” to liczba π, około 3,14. Dlatego koło o średnicy 10 cm ma obwód około 31 cm.'},
  {t:'Skala to „przybliżenie”',pg:'dział 4',tx:'Skala 1 : 100 oznacza, że 1 cm na rysunku to 100 cm, czyli 1 m w rzeczywistości. Im większa liczba w skali, tym mniejszy obraz na planie. Mapa Polski ma skalę rzędu 1 : 1 000 000, a plan pokoju 1 : 50.'},
  {t:'Kangur matematyczny',pg:'konkurs',tx:'To międzynarodowy konkurs, w którym uczniowie rozwiązują zadania testowe z odpowiedziami A–E. Zadania są ułożone od łatwych do trudnych, za łatwe jest 3 punkty, za trudniejsze 4 i 5. Dla klas 3–4 jest kategoria „Maluch” (w międzynarodowych materiałach „Écolier”).'},
@@ -3031,7 +3031,7 @@ const FUN=[
  {t:'Zera na końcu nic nie zmieniają',pg:'ułamki dziesiętne',tx:'Zera dopisane na końcu ułamka dziesiętnego nie zmieniają jego wartości: 0,5 = 0,50 = 0,500. Przydaje się to przy porównywaniu i odejmowaniu.',ex:'3,7 i 3,72 → 3,70 < 3,72'},
  {t:'Dlaczego cm² to 100 mm²?',pg:'jednostki pola',tx:'Kwadrat o boku 1 cm ma bok 10 mm, więc mieści 10 rzędów po 10 kwadracików 1 mm × 1 mm. Tak samo 1 m² = 100 dm², a 1 dm² = 100 cm².',ex:'1 cm² = 10 · 10 = 100 mm²\n1 m² = 100 · 100 = 10 000 cm²'},
  {t:'Litr to sześcian o krawędzi 1 dm',pg:'s. 258',tx:'1 l = 1 dm³ = 1000 cm³, a 1 ml = 1 cm³. Woda jest wygodna: 1 ml wody waży 1 g, a 1 l wody waży 1 kg.',ex:'Akwarium 50 cm × 30 cm × 20 cm\n= 5 dm · 3 dm · 2 dm = 30 dm³ = 30 l'},
- {t:'Dawne jednostki objętości',pg:'s. 261',tx:'Dawniej w Polsce płyny i zboże mierzono w garncach, kwartach i kwaterkach, a większe ilości w korcach i beczkach. Podręcznik podaje: 1 garniec = 4 litry = 4 kwarty = 16 kwaterek, 32 garnce = 1 korzec, 48 garnców = 1 beczka.'},
+ {t:'Dawne jednostki objętości',pg:'dawne miary',tx:'Dawniej w Polsce płyny i zboże mierzono w garncach, kwartach i kwaterkach, a większe ilości w korcach i beczkach. Dawne miary: 1 garniec = 4 litry = 4 kwarty = 16 kwaterek, 32 garnce = 1 korzec, 48 garnców = 1 beczka.'},
  {t:'Gra w skreślanie kółek',pg:'s. 236',tx:'Gracze skreślają na zmianę 1 lub 2 kółka, wygrywa ten, kto skreśli ostatnie. Sekret: zostawiaj przeciwnikowi liczbę kółek podzielną przez 3. Wtedy w każdej parze ruchów ubywają 3 kółka i ostatnie skreślisz ty.'}
 ];
 
@@ -3193,7 +3193,7 @@ function topicChip(t){const a=acc(t.id),[c,l]=status(a);
   return`<button class="tchip" data-act="topic" data-id="${t.id}"><span class="nm">${t.name}</span><span class="st ${c}">${l}</span><span class="mini">${a!=null?`<i class="c-${c}" style="width:${Math.max(4,Math.round(a*100))}%"></i>`:''}</span></button>`}
 function chButton(c,act,extra){
   const a=chAcc(c.id),[st]=status(a);
-  return`<button class="chbtn${extra||''}" data-act="${act}" data-id="${c.id}"><span class="sym">${c.sym}</span><b>${c.name}</b><small>${c.pages}${a!=null?` · ${Math.round(a*100)}%`:''}</small><span class="mini">${a!=null?`<i class="c-${st}" style="width:${Math.max(4,Math.round(a*100))}%"></i>`:''}</span></button>`;
+  return`<button class="chbtn${extra||''}" data-act="${act}" data-id="${c.id}"><span class="sym">${c.sym}</span><b>${c.name}</b><small>${[c.pages,a!=null?`${Math.round(a*100)}%`:''].filter(Boolean).join(' · ')||'&nbsp;'}</small><span class="mini">${a!=null?`<i class="c-${st}" style="width:${Math.max(4,Math.round(a*100))}%"></i>`:''}</span></button>`;
 }
 const lvTag=q=>q.hasPath?' · z drogą':'';
 
@@ -3202,7 +3202,7 @@ function vHome(){
   if(!WARM)newWarm();
   const q=WARM.q,r=WARM.res;
   return`
-  <section class="hello"><span class="eyebrow">Matematyka kl. 4 · działy z podręcznika</span>
+  <section class="hello"><span class="eyebrow">Matematyka kl. 4 · działy</span>
     <h1>Cześć, ${esc(S.name)}!</h1>
     <p class="lead">${td?`Dziś rozwiązane zadania: <b>${td}</b>.`:'Dziś jeszcze nic nie rozwiązane.'} ${st>1?`Seria nauki: <span class="hl"><b>${st}</b> ${plural(st,'dzień','dni','dni')} z rzędu</span>.`:'Zacznij od zadania na rozgrzewkę.'}</p></section>
   <section class="stack"><div class="row" style="justify-content:space-between"><h2>Działy</h2><span class="note">Kliknij dział, żeby go poćwiczyć albo napisać z niego sprawdzian.</span></div>
@@ -3215,7 +3215,7 @@ function vHome(){
     <div class="acts">${r?`<button class="primary" data-act="wnext">Następne zadanie</button>`:`<button class="primary" data-act="wcheck">Sprawdź</button>${WARM.hint?'':'<button class="ghost" data-act="whint">Podpowiedź</button>'}${WARM.msg?`<span class="warn">${WARM.msg}</span>`:''}`}</div>
   </section>
   <section class="modes dim">
-    <button class="mode" data-act="go" data-v="test"><span class="eyebrow">Sprawdziany ze szkoły</span><b>Sprawdzian z klasy + 5 wariantów</b><small>Systemy zapisywania liczb – oryginalne pytania i wersje z innymi liczbami.</small></button>
+    <button class="mode" data-act="go" data-v="test"><span class="eyebrow">Sprawdziany</span><b>Sprawdzian powtórkowy + 5 wariantów</b><small>Systemy zapisywania liczb – wersja podstawowa i wersje z innymi liczbami.</small></button>
     <button class="mode" data-act="go" data-v="train"><span class="eyebrow">Trening</span><b>Wybierz dział, tematy i poziom</b><small>Po każdym zadaniu od razu widać, czy dobrze, i jak to policzyć.</small></button>
     <button class="mode" data-act="go" data-v="test"><span class="eyebrow">Sprawdzian</span><b>Z wybranych działów, ocena 1–6</b><small>Wynik dopiero po oddaniu. Oceniana jest też droga do wyniku.</small></button>
     <button class="mode" data-act="weak"><span class="eyebrow">Słabe strony</span><b>10 zadań z tego, co sprawia kłopot</b><span class="ex">${w.map(id=>T[id].name).join(' · ')}</span></button>
@@ -3224,16 +3224,16 @@ function vHome(){
 
 function vCh(){
   const c=C[CHV],ts=topicsOf(c.id),a=chAcc(c.id),n=testCount;
-  return`<section class="hello"><span class="eyebrow">Dział · ${c.pages}</span>
+  return`<section class="hello"><span class="eyebrow">Dział</span>
     <div class="chhead"><span class="sym">${c.sym}</span><h1>${c.name}</h1></div>
-    <p class="lead">${ts.length} ${plural(ts.length,'temat','tematy','tematów')}${a!=null?`, skuteczność działu ${Math.round(a*100)}%`:''}.${c.id==='c1'?' Poziomy tego działu to rozszerzenie podręcznika dla bardziej zaawansowanego ucznia.':''}</p></section>
+    <p class="lead">${ts.length} ${plural(ts.length,'temat','tematy','tematów')}${a!=null?`, skuteczność działu ${Math.round(a*100)}%`:''}.${c.id==='c1'?' Wyższe poziomy tego działu są dla bardziej zaawansowanego ucznia.':''}</p></section>
   <div class="acts" style="margin-top:0"><button class="primary" data-act="chtrain" data-id="${c.id}">Trening z całego działu</button><button class="ghost" data-act="chtest" data-id="${c.id}">Sprawdzian z działu</button></div>
   <section class="stack"><h2>Tematy</h2><div class="tmap">${ts.map(topicChip).join('')}</div></section>`;
 }
 
 function vTrain(){
   return`<section class="hello"><span class="eyebrow">Trening</span><h1>Ćwicz krok po kroku</h1>
-    <p class="lead">Po każdym zadaniu zobaczysz rozwiązanie. Poziomy: <b>podstawowy</b> (jak w podręczniku), <b>rozszerzony</b> i <b>zaawansowany</b>. Na poziomie automatycznym zadania same stają się trudniejsze po trzech dobrych odpowiedziach z rzędu.</p></section>
+    <p class="lead">Po każdym zadaniu zobaczysz rozwiązanie. Poziomy: <b>podstawowy</b>, <b>rozszerzony</b> i <b>zaawansowany</b>. Na poziomie automatycznym zadania same stają się trudniejsze po trzech dobrych odpowiedziach z rzędu.</p></section>
   <section class="card stack">
     <span class="lbl">Działy (przycisk zaznacza lub odznacza wszystkie tematy działu)</span>
     <div class="chgrid">${CH.map(c=>{const ts=topicsOf(c.id),on=ts.every(t=>TRAIN.topics.has(t.id));return chButton(c,'tch',on?' on':'')}).join('')}</div>
@@ -3270,11 +3270,11 @@ function vTest(){
 
 function vFun(){
   return`<section class="hello"><span class="eyebrow">Ciekawe</span><h1>Ciekawostki i Kangur</h1>
-    <p class="lead">Ciekawostki z podręcznika i zadania w stylu Kangura Matematycznego. Przy zadaniach z Kangura wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
+    <p class="lead">Ciekawostki i zadania w stylu Kangura Matematycznego. Przy zadaniach z Kangura wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
   <section class="card stack"><h2>🦘 Zadania w stylu Kangura (klasy 3–4, kategoria „Maluch”)</h2>
     <p class="note">To własne warianty zadań wzorowane na typach zadań z konkursu (losowane liczby), z oficjalnych zestawów z lat 2024 i 2025 i z klasycznych zadań konkursowych. Poziomy: podstawowy to zadania łatwiejsze, zaawansowany dodaje najtrudniejsze.</p>
     <div class="row"><button class="primary" data-act="kstart" data-v="5">5 zadań (z drogą)</button><button class="ghost" data-act="kstart" data-v="10">10 zadań</button><button class="ghost" data-act="ktest">Sprawdzian z Kangura</button></div></section>
-  <section class="stack"><h2>Ciekawostki z podręcznika</h2><div class="fun">${FUN.map(x=>`<article class="fcard"><span class="pg">${x.pg}</span><h3>${x.t}</h3><p>${x.tx}</p>${x.ex?`<div class="ex2">${esc(x.ex)}</div>`:''}</article>`).join('')}</div></section>`;
+  <section class="stack"><h2>Ciekawostki</h2><div class="fun">${FUN.map(x=>`<article class="fcard"><span class="pg">${x.pg}</span><h3>${x.t}</h3><p>${x.tx}</p>${x.ex?`<div class="ex2">${esc(x.ex)}</div>`:''}</article>`).join('')}</div></section>`;
 }
 
 function confirmBar(){
@@ -3570,7 +3570,7 @@ $('#main').addEventListener('keydown',e=>{
 });
 
 
-/* ---------- SZKOLNE SPRAWDZIANY (oryginały z klasy + warianty) ---------- */
+/* ---------- SPRAWDZIANY POWTÓRKOWE (wersja podstawowa + warianty) ---------- */
 const SCH_KEY='school-tests-v1';
 function schLoad(){try{return JSON.parse(localStorage.getItem(SCH_KEY))||{best:{},hist:[]}}catch(e){return{best:{},hist:[]}}}
 function schSave(d){try{localStorage.setItem(SCH_KEY,JSON.stringify(d))}catch(e){}}
@@ -3697,7 +3697,7 @@ function schBuild(kind){
     fr:0,err:'brak rozwiązania – klucz to zacząć od wiśni („połowa i jeszcze…”).'})}
 
   T.forEach((t,i)=>{t.n=i+1;const each=t.pts/t.f.length;t.f.forEach(fd=>{if(fd.pts==null)fd.pts=each})});
-  return{kind,orig,tasks:T,max:T.reduce((s,t)=>s+t.pts,0),title:orig?'Oryginał (grupa A)':kind==='rand'?'Losowy zestaw':`Wariant ${kind.slice(1)}`};
+  return{kind,orig,tasks:T,max:T.reduce((s,t)=>s+t.pts,0),title:orig?'Wersja podstawowa':kind==='rand'?'Losowy zestaw':`Wariant ${kind.slice(1)}`};
 }
 
 function schCheckField(fd,key){
@@ -3743,21 +3743,21 @@ function vSchool(){
   if(SCH.view==='test'&&SCH.test)return vSchoolTest();
   return vTest();
 }
-/* Sprawdziany ze szkoły – grupa w zakładce „Sprawdzian”. Nowy sprawdzian z klasy = nowa karta tutaj. */
+/* Sprawdziany powtórkowe – grupa w zakładce „Sprawdzian”. Nowy sprawdzian = nowa karta tutaj. */
 function schoolSection(){
   const d=schLoad(),b=k=>d.best[k]!=null?`<small>najlepiej: ${d.best[k]}%</small>`:'<small>jeszcze nie</small>';
   const V=['v1','v2','v3','v4','v5'];
   return`<section class="stack sch-group"><h2>📝 Sprawdziany ze szkoły</h2>
-    <p class="note">Prawdziwe sprawdziany z klasy: oryginał z tymi samymi pytaniami i warianty z innymi liczbami do powtórki. Każdy nowy sprawdzian ze szkoły pojawi się tutaj.</p>
+    <p class="note">Sprawdziany powtórkowe: wersja podstawowa i warianty z innymi liczbami.</p>
   <section class="card stack sq-card">
-    <div class="sq-head"><span class="sym">🔢</span><div><b>Systemy zapisywania liczb</b><small>GWO · kl. 4 · grupa A · 23.11.2026 · 12 zadań, 25 p.</small></div></div>
+    <div class="sq-head"><span class="sym">🔢</span><div><b>Systemy zapisywania liczb</b><small>kl. 4 · 12 zadań, 25 p.</small></div></div>
     <p class="sq-was">Do poprawy: zamiana jednostek (km→m, dag→g), porównywanie dużych liczb, zadania z treścią (kroki, plan lekcji, owoce).</p>
     <div class="sq-vers">
-      <button class="mode" data-act="sopen" data-v="orig"><span class="eyebrow">Oryginał</span><b>Te same pytania</b>${b('orig')}</button>
+      <button class="mode" data-act="sopen" data-v="orig"><span class="eyebrow">Wersja podstawowa</span><b>Zestaw bazowy</b>${b('orig')}</button>
       ${V.map((k,i)=>`<button class="mode" data-act="sopen" data-v="${k}"><span class="eyebrow">Wariant ${i+1}</span><b>Inne liczby</b>${b(k)}</button>`).join('')}
       <button class="mode" data-act="sopen" data-v="rand"><span class="eyebrow">Losowy 🎲</span><b>Za każdym razem nowy</b>${b('rand')}</button>
     </div></section>
-  ${d.hist.length?`<section class="card stack"><h3>Ostatnie podejścia</h3><div class="sq-hist">${d.hist.slice(0,8).map(h=>`<div><span>${new Date(h.d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})} · ${h.k==='orig'?'Oryginał':h.k==='rand'?'Losowy':'Wariant '+h.k.slice(1)}</span><b>${spts(h.p)}/25 p. · ${h.pct}%</b></div>`).join('')}</div></section>`:''}
+  ${d.hist.length?`<section class="card stack"><h3>Ostatnie podejścia</h3><div class="sq-hist">${d.hist.slice(0,8).map(h=>`<div><span>${new Date(h.d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})} · ${h.k==='orig'?'Wersja podstawowa':h.k==='rand'?'Losowy':'Wariant '+h.k.slice(1)}</span><b>${spts(h.p)}/25 p. · ${h.pct}%</b></div>`).join('')}</div></section>`:''}
   </section>`;
 }
 function vSchoolTest(){
@@ -3766,7 +3766,7 @@ function vSchoolTest(){
     return`<section class="card sq-res"><div><span class="eyebrow">Wynik</span><b class="sq-big">${spts(res.tot)} / ${t.max} p.</b><span>${res.pct}% · ocena <b>${g}</b> (${gl})</span></div>
       <p>${bad.length?`Popraw zadania: ${bad.join(', ')}. Pod każdym jest wyjaśnienie, jak to policzyć.`:'Wszystko dobrze – brawo!'}</p>
       <div class="row"><button class="primary" data-act="sopen" data-v="rand">Nowy losowy zestaw</button><button class="ghost" data-act="sopen" data-v="${t.kind}">${t.kind==='rand'?'Nowe liczby':'Jeszcze raz ten sam'}</button><button class="ghost" data-act="slist">Lista sprawdzianów</button></div></section>`})():'';
-  return`<section class="hello"><span class="eyebrow">Systemy zapisywania liczb · ${t.title}</span><h1>${t.orig?'Sprawdzian z klasy':'Sprawdzian do ćwiczeń'}</h1>
+  return`<section class="hello"><span class="eyebrow">Systemy zapisywania liczb · ${t.title}</span><h1>${t.orig?'Sprawdzian powtórkowy':'Sprawdzian do ćwiczeń'}</h1>
     <p class="lead">${res?'Zielone – dobrze, czerwone – popraw. Obok jest poprawna odpowiedź.':'Rozwiąż wszystkie zadania jak w szkole (obliczenia na kartce), a na końcu kliknij „Sprawdź sprawdzian”.'}</p>
     <div class="row"><button class="soft" data-act="slist">◀ Wszystkie warianty</button></div></section>
   ${top}
@@ -4061,7 +4061,7 @@ var B = {
     SQ(2, "Przyczyna czy skutek wynalezienia druku?", ["przyczyna", "skutek"], [["powolne, ręczne wytwarzanie książek", 0], ["bardzo wysoka cena książek", 0], ["obniżenie cen książek", 1], ["rozwój szkolnictwa", 1], ["rozwój kultury i literatury", 1]], 4, (ch, c) => ch.map((p) => p[0] + " – " + c[p[1]]).join("; ") + "."),
     Ord(2, "Ułóż wydarzenia w porządku przyczynowo-skutkowym.", ["Książki powstają ręcznie, są bardzo drogie", "Jan Gutenberg wynajduje druk", "Książki tanieją, rozwija się szkolnictwo"], "Przyczyna (drogie, ręcznie robione książki) prowadzi do wydarzenia (druk), a ono do skutków (tańsze książki, rozwój szkolnictwa i kultury)."),
     O(2, "Co było wydarzeniem w schemacie przyczyn i skutków druku?", "wynalezienie druku przez Jana Gutenberga", ["wysoka cena książek", "rozwój szkolnictwa", "ręczne przepisywanie książek"], "Przyczyny były przed wydarzeniem, a skutki po nim."),
-    O(3, "Związki przyczynowo-skutkowe to:", "związki między wydarzeniami z przeszłości, z których jedno bezpośrednio prowadziło do drugiego", ["wszystkie wydarzenia z jednego roku", "związki rodzinne między królami", "daty ułożone od najstarszej do najnowszej"], "Zrozumienie tych związków ułatwiają schematy z podręcznika."),
+    O(3, "Związki przyczynowo-skutkowe to:", "związki między wydarzeniami z przeszłości, z których jedno bezpośrednio prowadziło do drugiego", ["wszystkie wydarzenia z jednego roku", "związki rodzinne między królami", "daty ułożone od najstarszej do najnowszej"], "Zrozumienie tych związków ułatwiają schematy przyczyn i skutków."),
     O(3, "Dlaczego wynalezienie druku było jednym z najważniejszych wynalazków ludzkości?", "Obniżyło ceny książek i przyczyniło się do rozwoju szkolnictwa, kultury i literatury", ["Bo wynalazł go król Polski", "Bo książki stały się droższe", "Bo zlikwidowano szkoły"], "Druk sprawił, że książki stały się tańsze i bardziej dostępne."),
     SQ(3, "Przyczyna czy skutek wynalezienia druku?", ["przyczyna", "skutek"], [["powolne, ręczne wytwarzanie książek", 0], ["bardzo wysoka cena książek", 0], ["obniżenie cen książek", 1], ["rozwój szkolnictwa", 1], ["rozwój kultury i literatury", 1]], 5, (ch, c) => ch.map((p) => p[0] + " – " + c[p[1]]).join("; ") + ".")
   ],
@@ -4127,7 +4127,7 @@ var B = {
       const e = pickN(EV.filter((x) => x.v > 0), 4).sort((a, b) => a.v - b.v);
       return { steps: e.map((x) => x.t), expl: "Od najdawniejszego: " + e.map((x) => x.t).join(" → ") + "." };
     }),
-    SQ(3, "Górna czy dolna oś na osi czasu w podręczniku?", ["górna oś", "dolna oś"], [["nazwy epok historycznych", 0], ["daty początkowe i końcowe epok", 0], ["kolorem oznaczona epoka omawianego tematu", 0], ["stulecia", 1], ["najważniejsze wydarzenia", 1], ["okres, o którym będzie mowa na lekcji", 1]], 4, listExpl),
+    SQ(3, "Górna czy dolna oś na osi czasu?", ["górna oś", "dolna oś"], [["nazwy epok historycznych", 0], ["daty początkowe i końcowe epok", 0], ["kolorem oznaczona epoka omawianego tematu", 0], ["stulecia", 1], ["najważniejsze wydarzenia", 1], ["okres, o którym będzie mowa na lekcji", 1]], 4, listExpl),
     OrdD(3, "Ułóż wydarzenia w porządku chronologicznym. Uważaj na daty p.n.e.!", () => {
       const e = [...EV.filter((x) => x.v < 0), ...pickN(EV.filter((x) => x.v > 0), 4)].sort((a, b) => a.v - b.v);
       return { steps: e.map((x) => x.t), expl: "W p.n.e. większa liczba oznacza wcześniejszy rok. Kolejność: " + e.map((x) => x.t).join(" → ") + "." };
@@ -4196,7 +4196,7 @@ var B = {
     O(3, "Co można powiedzieć o długości epok historycznych?", "im bliższe naszym czasom, tym są krótsze", ["wszystkie trwają tyle samo", "im bliższe naszym czasom, tym są dłuższe", "współczesność jest najdłuższa"], "Starożytność ~3900 lat, średniowiecze 1016, nowożytność 426, współczesność od 1918."),
     NM(3, () => ({ q: "Oblicz, ile lat trwały epoki (od daty początku do daty końca).", fields: [F("średniowiecze (476–1492)", 1016, "n", { unit: "lat" }), F("nowożytność (1492–1918)", 426, "n", { unit: "lat" }), F(`współczesność (od 1918 do ${CUR})`, CUR - 1918, "n", { unit: "lat" })], expl: `1492 − 476 = 1016, 1918 − 1492 = 426, ${CUR} − 1918 = ${CUR - 1918}.` })),
     Ord(3, "Kiedy skończyło się średniowiecze? Ułóż wskazywane wydarzenia chronologicznie.", ["połowa XV wieku: Jan Gutenberg wynalazł druk", "1453 rok: Turcy zdobyli Konstantynopol", "1492 rok: Krzysztof Kolumb odkrył Amerykę", "1543 rok: Mikołaj Kopernik ogłosił, że Ziemia kręci się wokół Słońca"], "Połowa XV w. (ok. 1450), 1453, 1492, 1543."),
-    O(3, "Dlaczego historycy wskazują kilka wydarzeń jako koniec średniowiecza?", "Bo nie zawsze da się łatwo ustalić, kiedy kończy się epoka, i kilka równie ważnych wydarzeń o tym decyduje", ["Bo średniowiecze skończyło się kilka razy", "Bo nie znają dat", "Bo każdy kraj miał inny rok zerowy"], "W podręczniku w ramce „Dowiedz się więcej”.")
+    O(3, "Dlaczego historycy wskazują kilka wydarzeń jako koniec średniowiecza?", "Bo nie zawsze da się łatwo ustalić, kiedy kończy się epoka, i kilka równie ważnych wydarzeń o tym decyduje", ["Bo średniowiecze skończyło się kilka razy", "Bo nie znają dat", "Bo każdy kraj miał inny rok zerowy"], "Różne wydarzenia uznaje się za koniec epoki – to ciekawostka dla dociekliwych.")
   ],
   rzym: [
     D(1, () => {
@@ -4274,7 +4274,7 @@ var B = {
       const a = R(1800, 1990), n = R(100, 900);
       return { q: "Policz, ile lat minęło od podanych dat do dziś.", fields: [F(`Od ${a} roku do ${CUR} roku minęło`, CUR - a, "n", { unit: "lat" }), F(`Od ${n} roku p.n.e. do ${CUR} roku minęło`, n + CUR - 1, "n", { unit: "lat" })], expl: `${CUR} − ${a} = ${CUR - a}. ${n} + ${CUR} − 1 = ${n + CUR - 1}.` };
     }),
-    NM(3, () => ({ q: "Oblicz (przykłady z podręcznika).", fields: [F("Od 1795 roku do 1918 roku minęło", 123, "n", { unit: "lat" }), F("Od 753 roku p.n.e. do 476 roku n.e. minęło", 1228, "n", { unit: "lat" }), F("Kleopatra VII urodziła się w 69 roku p.n.e. Ile miała lat, gdy w 51 roku p.n.e. została królową?", 18, "n", { unit: "lat" }), F("Oktawian August rządził od 27 roku p.n.e. do śmierci w 14 roku n.e. Ile lat panował?", 40, "n", { unit: "lat" })], expl: "1918 − 1795 = 123. 753 + 476 − 1 = 1228. 69 − 51 = 18. 27 + 14 − 1 = 40." }))
+    NM(3, () => ({ q: "Oblicz.", fields: [F("Od 1795 roku do 1918 roku minęło", 123, "n", { unit: "lat" }), F("Od 753 roku p.n.e. do 476 roku n.e. minęło", 1228, "n", { unit: "lat" }), F("Kleopatra VII urodziła się w 69 roku p.n.e. Ile miała lat, gdy w 51 roku p.n.e. została królową?", 18, "n", { unit: "lat" }), F("Oktawian August rządził od 27 roku p.n.e. do śmierci w 14 roku n.e. Ile lat panował?", 40, "n", { unit: "lat" })], expl: "1918 − 1795 = 123. 753 + 476 − 1 = 1228. 69 − 51 = 18. 27 + 14 − 1 = 40." }))
   ],
   wiek: [
     O(1, "Jak ustalić wiek dla roku 1410?", "odrzucić dwie ostatnie cyfry i dodać 1: 14 + 1 = 15, czyli XV wiek", ["dodać 1 do całej liczby", "odjąć 1000", "podzielić przez 2"], "Metoda: zasłaniamy dwie ostatnie cyfry i dodajemy 1."),
@@ -4328,7 +4328,7 @@ var B = {
       const c = R(2, 9);
       return { q: `Podaj pierwszy i ostatni rok ${toRoman(c)} wieku p.n.e.`, fields: [F("Pierwszy rok (p.n.e.):", c * 100, "n"), F("Ostatni rok (p.n.e.):", (c - 1) * 100 + 1, "n")], expl: `${toRoman(c)} wiek p.n.e. trwał od ${c * 100} roku p.n.e. do ${(c - 1) * 100 + 1} roku p.n.e. Np. II wiek p.n.e. to lata 200–101 p.n.e.` };
     }),
-    NM(3, () => ({ q: "Który to wiek? (przykłady z podręcznika)", fields: [F("Halina Konopacka zdobyła złoty medal w 1928 roku. To był", 20, "w", { unit: "wiek", ph: "np. XX" }), F("Spotkanie Bolesława Chrobrego z Ottonem III w Gnieźnie było w 1000 roku. To był", 10, "w", { unit: "wiek", ph: "np. X" }), F("Bitwa pod Termopilami była w 480 roku p.n.e. To był", 5, "w", { unit: "wiek p.n.e.", ph: "np. V" })], expl: "1928 → 19 + 1 = XX. 1000 → 10 (dwa zera), czyli X. 480 p.n.e. → 4 + 1 = V wiek p.n.e." })),
+    NM(3, () => ({ q: "Który to wiek?", fields: [F("Halina Konopacka zdobyła złoty medal w 1928 roku. To był", 20, "w", { unit: "wiek", ph: "np. XX" }), F("Spotkanie Bolesława Chrobrego z Ottonem III w Gnieźnie było w 1000 roku. To był", 10, "w", { unit: "wiek", ph: "np. X" }), F("Bitwa pod Termopilami była w 480 roku p.n.e. To był", 5, "w", { unit: "wiek p.n.e.", ph: "np. V" })], expl: "1928 → 19 + 1 = XX. 1000 → 10 (dwa zera), czyli X. 480 p.n.e. → 4 + 1 = V wiek p.n.e." })),
     NM(3, () => ({ q: "Które wieki rozpoczynały się w podanych latach?", fields: [F("300 rok p.n.e.", 3, "w", { unit: "wiek p.n.e.", ph: "np. III" }), F("301 rok n.e.", 4, "w", { unit: "wiek", ph: "np. IV" }), F("1001 rok", 11, "w", { unit: "wiek", ph: "np. XI" })], expl: "Wieki p.n.e. zaczynają się w roku z dwoma zerami (300 p.n.e. – III wiek p.n.e.). Wieki n.e. zaczynają się w roku na 01 (301 – IV wiek, 1001 – XI wiek)." }))
   ],
   zegary: [
@@ -4384,8 +4384,8 @@ var B_R2 = {
     O(2, "Wspólnota, której członkowie nie znają się osobiście, ale łączy ich wspólny język, historia i kultura, to:", "naród", ["grupa koleżeńska", "wspólnota państwowa", "rodzina"], "Zadanie 1 ze „Sprawdź wiedzę” – odpowiedź D."),
     O(2, "Z kogo składa się wspólnota państwowa?", "z mieszkańców państwa, którzy są jego obywatelami z urodzenia lub wyboru", ["tylko z osób mówiących po polsku", "tylko z rodziny i przyjaciół", "z wszystkich ludzi na świecie"], "Obywatele mają określone prawa i obowiązki."),
     O(2, "Państwo to:", "ściśle określone terytorium, które zamieszkuje społeczność podległa władzy państwowej", ["grupa przyjaciół", "każde miasto", "zbiór legend"], "Definicja ze słowniczka."),
-    NM(2, () => ({ q: "Ilu Polaków – podaj liczby z podręcznika (w milionach).", fields: [F("Mieszka w Polsce (ok. … mln)", 38, "n", { unit: "mln" }), F("Żyje poza Polską (ok. … mln)", 20, "n", { unit: "mln" })], expl: "W Polsce ok. 38 mln, poza granicami ok. 20 mln." })),
-    O(3, "Co decyduje o przynależności do wspólnoty?", "nasze uczucie – należymy, kiedy czujemy się jej częścią", ["tylko miejsce urodzenia", "kolor oczu", "liczba znajomych"], "Tak mówi podręcznik."),
+    NM(2, () => ({ q: "Ilu Polaków – podaj liczby (w milionach).", fields: [F("Mieszka w Polsce (ok. … mln)", 38, "n", { unit: "mln" }), F("Żyje poza Polską (ok. … mln)", 20, "n", { unit: "mln" })], expl: "W Polsce ok. 38 mln, poza granicami ok. 20 mln." })),
+    O(3, "Co decyduje o przynależności do wspólnoty?", "nasze uczucie – należymy, kiedy czujemy się jej częścią", ["tylko miejsce urodzenia", "kolor oczu", "liczba znajomych"], "Do wspólnoty należymy, kiedy czujemy się jej częścią."),
     O(3, "Czy ojczyzna to zawsze kraj naszych przodków?", "nie, ojczyzną może stać się też kraj, w którym spędzamy większość życia lub którego kultura jest nam bliska", ["tak, zawsze", "tak, ale tylko dla Polonii", "nie, ojczyzna to zawsze kraj zagraniczny"], "Ojczyzna to kraj, który uznajemy za własny.")
   ],
   symbole: [
@@ -4442,7 +4442,7 @@ var B_R2 = {
       const r = P(REG);
       return { q: `Który region: <b>${r[1]}</b>?`, ok: r[0], bad: pickN(REG.filter((x) => x !== r).map((x) => x[0]), 3), expl: `${r[0]} – ${r[1]}.` };
     }),
-    O(1, "Region to:", "duży obszar wyróżniający się krajobrazem, historią i zwyczajami mieszkańców", ["ulica w mieście", "jedna rodzina", "państwo w Afryce"], "Definicja z podręcznika."),
+    O(1, "Region to:", "duży obszar wyróżniający się krajobrazem, historią i zwyczajami mieszkańców", ["ulica w mieście", "jedna rodzina", "państwo w Afryce"], "Tak brzmi definicja regionu."),
     O(1, "Jakie zwierzę żyje w Puszczy Białowieskiej na Podlasiu?", "żubr", ["wielbłąd", "lew", "kangur"], "Żubr to największe zwierzę w Europie, które żyje na wolności."),
     Ord(2, "Ułóż stolice Polski w kolejności, w jakiej nimi były.", ["Gniezno", "Kraków", "Warszawa"], "Gniezno, Kraków i Warszawa kolejno pełniły funkcję stolicy."),
     D(2, () => {
@@ -4542,7 +4542,7 @@ var B_R3 = {
     O(2, "Kto jako pierwszy nauczył się używać ognia?", "człowiek wyprostowany (Homo erectus)", ["australopitek", "człowiek zręczny", "człowiek rozumny"], "Wynalazł też oszczep."),
     O(2, "Który kontynent został zasiedlony przez człowieka rozumnego jako ostatni?", "Ameryka Południowa (ok. 10 000 lat p.n.e.)", ["Europa", "Azja", "Afryka"], "Ludzie dotarli do Ameryki Północnej z Azji połączeniem lądowym."),
     O(3, "Jak człowiek rozumny dotarł do Ameryki Północnej?", "z Azji, przez dawne połączenie lądowe", ["statkiem z Europy", "z Australii", "przez Afrykę"], "Dawniej wiele wysp i kontynentów łączyły pasy lądu."),
-    O(3, "Jak przodek człowieka porozumiewał się ze swoją grupą według podręcznika (człowiek zręczny)?", "dźwiękami przypominającymi mowę", ["pismem klinowym", "hieroglifami", "listami"], "Pismo pojawiło się dopiero ok. 3400 lat p.n.e.")
+    O(3, "Jak przodek człowieka (człowiek zręczny) porozumiewał się ze swoją grupą?", "dźwiękami przypominającymi mowę", ["pismem klinowym", "hieroglifami", "listami"], "Pismo pojawiło się dopiero ok. 3400 lat p.n.e.")
   ],
   tryb: [
     SQ(1, "Koczowniczy czy osiadły tryb życia?", ["koczowniczy", "osiadły"], [["częste zmiany miejsca", 0], ["mieszkanie w jaskiniach", 0], ["zbieractwo", 0], ["polowania", 0], ["stałe miejsce zamieszkania", 1], ["budowanie osad", 1], ["rolnictwo", 1], ["hodowla zwierząt", 1]], 4, listExpl),
@@ -4608,7 +4608,7 @@ var B_R3 = {
     O(2, "Która grupa była najliczniejsza w Egipcie?", "chłopi", ["kapłani", "niewolnicy", "urzędnicy"], "Mieli jednak niewiele praw."),
     O(3, "Kto był ostatnią władczynią Egiptu?", "Kleopatra VII", ["Nefertiti", "Hatszepsut", "Izyda"], "Żyła w I wieku p.n.e."),
     O(3, "Kto zjednoczył Górny i Dolny Egipt ok. 3000 roku p.n.e.?", "Menes", ["Ramzes II", "Tutanchamon", "Cheops"], "Uznaje się go za pierwszego faraona."),
-    NM(3, () => ({ q: "Faraonowie – liczby z podręcznika.", fields: [F("Ilu mniej więcej władców rządziło Egiptem?", 170, "n"), F("Ile tysięcy lat istniało państwo egipskie (ponad …)?", 3, "n", { unit: "tys. lat" })], expl: "Ok. 170 władców, ponad 3 tysiące lat." }))
+    NM(3, () => ({ q: "Faraonowie – liczby.", fields: [F("Ilu mniej więcej władców rządziło Egiptem?", 170, "n"), F("Ile tysięcy lat istniało państwo egipskie (ponad …)?", 3, "n", { unit: "tys. lat" })], expl: "Ok. 170 władców, ponad 3 tysiące lat." }))
   ],
   egOsi: [
     O(1, "Jak nazywa się pismo starożytnych Egipcjan?", "hieroglify", ["pismo klinowe", "alfabet", "emotikonki"], "Używali go do tekstów religijnych i ważnych dokumentów."),
@@ -4634,7 +4634,7 @@ var B_R3 = {
     O(1, "Kto w 1922 roku odkrył grobowiec Tutanchamona?", "Howard Carter", ["Jean-François Champollion", "Herodot", "Hammurabi"], "Szukał go prawie dziesięć lat."),
     O(1, "Gdzie chowano faraonów od XVI do XI wieku p.n.e.?", "w Dolinie Królów", ["w Gizie", "w Babilonie", "w Rzymie"], "Dolina leży na zachodnim brzegu Nilu, koło Luksoru."),
     O(2, "Dlaczego grób Tutanchamona był tak ważnym odkryciem?", "był prawie nienaruszony – większość innych grobów złupili złodzieje", ["bo był największą piramidą", "bo leżał w Polsce", "bo był pusty"], "Znaleziono ponad pięć tysięcy przedmiotów."),
-    NM(2, () => ({ q: "Skarby Tutanchamona – liczby z podręcznika.", fields: [F("Ile mniej więcej kilogramów ważyła złota maska?", 10, "n", { unit: "kg" }), F("W którym roku odkryto grób?", 1922, "n"), F("Ile mniej więcej lat miał Tutanchamon, gdy zmarł?", 19, "n", { unit: "lat" })], expl: "Maska ok. 10 kg, odkrycie 1922, faraon zmarł w wieku ok. 19 lat." })),
+    NM(2, () => ({ q: "Skarby Tutanchamona – liczby.", fields: [F("Ile mniej więcej kilogramów ważyła złota maska?", 10, "n", { unit: "kg" }), F("W którym roku odkryto grób?", 1922, "n"), F("Ile mniej więcej lat miał Tutanchamon, gdy zmarł?", 19, "n", { unit: "lat" })], expl: "Maska ok. 10 kg, odkrycie 1922, faraon zmarł w wieku ok. 19 lat." })),
     O(2, "Czym była „klątwa faraona”?", "legendą o zemście za zakłócenie spokoju władcy", ["prawdziwą chorobą z piramid", "nazwą skarbu", "dokumentem faraona"], "Dziś naukowcy tłumaczą to zarodnikami pleśni, a większość odkrywców żyła długo."),
     O(3, "Dlaczego faraonowie wybrali Dolinę Królów na miejsce spoczynku?", "grobowce wykute w skale miały być trudniejsze do odnalezienia dla złodziei", ["bo była najbliżej morza", "bo tam rósł las", "bo tam mieszkali Rzymianie"], "Nad doliną góruje wzgórze w kształcie piramidy."),
     O(3, "Ile grobowców powstało w Dolinie Królów?", "ponad sześćdziesiąt", ["dwa", "ponad tysiąc", "dokładnie dwanaście"], "Spoczywał tam m.in. Ramzes II.")
@@ -4717,7 +4717,7 @@ var B_R4 = {
     O(2, "Kto tworzył parę najważniejszych greckich bogów?", "Zeus i Hera", ["Ares i Afrodyta", "Apollo i Atena", "Hades i Hermes"], "Hera była żoną Zeusa."),
     O(2, "Do których bogów zwracał się o pomoc kupiec wypływający na morze?", "do Posejdona i Hermesa", ["do Aresa i Hadesa", "do Hefajstosa i Hery", "do Afrodyty i Apolla"], "Posejdon władał morzami, Hermes opiekował się kupcami."),
     SQ(3, "Dobierz atrybut do boga.", ["Zeus", "Hera", "Posejdon", "Hades", "Afrodyta"], [["pioruny i orzeł", 0], ["paw i owoc granatu", 1], ["trójząb", 2], ["trójgłowy pies Cerber", 3], ["gołąb i jabłko", 4]], 4, listExpl),
-    O(3, "Jacy byli bracia Zeusa?", "Hades i Posejdon", ["Ares i Hefajstos", "Apollo i Hermes", "Achilles i Herakles"], "Tak mówią same bóstwa w podręczniku.")
+    O(3, "Jacy byli bracia Zeusa?", "Hades i Posejdon", ["Ares i Hefajstos", "Apollo i Hermes", "Achilles i Herakles"], "Tak przedstawiają się same bóstwa.")
   ],
   grMity: [
     O(1, "Mit to:", "opowieść o życiu i czynach bogów", ["grecka świątynia", "rodzaj tańca", "zbiór praw"], "Zbiór mitów to mitologia."),
@@ -4804,7 +4804,7 @@ var B_R4 = {
     O(2, "Kiedy odbyła się bitwa pod Termopilami?", "w 480 roku p.n.e.", ["w 490 roku p.n.e.", "w 776 roku p.n.e.", "w 476 roku n.e."], "Walczyło 300 Spartan przeciw ponad 100 tysiącom Persów."),
     O(2, "Kto dowodził Spartanami pod Termopilami?", "król Leonidas", ["Perykles", "Achilles", "Juliusz Cezar"], "Wszyscy Spartanie polegli, ale zatrzymali wroga."),
     O(2, "Przesmyk to:", "wąskie przejście pomiędzy dwiema przeszkodami trudnymi do przebycia", ["szeroka równina", "rodzaj tarczy", "grecka łódź"], "W przesmyku Persowie nie mogli wykorzystać przewagi liczebnej."),
-    NM(3, () => ({ q: "Termopile – liczby z podręcznika.", fields: [F("Ilu było Spartan?", 300, "n"), F("Przez ile dni stawiali opór?", 3, "n", { unit: "dni" })], expl: "300 Spartan przez trzy dni." })),
+    NM(3, () => ({ q: "Termopile – liczby.", fields: [F("Ilu było Spartan?", 300, "n"), F("Przez ile dni stawiali opór?", 3, "n", { unit: "dni" })], expl: "300 Spartan przez trzy dni." })),
     O(3, "Czego uczyły się Spartanki?", "ćwiczyły (biegały, rzucały dyskiem) oraz uczyły się czytać, pisać i liczyć", ["tylko gotowania", "walki w falandze", "nie uczyły się niczego"], "Zarządzały majątkiem, gdy mężczyźni byli na wojnie.")
   ],
   sprR4: [
@@ -4855,15 +4855,15 @@ var B_R5 = {
     O(2, "Skąd pochodzi nazwa Rzym?", "od imienia założyciela miasta – Romulusa (Roma)", ["od nazwy rzeki Tyber", "od imienia boga Marsa", "od słowa „rzymski chleb”"], "Romulus zabił Remusa w kłótni o granice miasta, a miasto nazwano Roma."),
     O(2, "Na ilu wzgórzach rozrosło się miasto Rzym?", "na siedmiu", ["na trzech", "na dwunastu", "na jednym"], "Jednym z siedmiu wzgórz jest Kapitol, gdzie stała najważniejsza świątynia."),
     O(2, "Czym był Kapitol?", "jednym z siedmiu wzgórz Rzymu, z najważniejszą świątynią", ["domem cesarza w Konstantynopolu", "areną do walk gladiatorów", "nazwą rzymskiej monety"], "Dziś nazwę Kapitol nosi też siedziba parlamentu USA w Waszyngtonie."),
-    Ord(2, "Ułóż wydarzenia z legendy o założeniu Rzymu we właściwej kolejności.", ["Bliźnięta zostają wrzucone w koszu do Tybru", "Wilczyca ratuje chłopców", "Pasterz przygarnia bliźnięta", "Romulus i Remus postanawiają założyć miasto", "Romulus zabija Remusa, miasto dostaje nazwę Roma"], "Taką kolejność podaje legenda z podręcznika."),
-    O(3, "Z czego zasłynęło państwo rzymskie oprócz podbojów?", "z mądrego prawa i budownictwa, np. doskonałych dróg", ["z budowy piramid", "z wynalezienia pisma klinowego", "z demokracji ateńskiej"], "Podręcznik wymienia mądre prawo i budownictwo."),
+    Ord(2, "Ułóż wydarzenia z legendy o założeniu Rzymu we właściwej kolejności.", ["Bliźnięta zostają wrzucone w koszu do Tybru", "Wilczyca ratuje chłopców", "Pasterz przygarnia bliźnięta", "Romulus i Remus postanawiają założyć miasto", "Romulus zabija Remusa, miasto dostaje nazwę Roma"], "Taką kolejność podaje legenda."),
+    O(3, "Z czego zasłynęło państwo rzymskie oprócz podbojów?", "z mądrego prawa i budownictwa, np. doskonałych dróg", ["z budowy piramid", "z wynalezienia pisma klinowego", "z demokracji ateńskiej"], "Rzymianie słynęli z mądrego prawa i budownictwa."),
     NM(3, () => ({ q: "Rzym według legendy założono w 753 roku p.n.e. Ile to wiek?", fields: [F("Wiek założenia Rzymu", 8, "w", { unit: "wiek p.n.e.", ph: "np. VIII" })], expl: "753 → 7 + 1 = 8, czyli VIII wiek p.n.e." }))
   ],
   rzUstr: [
     Ord(1, "Ułóż ustroje Rzymu od najdawniejszego.", ["królestwo", "republika", "cesarstwo"], "Najpierw królestwo, potem republika, a od Oktawiana Augusta cesarstwo."),
     O(1, "Kto był pierwszym władcą Rzymu?", "Romulus", ["Juliusz Cezar", "Oktawian August", "Neptun"], "Po nim panowało jeszcze sześciu królów."),
     O(1, "Kto był pierwszym rzymskim cesarzem?", "Oktawian August", ["Juliusz Cezar", "Romulus", "Konstantyn Wielki"], "Oktawian wygrał wojnę domową po śmierci Cezara i używał tytułu cezar."),
-    O(1, "Republika to ustrój, w którym:", "przedstawiciele na najwyższe urzędy są wybierani przez społeczeństwo na określony czas", ["rządzi król do śmierci", "władzę ma tylko cesarz", "rządzą kapłani"], "Definicja ze słowniczka podręcznika."),
+    O(1, "Republika to ustrój, w którym:", "przedstawiciele na najwyższe urzędy są wybierani przez społeczeństwo na określony czas", ["rządzi król do śmierci", "władzę ma tylko cesarz", "rządzą kapłani"], "Tak brzmi definicja."),
     SQ(2, "Królestwo, republika czy cesarstwo?", USTR, USTRX, 4, listExpl),
     O(2, "Kto podejmował najważniejsze decyzje w republice rzymskiej, np. o wojnie i finansach?", "senat", ["niewolnicy", "cesarz", "wróżbici"], "O pozostałych sprawach i wyborze urzędników decydowało zgromadzenie ludowe."),
     O(2, "Kto obradował na zgromadzeniu ludowym?", "wszyscy wolni mężczyźni będący obywatelami Rzymu", ["tylko senatorowie", "tylko niewolnicy", "wszystkie kobiety i dzieci"], "Obywatel to człowiek wolny, którego rodzice też byli obywatelami."),
@@ -4883,12 +4883,12 @@ var B_R5 = {
     O(2, "Wokół jakiego morza leżały ziemie imperium?", "Morza Śródziemnego", ["Morza Bałtyckiego", "Morza Północnego", "Morza Czarnego"], "Do końca II w. n.e. Rzymianie opanowali całe wybrzeże Morza Śródziemnego."),
     SQ(2, "Element wyposażenia legionisty: do ochrony czy do walki?", ["chronił przed ciosami", "służył do walki"], [["hełm", 0], ["pancerz z metalowych płytek", 0], ["tarcza z drewna obszyta skórą", 0], ["oszczep", 1], ["miecz", 1]], 4, listExpl),
     O(2, "Do czego służyła katapulta?", "do burzenia murów atakowanych miast", ["do noszenia wody", "do mierzenia czasu", "do budowy dróg"], "Była rodzajem machiny oblężniczej."),
-    O(3, "W którym okresie Rzymianie podbili Egipt?", "w okresie republiki", ["w okresie królestwa", "po upadku cesarstwa", "w średniowieczu"], "Na mapie podręcznika Egipt jest wśród obszarów zdobytych w okresie republiki."),
+    O(3, "W którym okresie Rzymianie podbili Egipt?", "w okresie republiki", ["w okresie królestwa", "po upadku cesarstwa", "w średniowieczu"], "Na mapie podbojów Egipt jest wśród obszarów zdobytych w okresie republiki."),
     D(3, () => {
       const x = P([["Hiszpania", "Hiszpania"], ["Italia", "Włochy"], ["Brytania", "Wielka Brytania"], ["Galia", "Francja"], ["Macedonia", "Macedonia Północna"]]);
       return { q: `Jak nazywa się dziś państwo, które leży na terenie rzymskiej prowincji <b>${x[0]}</b>?`, ok: x[1], bad: pickN(["Hiszpania", "Włochy", "Wielka Brytania", "Francja", "Macedonia Północna", "Polska", "Egipt"].filter((v) => v !== x[1]), 3), expl: `Prowincja ${x[0]} leżała na terenie dzisiejszego państwa: ${x[1]}.` };
     }),
-    O(3, "Na czym polegała przewaga armii rzymskiej?", "na wyszkoleniu i doskonałym uzbrojeniu legionistów", ["na liczbie słoni", "tylko na liczbie żołnierzy", "na tym, że walczyli w nocy"], "Podręcznik: o skuteczności decydowało wyszkolenie i uzbrojenie.")
+    O(3, "Na czym polegała przewaga armii rzymskiej?", "na wyszkoleniu i doskonałym uzbrojeniu legionistów", ["na liczbie słoni", "tylko na liczbie żołnierzy", "na tym, że walczyli w nocy"], "O skuteczności decydowało wyszkolenie i uzbrojenie.")
   ],
   rzUpad: [
     O(1, "Kogo Rzymianie nazywali barbarzyńcą?", "przedstawiciela innej cywilizacji", ["rzymskiego senatora", "gladiatora", "kupca z Rzymu"], "Ziemie imperium najeżdżały plemiona barbarzyńców, głównie Germanów."),
@@ -4900,7 +4900,7 @@ var B_R5 = {
     O(2, "Skąd się wzięło słowo „wandalizm”?", "od plemienia Wandalów, które w 455 roku złupiło i niszczyło Rzym", ["od imienia cesarza", "od nazwy rzymskiej monety", "od łacińskiego słowa „wanna”"], "Wandalizm to bezmyślne niszczenie cudzej własności."),
     O(2, "W którym wieku upadł Rzym (476 rok)?", "V", ["IV", "VI", "XV"], "476 → 4 + 1 = 5, czyli V wiek."),
     O(3, "Dlaczego wojny prowadzone przez Cesarstwo Rzymskie były przyczyną jego kryzysu?", "bo wymagały pieniędzy, a rosnące podatki prowadziły do buntów", ["bo cesarstwo zawsze przegrywało", "bo legioniści nie umieli walczyć", "bo wojny zakazał senat"], "Koszty wojen ponosiło społeczeństwo."),
-    O(3, "Jakie były skutki upadku cesarstwa zachodniorzymskiego?", "symboliczny koniec starożytności i upadek znaczenia Rzymu", ["początek republiki rzymskiej", "założenie Rzymu", "wynalezienie pisma"], "Tak podaje schemat przyczyn i skutków z podręcznika."),
+    O(3, "Jakie były skutki upadku cesarstwa zachodniorzymskiego?", "symboliczny koniec starożytności i upadek znaczenia Rzymu", ["początek republiki rzymskiej", "założenie Rzymu", "wynalezienie pisma"], "Tak podaje schemat przyczyn i skutków."),
     NM(3, () => ({ q: "Policz lata (pamiętaj o braku roku zerowego).", fields: [F("Ile lat minęło od założenia Rzymu (753 p.n.e.) do upadku cesarstwa zachodniorzymskiego (476 n.e.)?", 1228, "n", { unit: "lat" }), F("Ile lat minęło od podziału cesarstwa (395) do jego upadku na zachodzie (476)?", 81, "n", { unit: "lat" })], expl: "753 + 476 − 1 = 1228. 476 − 395 = 81." })),
     O(3, "Ilu cesarzy rządziło jednocześnie po podziale imperium w 395 roku?", "czterech (po dwóch w każdej połowie)", ["jeden", "dwóch", "dwunastu"], "Każdą połową rządziło dwóch cesarzy, razem aż czterech.")
   ],
@@ -4941,7 +4941,7 @@ var B_R5 = {
     SQ(2, "Które miejsce w Rzymie?", ["Koloseum", "Circus Maximus", "Forum Romanum", "termy"], [["walki gladiatorów", 0], ["amfiteatr na 50 tysięcy widzów", 0], ["wyścigi rydwanów", 1], ["arena długa na około 600 metrów", 1], ["siedziba senatu i świątynie", 2], ["handel i rozmowy o polityce", 2], ["kąpiele i spotkania z przyjaciółmi", 3], ["bezpłatne łaźnie", 3]], 4, listExpl),
     O(2, "Kim byli gladiatorzy?", "jeńcami, niewolnikami lub skazańcami, którzy walczyli na arenie na śmierć i życie", ["senatorami", "kapłanami Jowisza", "kupcami z prowincji"], "Najważniejsze walki odbywały się w Koloseum."),
     O(2, "Czym był łuk triumfalny?", "ozdobną bramą, przez którą zwycięski wódz przejeżdżał na czele wojsk", ["bronią legionisty", "częścią akweduktu", "instrumentem muzycznym"], "Triumfy wodzów i cesarzy po zwycięskich wojnach były ważnym wydarzeniem."),
-    NM(2, () => ({ q: "Rozrywki w Rzymie – podaj liczby z podręcznika.", fields: [F("Ilu widzów mieściło Koloseum?", 50000, "n", { unit: "widzów" }), F("Ilu ludzi mogło oglądać wyścigi w Circus Maximus?", 250000, "n", { unit: "ludzi" })], expl: "Koloseum – nawet 50 tysięcy widzów, Circus Maximus – nawet 250 tysięcy." })),
+    NM(2, () => ({ q: "Rozrywki w Rzymie – podaj liczby.", fields: [F("Ilu widzów mieściło Koloseum?", 50000, "n", { unit: "widzów" }), F("Ilu ludzi mogło oglądać wyścigi w Circus Maximus?", 250000, "n", { unit: "ludzi" })], expl: "Koloseum – nawet 50 tysięcy widzów, Circus Maximus – nawet 250 tysięcy." })),
     O(2, "W którym wieku powstało Koloseum?", "w I wieku n.e.", ["w VIII wieku p.n.e.", "w V wieku n.e.", "w XV wieku"], "Stoi w Rzymie do dziś."),
     O(3, "Jakie najmniejsze państwo świata leży w Rzymie?", "Watykan", ["Monako", "Malta", "San Marino"], "Współczesny Rzym jest stolicą Włoch."),
     O(3, "Ilu mieszkańców ma dziś Rzym?", "ponad 4 miliony – cztery razy więcej niż na początku naszej ery", ["około tysiąca", "tyle samo co w starożytności", "około 50 tysięcy"], "Co roku przyjeżdżają tam dziesiątki milionów turystów."),
@@ -4998,7 +4998,7 @@ var B_R5 = {
     O(2, "Co umożliwiały rzymskie drogi?", "szybkie przemieszczanie się armii i przewożenie towarów", ["tylko spacery cesarza", "wyścigi rydwanów", "obronę przed powodzią"], "Ułatwiały też tłumienie buntów w prowincjach."),
     O(2, "Co zniszczyło Pompeje w 79 roku n.e.?", "wybuch wulkanu Wezuwiusz", ["najazd Wandalów", "trzęsienie ziemi w Grecji", "powódź na Tybrze"], "Miasto pokryła kilkumetrowa warstwa pyłu i lawy."),
     O(3, "Dlaczego zabytki Pompejów zachowały się do dziś?", "gorący popiół doskonale zakonserwował budowle, przedmioty i ciała", ["bo Rzymianie je odbudowali", "bo zbudowano je z żelaza", "bo nikt tam nie mieszkał"], "Pompeje odkryto dopiero w połowie XVIII wieku."),
-    NM(3, () => ({ q: "Wał Hadriana – podaj liczby z podręcznika.", fields: [F("Długość wału", 117, "n", { unit: "km" }), F("Wysokość wału (w metrach)", 5, "n")], expl: "Wał miał 117 km długości i 5 m wysokości." })),
+    NM(3, () => ({ q: "Wał Hadriana – podaj liczby.", fields: [F("Długość wału", 117, "n", { unit: "km" }), F("Wysokość wału (w metrach)", 5, "n")], expl: "Wał miał 117 km długości i 5 m wysokości." })),
     O(3, "Ile państw leży dziś na ziemiach dawnego Cesarstwa Rzymskiego?", "ponad dwadzieścia", ["jedno", "pięć", "ponad sto"], "Leżą w Europie, północnej Afryce i na Bliskim Wschodzie."),
     Ord(3, "Ułóż etapy budowy rzymskiej drogi.", ["usunięcie warstwy ziemi", "układanie kamieni różnej wielkości", "dosypywanie żwiru i ostatniej warstwy"], "Robotnicy najpierw usuwali ziemię, potem układali warstwami kamienie i żwir.")
   ],
@@ -5054,7 +5054,7 @@ var B_R5 = {
       const c = cent(e.y);
       return { q: `W którym wieku: <b>${e.t} (${e.y} ${e.bc ? "p.n.e." : "n.e."})</b>?`, ok: toRoman(c) + (e.bc ? " p.n.e." : ""), bad: wnear(c, !!e.bc), expl: `${e.y} → ${Math.floor(e.y / 100)} + 1 = ${c}, czyli ${toRoman(c)} wiek${e.bc ? " p.n.e." : ""}.` };
     }),
-    O(3, "Które dwie przyczyny upadku cesarstwa zachodniorzymskiego podaje podręcznik?", "najazdy barbarzyńców i rywalizacja o władzę cesarską", ["wybuch Wezuwiusza i powódź", "wynalezienie druku i odkrycie Ameryki", "budowa Koloseum i term"], "Do tego dochodził kryzys gospodarczy.")
+    O(3, "Jakie były dwie główne przyczyny upadku cesarstwa zachodniorzymskiego?", "najazdy barbarzyńców i rywalizacja o władzę cesarską", ["wybuch Wezuwiusza i powódź", "wynalezienie druku i odkrycie Ameryki", "budowa Koloseum i term"], "Do tego dochodził kryzys gospodarczy.")
   ]
 };
 TOPICS.push(...TOPICS_R2);
@@ -5097,7 +5097,7 @@ var TOPICS2 = [
   { id: "slady", ch: 7, name: "Ślady i tropy zwierząt", hint: "Trop to odcisk kończyn w podłożu (ziemi, śniegu). Pióro – ptak, pajęczyna – pająk, mrowisko – mrówki, obgryziona szyszka – wiewiórka, dziura w liściu – gąsienica." },
   { id: "bezkr", ch: 7, name: "Bezkręgowce: owady, pajęczaki, mięczaki", hint: "Owady: 6 nóg, czułki, zwykle skrzydła, ciało z 3 części. Pajęczaki: 8 nóg, ciało z 2 części. Mięczaki: miękkie ciało, nagie lub w muszli. Bezkręgowce nie mają wewnętrznego szkieletu." },
   { id: "kreg", ch: 7, name: "Kręgowce: ryby, płazy, gady, ptaki, ssaki", hint: "Ryby: woda, łuski, płetwy. Płazy: woda i ląd, wilgotna skóra. Gady: sucha skóra z łuskami. Ptaki: pióra, skrzydła, dziób. Ssaki: futro, karmią młode mlekiem." },
-  { id: "atlas", ch: 7, name: "Zwierzęta naszej okolicy", hint: "Przypomnij sobie atlas „Bliscy znajomi” ze str. 52–53: czym się żywi, jak wygląda, gdzie mieszka." },
+  { id: "atlas", ch: 7, name: "Zwierzęta naszej okolicy", hint: "Przypomnij sobie zwierzęta z okolicy: czym się żywią, jak wyglądają, gdzie mieszkają." },
   { id: "grzyby", ch: 8, name: "Świat grzybów", hint: "Grzyby to osobna grupa organizmów – nie rośliny i nie zwierzęta. Nie mają kwiatów ani nasion, tylko zarodniki. Rozkładają opadłe liście i drewno, użyźniają glebę." },
   { id: "budgrz", ch: 8, name: "Budowa grzyba kapeluszowego", hint: "Strzępki tworzą grzybnię (ukrytą w podłożu). Ściśle połączone strzępki tworzą owocnik: kapelusz i trzon. Owocnik służy do rozsiewania zarodników." },
   { id: "pozgrz", ch: 8, name: "Pożyteczne grzyby", hint: "Drożdże – chleb, ciasta. Grzyby pleśniowe – niektóre sery. Pędzlak – antybiotyki (penicylina). Grzyby z lasu i uprawiane – kuchnia." },
@@ -5243,7 +5243,7 @@ var B2 = {
     } },
     O(2, "Organizm to:", "każda żywa istota, która wykonuje wszystkie czynności życiowe", ["każdy obiekt, który się porusza", "każda rzecz, która jest ciepła", "tylko zwierzęta i ludzie"], "Organizmami są też rośliny, grzyby i bakterie."),
     O(2, "Co się dzieje z organizmem, którego potrzeby nie są zaspokojone?", "Gorzej się rozwija, marnieje, a w końcu umiera", ["Nic się nie zmienia", "Rośnie szybciej", "Zaczyna świecić"], "Roślina potrzebuje światła i wody, a zwierzę pożywienia, wody i powietrza. Bez tego organizm marnieje."),
-    O(2, "Czego potrzebuje zwierzę?", "pożywienia, wody i powietrza", ["tylko światła", "tylko wody", "niczego, jeśli śpi"], "Tak podaje podręcznik. Roślina potrzebuje przede wszystkim światła i wody."),
+    O(2, "Czego potrzebuje zwierzę?", "pożywienia, wody i powietrza", ["tylko światła", "tylko wody", "niczego, jeśli śpi"], "Zwierzę potrzebuje pożywienia, wody i powietrza. Roślina potrzebuje przede wszystkim światła i wody."),
     { l: 3, f: () => {
       const fs = pickN(LIFE, 4);
       const pool = fs.flatMap((f, ci) => f[2].map((e) => [e, ci]));
@@ -5270,7 +5270,7 @@ var B2 = {
     O(2, "Co robi mózg z informacjami od zmysłów?", "Analizuje je, porównuje, segreguje, zapamiętuje i wydaje polecenia", ["Tylko je wyrzuca", "Wysyła je do oczu", "Nic, pracują same zmysły"], "Mózg to centrum dowodzenia. Np. łączy sygnały „rude zwierzę”, „zapach dzikiego zwierzęcia” i „szelest” i rozpoznaje lisa."),
     D(2, () => {
       const s = P([["słuch", "twój system ostrzegania"], ["dotyk", "zmysł bliskiego kontaktu"], ["smak", "zmysł kontrolny"], ["węch", "twój wykrywacz zapachów"]]);
-      return { q: `Który zmysł podręcznik nazywa: <b>${s[1]}</b>?`, ok: s[0], bad: pickN(SN.filter((x) => x !== s[0]), 3), expl: `${s[0][0].toUpperCase() + s[0].slice(1)} to ${s[1]}.` };
+      return { q: `Który zmysł można nazwać: <b>${s[1]}</b>?`, ok: s[0], bad: pickN(SN.filter((x) => x !== s[0]), 3), expl: `${s[0][0].toUpperCase() + s[0].slice(1)} to ${s[1]}.` };
     }),
     O(2, "Z zawiązanymi oczami stukasz przedmiotem o ławkę i słyszysz głośny, twardy dźwięk. Co to najpewniej jest?", "kamień", ["piórko", "mech", "gałązka świerku"], "Twarde przedmioty, jak kamień, wydają głośny dźwięk. Piórko nie wydaje żadnego odgłosu."),
     O(2, "Dotykasz kubka z gorącą herbatą. Który narząd zmysłu poczuł ciepło?", "skóra", ["oko", "nos", "język"], "Narządem dotyku jest skóra. Informuje o temperaturze, bólu i rodzaju powierzchni."),
@@ -5833,7 +5833,7 @@ Object.assign(B2, {
     O(2, "Które pytanie pomoże opisać wygląd terenu?", "Czy okolica jest płaska, czy widać wzniesienia lub obniżenia?", ["Czy pada deszcz?", "Ile jest samochodów?", "Jakie ptaki śpiewają?"], "Wygląd terenu to np. równina, wzniesienia, doliny."),
     SQ(2, "Do której grupy należy element krajobrazu?", KELC, KEL, 6, listExpl),
     O(3, "Dlaczego badacz zwraca uwagę nawet na najdrobniejsze elementy otoczenia?", "Bo one też budują krajobraz", ["Bo są najładniejsze", "Bo tylko one się liczą", "Nie zwraca na nie uwagi"], "Krajobraz to wszystkie elementy przyrody i wytwory człowieka razem."),
-    Ord(3, "Ułóż rubryki karty krajoznawcy w kolejności z podręcznika.", KCN, "Wygląd terenu → Roślinność i zwierzęta → Wody → Wytwory człowieka → Na niebie.")
+    Ord(3, "Ułóż rubryki karty krajoznawcy w kolejności.", KCN, "Wygląd terenu → Roślinność i zwierzęta → Wody → Wytwory człowieka → Na niebie.")
   ]
 });
 var TFORMS = [["pagórek", "niewielkie wzniesienie", "wypukła"], ["wzgórze", "wzniesienie nieco większe od pagórka", "wypukła"], ["góra", "wysokie, często strome wzniesienie", "wypukła"], ["dolina", "podłużny, obniżony obszar, w którego dnie zwykle płynie rzeka", "wklęsła"], ["kotlina", "obniżony obszar otoczony terenami wyższymi niemal ze wszystkich stron", "wklęsła"]];
@@ -6633,7 +6633,7 @@ Object.assign(B2, {
     SQ(2, "Prawda czy fałsz?", ["prawda", "fałsz"], [["Połowę tego, co jesz, powinny stanowić warzywa i owoce.", 0], ["Dieta to głodzenie się.", 1], ["Słodkie napoje to najlepszy sposób na pragnienie po WF-ie.", 1], ["Pieczywo pełnoziarniste jest zdrowsze od białego.", 0], ["Warto jeść 4–5 posiłków dziennie o stałych porach.", 0]], 4, "Dieta to po prostu sposób odżywiania się. Po WF-ie najlepiej pić wodę."),
     O(2, "Dieta to:", "sposób odżywiania się", ["głodzenie się", "tylko jedzenie warzyw", "picie samej wody"], "Każdy ma jakąś dietę."),
     O(3, "Darwin zjadł obiad w 3 minuty i krzyczy, że jest głodny. Dlaczego Lumo radzi poczekać 20 minut z dokładką?", "Mija ok. 20 minut, zanim mózg zarejestruje uczucie sytości", ["Bo obiad stygnie", "Bo dokładka jest zakazana", "Bo trzeba umyć talerz"], "Gryź dokładnie i powoli."),
-    O(3, "Dlaczego pieczywo pełnoziarniste jest zdrowsze od białego?", "Ma więcej błonnika, witamin i minerałów i dłużej daje sytość", ["Bo jest słodsze", "Bo jest jaśniejsze", "Bo ma więcej cukru"], "To ciekawostka z podręcznika.")
+    O(3, "Dlaczego pieczywo pełnoziarniste jest zdrowsze od białego?", "Ma więcej błonnika, witamin i minerałów i dłużej daje sytość", ["Bo jest słodsze", "Bo jest jaśniejsze", "Bo ma więcej cukru"], "To ciekawostka o zdrowym jedzeniu.")
   ],
   opak: [
     D(1, () => {
@@ -6677,7 +6677,7 @@ Object.assign(B2, {
 TOPICS2.push(...TOP5, ...TOP6);
 for (const t of [...TOP5, ...TOP6])
   T2[t.id] = t;
-B2.typkraj.push(O(1, "Krajobraz antropogeniczny to krajobraz:", "utworzony przez ludzi", ["bez śladów człowieka", "pustynny", "podwodny"], "Powstał, gdy ludzie wycinali lasy, budowali osady, drogi i zakłady przemysłowe."), O(2, "Pustynia to przykład krajobrazu:", "pierwotnego", ["naturalnego", "antropogenicznego", "miejskiego"], "Krajobraz pierwotny prawie nie występuje już na Ziemi – mogą to być niektóre pustynie, niezdobyte góry lub obszary w głębi lasów."), O(2, "Jakim krajobrazem cechuje się większość lasów i obszarów górskich?", "naturalnym", ["pierwotnym", "antropogenicznym", "żadnym"], "Człowiek zmienił je niewiele – np. wyciął lub zasadził drzewa, wytyczył szlaki."), SQ(2, "Jak człowiek zmienia krajobraz?", ["zmiana wprowadzona przez człowieka", "element przyrody"], [["tereny zabudowane zamiast lasów i łąk", 0], ["drogi i linie kolejowe", 0], ["szlaki turystyczne i schroniska w górach", 0], ["banery reklamowe", 0], ["jezioro w dolinie", 1], ["skaliste szczyty", 1], ["trawy na łące", 1]], 5, "Człowiek buduje osiedla, drogi, schroniska, wytycza szlaki i stawia banery."), O(3, "Jakie mogą być negatywne skutki przekształcania krajobrazu przez człowieka?", "zniszczenie przyrody, zanieczyszczenia i odpady", ["więcej dzikich zwierząt", "czystsze powietrze", "więcej lasów"], "Często przekształcanie krajobrazu szkodzi środowisku."), O(3, "Na zdjęciu: góry, łąka, jezioro, a na pierwszym planie kilka domków i ścieżka. Jaki to krajobraz?", "naturalny – dominuje przyroda, ale są nieliczne elementy antropogeniczne", ["pierwotny", "antropogeniczny", "miejski"], "Przykład z podręcznika (str. 81)."), O(3, "Na zdjęciu: rzeka, a za nią dźwigi budowlane i wysokie bloki. Jaki to krajobraz?", "antropogeniczny – dominują wytwory człowieka", ["pierwotny", "naturalny", "pustynny"], "Dźwigi i bloki to elementy stworzone przez człowieka."));
+B2.typkraj.push(O(1, "Krajobraz antropogeniczny to krajobraz:", "utworzony przez ludzi", ["bez śladów człowieka", "pustynny", "podwodny"], "Powstał, gdy ludzie wycinali lasy, budowali osady, drogi i zakłady przemysłowe."), O(2, "Pustynia to przykład krajobrazu:", "pierwotnego", ["naturalnego", "antropogenicznego", "miejskiego"], "Krajobraz pierwotny prawie nie występuje już na Ziemi – mogą to być niektóre pustynie, niezdobyte góry lub obszary w głębi lasów."), O(2, "Jakim krajobrazem cechuje się większość lasów i obszarów górskich?", "naturalnym", ["pierwotnym", "antropogenicznym", "żadnym"], "Człowiek zmienił je niewiele – np. wyciął lub zasadził drzewa, wytyczył szlaki."), SQ(2, "Jak człowiek zmienia krajobraz?", ["zmiana wprowadzona przez człowieka", "element przyrody"], [["tereny zabudowane zamiast lasów i łąk", 0], ["drogi i linie kolejowe", 0], ["szlaki turystyczne i schroniska w górach", 0], ["banery reklamowe", 0], ["jezioro w dolinie", 1], ["skaliste szczyty", 1], ["trawy na łące", 1]], 5, "Człowiek buduje osiedla, drogi, schroniska, wytycza szlaki i stawia banery."), O(3, "Jakie mogą być negatywne skutki przekształcania krajobrazu przez człowieka?", "zniszczenie przyrody, zanieczyszczenia i odpady", ["więcej dzikich zwierząt", "czystsze powietrze", "więcej lasów"], "Często przekształcanie krajobrazu szkodzi środowisku."), O(3, "Na zdjęciu: góry, łąka, jezioro, a na pierwszym planie kilka domków i ścieżka. Jaki to krajobraz?", "naturalny – dominuje przyroda, ale są nieliczne elementy antropogeniczne", ["pierwotny", "antropogeniczny", "miejski"], "Dominuje przyroda, a ślady człowieka są nieliczne."), O(3, "Na zdjęciu: rzeka, a za nią dźwigi budowlane i wysokie bloki. Jaki to krajobraz?", "antropogeniczny – dominują wytwory człowieka", ["pierwotny", "naturalny", "pustynny"], "Dźwigi i bloki to elementy stworzone przez człowieka."));
 B2.drzew.push(SQ(3, "Biuro tropicieli: do której grupy należy okaz Aury?", ["drzewo", "roślina zielna", "krzew"], [["potężny, wysoki, twardy pień i rozłożysta korona", 0], ["rośnie nisko, łodyga miękka i zielona, obumiera na zimę", 1], ["zamiast pnia ma dużo twardych gałęzi wyrastających z ziemi", 2]], 3, "Pień i korona – drzewo. Miękka zielona łodyga – roślina zielna. Gałęzie od ziemi bez pnia – krzew."));
 B2.slady.push(D(2, () => {
   const x = P([["Obgryzione szyszki, gniazdo na gałęzi drzewa, rudy ogon mignął wśród gałęzi.", "wiewiórka pospolita"], ["Gniazdo ulepione z błota pod dachem domu, głośne ćwierkanie.", "jaskółka dymówka"]]);
@@ -6689,7 +6689,7 @@ B2.rodz.push(D(3, () => {
   return { q: `Kot Darwin znalazł skałę: <b>${x[0]}</b>. Co to za skała?`, ok: x[1], bad: ["granit", "marmur", "glina", "węgiel kamienny", "wapień"].filter((y) => y !== x[1]).slice(0, 3), expl: "Węgiel kamienny i wapień to skały osadowe." };
 }));
 B2.krajob.push(SQ(3, "Wieś Lumo: przyroda czy wytwór człowieka?", ["przyroda", "wytwór człowieka"], [["strumień", 0], ["bociany", 0], ["lasy", 0], ["wysokie góry", 0], ["domy i sklep", 1], ["most", 1], ["słupy energetyczne", 1], ["piaszczyste drogi", 1], ["pola uprawne", 1]], 6, listExpl));
-B2.wlwody.push(SQ(1, "Które określenia opisują czystą wodę?", ["czysta woda", "nie"], [["bezwonna", 0], ["przezroczysta", 0], ["bezbarwna", 0], ["zielona", 1], ["mętna", 1], ["o zapachu chloru", 1]], 4, "Czysta woda jest bezbarwna, przezroczysta i bezwonna. Kolor, zapach czy mętność oznaczają dodatkowe składniki."), O(1, "Która woda była w doświadczeniu jednocześnie bezbarwna, przezroczysta i bez zapachu?", "destylowana", ["z kałuży", "ze stawu", "mineralna"], "Woda destylowana jest czysta."), O(2, "Dlaczego woda z rzeki była lekko brązowa i mętna?", "Niesie drobinki piasku i mułu, a może też zawierać gnijące rośliny", ["Bo rzeka jest głęboka", "Bo woda w rzece jest słona", "Bo rzeka płynie szybko"], "Przykład ze str. 118."), O(2, "Co jest lżejsze: porcja wody czy porcja lodu o tej samej objętości?", "lód – dlatego pływa po wodzie", ["woda", "oba ważą tyle samo", "zależy od koloru"], "Po zamrożeniu masa się nie zmienia, ale objętość rośnie."), O(2, "Butelkę z wodą zważono, zamrożono i zważono znowu. Co się zmieniło?", "Objętość wzrosła, a masa została taka sama", ["Masa wzrosła", "Masa zmalała", "Nic się nie zmieniło"], "Doświadczenie „Ile waży woda?” (str. 116)."), O(2, "Woda w czajniku zaczęła bulgotać przy 100°C. Co pokazywał termometr przy dalszym gotowaniu?", "nadal 100°C – temperatura przestała rosnąć", ["coraz więcej", "mniej niż 100°C", "0°C"], "Woda paruje wtedy tak intensywnie, że mimo podgrzewania jej temperatura nie rośnie."), O(2, "Jaką temperaturę ma mieszanina topniejącego lodu i wody?", "0°C", ["100°C", "−18°C", "22°C"], "Podczas topnienia temperatura nie wzrastała."), O(2, "Od jakiej temperatury ciekła woda paruje?", "już od 0°C – im cieplej, tym szybciej", ["tylko od 100°C", "tylko od 50°C", "nigdy nie paruje"], "Powyżej temperatury wrzenia woda występuje już tylko w stanie gazowym."), O(3, "Lumo gotuje zupę, termometr pokazuje 100°C. Zwiększył moc palnika. Czy zupa będzie gorętsza?", "Nie – szybciej tylko paruje", ["Tak, o 50°C", "Tak, zawsze rośnie", "Zupa zamarznie"], "Przykład ze str. 119."), O(3, "W jakiej temperaturze wrze woda na Mount Everest?", "około 70°C – niższej niż 100°C", ["około 140°C", "dokładnie 100°C", "0°C"], "Wysoko w górach woda wrze w niższej temperaturze, głęboko pod ziemią – w wyższej."), O(3, "Truskawki z zamrażarki (−18°C) leżą w kuchni (22°C). Co się z nimi stanie?", "Ogrzeją się do 0°C, rozmrożą (lód się stopi), a potem ogrzeją do temperatury kuchni", ["Zostaną zamrożone", "Od razu wyparują", "Ogrzeją się do 100°C"], "Truskawki składają się głównie z wody."), O(3, "Lumo włożył wodę o temperaturze 20°C do zamrażarki (−18°C). Co się stanie?", "Ostygnie do 0°C, zamarznie (zwiększy objętość), a lód ochłodzi się do −18°C", ["Woda się zagotuje", "Zamarznie od razu w 20°C", "Objętość zmaleje"], "Krzepnięcie wody następuje w 0°C."), SQ(3, "Stan skupienia wody w opadach i osadach:", ["ciecz (0°C lub więcej)", "ciało stałe (0°C lub mniej)"], [["deszcz", 0], ["mżawka", 0], ["rosa", 0], ["śnieg", 1], ["szron", 1], ["grad", 1]], 5, "Deszcz, mżawka i rosa to ciecz. Śnieg, szron i grad to ciało stałe."), SQ(3, "Dobre czy złe skutki parowania i zamarzania?", ["pomaga", "szkodzi"], [["pot paruje i chłodzi ciało", 0], ["pies chłodzi się, wysuwając język", 0], ["suszone owoce się nie psują", 0], ["lód na stawie chroni ryby jak termos", 0], ["śnieg jak kołdra chroni rośliny", 0], ["zamarzająca woda rozrywa komórki roślin", 1], ["lód rozsadza rury i asfalt", 1], ["brak wody – roślina więdnie i usycha", 1]], 5, "Parowanie chłodzi i suszy, lód izoluje staw. Ale zamarzająca woda zwiększa objętość i niszczy."), O(3, "Dlaczego zimą na asfalcie przybywa dziur?", "Woda w szczelinach zamarza, zwiększa objętość i rozsadza asfalt", ["Bo asfalt topi się na mrozie", "Bo jeździ mniej samochodów", "Bo śnieg jest ciężki"], "Zadanie 12 ze str. 123."), O(3, "Dlaczego rolnicy martwią się, gdy zimą jest mróz, a nie ma śniegu?", "Śnieg działa jak kołdra – bez niego zboże ozime może przemarznąć", ["Bo nie ma czym podlać pól", "Bo śnieg nawozi glebę", "Nie martwią się"], "Zadanie 8 ze str. 123."), O(3, "Dlaczego staw zimą nie zamarza do dna?", "Lód pływa na powierzchni i izoluje głębszą wodę od mrozu", ["Bo ryby ogrzewają wodę", "Bo woda na dnie jest słona", "Zawsze zamarza do dna"], "Dzięki temu ryby przeżywają zimę."), O(3, "Dlaczego w upalny dzień pies wysuwa język i szybko oddycha?", "Chłodzi się dzięki parowaniu wody z języka i dróg oddechowych", ["Bo jest głodny", "Bo jest zmęczony bieganiem", "Bo chce się bawić"], "Str. 120."));
+B2.wlwody.push(SQ(1, "Które określenia opisują czystą wodę?", ["czysta woda", "nie"], [["bezwonna", 0], ["przezroczysta", 0], ["bezbarwna", 0], ["zielona", 1], ["mętna", 1], ["o zapachu chloru", 1]], 4, "Czysta woda jest bezbarwna, przezroczysta i bezwonna. Kolor, zapach czy mętność oznaczają dodatkowe składniki."), O(1, "Która woda była w doświadczeniu jednocześnie bezbarwna, przezroczysta i bez zapachu?", "destylowana", ["z kałuży", "ze stawu", "mineralna"], "Woda destylowana jest czysta."), O(2, "Dlaczego woda z rzeki była lekko brązowa i mętna?", "Niesie drobinki piasku i mułu, a może też zawierać gnijące rośliny", ["Bo rzeka jest głęboka", "Bo woda w rzece jest słona", "Bo rzeka płynie szybko"], "Rzeka niesie piasek, muł i resztki roślin."), O(2, "Co jest lżejsze: porcja wody czy porcja lodu o tej samej objętości?", "lód – dlatego pływa po wodzie", ["woda", "oba ważą tyle samo", "zależy od koloru"], "Po zamrożeniu masa się nie zmienia, ale objętość rośnie."), O(2, "Butelkę z wodą zważono, zamrożono i zważono znowu. Co się zmieniło?", "Objętość wzrosła, a masa została taka sama", ["Masa wzrosła", "Masa zmalała", "Nic się nie zmieniło"], "Doświadczenie „Ile waży woda?”: zamarzając, woda zwiększa objętość, a masa się nie zmienia."), O(2, "Woda w czajniku zaczęła bulgotać przy 100°C. Co pokazywał termometr przy dalszym gotowaniu?", "nadal 100°C – temperatura przestała rosnąć", ["coraz więcej", "mniej niż 100°C", "0°C"], "Woda paruje wtedy tak intensywnie, że mimo podgrzewania jej temperatura nie rośnie."), O(2, "Jaką temperaturę ma mieszanina topniejącego lodu i wody?", "0°C", ["100°C", "−18°C", "22°C"], "Podczas topnienia temperatura nie wzrastała."), O(2, "Od jakiej temperatury ciekła woda paruje?", "już od 0°C – im cieplej, tym szybciej", ["tylko od 100°C", "tylko od 50°C", "nigdy nie paruje"], "Powyżej temperatury wrzenia woda występuje już tylko w stanie gazowym."), O(3, "Lumo gotuje zupę, termometr pokazuje 100°C. Zwiększył moc palnika. Czy zupa będzie gorętsza?", "Nie – szybciej tylko paruje", ["Tak, o 50°C", "Tak, zawsze rośnie", "Zupa zamarznie"], "Wrząca woda ma 100°C – mocniejszy palnik tylko szybciej ją odparowuje."), O(3, "W jakiej temperaturze wrze woda na Mount Everest?", "około 70°C – niższej niż 100°C", ["około 140°C", "dokładnie 100°C", "0°C"], "Wysoko w górach woda wrze w niższej temperaturze, głęboko pod ziemią – w wyższej."), O(3, "Truskawki z zamrażarki (−18°C) leżą w kuchni (22°C). Co się z nimi stanie?", "Ogrzeją się do 0°C, rozmrożą (lód się stopi), a potem ogrzeją do temperatury kuchni", ["Zostaną zamrożone", "Od razu wyparują", "Ogrzeją się do 100°C"], "Truskawki składają się głównie z wody."), O(3, "Lumo włożył wodę o temperaturze 20°C do zamrażarki (−18°C). Co się stanie?", "Ostygnie do 0°C, zamarznie (zwiększy objętość), a lód ochłodzi się do −18°C", ["Woda się zagotuje", "Zamarznie od razu w 20°C", "Objętość zmaleje"], "Krzepnięcie wody następuje w 0°C."), SQ(3, "Stan skupienia wody w opadach i osadach:", ["ciecz (0°C lub więcej)", "ciało stałe (0°C lub mniej)"], [["deszcz", 0], ["mżawka", 0], ["rosa", 0], ["śnieg", 1], ["szron", 1], ["grad", 1]], 5, "Deszcz, mżawka i rosa to ciecz. Śnieg, szron i grad to ciało stałe."), SQ(3, "Dobre czy złe skutki parowania i zamarzania?", ["pomaga", "szkodzi"], [["pot paruje i chłodzi ciało", 0], ["pies chłodzi się, wysuwając język", 0], ["suszone owoce się nie psują", 0], ["lód na stawie chroni ryby jak termos", 0], ["śnieg jak kołdra chroni rośliny", 0], ["zamarzająca woda rozrywa komórki roślin", 1], ["lód rozsadza rury i asfalt", 1], ["brak wody – roślina więdnie i usycha", 1]], 5, "Parowanie chłodzi i suszy, lód izoluje staw. Ale zamarzająca woda zwiększa objętość i niszczy."), O(3, "Dlaczego zimą na asfalcie przybywa dziur?", "Woda w szczelinach zamarza, zwiększa objętość i rozsadza asfalt", ["Bo asfalt topi się na mrozie", "Bo jeździ mniej samochodów", "Bo śnieg jest ciężki"], "Zamarzająca woda zwiększa objętość i rozsadza asfalt."), O(3, "Dlaczego rolnicy martwią się, gdy zimą jest mróz, a nie ma śniegu?", "Śnieg działa jak kołdra – bez niego zboże ozime może przemarznąć", ["Bo nie ma czym podlać pól", "Bo śnieg nawozi glebę", "Nie martwią się"], "Śnieg chroni ozimine przed mrozem."), O(3, "Dlaczego staw zimą nie zamarza do dna?", "Lód pływa na powierzchni i izoluje głębszą wodę od mrozu", ["Bo ryby ogrzewają wodę", "Bo woda na dnie jest słona", "Zawsze zamarza do dna"], "Dzięki temu ryby przeżywają zimę."), O(3, "Dlaczego w upalny dzień pies wysuwa język i szybko oddycha?", "Chłodzi się dzięki parowaniu wody z języka i dróg oddechowych", ["Bo jest głodny", "Bo jest zmęczony bieganiem", "Bo chce się bawić"], "Pies chłodzi się, odparowując wodę z języka."));
 T2.wlwody.name = "Badamy wodę";
 T2.wlwody.hint = "Czysta woda: bezbarwna, przezroczysta, bez zapachu. 1 litr = 1 kg. Lód ma większą objętość niż woda, a mniejszą masę przy tej samej objętości – pływa. Wrze w 100°C (w górach niżej), topnieje i krzepnie w 0°C. Paruje już od 0°C.";
 var data_default2 = { TOPICS: TOPICS2, T: T2, CHAPTERS: CHAPTERS2, B: B2 };
@@ -7208,7 +7208,7 @@ var B3 = {
 var VOC = { 0: [...CLASS, ...COLOURS], 1: [...FAMILY, ...U1X], 2: [...CLOTHES, ...U2X], 3: [...ROOMS, ...FURN], 4: [...FACE, ...PERS], 5: [...ACTION], 6: [...DAILY], 7: [...WILD, ...PETS, ...U7X], 8: [...SPORTS.map((x) => [x[0], x[1]]), ...WEATHER2, ...HEALTH] };
 var data_default3 = { VOC, TOPICS: TOPICS3, T: T3, CHAPTERS: CHAPTERS3, B: B3 };
 
-// content/math/sprawdziany/systemy-zapisywania-liczb-2026-11-23.ts
+// content/math/sprawdziany/systemy-zapisywania-liczb.ts
 var sfmt = (n) => Number(n).toLocaleString("pl-PL");
 var W1 = ["", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć"];
 var W11 = ["dziesięć", "jedenaście", "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście", "dziewiętnaście"];
@@ -7480,12 +7480,12 @@ function build(kind) {
         fd.pts = each;
     });
   });
-  return { kind, orig, tasks: T, max: T.reduce((s, t) => s + t.pts, 0), title: orig ? "Oryginał (grupa A)" : kind === "rand" ? "Losowy zestaw" : `Wariant ${kind.slice(1)}` };
+  return { kind, orig, tasks: T, max: T.reduce((s, t) => s + t.pts, 0), title: orig ? "Wersja podstawowa" : kind === "rand" ? "Losowy zestaw" : `Wariant ${kind.slice(1)}` };
 }
 var systemyLiczb = {
   id: "mat-systemy-2026-11-23",
   title: "Systemy zapisywania liczb",
-  info: "GWO · kl. 4 · grupa A · 12 zadań, 25 p.",
+  info: "kl. 4 · 12 zadań, 25 p.",
   date: "2026-11-23",
   max: 25,
   result: { pts: 18.5, pct: 74, grade: 3, notes: "Do poprawy: zamiana jednostek (km→m, dag→g), porównywanie dużych liczb, zadania z treścią (kroki, plan lekcji, owoce)." },
@@ -7565,15 +7565,15 @@ var T4 = [
   ["kang", "k", "Zadania z Kangura"]
 ];
 var CH = [
-  ["c1", "Liczby i działania", "s. 10–57"],
-  ["c2", "Systemy zapisywania liczb", "s. 58–97"],
-  ["c3", "Działania pisemne", "s. 98–123"],
-  ["c4", "Figury geometryczne", "s. 123–164"],
-  ["c5", "Ułamki zwykłe", "s. 165–192"],
-  ["c6", "Ułamki dziesiętne", "s. 193–222"],
-  ["c7", "Pola figur", "s. 223–236"],
-  ["c8", "Prostopadłościany i sześciany", "s. 237–264"],
-  ["u", "Powtórka – zadania uzupełniające", "s. 265–274"],
+  ["c1", "Liczby i działania", ""],
+  ["c2", "Systemy zapisywania liczb", ""],
+  ["c3", "Działania pisemne", ""],
+  ["c4", "Figury geometryczne", ""],
+  ["c5", "Ułamki zwykłe", ""],
+  ["c6", "Ułamki dziesiętne", ""],
+  ["c7", "Pola figur", ""],
+  ["c8", "Prostopadłościany i sześciany", ""],
+  ["u", "Powtórka – zadania uzupełniające", ""],
   ["k", "Kangur matematyczny", "konkurs"]
 ];
 var mathDzialy = CH.map(([id, name, pages]) => ({
@@ -8062,8 +8062,8 @@ function dzialy(prefix, data, defs) {
   }));
 }
 var SUBJECTS = [
-  { id: "math", name: "Matematyka", icon: "\uD83D\uDD22", desc: "Działy z podręcznika, sprawdziany z klasy, Kangur", book: "Podręcznik do matematyki kl. 4 – str. 10–274 (cały, z odpowiedziami)", dzialy: mathDzialy },
-  { id: "english", name: "Angielski", icon: "\uD83D\uDCAC", desc: "Unit 0–8: słówka, gramatyka, godziny, dialogi", book: "Podręcznik do angielskiego kl. 4 – Unit 0–8, str. 4–124", dzialy: dzialy("ang", data_default3, [
+  { id: "math", name: "Matematyka", icon: "\uD83D\uDD22", desc: "Działy, sprawdziany, gry i Kangur", book: "Matematyka kl. 4 – cały rok", dzialy: mathDzialy },
+  { id: "english", name: "Angielski", icon: "\uD83D\uDCAC", desc: "Unit 0–8: słówka, gramatyka, godziny, dialogi", book: "Angielski kl. 4 – Unit 0–8", dzialy: dzialy("ang", data_default3, [
     { id: "ang-u0", name: data_default3.CHAPTERS[1], chapters: [1] },
     { id: "ang-u1", name: data_default3.CHAPTERS[2], chapters: [2] },
     { id: "ang-u2", name: data_default3.CHAPTERS[3], chapters: [3] },
@@ -8074,20 +8074,20 @@ var SUBJECTS = [
     { id: "ang-u7", name: data_default3.CHAPTERS[8], chapters: [8] },
     { id: "ang-u8", name: data_default3.CHAPTERS[9], chapters: [9] }
   ]) },
-  { id: "hist", name: "Historia", icon: "\uD83C\uDFFA", desc: "Rozdziały I–V: czas, ojczyzna, Egipt, Grecja, Rzym", book: "Podręcznik do historii kl. 4 – rozdziały I–V, str. 8–152 (cały, z odpowiedziami do testów)", dzialy: dzialy("his", data_default, [
-    { id: "his-r1", name: "Rozdział I: Historia i czas", pages: "str. 8–34", chapters: [1, 2, 3, 4, 5] },
-    { id: "his-r2", name: "Rozdział II: Mała i duża ojczyzna", pages: "str. 35–58", chapters: [10, 11, 12, 13, 14, 15] },
-    { id: "his-r3", name: "Rozdział III: Z najdawniejszych dziejów", pages: "str. 59–88", chapters: [20, 21, 22, 23, 24, 25, 26] },
-    { id: "his-r4", name: "Rozdział IV: Starożytna Grecja", pages: "str. 89–116", chapters: [30, 31, 32, 33, 34, 35] },
-    { id: "his-r5", name: "Rozdział V: Dzieje starożytnego Rzymu", pages: "str. 117–146", chapters: [50, 51, 52, 53, 54, 55] }
+  { id: "hist", name: "Historia", icon: "\uD83C\uDFFA", desc: "Rozdziały I–V: czas, ojczyzna, Egipt, Grecja, Rzym", book: "Historia kl. 4 – rozdziały I–V", dzialy: dzialy("his", data_default, [
+    { id: "his-r1", name: "Rozdział I: Historia i czas", chapters: [1, 2, 3, 4, 5] },
+    { id: "his-r2", name: "Rozdział II: Mała i duża ojczyzna", chapters: [10, 11, 12, 13, 14, 15] },
+    { id: "his-r3", name: "Rozdział III: Z najdawniejszych dziejów", chapters: [20, 21, 22, 23, 24, 25, 26] },
+    { id: "his-r4", name: "Rozdział IV: Starożytna Grecja", chapters: [30, 31, 32, 33, 34, 35] },
+    { id: "his-r5", name: "Rozdział V: Dzieje starożytnego Rzymu", chapters: [50, 51, 52, 53, 54, 55] }
   ]) },
-  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Cały podręcznik: działy I–VI", book: "Podręcznik do przyrody kl. 4 – działy I–VI, str. 10–255 (cały)", dzialy: dzialy("prz", data_default2, [
-    { id: "prz-d1", name: "I. Spotkania z przyrodą", pages: "str. 10–40", chapters: [1, 2, 3, 4, 5] },
-    { id: "prz-d2", name: "II. W terenie i najbliższym otoczeniu", pages: "str. 41–86", chapters: [6, 7, 8, 9, 10, 11] },
-    { id: "prz-d3", name: "III. Materia i jej przemiany", pages: "str. 87–132", chapters: [12, 13, 14, 15, 16, 17] },
-    { id: "prz-d4", name: "IV. Planeta Ziemia", pages: "str. 133–178", chapters: [18, 19, 20, 21, 22, 23] },
-    { id: "prz-d5", name: "V. Środowisko życia organizmów", pages: "str. 179–208", chapters: [24, 25, 26, 27] },
-    { id: "prz-d6", name: "VI. Człowiek w środowisku", pages: "str. 209–236", chapters: [28, 29, 30, 31] }
+  { id: "przyroda", name: "Przyroda", icon: "\uD83C\uDF3F", desc: "Działy I–VI", book: "Przyroda kl. 4 – działy I–VI", dzialy: dzialy("prz", data_default2, [
+    { id: "prz-d1", name: "I. Spotkania z przyrodą", chapters: [1, 2, 3, 4, 5] },
+    { id: "prz-d2", name: "II. W terenie i najbliższym otoczeniu", chapters: [6, 7, 8, 9, 10, 11] },
+    { id: "prz-d3", name: "III. Materia i jej przemiany", chapters: [12, 13, 14, 15, 16, 17] },
+    { id: "prz-d4", name: "IV. Planeta Ziemia", chapters: [18, 19, 20, 21, 22, 23] },
+    { id: "prz-d5", name: "V. Środowisko życia organizmów", chapters: [24, 25, 26, 27] },
+    { id: "prz-d6", name: "VI. Człowiek w środowisku", chapters: [28, 29, 30, 31] }
   ]) }
 ];
 attachGames(SUBJECTS);
@@ -8350,7 +8350,7 @@ function recordGame(key, pct) {
 
 // src/core/school.ts
 var VARIANTS = ["orig", "v1", "v2", "v3", "v4", "v5", "rand"];
-var variantName = (k) => k === "orig" ? "Oryginał" : k === "rand" ? "Losowy" : `Wariant ${k.slice(1)}`;
+var variantName = (k) => k === "orig" ? "Wersja podstawowa" : k === "rand" ? "Losowy" : `Wariant ${k.slice(1)}`;
 var spts = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
 var hm2 = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 var wnorm = (s) => String(s == null ? "" : s).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;]/g, " ").replace(/\s+/g, " ").trim();
@@ -12680,7 +12680,7 @@ function vSubject() {
   ${memoryPanel(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => {
     const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
-    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian z klasy" : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar2(m.pct)}</span></button>`;
+    return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + " · " : ""}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ""}${sk.length} ${plural(sk.length, "umiejętność", "umiejętności", "umiejętności")}${d.schoolTests?.length ? " · \uD83D\uDCDD sprawdzian powtórkowy" : ""}</small>${dzExam(d.id)}${d.legacy ? "" : bar2(m.pct)}</span></button>`;
   }).join("")}</section>
   `;
 }
@@ -12698,7 +12698,7 @@ function vDzial() {
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some((s) => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter((s) => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map((s) => s.name).join(" · ")}</small></button>` : ""}</section>` : ""}
   ${d.legacy ? `<section class="card stack"><div class="row"><button class="primary" data-act="math" data-ch="${d.legacy.chapter}">Trening i sprawdzian z działu</button></div></section>` : ""}
-  ${tests.map((t) => `<section class="card stack sq-card"><div class="sq-head"><span class="sym">\uD83D\uDCDD</span><div><b>Sprawdzian z klasy: ${t.title}</b><small>${t.info} · ${new Date(t.date).toLocaleDateString("pl-PL")}</small></div></div>
+  ${tests.map((t) => `<section class="card stack sq-card"><div class="sq-head"><span class="sym">\uD83D\uDCDD</span><div><b>Sprawdzian powtórkowy: ${t.title}</b><small>${t.info} · ${new Date(t.date).toLocaleDateString("pl-PL")}</small></div></div>
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ""}
     <div class="sq-vers">${VARIANTS.map((k) => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${variantName(k)}${k === "rand" ? " \uD83C\uDFB2" : ""}</span><b>${k === "orig" ? "Te same pytania" : k === "rand" ? "Za każdym razem nowy" : "Inne liczby"}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : "jeszcze nie"}</small></button>`).join("")}</div></section>`).join("")}
   ${d.lessons.map((l) => `<section class="stack"><div class="row" style="justify-content:space-between"><h2>${l.name}</h2>${playable(l.skills).length && d.lessons.length > 1 ? `<button class="soft" data-act="quiz" data-v="${l.id}">Kartkówka z lekcji</button>` : ""}</div>
@@ -12825,7 +12825,7 @@ function vSchool() {
       <p>${bad.length ? `Popraw zadania: ${bad.join(", ")}. Umiejętności do poćwiczenia: ${weakNames.join(", ")}.` : "Wszystko dobrze – brawo!"}</p>
       <div class="row"><button class="primary" data-act="school" data-t="${t.id}" data-v="rand">Nowy losowy zestaw</button><button class="ghost" data-act="school" data-t="${t.id}" data-v="${s.variant}">${s.variant === "rand" ? "Nowe liczby" : "Jeszcze raz"}</button><button class="ghost" data-act="dzial" data-v="${DZ.id}">Wróć do działu</button></div></section>`;
   })() : "";
-  return `<section class="hello"><span class="eyebrow">${t.title} · ${variantName(s.variant)}</span><h1>${orig ? "Sprawdzian z klasy" : "Sprawdzian do ćwiczeń"}</h1>
+  return `<section class="hello"><span class="eyebrow">${t.title} · ${variantName(s.variant)}</span><h1>${orig ? "Sprawdzian powtórkowy" : "Sprawdzian do ćwiczeń"}</h1>
     <p class="lead">${res ? "Zielone – dobrze, czerwone – popraw. Obok jest poprawna odpowiedź, pod zadaniem wyjaśnienie." : "Rozwiąż wszystkie zadania jak w szkole (obliczenia na kartce), a na końcu kliknij „Sprawdź sprawdzian”."}</p></section>
   ${top}${s.tasks.map((q, i) => taskHTML(q, i, s.vals, res, orig)).join("")}
   ${res ? "" : `<section class="acts"><button class="primary" data-act="scheck">Sprawdź sprawdzian</button><button class="ghost" data-act="dzial" data-v="${DZ.id}">Wróć</button></section>`}`;
@@ -12842,7 +12842,7 @@ function gradeSchoolNow() {
   scrollTo(0, 0);
 }
 function vProgress() {
-  const MODE = { train: "Trening", test: "Sprawdzian", school: "Sprawdzian z klasy", quiz: "Kartkówka", game: "Gra" };
+  const MODE = { train: "Trening", test: "Sprawdzian", school: "Sprawdzian powtórkowy", quiz: "Kartkówka", game: "Gra" };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
   ${memoryPanel()}
@@ -12910,7 +12910,7 @@ function loadDraft() {
     const s = SUBJECTS.find((x) => x.id === d.subj);
     if (!s)
       return;
-    const label = d.kind === "run" ? `${s.name}: ${d.run.label} (${d.run.mode === "test" ? "sprawdzian" : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian z klasy`;
+    const label = d.kind === "run" ? `${s.name}: ${d.run.label} (${d.run.mode === "test" ? "sprawdzian" : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian powtórkowy`;
     DRAFT_INFO = { label, data: d };
   } catch {
     DRAFT_INFO = null;
@@ -12970,7 +12970,7 @@ function vPlanEdit() {
   const d = PED, opts = (sel) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
   const nrs = (sel) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${i}. ${esc(h)}</option>`).join("");
   return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDDD3</span>Plan lekcji i karteczki</summary>
-    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? " Plan jest zmieniony względem zdjęcia." : ""}</p>
+    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? " Plan jest zmieniony względem domyślnego." : ""}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? "on" : ""}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS2[i]}">${x}</button>`).join("")}</div>
     <span class="lbl">Lekcje – ${DAYS2[d].toLowerCase()}</span>
     <div class="pe-list">${PLAN2[d].map((l, i) => `<div class="pe-row">
@@ -12988,7 +12988,7 @@ function vPlanEdit() {
     <div><button class="soft" data-act="pe-ex-add">+ Dodaj karteczkę</button></div>
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join("")}</div></details>
-    ${PRESET ? `<div class="confirm"><p>Przywrócić plan i karteczki ze zdjęcia? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ""}
+    ${PRESET ? `<div class="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ""}
     ${vCustomSubjects()}
   </details>`;
 }
@@ -13126,7 +13126,7 @@ function vStudent() {
       ${SEND.show ? `<textarea class="bk-in" rows="8" readonly>${esc(summaryText())}</textarea>` : ""}
       <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></details>`;
 }
-var MODE_PL = { train: "trening", test: "sprawdzian", school: "sprawdzian z klasy", quiz: "kartkówka", weak: "słabe strony", game: "gra" };
+var MODE_PL = { train: "trening", test: "sprawdzian", school: "sprawdzian powtórkowy", quiz: "kartkówka", weak: "słabe strony", game: "gra" };
 var dt = (d) => new Date(d).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" });
 var pctS = (a) => a == null ? "jeszcze nie ćwiczone" : Math.round(a * 100) + "%";
 function buildReport() {
@@ -13164,7 +13164,7 @@ function buildReport() {
     "ustawienia aplikacji": {
       "wygląd": look ? look.name : getLook(),
       tryb: (MODES.find((m) => m[0] === getMode()) || ["", ""])[1],
-      "plan lekcji": planEdited() ? "zmieniony w Ustawieniach" : "ze zdjęcia",
+      "plan lekcji": planEdited() ? "zmieniony w Ustawieniach" : "domyślny",
       "karteczki przy lekcjach": notesInPlan().map(([d, l, t]) => `${DAYS2[d]}, lekcja ${l[0]} (${PSUBJ[l[1]].name}): ${t}`),
       "żółte karteczki": EXTRAS.map((d, i) => d.length ? `${DAYS2[i]}: ${d.map((x) => x.join(" ")).join("; ")}` : "").filter(Boolean),
       "ostatnia kopia": lastBackup() ? dt(lastBackup()) : "pierwsza"
@@ -13191,7 +13191,7 @@ function buildReport() {
       };
     }),
     matematyka: math,
-    "sprawdziany z klasy": school,
+    "sprawdziany powtórkowe": school,
     "historia (sprawdziany i treningi)": S.sessions.map((x) => ({
       data: dt(x.d),
       przedmiot: SUBJECTS.find((q) => q.id === x.subj)?.name || x.subj,
@@ -13296,7 +13296,7 @@ function buildXlsx() {
     ["Ustawienie", "Wartość"],
     ["Wygląd", look ? look.name : getLook()],
     ["Tryb", (MODES.find((x) => x[0] === getMode()) || ["", ""])[1]],
-    ["Plan lekcji", planEdited() ? "zmieniony w Ustawieniach" : "ze zdjęcia"],
+    ["Plan lekcji", planEdited() ? "zmieniony w Ustawieniach" : "domyślny"],
     ["Ostatnia kopia", lastBackup() ? dt(lastBackup()) : "—"],
     ...EXTRAS.flatMap((d, i) => d.map((x) => [`Karteczka – ${DAYS2[i]}`, x.join(" ")])),
     ...notesInPlan().map(([d, l, t]) => [`Karteczka przy lekcji – ${DAYS2[d]}, ${l[0]}. ${PSUBJ[l[1]].name}`, t])
@@ -13306,7 +13306,7 @@ function buildXlsx() {
     { name: "Historia", cols: [11, 8, 12, 28, 18, 34, 8, 7, 10, 10, 13, 15, 12], rows: hist },
     { name: "Zadania", cols: [17, 12, 30, 5, 40, 8, 7, 13], rows: tasks },
     { name: "Umiejętności", cols: [12, 32, 44, 10, 14, 8, 13], rows: skills },
-    { name: "Sprawdziany z klasy", cols: [12, 40, 12, 18], rows: school },
+    { name: "Sprawdziany powtórkowe", cols: [12, 40, 12, 18], rows: school },
     { name: "Ustawienia", cols: [26, 50], rows: set }
   ]);
   return new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -13392,10 +13392,10 @@ function vSettings() {
       <div class="lp-grid">${LOOKS.map((l) => `<button class="lp${cur === l.id ? " on" : ""}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
         <span class="lp-prev"><span class="lp-bar"></span><span class="lp-card"><i></i><i></i><em></em></span></span>
         <b>${l.name}${cur === l.id ? " ✓" : ""}</b><small>${l.desc}</small></button>`).join("")}</div></details>
-    <details data-fold="materials" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDA</span>Materiały w aplikacji</summary><p class="note">Zakres książek i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
-      ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">\uD83D\uDCD6 ${s.book}</p>` : ""}<ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}${vCustomMaterials()}</details>
+    <details data-fold="materials" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDA</span>Materiały w aplikacji</summary><p class="note">Zakres materiałów i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
+      ${SUBJECTS.map((s) => `<div class="mat"><b>${s.icon} ${s.name}</b>${s.book ? `<p class="note">${s.book}</p>` : ""}<ul>${s.dzialy.map((d) => `<li><span>${d.name}${d.pages ? ` <small>(${d.pages})</small>` : ""}</span><small>${d.lessons.length > 1 ? d.lessons.length + " lekcji · " : ""}${skillsOf(d).length} umiej.${d.tentative ? " · ⚠ wstępne" : ""}</small></li>`).join("")}</ul></div>`).join("")}${vCustomMaterials()}</details>
     <details data-fold="archive" class="stack set-sec"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDDC2</span>Prywatne archiwum zdjęć</summary><button class="primary" data-act="archive">Otwórz archiwum</button></details>
-    <details data-fold="tests" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany z klasy</summary>
+    <details data-fold="tests" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">\uD83D\uDCDD</span>Sprawdziany powtórkowe</summary>
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. \uD83D\uDDA8 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString("pl-PL")} · ${t.info}</small></span></button>
         <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">\uD83D\uDDA8 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">\uD83D\uDDA8 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">\uD83D\uDDA8 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">\uD83D\uDDA8 Losowy</button>${t.id.startsWith("my-") ? `<button class="soft" data-act="my-del" data-t="${t.id}">\uD83D\uDDD1</button>` : ""}</div></div>`).join("") : '<p class="note">Jeszcze żadnego.</p>'}</details>

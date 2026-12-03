@@ -36,7 +36,7 @@ function famRole(l){return D(l,()=>{const p=fam();
   const pool=l===1?[['sis','siostra'],['bro','brat'],['mama','mama'],['tata','tata'],['bab','babcia'],['dz','dziadek']]:[['stryj','stryj (brat taty)'],['pb','prababcia'],['pd','pradziadek'],['sb','siostra babci'],['bab','babcia'],['dz','dziadek']];
   const x=P(pool);return{q:famHTML(p)+`<br>Kim jest <b>${p[x[0]]}</b> dla osoby „Ja”?`,ok:x[1],bad:pickN(ROLES_JA.filter(r=>r!==x[1]),3),expl:`${p[x[0]]} to ${x[1]} osoby „Ja”. Czytaj drzewo od dołu: starsze pokolenia mają dzieci poziom wyżej.`}})}
 
-/* ---------- dane z podręcznika ---------- */
+/* ---------- dane ---------- */
 const POSTACIE=[['Maria Skłodowska-Curie',0],['Mikołaj Kopernik',0],['Kazimierz Wielki',0],['Juliusz Cezar',0],['Krzysztof Kolumb',0],['Kleopatra VII',0],['Bolesław Chrobry',0],['Halina Konopacka',0],['Czerwony Kapturek',1],['Syrenka Warszawska',1],['Smok Wawelski',1]];
 const SRC=[['książka',0],['dokument',0],['gazeta',0],['paszport dziadka',0],['średniowieczna kronika',0],['list sprzed wielu lat',0],['ruiny zamku',1],['starożytny miecz',1],['budowla',1],['dzieło sztuki',1],['dawny przedmiot codziennego użytku',1],['taniec ludowy',2],['tradycja rodzinna',2],['obyczaj',2],['opowieść przekazywana ustnie',2],['mapa',0],['zbiór praw',0],['napis na pomniku',0],['pamiętnik',0],['obraz',1],['rzeźba',1],['biżuteria',1],['zdjęcie',1],['film',1],['pieśń',2],['zwyczaje wigilijne',2]];
 const SRCN=['materialne pisane','materialne niepisane','niematerialne'];
@@ -116,7 +116,7 @@ przyczyny:[
  SQ(2,'Przyczyna czy skutek wynalezienia druku?',['przyczyna','skutek'],[['powolne, ręczne wytwarzanie książek',0],['bardzo wysoka cena książek',0],['obniżenie cen książek',1],['rozwój szkolnictwa',1],['rozwój kultury i literatury',1]],4,(ch,c)=>ch.map(p=>p[0]+' – '+c[p[1]]).join('; ')+'.'),
  Ord(2,'Ułóż wydarzenia w porządku przyczynowo-skutkowym.',['Książki powstają ręcznie, są bardzo drogie','Jan Gutenberg wynajduje druk','Książki tanieją, rozwija się szkolnictwo'],'Przyczyna (drogie, ręcznie robione książki) prowadzi do wydarzenia (druk), a ono do skutków (tańsze książki, rozwój szkolnictwa i kultury).'),
  O(2,'Co było wydarzeniem w schemacie przyczyn i skutków druku?','wynalezienie druku przez Jana Gutenberga',['wysoka cena książek','rozwój szkolnictwa','ręczne przepisywanie książek'],'Przyczyny były przed wydarzeniem, a skutki po nim.'),
- O(3,'Związki przyczynowo-skutkowe to:','związki między wydarzeniami z przeszłości, z których jedno bezpośrednio prowadziło do drugiego',['wszystkie wydarzenia z jednego roku','związki rodzinne między królami','daty ułożone od najstarszej do najnowszej'],'Zrozumienie tych związków ułatwiają schematy z podręcznika.'),
+ O(3,'Związki przyczynowo-skutkowe to:','związki między wydarzeniami z przeszłości, z których jedno bezpośrednio prowadziło do drugiego',['wszystkie wydarzenia z jednego roku','związki rodzinne między królami','daty ułożone od najstarszej do najnowszej'],'Zrozumienie tych związków ułatwiają schematy przyczyn i skutków.'),
  O(3,'Dlaczego wynalezienie druku było jednym z najważniejszych wynalazków ludzkości?','Obniżyło ceny książek i przyczyniło się do rozwoju szkolnictwa, kultury i literatury',['Bo wynalazł go król Polski','Bo książki stały się droższe','Bo zlikwidowano szkoły'],'Druk sprawił, że książki stały się tańsze i bardziej dostępne.'),
  SQ(3,'Przyczyna czy skutek wynalezienia druku?',['przyczyna','skutek'],[['powolne, ręczne wytwarzanie książek',0],['bardzo wysoka cena książek',0],['obniżenie cen książek',1],['rozwój szkolnictwa',1],['rozwój kultury i literatury',1]],5,(ch,c)=>ch.map(p=>p[0]+' – '+c[p[1]]).join('; ')+'.')
 ],
@@ -167,7 +167,7 @@ chrono:[
  O(2,'Rysujesz oś czasu rodziny. Gdzie zaznaczysz narodziny dziadków?','po lewej stronie, bo urodzili się najwcześniej',['po prawej stronie','na samym końcu strzałki','w środku, zawsze'],'Po lewej narodziny dziadków, w środku rodziców, po prawej nasze.'),
  O(2,'Na osi czasu rodziny: narodziny babci 1951, mamy 1984, moje 2016. Kto urodził się najpóźniej?','ja (2016)',['babcia (1951)','mama (1984)','wszyscy w tym samym roku'],'Im większa data (w naszej erze), tym później.'),
  OrdD(2,'Ułóż wydarzenia w porządku chronologicznym.',()=>{const e=pickN(EV.filter(x=>x.v>0),4).sort((a,b)=>a.v-b.v);return{steps:e.map(x=>x.t),expl:'Od najdawniejszego: '+e.map(x=>x.t).join(' → ')+'.'}}),
- SQ(3,'Górna czy dolna oś na osi czasu w podręczniku?',['górna oś','dolna oś'],[['nazwy epok historycznych',0],['daty początkowe i końcowe epok',0],['kolorem oznaczona epoka omawianego tematu',0],['stulecia',1],['najważniejsze wydarzenia',1],['okres, o którym będzie mowa na lekcji',1]],4,listExpl),
+ SQ(3,'Górna czy dolna oś na osi czasu?',['górna oś','dolna oś'],[['nazwy epok historycznych',0],['daty początkowe i końcowe epok',0],['kolorem oznaczona epoka omawianego tematu',0],['stulecia',1],['najważniejsze wydarzenia',1],['okres, o którym będzie mowa na lekcji',1]],4,listExpl),
  OrdD(3,'Ułóż wydarzenia w porządku chronologicznym. Uważaj na daty p.n.e.!',()=>{const e=[...EV.filter(x=>x.v<0),...pickN(EV.filter(x=>x.v>0),4)].sort((a,b)=>a.v-b.v);return{steps:e.map(x=>x.t),expl:'W p.n.e. większa liczba oznacza wcześniejszy rok. Kolejność: '+e.map(x=>x.t).join(' → ')+'.'}}),
  O(3,'Który rok jest najdawniejszy?','3400 rok p.n.e.',['44 rok p.n.e.','1 rok n.e.','80 rok n.e.'],'Przed naszą erą liczby maleją w stronę 1 roku n.e., więc 3400 p.n.e. jest najdawniejszy.')
 ],
@@ -209,7 +209,7 @@ epoki:[
  O(3,'Co można powiedzieć o długości epok historycznych?','im bliższe naszym czasom, tym są krótsze',['wszystkie trwają tyle samo','im bliższe naszym czasom, tym są dłuższe','współczesność jest najdłuższa'],'Starożytność ~3900 lat, średniowiecze 1016, nowożytność 426, współczesność od 1918.'),
  NM(3,()=>({q:'Oblicz, ile lat trwały epoki (od daty początku do daty końca).',fields:[F('średniowiecze (476–1492)',1016,'n',{unit:'lat'}),F('nowożytność (1492–1918)',426,'n',{unit:'lat'}),F(`współczesność (od 1918 do ${CUR})`,CUR-1918,'n',{unit:'lat'})],expl:`1492 − 476 = 1016, 1918 − 1492 = 426, ${CUR} − 1918 = ${CUR-1918}.`})),
  Ord(3,'Kiedy skończyło się średniowiecze? Ułóż wskazywane wydarzenia chronologicznie.',['połowa XV wieku: Jan Gutenberg wynalazł druk','1453 rok: Turcy zdobyli Konstantynopol','1492 rok: Krzysztof Kolumb odkrył Amerykę','1543 rok: Mikołaj Kopernik ogłosił, że Ziemia kręci się wokół Słońca'],'Połowa XV w. (ok. 1450), 1453, 1492, 1543.'),
- O(3,'Dlaczego historycy wskazują kilka wydarzeń jako koniec średniowiecza?','Bo nie zawsze da się łatwo ustalić, kiedy kończy się epoka, i kilka równie ważnych wydarzeń o tym decyduje',['Bo średniowiecze skończyło się kilka razy','Bo nie znają dat','Bo każdy kraj miał inny rok zerowy'],'W podręczniku w ramce „Dowiedz się więcej”.')
+ O(3,'Dlaczego historycy wskazują kilka wydarzeń jako koniec średniowiecza?','Bo nie zawsze da się łatwo ustalić, kiedy kończy się epoka, i kilka równie ważnych wydarzeń o tym decyduje',['Bo średniowiecze skończyło się kilka razy','Bo nie znają dat','Bo każdy kraj miał inny rok zerowy'],'Różne wydarzenia uznaje się za koniec epoki – to ciekawostka dla dociekliwych.')
 ],
 rzym:[
  D(1,()=>{const n=R(1,20);return{q:`Zapisz liczbę <b>${n}</b> cyframi rzymskimi.`,ok:toRoman(n),bad:rnear(n),expl:`${n} = ${toRoman(n)}.`}}),
@@ -237,7 +237,7 @@ oblicz:[
  NM(3,()=>{const a=R(60,120),c=R(20,a-5),b=R(5,60);return{q:`${P(WHO)} urodził się w ${a} roku p.n.e., rządy rozpoczął w ${c} roku p.n.e., a zmarł w ${b} roku n.e.`,fields:[F('Ile lat żył?',a+b-1,'n',{unit:'lat'}),F('Ile lat panował?',c+b-1,'n',{unit:'lat'})],expl:`Różne ery: dodajemy daty i odejmujemy 1. Życie: ${a} + ${b} − 1 = ${a+b-1}. Panowanie: ${c} + ${b} − 1 = ${c+b-1}.`}}),
  NM(3,()=>{const a=R(1500,1900),b=a+R(20,150),c=R(300,800),d=c-R(5,40),e=R(30,100),f=R(30,100);return{q:'Policz, ile lat upłynęło między podanymi datami.',fields:[F(`Od ${a} roku do ${b} roku minęło`,b-a,'n',{unit:'lat'}),F(`Od ${c} roku p.n.e. do ${d} roku p.n.e. minęło`,c-d,'n',{unit:'lat'}),F(`Od ${e} roku p.n.e. do ${f} roku n.e. minęło`,e+f-1,'n',{unit:'lat'})],expl:`${b} − ${a} = ${b-a}. ${c} − ${d} = ${c-d}. ${e} + ${f} − 1 = ${e+f-1}.`}}),
  NM(3,()=>{const a=R(1800,1990),n=R(100,900);return{q:'Policz, ile lat minęło od podanych dat do dziś.',fields:[F(`Od ${a} roku do ${CUR} roku minęło`,CUR-a,'n',{unit:'lat'}),F(`Od ${n} roku p.n.e. do ${CUR} roku minęło`,n+CUR-1,'n',{unit:'lat'})],expl:`${CUR} − ${a} = ${CUR-a}. ${n} + ${CUR} − 1 = ${n+CUR-1}.`}}),
- NM(3,()=>({q:'Oblicz (przykłady z podręcznika).',fields:[F('Od 1795 roku do 1918 roku minęło',123,'n',{unit:'lat'}),F('Od 753 roku p.n.e. do 476 roku n.e. minęło',1228,'n',{unit:'lat'}),F('Kleopatra VII urodziła się w 69 roku p.n.e. Ile miała lat, gdy w 51 roku p.n.e. została królową?',18,'n',{unit:'lat'}),F('Oktawian August rządził od 27 roku p.n.e. do śmierci w 14 roku n.e. Ile lat panował?',40,'n',{unit:'lat'})],expl:'1918 − 1795 = 123. 753 + 476 − 1 = 1228. 69 − 51 = 18. 27 + 14 − 1 = 40.'}))
+ NM(3,()=>({q:'Oblicz.',fields:[F('Od 1795 roku do 1918 roku minęło',123,'n',{unit:'lat'}),F('Od 753 roku p.n.e. do 476 roku n.e. minęło',1228,'n',{unit:'lat'}),F('Kleopatra VII urodziła się w 69 roku p.n.e. Ile miała lat, gdy w 51 roku p.n.e. została królową?',18,'n',{unit:'lat'}),F('Oktawian August rządził od 27 roku p.n.e. do śmierci w 14 roku n.e. Ile lat panował?',40,'n',{unit:'lat'})],expl:'1918 − 1795 = 123. 753 + 476 − 1 = 1228. 69 − 51 = 18. 27 + 14 − 1 = 40.'}))
 ],
 wiek:[
  O(1,'Jak ustalić wiek dla roku 1410?','odrzucić dwie ostatnie cyfry i dodać 1: 14 + 1 = 15, czyli XV wiek',['dodać 1 do całej liczby','odjąć 1000','podzielić przez 2'],'Metoda: zasłaniamy dwie ostatnie cyfry i dodajemy 1.'),
@@ -250,7 +250,7 @@ wiek:[
  D(3,()=>{const bc=R(0,1)===1,c=R(2,19);const y=bc?c*100:(c-1)*100+1;const ok=toRoman(c)+(bc?' p.n.e.':'');return{q:`Który wiek zaczął się w roku <b>${y}${bc?' p.n.e.':''}</b>?`,ok,bad:wnear(c,bc),expl:bc?`Wieki p.n.e. zaczynają się w roku z dwoma zerami: ${y} p.n.e. to początek ${ok} wieku.`:`Wieki n.e. zaczynają się w roku kończącym się na 01: ${y} to początek ${ok} wieku.`}}),
  NM(3,()=>{const a=R(30,99),b=R(101,999);let c=R(2,9)*100+R(1,99);return{q:'Podaj, na który wiek p.n.e. przypadają wymienione daty.',fields:[F(`${a} rok p.n.e. to`,cent(a),'w',{unit:'wiek p.n.e.',ph:'np. I'}),F(`${c} rok p.n.e. to`,cent(c),'w',{unit:'wiek p.n.e.',ph:'np. V'}),F(`${Math.floor(b/100)*100} rok p.n.e. to`,cent(Math.floor(b/100)*100),'w',{unit:'wiek p.n.e.',ph:'np. III'})],expl:'Dla p.n.e. stosujemy tę samą metodę: odrzucamy dwie ostatnie cyfry i dodajemy 1 (a gdy są dwa zera, nie dodajemy). Np. 480 p.n.e. → 4 + 1 = V wiek p.n.e.'}}),
  NM(3,()=>{const c=R(2,9);return{q:`Podaj pierwszy i ostatni rok ${toRoman(c)} wieku p.n.e.`,fields:[F('Pierwszy rok (p.n.e.):',c*100,'n'),F('Ostatni rok (p.n.e.):',(c-1)*100+1,'n')],expl:`${toRoman(c)} wiek p.n.e. trwał od ${c*100} roku p.n.e. do ${(c-1)*100+1} roku p.n.e. Np. II wiek p.n.e. to lata 200–101 p.n.e.`}}),
- NM(3,()=>({q:'Który to wiek? (przykłady z podręcznika)',fields:[F('Halina Konopacka zdobyła złoty medal w 1928 roku. To był',20,'w',{unit:'wiek',ph:'np. XX'}),F('Spotkanie Bolesława Chrobrego z Ottonem III w Gnieźnie było w 1000 roku. To był',10,'w',{unit:'wiek',ph:'np. X'}),F('Bitwa pod Termopilami była w 480 roku p.n.e. To był',5,'w',{unit:'wiek p.n.e.',ph:'np. V'})],expl:'1928 → 19 + 1 = XX. 1000 → 10 (dwa zera), czyli X. 480 p.n.e. → 4 + 1 = V wiek p.n.e.'})),
+ NM(3,()=>({q:'Który to wiek?',fields:[F('Halina Konopacka zdobyła złoty medal w 1928 roku. To był',20,'w',{unit:'wiek',ph:'np. XX'}),F('Spotkanie Bolesława Chrobrego z Ottonem III w Gnieźnie było w 1000 roku. To był',10,'w',{unit:'wiek',ph:'np. X'}),F('Bitwa pod Termopilami była w 480 roku p.n.e. To był',5,'w',{unit:'wiek p.n.e.',ph:'np. V'})],expl:'1928 → 19 + 1 = XX. 1000 → 10 (dwa zera), czyli X. 480 p.n.e. → 4 + 1 = V wiek p.n.e.'})),
  NM(3,()=>({q:'Które wieki rozpoczynały się w podanych latach?',fields:[F('300 rok p.n.e.',3,'w',{unit:'wiek p.n.e.',ph:'np. III'}),F('301 rok n.e.',4,'w',{unit:'wiek',ph:'np. IV'}),F('1001 rok',11,'w',{unit:'wiek',ph:'np. XI'})],expl:'Wieki p.n.e. zaczynają się w roku z dwoma zerami (300 p.n.e. – III wiek p.n.e.). Wieki n.e. zaczynają się w roku na 01 (301 – IV wiek, 1001 – XI wiek).'}))
 ],
 zegary:[
@@ -279,7 +279,7 @@ kal:[
 ]
 };
 /* ===== DALSZE ROZDZIAŁY ===== */
-/* ===== Rozdział II: Mała i duża ojczyzna (str. 35–58) ===== */
+/* ===== Rozdział II: Mała i duża ojczyzna ===== */
 const CH_R2={10:'II.1 Mieszkamy w Polsce',11:'Tajemnice: Jak zmieniało się godło Polski?',12:'II.2 Moja mała ojczyzna',13:'II.3 Historia mojej okolicy',14:'II.4 Jak korzystać z mapy historycznej?',15:'Rozdział II – sprawdź wiedzę'};
 const TOPICS_R2=[
  {id:'wspol',ch:10,name:'Wspólnoty, państwo, naród, ojczyzna',hint:'Wspólnota – grupa osób połączonych zwyczajami, zasadami i poczuciem więzi. Małe: rodzina, grupa koleżeńska, klasa. Duże: wspólnota państwowa (obywatele państwa) i naród (wspólny język, historia, kultura, tradycja). Ojczyzna – kraj uznawany za własny. Patriotyzm – miłość do ojczyzny. Polonia – Polacy za granicą (ok. 20 mln; w Polsce ok. 38 mln).'},
@@ -308,8 +308,8 @@ wspol:[
  O(2,'Wspólnota, której członkowie nie znają się osobiście, ale łączy ich wspólny język, historia i kultura, to:','naród',['grupa koleżeńska','wspólnota państwowa','rodzina'],'Zadanie 1 ze „Sprawdź wiedzę” – odpowiedź D.'),
  O(2,'Z kogo składa się wspólnota państwowa?','z mieszkańców państwa, którzy są jego obywatelami z urodzenia lub wyboru',['tylko z osób mówiących po polsku','tylko z rodziny i przyjaciół','z wszystkich ludzi na świecie'],'Obywatele mają określone prawa i obowiązki.'),
  O(2,'Państwo to:','ściśle określone terytorium, które zamieszkuje społeczność podległa władzy państwowej',['grupa przyjaciół','każde miasto','zbiór legend'],'Definicja ze słowniczka.'),
- NM(2,()=>({q:'Ilu Polaków – podaj liczby z podręcznika (w milionach).',fields:[F('Mieszka w Polsce (ok. … mln)',38,'n',{unit:'mln'}),F('Żyje poza Polską (ok. … mln)',20,'n',{unit:'mln'})],expl:'W Polsce ok. 38 mln, poza granicami ok. 20 mln.'})),
- O(3,'Co decyduje o przynależności do wspólnoty?','nasze uczucie – należymy, kiedy czujemy się jej częścią',['tylko miejsce urodzenia','kolor oczu','liczba znajomych'],'Tak mówi podręcznik.'),
+ NM(2,()=>({q:'Ilu Polaków – podaj liczby (w milionach).',fields:[F('Mieszka w Polsce (ok. … mln)',38,'n',{unit:'mln'}),F('Żyje poza Polską (ok. … mln)',20,'n',{unit:'mln'})],expl:'W Polsce ok. 38 mln, poza granicami ok. 20 mln.'})),
+ O(3,'Co decyduje o przynależności do wspólnoty?','nasze uczucie – należymy, kiedy czujemy się jej częścią',['tylko miejsce urodzenia','kolor oczu','liczba znajomych'],'Do wspólnoty należymy, kiedy czujemy się jej częścią.'),
  O(3,'Czy ojczyzna to zawsze kraj naszych przodków?','nie, ojczyzną może stać się też kraj, w którym spędzamy większość życia lub którego kultura jest nam bliska',['tak, zawsze','tak, ale tylko dla Polonii','nie, ojczyzna to zawsze kraj zagraniczny'],'Ojczyzna to kraj, który uznajemy za własny.')
 ],
 symbole:[
@@ -357,7 +357,7 @@ malaOjcz:[
 ],
 regiony:[
  D(1,()=>{const r=P(REG);return{q:`Który region: <b>${r[1]}</b>?`,ok:r[0],bad:pickN(REG.filter(x=>x!==r).map(x=>x[0]),3),expl:`${r[0]} – ${r[1]}.`}}),
- O(1,'Region to:','duży obszar wyróżniający się krajobrazem, historią i zwyczajami mieszkańców',['ulica w mieście','jedna rodzina','państwo w Afryce'],'Definicja z podręcznika.'),
+ O(1,'Region to:','duży obszar wyróżniający się krajobrazem, historią i zwyczajami mieszkańców',['ulica w mieście','jedna rodzina','państwo w Afryce'],'Tak brzmi definicja regionu.'),
  O(1,'Jakie zwierzę żyje w Puszczy Białowieskiej na Podlasiu?','żubr',['wielbłąd','lew','kangur'],'Żubr to największe zwierzę w Europie, które żyje na wolności.'),
  Ord(2,'Ułóż stolice Polski w kolejności, w jakiej nimi były.',['Gniezno','Kraków','Warszawa'],'Gniezno, Kraków i Warszawa kolejno pełniły funkcję stolicy.'),
  D(2,()=>{const x=P([['Gniezno','Wielkopolska'],['Kraków','Małopolska'],['Warszawa','Mazowsze'],['Gdańsk','Pomorze'],['Białystok','Podlasie']]);return{q:`W jakim regionie leży <b>${x[0]}</b>?`,ok:x[1],bad:pickN(['Wielkopolska','Małopolska','Mazowsze','Pomorze','Podlasie','Śląsk'].filter(v=>v!==x[1]),3),expl:`${x[0]} leży w regionie: ${x[1]}.`}}),
@@ -422,7 +422,7 @@ sprR2:[
 ]
 };
 
-/* ===== Rozdział III: Z najdawniejszych dziejów (str. 59–88) ===== */
+/* ===== Rozdział III: Z najdawniejszych dziejów ===== */
 const CH_R3={20:'III.1 Jak żyli pierwsi ludzie?',21:'III.2 Pierwsze cywilizacje',22:'III.3 W starożytnym Egipcie',23:'III.4 Osiągnięcia starożytnych Egipcjan',24:'Tajemnice: Jakie tajemnice kryje Dolina Królów?',25:'III.5 Od hieroglifów do alfabetu',26:'Rozdział III – sprawdź wiedzę'};
 const TOPICS_R3=[
  {id:'przodk',ch:20,name:'Przodkowie człowieka',hint:'Australopitek – ok. 4 mln lat temu w Afryce, gałęzie i kamienie jako narzędzia. Człowiek zręczny (Homo habilis) – pierwsze kamienne narzędzia, dźwięki podobne do mowy. Człowiek wyprostowany (Homo erectus) – ogień, oszczep. Człowiek rozumny (Homo sapiens) – od ok. 300 tys. lat, łuk, żelazne narzędzia, osady. Pierwsi ludzie żyli we wschodniej Afryce; ostatnia zasiedlona – Ameryka Południowa (ok. 10 000 lat p.n.e.).'},
@@ -450,7 +450,7 @@ przodk:[
  O(2,'Kto jako pierwszy nauczył się używać ognia?','człowiek wyprostowany (Homo erectus)',['australopitek','człowiek zręczny','człowiek rozumny'],'Wynalazł też oszczep.'),
  O(2,'Który kontynent został zasiedlony przez człowieka rozumnego jako ostatni?','Ameryka Południowa (ok. 10 000 lat p.n.e.)',['Europa','Azja','Afryka'],'Ludzie dotarli do Ameryki Północnej z Azji połączeniem lądowym.'),
  O(3,'Jak człowiek rozumny dotarł do Ameryki Północnej?','z Azji, przez dawne połączenie lądowe',['statkiem z Europy','z Australii','przez Afrykę'],'Dawniej wiele wysp i kontynentów łączyły pasy lądu.'),
- O(3,'Jak przodek człowieka porozumiewał się ze swoją grupą według podręcznika (człowiek zręczny)?','dźwiękami przypominającymi mowę',['pismem klinowym','hieroglifami','listami'],'Pismo pojawiło się dopiero ok. 3400 lat p.n.e.')
+ O(3,'Jak przodek człowieka (człowiek zręczny) porozumiewał się ze swoją grupą?','dźwiękami przypominającymi mowę',['pismem klinowym','hieroglifami','listami'],'Pismo pojawiło się dopiero ok. 3400 lat p.n.e.')
 ],
 tryb:[
  SQ(1,'Koczowniczy czy osiadły tryb życia?',['koczowniczy','osiadły'],[['częste zmiany miejsca',0],['mieszkanie w jaskiniach',0],['zbieractwo',0],['polowania',0],['stałe miejsce zamieszkania',1],['budowanie osad',1],['rolnictwo',1],['hodowla zwierząt',1]],4,listExpl),
@@ -513,7 +513,7 @@ egSpol:[
  O(2,'Która grupa była najliczniejsza w Egipcie?','chłopi',['kapłani','niewolnicy','urzędnicy'],'Mieli jednak niewiele praw.'),
  O(3,'Kto był ostatnią władczynią Egiptu?','Kleopatra VII',['Nefertiti','Hatszepsut','Izyda'],'Żyła w I wieku p.n.e.'),
  O(3,'Kto zjednoczył Górny i Dolny Egipt ok. 3000 roku p.n.e.?','Menes',['Ramzes II','Tutanchamon','Cheops'],'Uznaje się go za pierwszego faraona.'),
- NM(3,()=>({q:'Faraonowie – liczby z podręcznika.',fields:[F('Ilu mniej więcej władców rządziło Egiptem?',170,'n'),F('Ile tysięcy lat istniało państwo egipskie (ponad …)?',3,'n',{unit:'tys. lat'})],expl:'Ok. 170 władców, ponad 3 tysiące lat.'}))
+ NM(3,()=>({q:'Faraonowie – liczby.',fields:[F('Ilu mniej więcej władców rządziło Egiptem?',170,'n'),F('Ile tysięcy lat istniało państwo egipskie (ponad …)?',3,'n',{unit:'tys. lat'})],expl:'Ok. 170 władców, ponad 3 tysiące lat.'}))
 ],
 egOsi:[
  O(1,'Jak nazywa się pismo starożytnych Egipcjan?','hieroglify',['pismo klinowe','alfabet','emotikonki'],'Używali go do tekstów religijnych i ważnych dokumentów.'),
@@ -539,7 +539,7 @@ tutan:[
  O(1,'Kto w 1922 roku odkrył grobowiec Tutanchamona?','Howard Carter',['Jean-François Champollion','Herodot','Hammurabi'],'Szukał go prawie dziesięć lat.'),
  O(1,'Gdzie chowano faraonów od XVI do XI wieku p.n.e.?','w Dolinie Królów',['w Gizie','w Babilonie','w Rzymie'],'Dolina leży na zachodnim brzegu Nilu, koło Luksoru.'),
  O(2,'Dlaczego grób Tutanchamona był tak ważnym odkryciem?','był prawie nienaruszony – większość innych grobów złupili złodzieje',['bo był największą piramidą','bo leżał w Polsce','bo był pusty'],'Znaleziono ponad pięć tysięcy przedmiotów.'),
- NM(2,()=>({q:'Skarby Tutanchamona – liczby z podręcznika.',fields:[F('Ile mniej więcej kilogramów ważyła złota maska?',10,'n',{unit:'kg'}),F('W którym roku odkryto grób?',1922,'n'),F('Ile mniej więcej lat miał Tutanchamon, gdy zmarł?',19,'n',{unit:'lat'})],expl:'Maska ok. 10 kg, odkrycie 1922, faraon zmarł w wieku ok. 19 lat.'})),
+ NM(2,()=>({q:'Skarby Tutanchamona – liczby.',fields:[F('Ile mniej więcej kilogramów ważyła złota maska?',10,'n',{unit:'kg'}),F('W którym roku odkryto grób?',1922,'n'),F('Ile mniej więcej lat miał Tutanchamon, gdy zmarł?',19,'n',{unit:'lat'})],expl:'Maska ok. 10 kg, odkrycie 1922, faraon zmarł w wieku ok. 19 lat.'})),
  O(2,'Czym była „klątwa faraona”?','legendą o zemście za zakłócenie spokoju władcy',['prawdziwą chorobą z piramid','nazwą skarbu','dokumentem faraona'],'Dziś naukowcy tłumaczą to zarodnikami pleśni, a większość odkrywców żyła długo.'),
  O(3,'Dlaczego faraonowie wybrali Dolinę Królów na miejsce spoczynku?','grobowce wykute w skale miały być trudniejsze do odnalezienia dla złodziei',['bo była najbliżej morza','bo tam rósł las','bo tam mieszkali Rzymianie'],'Nad doliną góruje wzgórze w kształcie piramidy.'),
  O(3,'Ile grobowców powstało w Dolinie Królów?','ponad sześćdziesiąt',['dwa','ponad tysiąc','dokładnie dwanaście'],'Spoczywał tam m.in. Ramzes II.')
@@ -565,7 +565,7 @@ sprR3:[
 ]
 };
 
-/* ===== Rozdział IV: Starożytna Grecja (str. 89–116) ===== */
+/* ===== Rozdział IV: Starożytna Grecja ===== */
 const CH_R4={30:'IV.1 Świat starożytnych Greków',31:'IV.2 W starożytnych Atenach',32:'IV.3 Osiągnięcia starożytnych Greków',33:'IV.4 W greckim teatrze i na stadionie',34:'Tajemnice: Kim byli najdzielniejsi z Greków?',35:'Rozdział IV – sprawdź wiedzę'};
 const TOPICS_R4=[
  {id:'grGeo',ch:30,name:'Grecja i polis',hint:'Grecja – górzysta kraina na południu Europy nad Morzem Egejskim, z wieloma wyspami (Kreta, Eubea, Rodos, Lesbos), łagodny klimat, mało ziemi uprawnej (zboże, oliwki, winorośl). Pierwsze plemiona – II tysiąclecie p.n.e. Grecy nazywali siebie Hellenami, a kraj Helladą. Polis – miasto-państwo (miasto i okoliczne wsie). Powstanie polis – VIII w. p.n.e. Największe: Ateny i Sparta. Góry były naturalnymi granicami, zatoki – dobre porty. Zjednoczona Grecja powstała w XIX wieku.'},
@@ -612,7 +612,7 @@ grBog:[
  O(2,'Kto tworzył parę najważniejszych greckich bogów?','Zeus i Hera',['Ares i Afrodyta','Apollo i Atena','Hades i Hermes'],'Hera była żoną Zeusa.'),
  O(2,'Do których bogów zwracał się o pomoc kupiec wypływający na morze?','do Posejdona i Hermesa',['do Aresa i Hadesa','do Hefajstosa i Hery','do Afrodyty i Apolla'],'Posejdon władał morzami, Hermes opiekował się kupcami.'),
  SQ(3,'Dobierz atrybut do boga.',['Zeus','Hera','Posejdon','Hades','Afrodyta'],[['pioruny i orzeł',0],['paw i owoc granatu',1],['trójząb',2],['trójgłowy pies Cerber',3],['gołąb i jabłko',4]],4,listExpl),
- O(3,'Jacy byli bracia Zeusa?','Hades i Posejdon',['Ares i Hefajstos','Apollo i Hermes','Achilles i Herakles'],'Tak mówią same bóstwa w podręczniku.')
+ O(3,'Jacy byli bracia Zeusa?','Hades i Posejdon',['Ares i Hefajstos','Apollo i Hermes','Achilles i Herakles'],'Tak przedstawiają się same bóstwa.')
 ],
 grMity:[
  O(1,'Mit to:','opowieść o życiu i czynach bogów',['grecka świątynia','rodzaj tańca','zbiór praw'],'Zbiór mitów to mitologia.'),
@@ -693,7 +693,7 @@ sparta:[
  O(2,'Kiedy odbyła się bitwa pod Termopilami?','w 480 roku p.n.e.',['w 490 roku p.n.e.','w 776 roku p.n.e.','w 476 roku n.e.'],'Walczyło 300 Spartan przeciw ponad 100 tysiącom Persów.'),
  O(2,'Kto dowodził Spartanami pod Termopilami?','król Leonidas',['Perykles','Achilles','Juliusz Cezar'],'Wszyscy Spartanie polegli, ale zatrzymali wroga.'),
  O(2,'Przesmyk to:','wąskie przejście pomiędzy dwiema przeszkodami trudnymi do przebycia',['szeroka równina','rodzaj tarczy','grecka łódź'],'W przesmyku Persowie nie mogli wykorzystać przewagi liczebnej.'),
- NM(3,()=>({q:'Termopile – liczby z podręcznika.',fields:[F('Ilu było Spartan?',300,'n'),F('Przez ile dni stawiali opór?',3,'n',{unit:'dni'})],expl:'300 Spartan przez trzy dni.'})),
+ NM(3,()=>({q:'Termopile – liczby.',fields:[F('Ilu było Spartan?',300,'n'),F('Przez ile dni stawiali opór?',3,'n',{unit:'dni'})],expl:'300 Spartan przez trzy dni.'})),
  O(3,'Czego uczyły się Spartanki?','ćwiczyły (biegały, rzucały dyskiem) oraz uczyły się czytać, pisać i liczyć',['tylko gotowania','walki w falandze','nie uczyły się niczego'],'Zarządzały majątkiem, gdy mężczyźni byli na wojnie.')
 ],
 sprR4:[
@@ -705,7 +705,7 @@ sprR4:[
 ]
 };
 
-/* ===== Rozdział V: Dzieje starożytnego Rzymu (str. 117–146) ===== */
+/* ===== Rozdział V: Dzieje starożytnego Rzymu ===== */
 const CH_R5={50:'V.1 Jak powstało Cesarstwo Rzymskie?',51:'Tajemnice: Dlaczego rzymskie legiony podbiły świat?',52:'V.2 W starożytnym Rzymie',53:'V.3 Dziedzictwo Cesarstwa Rzymskiego',54:'V.4 Początki chrześcijaństwa',55:'Rozdział V – sprawdź wiedzę'};
 const TOPICS_R5=[
  {id:'rzPocz',ch:50,name:'Narodziny Rzymu',hint:'Rzym powstał na Półwyspie Apenińskim (w Italii). Według legendy założyli go w 753 roku p.n.e. bracia Romulus i Remus, synowie boga Marsa, wykarmieni przez wilczycę. Romulus zabił Remusa, a miasto nazwano od jego imienia Roma. Rzym leżał na siedmiu wzgórzach (np. Kapitol).'},
@@ -739,15 +739,15 @@ rzPocz:[
  O(2,'Skąd pochodzi nazwa Rzym?','od imienia założyciela miasta – Romulusa (Roma)',['od nazwy rzeki Tyber','od imienia boga Marsa','od słowa „rzymski chleb”'],'Romulus zabił Remusa w kłótni o granice miasta, a miasto nazwano Roma.'),
  O(2,'Na ilu wzgórzach rozrosło się miasto Rzym?','na siedmiu',['na trzech','na dwunastu','na jednym'],'Jednym z siedmiu wzgórz jest Kapitol, gdzie stała najważniejsza świątynia.'),
  O(2,'Czym był Kapitol?','jednym z siedmiu wzgórz Rzymu, z najważniejszą świątynią',['domem cesarza w Konstantynopolu','areną do walk gladiatorów','nazwą rzymskiej monety'],'Dziś nazwę Kapitol nosi też siedziba parlamentu USA w Waszyngtonie.'),
- Ord(2,'Ułóż wydarzenia z legendy o założeniu Rzymu we właściwej kolejności.',['Bliźnięta zostają wrzucone w koszu do Tybru','Wilczyca ratuje chłopców','Pasterz przygarnia bliźnięta','Romulus i Remus postanawiają założyć miasto','Romulus zabija Remusa, miasto dostaje nazwę Roma'],'Taką kolejność podaje legenda z podręcznika.'),
- O(3,'Z czego zasłynęło państwo rzymskie oprócz podbojów?','z mądrego prawa i budownictwa, np. doskonałych dróg',['z budowy piramid','z wynalezienia pisma klinowego','z demokracji ateńskiej'],'Podręcznik wymienia mądre prawo i budownictwo.'),
+ Ord(2,'Ułóż wydarzenia z legendy o założeniu Rzymu we właściwej kolejności.',['Bliźnięta zostają wrzucone w koszu do Tybru','Wilczyca ratuje chłopców','Pasterz przygarnia bliźnięta','Romulus i Remus postanawiają założyć miasto','Romulus zabija Remusa, miasto dostaje nazwę Roma'],'Taką kolejność podaje legenda.'),
+ O(3,'Z czego zasłynęło państwo rzymskie oprócz podbojów?','z mądrego prawa i budownictwa, np. doskonałych dróg',['z budowy piramid','z wynalezienia pisma klinowego','z demokracji ateńskiej'],'Rzymianie słynęli z mądrego prawa i budownictwa.'),
  NM(3,()=>({q:'Rzym według legendy założono w 753 roku p.n.e. Ile to wiek?',fields:[F('Wiek założenia Rzymu',8,'w',{unit:'wiek p.n.e.',ph:'np. VIII'})],expl:'753 → 7 + 1 = 8, czyli VIII wiek p.n.e.'}))
 ],
 rzUstr:[
  Ord(1,'Ułóż ustroje Rzymu od najdawniejszego.',['królestwo','republika','cesarstwo'],'Najpierw królestwo, potem republika, a od Oktawiana Augusta cesarstwo.'),
  O(1,'Kto był pierwszym władcą Rzymu?','Romulus',['Juliusz Cezar','Oktawian August','Neptun'],'Po nim panowało jeszcze sześciu królów.'),
  O(1,'Kto był pierwszym rzymskim cesarzem?','Oktawian August',['Juliusz Cezar','Romulus','Konstantyn Wielki'],'Oktawian wygrał wojnę domową po śmierci Cezara i używał tytułu cezar.'),
- O(1,'Republika to ustrój, w którym:','przedstawiciele na najwyższe urzędy są wybierani przez społeczeństwo na określony czas',['rządzi król do śmierci','władzę ma tylko cesarz','rządzą kapłani'],'Definicja ze słowniczka podręcznika.'),
+ O(1,'Republika to ustrój, w którym:','przedstawiciele na najwyższe urzędy są wybierani przez społeczeństwo na określony czas',['rządzi król do śmierci','władzę ma tylko cesarz','rządzą kapłani'],'Tak brzmi definicja.'),
  SQ(2,'Królestwo, republika czy cesarstwo?',USTR,USTRX,4,listExpl),
  O(2,'Kto podejmował najważniejsze decyzje w republice rzymskiej, np. o wojnie i finansach?','senat',['niewolnicy','cesarz','wróżbici'],'O pozostałych sprawach i wyborze urzędników decydowało zgromadzenie ludowe.'),
  O(2,'Kto obradował na zgromadzeniu ludowym?','wszyscy wolni mężczyźni będący obywatelami Rzymu',['tylko senatorowie','tylko niewolnicy','wszystkie kobiety i dzieci'],'Obywatel to człowiek wolny, którego rodzice też byli obywatelami.'),
@@ -767,9 +767,9 @@ rzImp:[
  O(2,'Wokół jakiego morza leżały ziemie imperium?','Morza Śródziemnego',['Morza Bałtyckiego','Morza Północnego','Morza Czarnego'],'Do końca II w. n.e. Rzymianie opanowali całe wybrzeże Morza Śródziemnego.'),
  SQ(2,'Element wyposażenia legionisty: do ochrony czy do walki?',['chronił przed ciosami','służył do walki'],[['hełm',0],['pancerz z metalowych płytek',0],['tarcza z drewna obszyta skórą',0],['oszczep',1],['miecz',1]],4,listExpl),
  O(2,'Do czego służyła katapulta?','do burzenia murów atakowanych miast',['do noszenia wody','do mierzenia czasu','do budowy dróg'],'Była rodzajem machiny oblężniczej.'),
- O(3,'W którym okresie Rzymianie podbili Egipt?','w okresie republiki',['w okresie królestwa','po upadku cesarstwa','w średniowieczu'],'Na mapie podręcznika Egipt jest wśród obszarów zdobytych w okresie republiki.'),
+ O(3,'W którym okresie Rzymianie podbili Egipt?','w okresie republiki',['w okresie królestwa','po upadku cesarstwa','w średniowieczu'],'Na mapie podbojów Egipt jest wśród obszarów zdobytych w okresie republiki.'),
  D(3,()=>{const x=P([['Hiszpania','Hiszpania'],['Italia','Włochy'],['Brytania','Wielka Brytania'],['Galia','Francja'],['Macedonia','Macedonia Północna']]);return{q:`Jak nazywa się dziś państwo, które leży na terenie rzymskiej prowincji <b>${x[0]}</b>?`,ok:x[1],bad:pickN(['Hiszpania','Włochy','Wielka Brytania','Francja','Macedonia Północna','Polska','Egipt'].filter(v=>v!==x[1]),3),expl:`Prowincja ${x[0]} leżała na terenie dzisiejszego państwa: ${x[1]}.`}}),
- O(3,'Na czym polegała przewaga armii rzymskiej?','na wyszkoleniu i doskonałym uzbrojeniu legionistów',['na liczbie słoni','tylko na liczbie żołnierzy','na tym, że walczyli w nocy'],'Podręcznik: o skuteczności decydowało wyszkolenie i uzbrojenie.')
+ O(3,'Na czym polegała przewaga armii rzymskiej?','na wyszkoleniu i doskonałym uzbrojeniu legionistów',['na liczbie słoni','tylko na liczbie żołnierzy','na tym, że walczyli w nocy'],'O skuteczności decydowało wyszkolenie i uzbrojenie.')
 ],
 rzUpad:[
  O(1,'Kogo Rzymianie nazywali barbarzyńcą?','przedstawiciela innej cywilizacji',['rzymskiego senatora','gladiatora','kupca z Rzymu'],'Ziemie imperium najeżdżały plemiona barbarzyńców, głównie Germanów.'),
@@ -781,7 +781,7 @@ rzUpad:[
  O(2,'Skąd się wzięło słowo „wandalizm”?','od plemienia Wandalów, które w 455 roku złupiło i niszczyło Rzym',['od imienia cesarza','od nazwy rzymskiej monety','od łacińskiego słowa „wanna”'],'Wandalizm to bezmyślne niszczenie cudzej własności.'),
  O(2,'W którym wieku upadł Rzym (476 rok)?','V',['IV','VI','XV'],'476 → 4 + 1 = 5, czyli V wiek.'),
  O(3,'Dlaczego wojny prowadzone przez Cesarstwo Rzymskie były przyczyną jego kryzysu?','bo wymagały pieniędzy, a rosnące podatki prowadziły do buntów',['bo cesarstwo zawsze przegrywało','bo legioniści nie umieli walczyć','bo wojny zakazał senat'],'Koszty wojen ponosiło społeczeństwo.'),
- O(3,'Jakie były skutki upadku cesarstwa zachodniorzymskiego?','symboliczny koniec starożytności i upadek znaczenia Rzymu',['początek republiki rzymskiej','założenie Rzymu','wynalezienie pisma'],'Tak podaje schemat przyczyn i skutków z podręcznika.'),
+ O(3,'Jakie były skutki upadku cesarstwa zachodniorzymskiego?','symboliczny koniec starożytności i upadek znaczenia Rzymu',['początek republiki rzymskiej','założenie Rzymu','wynalezienie pisma'],'Tak podaje schemat przyczyn i skutków.'),
  NM(3,()=>({q:'Policz lata (pamiętaj o braku roku zerowego).',fields:[F('Ile lat minęło od założenia Rzymu (753 p.n.e.) do upadku cesarstwa zachodniorzymskiego (476 n.e.)?',1228,'n',{unit:'lat'}),F('Ile lat minęło od podziału cesarstwa (395) do jego upadku na zachodzie (476)?',81,'n',{unit:'lat'})],expl:'753 + 476 − 1 = 1228. 476 − 395 = 81.'})),
  O(3,'Ilu cesarzy rządziło jednocześnie po podziale imperium w 395 roku?','czterech (po dwóch w każdej połowie)',['jeden','dwóch','dwunastu'],'Każdą połową rządziło dwóch cesarzy, razem aż czterech.')
 ],
@@ -819,7 +819,7 @@ rzMiasto:[
  SQ(2,'Które miejsce w Rzymie?',['Koloseum','Circus Maximus','Forum Romanum','termy'],[['walki gladiatorów',0],['amfiteatr na 50 tysięcy widzów',0],['wyścigi rydwanów',1],['arena długa na około 600 metrów',1],['siedziba senatu i świątynie',2],['handel i rozmowy o polityce',2],['kąpiele i spotkania z przyjaciółmi',3],['bezpłatne łaźnie',3]],4,listExpl),
  O(2,'Kim byli gladiatorzy?','jeńcami, niewolnikami lub skazańcami, którzy walczyli na arenie na śmierć i życie',['senatorami','kapłanami Jowisza','kupcami z prowincji'],'Najważniejsze walki odbywały się w Koloseum.'),
  O(2,'Czym był łuk triumfalny?','ozdobną bramą, przez którą zwycięski wódz przejeżdżał na czele wojsk',['bronią legionisty','częścią akweduktu','instrumentem muzycznym'],'Triumfy wodzów i cesarzy po zwycięskich wojnach były ważnym wydarzeniem.'),
- NM(2,()=>({q:'Rozrywki w Rzymie – podaj liczby z podręcznika.',fields:[F('Ilu widzów mieściło Koloseum?',50000,'n',{unit:'widzów'}),F('Ilu ludzi mogło oglądać wyścigi w Circus Maximus?',250000,'n',{unit:'ludzi'})],expl:'Koloseum – nawet 50 tysięcy widzów, Circus Maximus – nawet 250 tysięcy.'})),
+ NM(2,()=>({q:'Rozrywki w Rzymie – podaj liczby.',fields:[F('Ilu widzów mieściło Koloseum?',50000,'n',{unit:'widzów'}),F('Ilu ludzi mogło oglądać wyścigi w Circus Maximus?',250000,'n',{unit:'ludzi'})],expl:'Koloseum – nawet 50 tysięcy widzów, Circus Maximus – nawet 250 tysięcy.'})),
  O(2,'W którym wieku powstało Koloseum?','w I wieku n.e.',['w VIII wieku p.n.e.','w V wieku n.e.','w XV wieku'],'Stoi w Rzymie do dziś.'),
  O(3,'Jakie najmniejsze państwo świata leży w Rzymie?','Watykan',['Monako','Malta','San Marino'],'Współczesny Rzym jest stolicą Włoch.'),
  O(3,'Ilu mieszkańców ma dziś Rzym?','ponad 4 miliony – cztery razy więcej niż na początku naszej ery',['około tysiąca','tyle samo co w starożytności','około 50 tysięcy'],'Co roku przyjeżdżają tam dziesiątki milionów turystów.'),
@@ -867,7 +867,7 @@ rzSlady:[
  O(2,'Co umożliwiały rzymskie drogi?','szybkie przemieszczanie się armii i przewożenie towarów',['tylko spacery cesarza','wyścigi rydwanów','obronę przed powodzią'],'Ułatwiały też tłumienie buntów w prowincjach.'),
  O(2,'Co zniszczyło Pompeje w 79 roku n.e.?','wybuch wulkanu Wezuwiusz',['najazd Wandalów','trzęsienie ziemi w Grecji','powódź na Tybrze'],'Miasto pokryła kilkumetrowa warstwa pyłu i lawy.'),
  O(3,'Dlaczego zabytki Pompejów zachowały się do dziś?','gorący popiół doskonale zakonserwował budowle, przedmioty i ciała',['bo Rzymianie je odbudowali','bo zbudowano je z żelaza','bo nikt tam nie mieszkał'],'Pompeje odkryto dopiero w połowie XVIII wieku.'),
- NM(3,()=>({q:'Wał Hadriana – podaj liczby z podręcznika.',fields:[F('Długość wału',117,'n',{unit:'km'}),F('Wysokość wału (w metrach)',5,'n')],expl:'Wał miał 117 km długości i 5 m wysokości.'})),
+ NM(3,()=>({q:'Wał Hadriana – podaj liczby.',fields:[F('Długość wału',117,'n',{unit:'km'}),F('Wysokość wału (w metrach)',5,'n')],expl:'Wał miał 117 km długości i 5 m wysokości.'})),
  O(3,'Ile państw leży dziś na ziemiach dawnego Cesarstwa Rzymskiego?','ponad dwadzieścia',['jedno','pięć','ponad sto'],'Leżą w Europie, północnej Afryce i na Bliskim Wschodzie.'),
  Ord(3,'Ułóż etapy budowy rzymskiej drogi.',['usunięcie warstwy ziemi','układanie kamieni różnej wielkości','dosypywanie żwiru i ostatniej warstwy'],'Robotnicy najpierw usuwali ziemię, potem układali warstwami kamienie i żwir.')
 ],
@@ -910,7 +910,7 @@ sprR5:[
  SQ(2,'Który zabytek i jaka funkcja? (zadania 5 i 8)',['łuk triumfalny','amfiteatr (Koloseum)','akwedukt'],[['brama, przez którą wjeżdżał zwycięski wódz',0],['Łuk Konstantyna Wielkiego',0],['walki gladiatorów',1],['widownia na 50 tysięcy osób',1],['doprowadzał wodę z gór do miasta',2],['Pont du Gard',2]],5,listExpl),
  SQ(3,'Która grupa społeczna? (zadanie 7)',GRP,[['Zajmowali się rolnictwem, rzemiosłem i handlem. Byli wolni.',1],['Mieli prawo uczestniczyć w zgromadzeniu ludowym.',1],['Należeli do właściciela i nie decydowali o swoim losie.',2],['Byli członkami najbogatszych rodów i sprawowali najważniejsze urzędy.',0]],4,listExpl),
  D(3,()=>{const e=P(RZEV);const c=cent(e.y);return{q:`W którym wieku: <b>${e.t} (${e.y} ${e.bc?'p.n.e.':'n.e.'})</b>?`,ok:toRoman(c)+(e.bc?' p.n.e.':''),bad:wnear(c,!!e.bc),expl:`${e.y} → ${Math.floor(e.y/100)} + 1 = ${c}, czyli ${toRoman(c)} wiek${e.bc?' p.n.e.':''}.`}}),
- O(3,'Które dwie przyczyny upadku cesarstwa zachodniorzymskiego podaje podręcznik?','najazdy barbarzyńców i rywalizacja o władzę cesarską',['wybuch Wezuwiusza i powódź','wynalezienie druku i odkrycie Ameryki','budowa Koloseum i term'],'Do tego dochodził kryzys gospodarczy.')
+ O(3,'Jakie były dwie główne przyczyny upadku cesarstwa zachodniorzymskiego?','najazdy barbarzyńców i rywalizacja o władzę cesarską',['wybuch Wezuwiusza i powódź','wynalezienie druku i odkrycie Ameryki','budowa Koloseum i term'],'Do tego dochodził kryzys gospodarczy.')
 ]
 };
 

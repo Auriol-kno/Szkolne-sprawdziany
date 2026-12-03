@@ -50,7 +50,7 @@ export function streakDays(): number {
 }
 
 /** Jednorazowe przeniesienie postępów ze starej wersji (Historia, Przyroda, Angielski) – żeby po przejściu na nową wersję nic nie zginęło.
-    Wyniki matematyki zostają w module matematyki (klucz 'lid4-v1'), sprawdziany z klasy matematyki – w 'school-tests-v1'. */
+    Wyniki matematyki zostają w module matematyki (klucz 'lid4-v1'), sprawdziany powtórkowe matematyki – w 'school-tests-v1'. */
 export function migrateLegacy() {
   const FLAG = 'sprawdziany-migrated-legacy';
   try {

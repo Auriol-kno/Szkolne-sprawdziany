@@ -1,7 +1,7 @@
-/* Matematyka – działy i umiejętności z podręcznika. Zadania generuje na razie starszy moduł (src/math_app.html);
+/* Matematyka – działy i umiejętności. Zadania generuje na razie starszy moduł (src/math_app.html);
    w etapie 4 generatory zostaną przeniesione tutaj. */
 import type { Dzial } from '../../src/core/types';
-import { systemyLiczb } from './sprawdziany/systemy-zapisywania-liczb-2026-11-23';
+import { systemyLiczb } from './sprawdziany/systemy-zapisywania-liczb';
 
 const T: [string, string, string][] = [
   ['addsub', 'c1', 'Dodawanie i odejmowanie'],
@@ -75,15 +75,15 @@ const T: [string, string, string][] = [
   ['kang', 'k', 'Zadania z Kangura']
 ];
 const CH: [string, string, string][] = [
-  ['c1', 'Liczby i działania', 's. 10–57'],
-  ['c2', 'Systemy zapisywania liczb', 's. 58–97'],
-  ['c3', 'Działania pisemne', 's. 98–123'],
-  ['c4', 'Figury geometryczne', 's. 123–164'],
-  ['c5', 'Ułamki zwykłe', 's. 165–192'],
-  ['c6', 'Ułamki dziesiętne', 's. 193–222'],
-  ['c7', 'Pola figur', 's. 223–236'],
-  ['c8', 'Prostopadłościany i sześciany', 's. 237–264'],
-  ['u', 'Powtórka – zadania uzupełniające', 's. 265–274'],
+  ['c1', 'Liczby i działania', ''],
+  ['c2', 'Systemy zapisywania liczb', ''],
+  ['c3', 'Działania pisemne', ''],
+  ['c4', 'Figury geometryczne', ''],
+  ['c5', 'Ułamki zwykłe', ''],
+  ['c6', 'Ułamki dziesiętne', ''],
+  ['c7', 'Pola figur', ''],
+  ['c8', 'Prostopadłościany i sześciany', ''],
+  ['u', 'Powtórka – zadania uzupełniające', ''],
   ['k', 'Kangur matematyczny', 'konkurs']
 ];
 

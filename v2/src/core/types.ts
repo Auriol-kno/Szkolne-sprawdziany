@@ -45,9 +45,9 @@ export interface Lesson {
 export interface Dzial {
   id: string;
   name: string;
-  /** np. "str. 58–97" albo "rozdział I" */
+  /** np. "rozdział I" */
   pages?: string;
-  /** dane wstępne, do potwierdzenia z podręcznikiem */
+  /** dane wstępne, do potwierdzenia */
   tentative?: string;
   lessons: Lesson[];
   schoolTests?: SchoolTest[];
@@ -62,7 +62,7 @@ export interface Subject {
   name: string;
   icon: string;
   desc: string;
-  /** podręcznik, z którego jest materiał */
+  /** zakres materiału */
   book?: string;
   dzialy: Dzial[];
 }

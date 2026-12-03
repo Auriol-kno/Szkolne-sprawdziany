@@ -1,6 +1,6 @@
-/* Sprawdzian szkolny: Matematyka kl. 4 – „Systemy zapisywania liczb”, GWO, grupa A, 23.11.2026.
-   Oryginał = pytania ze sprawdzianu (zdjęcia). Warianty v1–v5 = te same typy zadań, inne liczby (stałe ziarno). „rand” = losowy.
-   Zad. 7: ostatnie zdanie polecenia było ucięte na zdjęciu – przyjęto „Ile waży słoik z miodem?”. */
+/* Sprawdzian powtórkowy: Matematyka kl. 4 – „Systemy zapisywania liczb”.
+   Wersja podstawowa = zestaw bazowy. Warianty v1–v5 = te same typy zadań, inne liczby (stałe ziarno). „rand” = losowy.
+   Zad. 7: pytanie „Ile waży słoik z miodem?”. */
 // @ts-nocheck
 import { plural, toRoman, seeded } from '../../../src/core/kit';
 import type { SchoolTest, STask } from '../../../src/core/types';
@@ -124,13 +124,13 @@ function build(kind: string): { tasks: STask[] } {
 
   const SK=[['dec'],['mem2'],['money'],['len','mass','clock'],['cal'],['cal'],['mass'],['cmp'],['len'],['roman'],['clock'],['mass']];
   T.forEach((t,i)=>{t.n=i+1;t.skills=SK[i];const each=t.pts/t.f.length;t.f.forEach(fd=>{if(fd.pts==null)fd.pts=each})});
-  return{kind,orig,tasks:T,max:T.reduce((s,t)=>s+t.pts,0),title:orig?'Oryginał (grupa A)':kind==='rand'?'Losowy zestaw':`Wariant ${kind.slice(1)}`};
+  return{kind,orig,tasks:T,max:T.reduce((s,t)=>s+t.pts,0),title:orig?'Wersja podstawowa':kind==='rand'?'Losowy zestaw':`Wariant ${kind.slice(1)}`};
 }
 
 export const systemyLiczb: SchoolTest = {
   id: 'mat-systemy-2026-11-23',
   title: 'Systemy zapisywania liczb',
-  info: 'GWO · kl. 4 · grupa A · 12 zadań, 25 p.',
+  info: 'kl. 4 · 12 zadań, 25 p.',
   date: '2026-11-23',
   max: 25,
   result: { pts: 18.5, pct: 74, grade: 3, notes: 'Do poprawy: zamiana jednostek (km→m, dag→g), porównywanie dużych liczb, zadania z treścią (kroki, plan lekcji, owoce).' },

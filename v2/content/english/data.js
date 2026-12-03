@@ -1,5 +1,5 @@
 import {R,P,shuffle,pickN,D,SQ,Ord,NM,F,listExpl} from '../../src/core/kit';
-/* Angielski kl. 4 – podręcznik Unit 0–8 (str. 4–124). Dane: TOPICS = umiejętności (ch = numer lekcji = Unit+1), CHAPTERS = unity, B = generatory.
+/* Angielski kl. 4 – Unit 0–8. Dane: TOPICS = umiejętności (ch = numer lekcji = Unit+1), CHAPTERS = unity, B = generatory.
    Przeniesione z pliku „Angielski Franka” (2026-11-28). Typy „write” → pole tekstowe (num/t), „build” → ułóż wyrazy (order). */
 const uniq=a=>[...new Set(a)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43,7 +43,7 @@ function timeTxt(h,m){const hh=h%12||12;if(m===0)return`It's ${num(hh)} o'clock.
 const pad=n=>String(n).padStart(2,'0');
 const priceTxt=(p,c)=>`${num(p)} ${p===1?'pound':'pounds'}${c?' '+num(c):''}`;
 
-/* ---------- dane z podręcznika ---------- */
+/* ---------- dane ---------- */
 const CLASS=V('book=książka;pen=długopis;pencil=ołówek;rubber=gumka do mazania;ruler=linijka;pencil case=piórnik;schoolbag=tornister;notebook=zeszyt;desk=ławka;chair=krzesło;board=tablica;scissors=nożyczki;glue=klej;crayon=kredka');
 const COLOURS=V('red=czerwony;blue=niebieski;green=zielony;yellow=żółty;black=czarny;white=biały;orange=pomarańczowy;purple=fioletowy;pink=różowy;brown=brązowy;grey=szary');
 const CLLANG=V("Open your books.=Otwórzcie książki.;Close your books.=Zamknijcie książki.;Listen.=Słuchajcie.;Sit down, please.=Usiądź, proszę.;Stand up, please.=Wstań, proszę.;Can you repeat that, please?=Czy możesz to powtórzyć?;How do you spell that?=Jak to się literuje?;I don't understand.=Nie rozumiem.;Look at the board.=Popatrzcie na tablicę.");
