@@ -164,6 +164,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-03: **Nauka – zwijane sekcje** jak „Moje przedmioty”: Akademia pamięci, Przed sprawdzianem, Przedmioty i działy, Gry, Ustawienia nauki (`foldSec()` w memoryUI.ts, klucze `mem-*` w `lvl4-home-fold`; `memoryPanel(…, fold)`). **Dolny pasek zawsze na start zakładki** (`tabGo()` w main.ts): z gry, treningu, sprawdzianu, misji i sesji fiszek (Nauka → `openMemory('learn')`), zamyka ustawienia i kalendarz; rozpoczęte ćwiczenie zostaje w szkicu. **Math Adventure w kolorach motywu**: emblemat = sama tarcza z π (`advEmblem`), każdy wariant ma `adv: {deep, mid, cy, ink, mut}` w themes.ts → zmienne `--adv-*` (mapa, gry misji, baner, przyciski akcji w kolorze akcentu; gwiazdki i monety zostają złote); test kontrastu obejmuje te kolory. **Matematyka: +386 fiszek** (`mathFacts2()`, pary `MATH_PAIRS`, luki `MATH_CLOZE`; 738 fiszek z matematyki), `STARTER_VERSION = 3` – dopiszą się istniejącym profilom.
 
+- 2026-12-03: **Logo K⁴ bez siatki i spirali** – ikona narysowana od nowa wektorowo (`ios-app/AppIcon.svg` → `rsvg-convert AppIcon.svg -o AppIcon-1024.png`, z niej `icon-512.png` i `apple-touch-icon.png`): fioletowy gradient, białe K, limonkowa strzałka, „4” w limonkowym kółku. Cache `?v=5`, `sw.js` → `level4-offline-v3`.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
