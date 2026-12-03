@@ -1239,6 +1239,11 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 :root .adv-game .g-end h2{color:#fff;text-shadow:0 0 16px rgba(79,216,255,.6)}
 :root .adv-game .g-btn.soft{background:rgba(18,28,80,.95)!important;color:#fff!important}
 :root[data-adv] .build,:root[data-adv] footer,:root[data-adv] .foot{color:#8FA0D8!important}
+/* znacznik statku przy bieżącej planecie (mapa idzie od dołu w górę) */
+.adv-here{position:absolute;left:-6px;top:30px;font-size:2rem;transform:rotate(-45deg);filter:drop-shadow(0 0 8px rgba(79,216,255,.9));animation:advHere 1.6s ease-in-out infinite;z-index:2}
+@keyframes advHere{50%{transform:rotate(-45deg) translate(4px,-4px)}}
+.adv-final{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.adv-here{animation:none}}
 
 </style>
 </head>
@@ -1254,7 +1259,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0646</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0648</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -10080,7 +10085,7 @@ var planetName = (d) => LOOK[d.id]?.short || d.name;
 function vAdvMap(c, tab, msg) {
   const s = stats(c), ps = s.ps, n = ps.length;
   const ROW = 168, H = 60 + n * ROW;
-  const pos = ps.map((p) => ({ x: p.i % 2 ? 72 : 28, y: 40 + p.i * ROW + 62 }));
+  const pos = ps.map((p) => ({ x: p.i % 2 ? 72 : 28, y: 40 + (n - 1 - p.i) * ROW + 62 }));
   let path = `M ${pos[0].x} ${pos[0].y}`;
   for (let i = 1;i < n; i++) {
     const a = pos[i - 1], b = pos[i], my = (a.y + b.y) / 2;
@@ -10093,17 +10098,18 @@ function vAdvMap(c, tab, msg) {
   const allOpen = ps.every((p) => p.stars >= 1);
   const next = nextMission(c);
   const body = tab === "trophy" ? vTrophies(c) : tab === "stats" ? vStats(c) : `
+    <button class="adv-final${allOpen ? "" : " locked"}" data-act="adv-final" aria-label="Wielki finał: zadania ze wszystkich planet${allOpen ? "" : ", zablokowany"}">
+      <span class="adv-final-ic" aria-hidden="true">\uD83C\uDFC6</span><span><b>Wielki finał galaktyki</b><small>${allOpen ? "Zadania ze wszystkich planet w jednej misji" : "Zdobądź choć 1 gwiazdkę na każdej planecie"}</small></span>${allOpen ? "" : '<span aria-hidden="true">\uD83D\uDD12</span>'}</button>
     <div class="adv-map" style="height:${H}px">
       <svg class="adv-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" vector-effect="non-scaling-stroke"/><path class="glow" d="${path}" vector-effect="non-scaling-stroke"/></svg>
       ${coins}
       ${ps.map((p, k) => `<button class="adv-planet${p.open ? "" : " locked"}${next && next.d.id === p.d.id ? " cur" : ""}" style="left:${pos[k].x}%;top:${pos[k].y - 62}px;--pg:${LOOK[p.d.id].glow}" data-act="adv-planet" data-v="${p.d.id}"
         aria-label="${esc4(p.d.name)}: ${p.stars} z 3 gwiazdek, ${p.pct}%${p.open ? "" : ", zablokowana"}">
         ${planetBall(p.d.id, 104, !p.open, p.done)}
+        ${next && next.d.id === p.d.id ? '<span class="adv-here" aria-hidden="true">\uD83D\uDE80</span>' : ""}
         <span class="adv-card"><b>${esc4(planetName(p.d))}</b><span class="adv-row">${starRow(p.stars, false)}<em>${p.pct}%</em></span><span class="adv-bar"><i style="width:${Math.max(3, p.pct)}%"></i></span></span>
       </button>`).join("")}
-    </div>
-    <button class="adv-final${allOpen ? "" : " locked"}" data-act="adv-final" aria-label="Wielki finał: zadania ze wszystkich planet${allOpen ? "" : ", zablokowany"}">
-      <span class="adv-final-ic" aria-hidden="true">\uD83C\uDFC6</span><span><b>Wielki finał galaktyki</b><small>${allOpen ? "Zadania ze wszystkich planet w jednej misji" : "Zdobądź choć 1 gwiazdkę na każdej planecie"}</small></span>${allOpen ? "" : '<span aria-hidden="true">\uD83D\uDD12</span>'}</button>`;
+    </div>`;
   return `<div class="adv">${header(c)}
     <div class="adv-title"><h1><span>Math</span> Adventure</h1><span class="adv-sub">MISJE KLASY 4</span></div>
     ${msg ? `<p class="adv-msg" role="status">${msg}</p>` : ""}
@@ -13459,6 +13465,11 @@ function go(v) {
   VIEW = v;
   render();
   scrollTo(0, 0);
+  if (v === "adv")
+    advScroll();
+}
+function advScroll() {
+  requestAnimationFrame(() => (document.querySelector(".adv-planet.cur") || document.querySelector(".adv-launch"))?.scrollIntoView({ block: "center" }));
 }
 function act(a, el) {
   const v = el.dataset.v, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
@@ -13768,6 +13779,8 @@ function act(a, el) {
       ADVTAB = v;
       ADVMSG = "";
       render();
+      if (v === "map")
+        advScroll();
       break;
     case "adv-planet": {
       const p = planets(advCtx()).find((x) => x.d.id === v);
@@ -13788,6 +13801,7 @@ function act(a, el) {
       if (ADVTAB !== "map") {
         ADVTAB = "map";
         render();
+        advScroll();
         break;
       }
       const n = nextMission(advCtx());

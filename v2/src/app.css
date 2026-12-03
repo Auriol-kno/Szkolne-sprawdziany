@@ -939,3 +939,8 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 :root .adv-game .g-end h2{color:#fff;text-shadow:0 0 16px rgba(79,216,255,.6)}
 :root .adv-game .g-btn.soft{background:rgba(18,28,80,.95)!important;color:#fff!important}
 :root[data-adv] .build,:root[data-adv] footer,:root[data-adv] .foot{color:#8FA0D8!important}
+/* znacznik statku przy bieżącej planecie (mapa idzie od dołu w górę) */
+.adv-here{position:absolute;left:-6px;top:30px;font-size:2rem;transform:rotate(-45deg);filter:drop-shadow(0 0 8px rgba(79,216,255,.9));animation:advHere 1.6s ease-in-out infinite;z-index:2}
+@keyframes advHere{50%{transform:rotate(-45deg) translate(4px,-4px)}}
+.adv-final{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.adv-here{animation:none}}

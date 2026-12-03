@@ -827,7 +827,9 @@ function render() {
   renderSettings();
   saveDraft();
 }
-function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); }
+function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
+/** mapa misji: przewiń do bieżącej planety (start jest na dole, przy statku) */
+function advScroll() { requestAnimationFrame(() => (document.querySelector('.adv-planet.cur') || document.querySelector('.adv-launch'))?.scrollIntoView({ block: 'center' })); }
 
 function act(a: string, el: HTMLElement) {
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
@@ -897,11 +899,11 @@ function act(a: string, el: HTMLElement) {
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
-    case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); break;
+    case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
     case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;
       if (!p.open) { ADVTAB = 'map'; ADVMSG = '🔒 Ta planeta jest jeszcze zamknięta. Zdobądź 1 gwiazdkę na poprzedniej planecie, żeby tu dolecieć.'; render(); break; }
       ADVP = v; ADVMSG = ''; go('advp'); break; }
-    case 'adv-start': { if (ADVTAB !== 'map') { ADVTAB = 'map'; render(); break; } const n = nextMission(advCtx()); if (n) advLaunch(n.d, n.g, 'adv'); break; }
+    case 'adv-start': { if (ADVTAB !== 'map') { ADVTAB = 'map'; render(); advScroll(); break; } const n = nextMission(advCtx()); if (n) advLaunch(n.d, n.g, 'adv'); break; }
     case 'adv-game': { const d = MATH().dzialy.find(x => x.id === ADVP); const g = d?.games?.find(x => x.id === v); if (d && g) advLaunch(d, g, 'advp'); break; }
     case 'adv-boss': { const d = MATH().dzialy.find(x => x.id === ADVP); const g = d && bossDef(d); if (d && g) advLaunch(d, g, 'advp'); break; }
     case 'adv-final': { const c = advCtx(); if (!advPlanets(c).every(p => p.stars >= 1)) { ADVMSG = '🔒 Wielki finał otworzy się, gdy zdobędziesz choć 1 gwiazdkę na każdej planecie.'; render(); break; }

@@ -197,6 +197,8 @@ Plan jest też na tablicy (Whiteboard) „Szkolne sprawdziany – plan rozwoju�
 
 - 2026-12-03: **Sygnał dobrze/źle w grach** (`signal()` w core/games.ts): zielony/czerwony błysk krawędzi ekranu, podskok dobrej odpowiedzi, potrząśnięcie przy błędzie, ✓/✗ w komunikacie, `navigator.vibrate` gdzie działa (iOS web nie wibruje). Math Adventure: czytelna karteczka „najlepszy wynik” i stopka.
 
+- 2026-12-03: Math Adventure – mapa od dołu: 1. planeta tuż nad statkiem, kolejne wyżej, Wielki finał na szczycie; przy bieżącej planecie znacznik 🚀, po wejściu mapa przewija się do niej.
+
 ## LEVEL 4 — archiwum, budzik i okna iOS
 Źródła widoków SwiftUI są w ios-app/native/. Polecenie npm run ios:init po wygenerowaniu projektu rejestruje SchoolTools i dodaje opisy uprawnień. Te same źródła obsługują kompilacje Ad Hoc i TestFlight. Web przekazuje jedynie nazwy przedmiotów i działów. Obrazy i opisy użytkownika pozostają po stronie natywnej. Pliki .paper w Application Support/SchoolArchive zawierają wyłącznie końcowy raster i metadane wpisane przez użytkownika. Folder jest wyłączony z backupu, zapis jest atomowy z pełną ochroną pliku. PHPicker importuje wybrane zdjęcie; oryginał w galerii podlega ustawieniom użytkownika. Budzik korzysta z dwóch identyfikatorów UNCalendarNotificationTrigger na dzień tygodnia. Obie funkcje wymagają iOS 15+. Dawne sprawdziany pozostają w sprawdziany-mytests. Wygląd obejmuje 15 wariantów. Panel ustawień, kalendarz i pasek wydruku uwzględniają bezpieczny obszar ekranu.
 Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i pobudkę na zablokowanym iPhonie. Testy Bun obejmują treści, gry i palety; nie potwierdzają działania urządzenia.

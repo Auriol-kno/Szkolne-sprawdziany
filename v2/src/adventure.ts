@@ -72,24 +72,26 @@ export const planetName = (d: Dzial) => LOOK[d.id]?.short || d.name;
 export function vAdvMap(c: AdvCtx, tab: string, msg: string): string {
   const s = stats(c), ps = s.ps, n = ps.length;
   const ROW = 168, H = 60 + n * ROW;
-  const pos = ps.map(p => ({ x: p.i % 2 ? 72 : 28, y: 40 + p.i * ROW + 62 }));
+  /* start przy statku na dole – kolejne planety coraz wyżej */
+  const pos = ps.map(p => ({ x: p.i % 2 ? 72 : 28, y: 40 + (n - 1 - p.i) * ROW + 62 }));
   let path = `M ${pos[0].x} ${pos[0].y}`;
   for (let i = 1; i < n; i++) { const a = pos[i - 1], b = pos[i], my = (a.y + b.y) / 2; path += ` C ${a.x} ${my + 40}, ${b.x} ${my - 40}, ${b.x} ${b.y}`; }
   const coins = pos.slice(1).map((b, i) => { const a = pos[i]; return `<i class="adv-dot${ps[i + 1].open ? ' on' : ''}" style="left:${(a.x + b.x) / 2}%;top:${(a.y + b.y) / 2}px"></i>`; }).join('');
   const allOpen = ps.every(p => p.stars >= 1);
   const next = nextMission(c);
   const body = tab === 'trophy' ? vTrophies(c) : tab === 'stats' ? vStats(c) : `
+    <button class="adv-final${allOpen ? '' : ' locked'}" data-act="adv-final" aria-label="Wielki finał: zadania ze wszystkich planet${allOpen ? '' : ', zablokowany'}">
+      <span class="adv-final-ic" aria-hidden="true">🏆</span><span><b>Wielki finał galaktyki</b><small>${allOpen ? 'Zadania ze wszystkich planet w jednej misji' : 'Zdobądź choć 1 gwiazdkę na każdej planecie'}</small></span>${allOpen ? '' : '<span aria-hidden="true">🔒</span>'}</button>
     <div class="adv-map" style="height:${H}px">
       <svg class="adv-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" vector-effect="non-scaling-stroke"/><path class="glow" d="${path}" vector-effect="non-scaling-stroke"/></svg>
       ${coins}
       ${ps.map((p, k) => `<button class="adv-planet${p.open ? '' : ' locked'}${next && next.d.id === p.d.id ? ' cur' : ''}" style="left:${pos[k].x}%;top:${pos[k].y - 62}px;--pg:${LOOK[p.d.id].glow}" data-act="adv-planet" data-v="${p.d.id}"
         aria-label="${esc(p.d.name)}: ${p.stars} z 3 gwiazdek, ${p.pct}%${p.open ? '' : ', zablokowana'}">
         ${planetBall(p.d.id, 104, !p.open, p.done)}
+        ${next && next.d.id === p.d.id ? '<span class="adv-here" aria-hidden="true">🚀</span>' : ''}
         <span class="adv-card"><b>${esc(planetName(p.d))}</b><span class="adv-row">${starRow(p.stars, false)}<em>${p.pct}%</em></span><span class="adv-bar"><i style="width:${Math.max(3, p.pct)}%"></i></span></span>
       </button>`).join('')}
-    </div>
-    <button class="adv-final${allOpen ? '' : ' locked'}" data-act="adv-final" aria-label="Wielki finał: zadania ze wszystkich planet${allOpen ? '' : ', zablokowany'}">
-      <span class="adv-final-ic" aria-hidden="true">🏆</span><span><b>Wielki finał galaktyki</b><small>${allOpen ? 'Zadania ze wszystkich planet w jednej misji' : 'Zdobądź choć 1 gwiazdkę na każdej planecie'}</small></span>${allOpen ? '' : '<span aria-hidden="true">🔒</span>'}</button>`;
+    </div>`;
   return `<div class="adv">${header(c)}
     <div class="adv-title"><h1><span>Math</span> Adventure</h1><span class="adv-sub">MISJE KLASY 4</span></div>
     ${msg ? `<p class="adv-msg" role="status">${msg}</p>` : ''}
