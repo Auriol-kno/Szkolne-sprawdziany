@@ -9,6 +9,7 @@ import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, 
 import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
+import { vAdvMap, vAdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
@@ -18,7 +19,7 @@ import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } f
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'custom' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games';
+type View = 'custom' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
 let MFROM: View = 'hub';
@@ -250,6 +251,7 @@ function vGamesPanel(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   return `<section class="subj-panel games-panel" aria-labelledby="games-h"><div class="subj-panel-h"><h2 id="games-h">🎮 Gry</h2><span class="note-s">Nauka przez zabawę – wybierz przedmiot</span></div>
+    ${advEntry()}
     <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div></section>`;
 }
 function vAllGames(): string {
@@ -257,15 +259,31 @@ function vAllGames(): string {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return `<section class="hello"><h1>🎮 Gry</h1><p class="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
+  ${advEntry()}
   <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map(s => `<button class="subj sq gsub-b${cur?.id === s.id ? ' on' : ''}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
   ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter(d => d.games?.length).map(d => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join('')}</section>` : ''}`;
 }
 function startGame() {
   const root = document.getElementById('game-root'); if (!root || !GAME) return;
   const g = GAME, d = DZ, subj = SUBJ;
-  mountGame(root, g, d, (pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }, () => S.games[gKey(d, g)]?.best ?? null);
+  mountGame(root, g, d, (pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }, () => S.games[gKey(d, g)]?.best ?? null,
+    GAME_FROM === 'adv' ? 'Wróć do mapy misji' : GAME_FROM === 'advp' ? 'Wróć na planetę' : 'Wróć do działu');
 }
 document.addEventListener('game-exit', () => { GAME = null; go(GAME_FROM); });
+
+/* ---------- Math Adventure (kosmiczna mapa misji z matematyki) ---------- */
+let ADVTAB = 'map', ADVP = '', ADVMSG = '';
+const MATH = () => SUBJECTS.find(s => s.id === 'math')!;
+function advCtx(): AdvCtx {
+  const subj = MATH(); let xp = 0;
+  for (const d of subj.dzialy) for (const g of [...(d.games || []), { id: 'boss' } as GameDef, { id: 'final' } as GameDef]) { const st = S.games[gKey(d, g)]; if (st) xp += st.plays * 20 + st.best; }
+  return { subj, best: (d, g) => S.games[gKey(d, g)], xp };
+}
+function advLaunch(d: Dzial, g: GameDef, from: View) { SUBJ = MATH(); DZ = d; GAME = g; GAME_FROM = from; go('game'); }
+const isAdv = () => VIEW === 'adv' || VIEW === 'advp' || (VIEW === 'game' && (GAME_FROM === 'adv' || GAME_FROM === 'advp'));
+/** baner wejścia do Math Adventure w sekcji gier */
+const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Math Adventure – kosmiczne misje z matematyki"><span class="adv-entry-art" aria-hidden="true"><i></i><i></i><i></i><b>🚀</b></span>
+  <span class="adv-entry-t"><small>NOWOŚĆ · MATEMATYKA</small><b>Math Adventure</b><span>Kosmiczne misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true">▶</span></button>`;
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
 let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
@@ -787,18 +805,19 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { custom: 'hub', plan: 'hub', hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'hub' };
+const PARENT: Record<View, View> = { custom: 'hub', plan: 'hub', hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'hub', adv: 'games', advp: 'adv' };
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games');
+  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
+  if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
   const now = new Date();
-  $('#brand').innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=3" alt="" width="32" height="32"></span> KlasaUp 4';
+  $('#brand').innerHTML = isAdv() ? '<span class="ic" aria-hidden="true">🚀</span> Misje' : inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=3" alt="" width="32" height="32"></span> KlasaUp 4';
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
-  const tabOf: View = VIEW === 'plan' || VIEW === 'progress' ? VIEW : VIEW === 'memory' ? 'memory' : 'hub';
+  const tabOf: View = VIEW === 'plan' || VIEW === 'progress' ? VIEW : VIEW === 'memory' || isAdv() ? 'memory' : 'hub';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath();
@@ -877,6 +896,16 @@ function act(a: string, el: HTMLElement) {
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
+    case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
+    case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); break;
+    case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;
+      if (!p.open) { ADVTAB = 'map'; ADVMSG = '🔒 Ta planeta jest jeszcze zamknięta. Zdobądź 1 gwiazdkę na poprzedniej planecie, żeby tu dolecieć.'; render(); break; }
+      ADVP = v; ADVMSG = ''; go('advp'); break; }
+    case 'adv-start': { if (ADVTAB !== 'map') { ADVTAB = 'map'; render(); break; } const n = nextMission(advCtx()); if (n) advLaunch(n.d, n.g, 'adv'); break; }
+    case 'adv-game': { const d = MATH().dzialy.find(x => x.id === ADVP); const g = d?.games?.find(x => x.id === v); if (d && g) advLaunch(d, g, 'advp'); break; }
+    case 'adv-boss': { const d = MATH().dzialy.find(x => x.id === ADVP); const g = d && bossDef(d); if (d && g) advLaunch(d, g, 'advp'); break; }
+    case 'adv-final': { const c = advCtx(); if (!advPlanets(c).every(p => p.stars >= 1)) { ADVMSG = '🔒 Wielki finał otworzy się, gdy zdobędziesz choć 1 gwiazdkę na każdej planecie.'; render(); break; }
+      advLaunch(MATH().dzialy[0], finalDef(MATH()), 'adv'); break; }
     case 'game': { const d = el.dataset.d ? SUBJ.dzialy.find(x => x.id === el.dataset.d) : DZ; if (d) DZ = d;
       GAME_FROM = VIEW === 'games' ? 'games' : 'subject'; GAME = DZ.games?.find(g => g.id === v) || null; if (GAME) go('game'); break; }
     case 'cs-add': { const r = addSubject((document.getElementById('cs-name') as HTMLInputElement | null)?.value || ''); CMSG = r.ok ? 'Dodano przedmiot – wybierz go w planie lekcji i dodaj materiały.' : r.error; CDEL = ''; memRefreshSubjects(); render(); break; }

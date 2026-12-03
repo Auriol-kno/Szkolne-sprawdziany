@@ -1058,6 +1058,167 @@ details.subj-panel[open]>summary{margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){.g-track i{transition:none}}
 details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 
+/* =================== Math Adventure =================== */
+:root[data-adv]{--adv-bg:#050A24;--adv-ink:#EAF0FF;--adv-mut:#A8B6E8;--adv-cy:#4FD8FF;--adv-gold:#FFC93C;--adv-glass:rgba(14,22,66,.78);--adv-edge:rgba(120,170,255,.45)}
+:root[data-adv] body{background:
+  radial-gradient(1px 1px at 12% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 78% 9%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 33% 42%,#cfe3ff 60%,transparent),
+  radial-gradient(1px 1px at 88% 36%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 6% 66%,#fff 60%,transparent),radial-gradient(1px 1px at 52% 74%,#dfe9ff 60%,transparent),
+  radial-gradient(1px 1px at 92% 82%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 24% 91%,#fff 60%,transparent),radial-gradient(1px 1px at 64% 27%,#fff 60%,transparent),
+  radial-gradient(420px 300px at 85% 22%,rgba(168,85,247,.28),transparent 70%),radial-gradient(380px 300px at 8% 55%,rgba(56,120,255,.25),transparent 70%),
+  radial-gradient(500px 360px at 60% 88%,rgba(255,110,199,.12),transparent 70%),linear-gradient(180deg,#040820,#0A1547 55%,#071036) fixed;background-size:220px 220px,260px 260px,300px 300px,240px 240px,280px 280px,320px 320px,200px 200px,340px 340px,230px 230px,auto,auto,auto,auto;color:var(--adv-ink)}
+:root[data-adv] .top{background:rgba(5,10,36,.88)!important;border-color:var(--adv-edge)!important;color:var(--adv-ink)!important;box-shadow:none!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root[data-adv] .top .brand,:root[data-adv] .top .brand-d{color:var(--adv-ink)!important;font-style:italic}
+:root[data-adv] .top button{background:rgba(20,32,90,.9)!important;color:var(--adv-ink)!important;border-color:var(--adv-edge)!important;box-shadow:none!important}
+:root[data-adv] .tabbar{background:rgba(8,14,48,.92)!important;border-color:var(--adv-edge)!important;box-shadow:0 0 0 1px rgba(79,216,255,.2),0 10px 30px rgba(0,0,0,.5)!important}
+:root[data-adv] .tabbar .tab{color:var(--adv-mut)!important}
+:root[data-adv] .tabbar .tab.on{color:#04122E!important;background:var(--adv-cy)!important;box-shadow:0 0 18px rgba(79,216,255,.6)!important}
+.adv{color:var(--adv-ink);font-family:var(--body,inherit);display:flex;flex-direction:column;gap:14px;padding-bottom:10px}
+.adv h1,.adv h2,.adv b{color:inherit}
+/* HUD */
+.adv-hud{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
+.adv-brand{display:flex;flex-direction:column;line-height:1}
+.adv-brand b{font-family:var(--display);font-weight:900;font-size:1.6rem;letter-spacing:.02em;text-shadow:0 2px 0 #1B2A6B}
+.adv-brand span{font-weight:800;font-size:.85rem;letter-spacing:.08em;color:var(--adv-mut)}
+.adv-pills{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.adv-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:rgba(10,18,60,.85);border:1.5px solid var(--adv-edge);font-weight:900;font-size:1.05rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.adv-star{font-style:normal;color:var(--adv-gold);font-size:1.25rem;text-shadow:0 0 10px rgba(255,201,60,.7)}
+.adv-coin{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1A8,#FFC93C 45%,#C98A07);color:#7A4E00;font-size:.8rem;box-shadow:0 0 10px rgba(255,201,60,.6)}
+.adv-xp{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.adv-shield{flex:none;display:grid;place-items:center;width:46px;height:50px;font-weight:900;font-size:1.25rem;color:#4A2C00;background:linear-gradient(180deg,#FFE27A,#F5A623);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);filter:drop-shadow(0 0 8px rgba(255,201,60,.6))}
+.adv-xpbar{position:relative;flex:1;height:24px;border-radius:999px;background:rgba(6,12,44,.9);border:1.5px solid var(--adv-edge);overflow:hidden}
+.adv-xpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2FA8FF,#6BF0FF);box-shadow:0 0 14px rgba(79,216,255,.8);border-radius:999px}
+.adv-xpbar b{position:relative;display:block;text-align:center;font-size:.85rem;font-weight:900;line-height:21px;text-shadow:0 1px 2px #001}
+/* tytuł */
+.adv-title{text-align:center;margin:4px 0 2px}
+.adv-title h1{margin:0;font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(2.4rem,11vw,3.4rem);line-height:.95;letter-spacing:-.01em;
+  background:linear-gradient(180deg,#FFFFFF 0%,#D7E2F7 45%,#8E9CC0 55%,#E9EEF8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #1A2560) drop-shadow(0 0 16px rgba(79,216,255,.45))}
+.adv-title h1 span{display:block;font-size:1.05em}
+.adv-sub{display:inline-block;margin-top:8px;padding:6px 18px;border-radius:999px;border:2px solid var(--adv-cy);font-weight:900;font-size:.85rem;letter-spacing:.18em;color:#DFF6FF;background:rgba(6,20,60,.85);box-shadow:0 0 14px rgba(79,216,255,.45)}
+.adv-msg{margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,201,60,.14);border:1.5px solid rgba(255,201,60,.6);font-weight:700}
+/* mapa */
+.adv-map{position:relative;margin:4px -6px 0}
+.adv-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.adv-path path{fill:none;stroke:rgba(140,220,255,.55);stroke-width:3}
+.adv-path path.glow{stroke:rgba(79,216,255,.25);stroke-width:12;filter:blur(3px)}
+.adv-dot{position:absolute;width:22px;height:14px;margin:-7px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFF4B8,#FFC93C 50%,#B57A00);box-shadow:0 0 10px rgba(255,201,60,.8);opacity:.35}
+.adv-dot.on{opacity:1}
+.adv-planet{position:absolute;width:min(46%,190px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.adv-planet:focus-visible{outline:3px solid var(--adv-cy);outline-offset:4px;border-radius:20px}
+.adv-planet.cur .adv-ball{animation:advPulse 2.2s ease-in-out infinite}
+.adv-planet.locked .adv-card{opacity:.78}
+.adv-ball{position:relative;flex:none;width:var(--sz);height:var(--sz);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 6%,transparent 22%),radial-gradient(circle at 35% 35%,var(--pa),var(--pb) 70%,#0A0F30 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,inset -10px -14px 24px rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--pg) 70%,transparent),0 0 60px color-mix(in srgb,var(--pg) 30%,transparent)}
+.adv-ball.lock{filter:saturate(.35) brightness(.7)}
+.adv-ring{position:absolute;inset:38% -16%;border-radius:50%;border:3px solid color-mix(in srgb,var(--pg) 70%,white);transform:rotate(-18deg);opacity:.55;clip-path:inset(50% 0 0 0)}
+.adv-em{position:relative;font-family:var(--display);font-weight:900;font-size:calc(var(--sz) * .26);line-height:1;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 12px rgba(255,255,255,.5)}
+.adv-em b{font-weight:900}
+.adv-badge{position:absolute;right:-2px;top:2px;width:calc(var(--sz) * .3);height:calc(var(--sz) * .3);min-width:22px;min-height:22px;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--sz) * .16);font-weight:900;border:2px solid #fff}
+.adv-badge.ok{background:radial-gradient(circle at 35% 30%,#7CFF9A,#16A34A);color:#fff;box-shadow:0 0 12px rgba(34,197,94,.8)}
+.adv-badge.lk{background:#1D2752;border-color:#9AA7D8}
+.adv-card{margin-top:-12px;position:relative;width:100%;padding:8px 10px 9px;border-radius:16px;background:var(--adv-glass);border:1.5px solid color-mix(in srgb,var(--pg) 65%,white 10%);box-shadow:0 0 14px color-mix(in srgb,var(--pg) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:center}
+.adv-card b{display:block;font-weight:900;font-size:.98rem;line-height:1.15}
+.adv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.adv-row em{font-style:normal;font-weight:900;font-size:.95rem}
+.adv-row.big{justify-content:center;gap:14px}.adv-row.big em{font-size:1.1rem}
+.adv-st i{font-style:normal;font-size:1.15rem;color:rgba(170,185,230,.45);letter-spacing:1px}
+.adv-st i.on{color:var(--adv-gold);text-shadow:0 0 8px rgba(255,201,60,.85)}
+.adv-bar{display:block;height:7px;margin-top:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.adv-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#22C55E,#86EFAC);box-shadow:0 0 8px rgba(34,197,94,.8)}
+@keyframes advPulse{50%{transform:scale(1.05);box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,inset -10px -14px 24px rgba(0,0,0,.45),0 0 40px var(--pg),0 0 80px color-mix(in srgb,var(--pg) 45%,transparent)}}
+/* finał */
+.adv-final{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,201,60,.22),rgba(168,85,247,.22));border:2px solid rgba(255,201,60,.75);color:inherit;text-align:left;box-shadow:0 0 20px rgba(255,201,60,.3)}
+.adv-final.locked{filter:saturate(.4);opacity:.8}
+.adv-final b{display:block;font-size:1.1rem;font-weight:900}.adv-final small{color:var(--adv-mut);font-weight:700}
+.adv-final>span:nth-child(2){flex:1}
+.adv-final-ic{font-size:2rem;filter:drop-shadow(0 0 8px rgba(255,201,60,.8))}
+/* start: statek, Ziemia, przyciski */
+.adv-launch{position:relative;margin:6px -16px 0;padding:0 16px 14px;overflow:hidden;border-radius:0 0 24px 24px}
+.adv-ship{display:flex;justify-content:center;margin-bottom:-26px;position:relative;z-index:1;animation:advFloat 3.4s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+.adv-ship svg{width:min(62%,240px);height:auto}
+.adv-flames{animation:advFlame .25s ease-in-out infinite alternate;transform-origin:110px 100px}
+.adv-earth{height:110px;margin:0 -40px;border-radius:50% 50% 0 0/100% 100% 0 0;background:radial-gradient(120% 140% at 50% 120%,#0B2A6B 40%,#1C5FC4 62%,#4FB2FF 70%,rgba(79,216,255,.0) 74%);box-shadow:0 -8px 40px rgba(79,178,255,.55)}
+.adv-acts{position:relative;margin-top:-64px;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;align-items:center;z-index:2}
+.adv-round{height:64px;border-radius:20px;border:2px solid var(--adv-edge);background:rgba(10,18,60,.92);color:var(--adv-ink);font-size:1.7rem;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.adv-round svg{fill:#CFE0FF}
+.adv-round.on{border-color:var(--adv-cy);box-shadow:0 0 16px rgba(79,216,255,.6)}
+.adv-go{height:68px;border-radius:999px;border:3px solid #FFE58A;background:linear-gradient(180deg,#FFCB45,#F39A0B);color:#3B1F00;font-family:var(--display);font-weight:900;font-size:clamp(1rem,4.6vw,1.3rem);white-space:nowrap;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 0 0 4px rgba(255,180,40,.25),0 0 30px rgba(255,190,40,.75),inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.adv-go span{font-size:1.2rem}
+.adv-go:active,.adv-round:active,.adv-mis:active{transform:scale(.97)}
+.adv-go:disabled{filter:grayscale(.8);opacity:.6}
+.adv-next{position:relative;z-index:2;text-align:center;margin:10px 0 0;color:var(--adv-mut);font-weight:700;font-size:.92rem}
+.adv-next b{color:var(--adv-ink)}
+@keyframes advFloat{50%{transform:translateY(-8px)}}
+@keyframes advFlame{to{transform:scaleY(1.18);opacity:.85}}
+/* planeta */
+.adv-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 4px 4px}
+.adv-hero h1{margin:8px 0 0;font-family:var(--display);font-weight:900;font-size:clamp(1.7rem,7vw,2.2rem);line-height:1.05;text-shadow:0 0 18px color-mix(in srgb,var(--pg) 60%,transparent)}
+.adv-hero .adv-bar{width:min(100%,320px);height:9px}
+.adv-hint{margin:4px 0 0;color:var(--adv-mut);font-weight:600;font-size:.95rem}
+.adv-h{margin:6px 0 0;font-family:var(--display);font-weight:900;font-size:1.25rem;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
+.adv-h small{font-size:.9rem;color:var(--adv-mut)}
+.adv-list{display:flex;flex-direction:column;gap:10px}
+.adv-mis,.adv-boss,.adv-srow{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:20px;background:var(--adv-glass);border:1.5px solid color-mix(in srgb,var(--pg) 55%,transparent);color:inherit;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.adv-mis:focus-visible,.adv-boss:focus-visible,.adv-entry:focus-visible,.adv-go:focus-visible,.adv-round:focus-visible,.adv-srow:focus-visible{outline:3px solid var(--adv-cy);outline-offset:3px}
+.adv-mis-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.9rem;background:rgba(255,255,255,.1);border:1.5px solid color-mix(in srgb,var(--pg) 70%,white)}
+.adv-mis-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.7rem;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pg) 55%,white),color-mix(in srgb,var(--pg) 55%,#0A1240));box-shadow:0 0 16px color-mix(in srgb,var(--pg) 55%,transparent)}
+.adv-mis-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.adv-mis-b b{font-size:1.05rem;font-weight:900;line-height:1.2}
+.adv-mis-b small{color:var(--adv-mut);font-weight:600;font-size:.88rem;line-height:1.3}
+.adv-mis-b .adv-row{justify-content:flex-start;gap:10px}
+.adv-mis-b .adv-row em{color:var(--adv-mut);font-size:.85rem}
+.adv-mis-go{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FFCB45,#F39A0B);color:#3B1F00;font-size:1rem;box-shadow:0 0 12px rgba(255,190,40,.6)}
+.adv-boss{border:2px solid rgba(255,90,140,.8);background:linear-gradient(135deg,rgba(255,60,120,.2),rgba(14,22,66,.85));box-shadow:0 0 22px rgba(255,80,140,.35)}
+.adv-boss .adv-mis-ic{background:radial-gradient(circle at 35% 30%,#FF9AC1,#9D1450)}
+/* osiągnięcia i postęp */
+.adv-panel{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;background:rgba(8,14,48,.72);border:1.5px solid var(--adv-edge)}
+.adv-tro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adv-t{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid rgba(160,180,230,.25);opacity:.7}
+.adv-t span{font-size:2rem}.adv-t b{font-size:.95rem;font-weight:900}.adv-t small{font-size:.8rem;color:var(--adv-mut);font-weight:600}
+.adv-t.ok{opacity:1;border-color:rgba(255,201,60,.8);background:radial-gradient(circle at 50% 0,rgba(255,201,60,.2),rgba(255,255,255,.04));box-shadow:0 0 16px rgba(255,201,60,.3)}
+.adv-srow{padding:8px 12px}.adv-srow em{font-style:normal;font-weight:900;min-width:44px;text-align:right}
+/* wejście z sekcji gier */
+.adv-entry{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:22px;overflow:hidden;color:#EAF0FF;text-align:left;border:2px solid rgba(79,216,255,.7);
+  background:radial-gradient(1px 1px at 20% 30%,#fff 60%,transparent),radial-gradient(1px 1px at 70% 20%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 85% 70%,#fff 60%,transparent),radial-gradient(1px 1px at 45% 80%,#fff 60%,transparent),
+  radial-gradient(260px 160px at 90% 10%,rgba(168,85,247,.5),transparent 70%),linear-gradient(135deg,#071036,#0E1E63);box-shadow:0 0 22px rgba(79,216,255,.35)}
+.adv-entry-art{position:relative;flex:none;width:74px;height:74px}
+.adv-entry-art i{position:absolute;border-radius:50%}
+.adv-entry-art i:nth-child(1){width:44px;height:44px;left:0;top:4px;background:radial-gradient(circle at 35% 30%,#5AA9FF,#1B3FA8);box-shadow:0 0 14px #4DA3FF}
+.adv-entry-art i:nth-child(2){width:30px;height:30px;right:2px;top:0;background:radial-gradient(circle at 35% 30%,#FF8CC6,#A7286E);box-shadow:0 0 12px #FF6FB5}
+.adv-entry-art i:nth-child(3){width:24px;height:24px;right:10px;bottom:4px;background:radial-gradient(circle at 35% 30%,#FFB648,#B4501A);box-shadow:0 0 12px #FFA733}
+.adv-entry-art b{position:absolute;left:18px;bottom:0;font-size:1.8rem;transform:rotate(-30deg)}
+.adv-entry-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.adv-entry-t small{font-weight:900;font-size:.72rem;letter-spacing:.14em;color:#6BF0FF}
+.adv-entry-t b{font-family:var(--display);font-style:italic;font-weight:900;font-size:1.45rem;line-height:1.05;color:#fff}
+.adv-entry-t span{font-size:.88rem;font-weight:600;color:#C2CFF5;line-height:1.3}
+.adv-entry-go{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#FFCB45,#F39A0B);color:#3B1F00;box-shadow:0 0 14px rgba(255,190,40,.7)}
+/* gry w kosmosie: te same silniki, kosmiczne kolory */
+:root .adv-game{--paper:#050A24;--card:rgba(14,22,66,.9);--fg:#EAF0FF;--muted:#A8B6E8;--line:rgba(120,170,255,.5);--ink:#FFC93C;--on-ink:#2E1A00;--ink-soft:rgba(255,201,60,.16)}
+:root .adv-game .g-wrap,:root .adv-game .g-end{background:rgba(8,14,48,.82)!important;border:1.5px solid var(--adv-edge)!important;border-radius:24px!important;box-shadow:0 0 30px rgba(79,216,255,.18)!important;color:var(--fg);padding:16px}
+:root .adv-game .g-top b{color:#fff;font-style:italic}
+:root .adv-game .g-btn{background:rgba(18,28,80,.95)!important;color:#EAF0FF!important;border:1.5px solid rgba(140,190,255,.55)!important;border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;font-family:inherit}
+:root .adv-game .g-btn:active{transform:scale(.97)}
+:root .adv-game .g-btn.pri{background:linear-gradient(180deg,#FFCB45,#F39A0B)!important;color:#3B1F00!important;border-color:#FFE58A!important;box-shadow:0 0 18px rgba(255,190,40,.55)!important}
+:root .adv-game .g-btn.ok{background:linear-gradient(180deg,#34D399,#059669)!important;border-color:#A7F3D0!important;color:#fff!important;box-shadow:0 0 16px rgba(52,211,153,.6)!important}
+:root .adv-game .g-btn.bad{background:linear-gradient(180deg,#FB7185,#BE123C)!important;border-color:#FECDD3!important;color:#fff!important}
+:root .adv-game .g-fb.ok{background:rgba(16,185,129,.16);border-color:#34D399;color:#D1FAE5}
+:root .adv-game .g-fb.bad{background:rgba(244,63,94,.16);border-color:#FB7185;color:#FFE4E6}
+:root .adv-game .g-disp,:root .adv-game .g-col{background:rgba(6,12,44,.9);color:#fff;border-color:rgba(140,190,255,.55)}
+:root .adv-game .g-col{background:none;border-bottom-color:#fff}
+:root .adv-game .g-big,:root .adv-game .g-q{color:#fff;text-shadow:0 0 14px rgba(79,216,255,.45)}
+:root .adv-game .g-prog{background:rgba(255,255,255,.1);border-color:rgba(140,190,255,.55)}
+:root .adv-game .g-prog i{background:linear-gradient(90deg,#2FA8FF,#6BF0FF)}
+:root .adv-game .g-track{background:rgba(6,12,44,.9);border-color:rgba(140,190,255,.55)}
+:root .adv-game .g-stars,:root .adv-game .g-end .g-stars{color:var(--adv-gold,#FFC93C);text-shadow:0 0 10px rgba(255,201,60,.7)}
+:root .adv-game .g-mc{background:linear-gradient(180deg,#2E4BC8,#1B2A7A)!important;color:#fff!important;border:1.5px solid rgba(140,190,255,.6)!important;border-radius:14px!important;box-shadow:none!important}
+:root .adv-game .g-mc.up{background:rgba(14,22,66,.95)!important}
+:root .adv-game .g-mc.ok{background:linear-gradient(180deg,#34D399,#059669)!important;border-color:#A7F3D0!important}
+:root .adv-game .g-box{background:rgba(255,201,60,.18);color:#FFC93C;border-color:#FFC93C}
+:root .adv-game .g-fig{color:#fff}
+:root .adv-game .note,:root .adv-game .g-task,:root .adv-game .g-sum{color:#C9D5FA}
+@media (prefers-reduced-motion:reduce){.adv-ship,.adv-flames,.adv-planet.cur .adv-ball{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1072,7 +1233,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0606</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0631</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -9649,7 +9810,8 @@ var sameAns = (x, y) => {
   return a === b || a !== "" && !isNaN(+a) && !isNaN(+b) && Math.abs(+a - +b) < 0.000000001;
 };
 function mathq(cfg) {
-  const race = cfg?.skin === "race", typed = cfg?.mode === "pad" && !race;
+  const race = cfg?.skin === "race";
+  let typed = cfg?.mode === "pad" && !race;
   const st = { ...base(race ? 999 : cfg?.n || 8), cur: null, opts: [], val: "", pick: "", left: cfg?.sec || 60, answered: 0, seen: new Set };
   const round = () => {
     let c = cfg.gen();
@@ -9657,6 +9819,8 @@ function mathq(cfg) {
       c = cfg.gen();
     st.seen.add(c.q);
     st.cur = { ...c, ok: c.a };
+    if (cfg?.mode === "mix")
+      typed = !race && !c.opts;
     st.opts = c.opts ? shuffle3(c.opts.includes(c.a) ? c.opts : [...c.opts.slice(0, 3), c.a]) : [];
     st.val = "";
     st.pick = "";
@@ -9758,7 +9922,7 @@ function stopGames() {
   clearInterval(TIMER);
   TIMER = null;
 }
-function mountGame(root, g, dz, finish, best) {
+function mountGame(root, g, dz, finish, best, exitLabel = "Wróć do działu") {
   stopGames();
   let e = makeEngine(g, dz), reported = false;
   const draw = () => {
@@ -9772,7 +9936,7 @@ function mountGame(root, g, dz, finish, best) {
       const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0, b = best();
       root.innerHTML = `<section class="g-end card"><div class="g-stars" aria-label="${stars} z 3 gwiazdek">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div><h2>${pct >= 90 ? "Mistrzowsko!" : pct >= 60 ? "Dobra robota!" : "Ćwiczymy dalej!"}</h2>
         <p class="g-res">${e.result?.() || `Dobrze: ${e.score} z ${e.total}`} · <b>${pct}%</b></p>${b != null ? `<p class="note">Twój najlepszy wynik w tej grze: ${b}%</p>` : ""}
-        <div class="g-acts">${btn("again", "", "Zagraj jeszcze raz", "pri")}${btn("exit", "", "Wróć do działu", "soft")}</div></section>`;
+        <div class="g-acts">${btn("again", "", "Zagraj jeszcze raz", "pri")}${btn("exit", "", exitLabel, "soft")}</div></section>`;
       return;
     }
     root.innerHTML = `<section class="g-wrap card"><div class="g-top"><b>${g.icon} ${g.name}</b>${e.total < 100 ? `<span class="g-prog" aria-label="Runda ${Math.min(e.done + 1, e.total)} z ${e.total}"><i style="width:${Math.round(100 * e.done / e.total)}%"></i></span><span class="g-cnt">${Math.min(e.done + 1, e.total)}/${e.total}</span>` : ""}<span class="g-score">★ ${e.score}</span></div>${e.view()}</section>`;
@@ -9812,6 +9976,186 @@ function mountGame(root, g, dz, finish, best) {
   start();
   draw();
 }
+
+// src/adventure.ts
+var esc4 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var fmtN = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+var starsOf = (pct) => pct >= 90 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0;
+var starRow = (n, label = true) => `<span class="adv-st"${label ? ` aria-label="${n} z 3 gwiazdek"` : ' aria-hidden="true"'}>${[0, 1, 2].map((i) => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
+var LOOK = {
+  "mat-c1": { a: "#5AA9FF", b: "#1B3FA8", glow: "#4DA3FF", em: "+−<br>×÷" },
+  "mat-c2": { a: "#41E3C3", b: "#0B6E79", glow: "#2EE6C7", em: "1011", short: "Systemy liczb" },
+  "mat-c3": { a: "#FFB648", b: "#B4501A", glow: "#FFA733", em: "<b>123</b><br><b>+45</b>" },
+  "mat-c4": { a: "#8BE36A", b: "#2D7A2A", glow: "#7BE05A", em: "△" },
+  "mat-c5": { a: "#FF8CC6", b: "#A7286E", glow: "#FF6FB5", em: "½" },
+  "mat-c6": { a: "#7FD8FF", b: "#1C5BA0", glow: "#59C7FF", em: "0,75" },
+  "mat-c7": { a: "#C4F07A", b: "#4F8A22", glow: "#B6EB5A", em: "m²" },
+  "mat-c8": { a: "#B98CFF", b: "#5126A8", glow: "#A57BFF", em: "cm³", short: "Prostopadłościany" }
+};
+function planets(c) {
+  const ds = c.subj.dzialy.filter((d) => LOOK[d.id] && d.games?.length);
+  const out = [];
+  ds.forEach((d, i) => {
+    const gs = d.games || [];
+    const pct = Math.round(gs.reduce((a, g) => a + (c.best(d, g)?.best || 0), 0) / Math.max(1, gs.length));
+    const stars = starsOf(pct);
+    out.push({ d, pct, stars, i, done: stars === 3, open: i === 0 || out[i - 1].stars >= 1 });
+  });
+  return out;
+}
+function stats(c) {
+  const ps = planets(c);
+  let stars = 0, coins = 0, played = 0, games = 0;
+  for (const p of ps)
+    for (const g of p.d.games || []) {
+      games++;
+      const b = c.best(p.d, g);
+      if (b) {
+        stars += starsOf(b.best);
+        coins += b.best * 10 + b.plays * 25;
+        played++;
+      }
+    }
+  const lvl = 1 + Math.floor(c.xp / 500), xpIn = c.xp % 500;
+  return { ps, stars, maxStars: games * 3, coins, played, games, lvl, xpIn };
+}
+function nextMission(c) {
+  const p = planets(c).find((x) => x.open && !x.done) || planets(c).find((x) => x.open);
+  if (!p)
+    return null;
+  const g = (p.d.games || []).slice().sort((a, b) => (c.best(p.d, a)?.best ?? -1) - (c.best(p.d, b)?.best ?? -1))[0];
+  return g ? { d: p.d, g } : null;
+}
+function header(c) {
+  const s = stats(c);
+  return `<header class="adv-hud">
+    <div class="adv-brand"><b>LEVEL 4</b><span>MATEMATYKA</span></div>
+    <div class="adv-pills"><span class="adv-pill" aria-label="${s.stars} gwiazdek"><i class="adv-star" aria-hidden="true">★</i>${s.stars}</span>
+      <span class="adv-pill" aria-label="${fmtN(s.coins)} monet"><i class="adv-coin" aria-hidden="true">✦</i>${fmtN(s.coins)}</span></div>
+    <div class="adv-xp"><span class="adv-shield" aria-label="Poziom ${s.lvl}">${s.lvl}</span>
+      <span class="adv-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="${s.xpIn}" aria-label="Doświadczenie"><i style="width:${Math.max(4, s.xpIn / 5)}%"></i><b>${s.xpIn} / 500 XP</b></span></div>
+  </header>`;
+}
+var planetBall = (id, size, lock = false, done = false) => {
+  const L = LOOK[id];
+  return `<span class="adv-ball${lock ? " lock" : ""}" style="--pa:${L.a};--pb:${L.b};--pg:${L.glow};--sz:${size}px" aria-hidden="true">
+    <span class="adv-ring"></span><span class="adv-em">${L.em}</span>${done ? '<span class="adv-badge ok">✓</span>' : lock ? '<span class="adv-badge lk">\uD83D\uDD12</span>' : ""}</span>`;
+};
+var planetName = (d) => LOOK[d.id]?.short || d.name;
+function vAdvMap(c, tab, msg) {
+  const s = stats(c), ps = s.ps, n = ps.length;
+  const ROW = 168, H = 60 + n * ROW;
+  const pos = ps.map((p) => ({ x: p.i % 2 ? 72 : 28, y: 40 + p.i * ROW + 62 }));
+  let path = `M ${pos[0].x} ${pos[0].y}`;
+  for (let i = 1;i < n; i++) {
+    const a = pos[i - 1], b = pos[i], my = (a.y + b.y) / 2;
+    path += ` C ${a.x} ${my + 40}, ${b.x} ${my - 40}, ${b.x} ${b.y}`;
+  }
+  const coins = pos.slice(1).map((b, i) => {
+    const a = pos[i];
+    return `<i class="adv-dot${ps[i + 1].open ? " on" : ""}" style="left:${(a.x + b.x) / 2}%;top:${(a.y + b.y) / 2}px"></i>`;
+  }).join("");
+  const allOpen = ps.every((p) => p.stars >= 1);
+  const next = nextMission(c);
+  const body = tab === "trophy" ? vTrophies(c) : tab === "stats" ? vStats(c) : `
+    <div class="adv-map" style="height:${H}px">
+      <svg class="adv-path" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" vector-effect="non-scaling-stroke"/><path class="glow" d="${path}" vector-effect="non-scaling-stroke"/></svg>
+      ${coins}
+      ${ps.map((p, k) => `<button class="adv-planet${p.open ? "" : " locked"}${next && next.d.id === p.d.id ? " cur" : ""}" style="left:${pos[k].x}%;top:${pos[k].y - 62}px;--pg:${LOOK[p.d.id].glow}" data-act="adv-planet" data-v="${p.d.id}"
+        aria-label="${esc4(p.d.name)}: ${p.stars} z 3 gwiazdek, ${p.pct}%${p.open ? "" : ", zablokowana"}">
+        ${planetBall(p.d.id, 104, !p.open, p.done)}
+        <span class="adv-card"><b>${esc4(planetName(p.d))}</b><span class="adv-row">${starRow(p.stars, false)}<em>${p.pct}%</em></span><span class="adv-bar"><i style="width:${Math.max(3, p.pct)}%"></i></span></span>
+      </button>`).join("")}
+    </div>
+    <button class="adv-final${allOpen ? "" : " locked"}" data-act="adv-final" aria-label="Wielki finał: zadania ze wszystkich planet${allOpen ? "" : ", zablokowany"}">
+      <span class="adv-final-ic" aria-hidden="true">\uD83C\uDFC6</span><span><b>Wielki finał galaktyki</b><small>${allOpen ? "Zadania ze wszystkich planet w jednej misji" : "Zdobądź choć 1 gwiazdkę na każdej planecie"}</small></span>${allOpen ? "" : '<span aria-hidden="true">\uD83D\uDD12</span>'}</button>`;
+  return `<div class="adv">${header(c)}
+    <div class="adv-title"><h1><span>Math</span> Adventure</h1><span class="adv-sub">MISJE KLASY 4</span></div>
+    ${msg ? `<p class="adv-msg" role="status">${msg}</p>` : ""}
+    ${body}
+    <div class="adv-launch">
+      <div class="adv-ship" aria-hidden="true">${SHIP}</div>
+      <div class="adv-earth" aria-hidden="true"></div>
+      <div class="adv-acts">
+        <button class="adv-round${tab === "trophy" ? " on" : ""}" data-act="adv-tab" data-v="${tab === "trophy" ? "map" : "trophy"}" aria-label="Osiągnięcia" aria-pressed="${tab === "trophy"}">\uD83C\uDFC6</button>
+        <button class="adv-go" data-act="adv-start"${next ? "" : " disabled"}><span aria-hidden="true">▶</span> ${tab === "map" ? "Rozpocznij misję" : "Wróć do mapy"}</button>
+        <button class="adv-round${tab === "stats" ? " on" : ""}" data-act="adv-tab" data-v="${tab === "stats" ? "map" : "stats"}" aria-label="Postęp" aria-pressed="${tab === "stats"}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></button>
+      </div>
+      ${next && tab === "map" ? `<p class="adv-next">Następna misja: <b>${esc4(next.g.name)}</b> · ${esc4(planetName(next.d))}</p>` : ""}
+    </div></div>`;
+}
+function vAdvPlanet(c, id) {
+  const p = planets(c).find((x) => x.d.id === id);
+  if (!p)
+    return "";
+  const L = LOOK[id];
+  const missions = (p.d.games || []).map((g, k) => {
+    const b = c.best(p.d, g), st = b ? starsOf(b.best) : 0;
+    return `<button class="adv-mis" data-act="adv-game" data-v="${g.id}" style="--pg:${L.glow}">
+      <span class="adv-mis-n" aria-hidden="true">${k + 1}</span><span class="adv-mis-ic" aria-hidden="true">${g.icon}</span>
+      <span class="adv-mis-b"><b>${esc4(g.name)}</b><small>${esc4(g.desc)}</small><span class="adv-row">${starRow(st)}<em>${b ? `${b.best}% · ${b.plays}×` : "nowa misja"}</em></span></span>
+      <span class="adv-mis-go" aria-hidden="true">▶</span></button>`;
+  }).join("");
+  const boss = hasBoss(p.d);
+  return `<div class="adv">${header(c)}
+    <section class="adv-hero" style="--pg:${L.glow}">${planetBall(id, 150, false, p.done)}
+      <h1>${esc4(p.d.name)}</h1><div class="adv-row big">${starRow(p.stars)}<em>${p.pct}% planety</em></div>
+      <span class="adv-bar"><i style="width:${Math.max(3, p.pct)}%"></i></span>
+      <p class="adv-hint">${p.done ? "Planeta zdobyta! Możesz poprawiać wyniki albo lecieć dalej." : p.stars ? "Zdobądź 3 gwiazdki: średnio co najmniej 90% we wszystkich misjach." : "Zagraj w misje – 1 gwiazdka planety otwiera następną."}</p></section>
+    <h2 class="adv-h">Misje na planecie</h2>
+    <div class="adv-list">${missions}</div>
+    ${boss ? `<button class="adv-boss" data-act="adv-boss" style="--pg:${L.glow}"><span class="adv-mis-ic" aria-hidden="true">\uD83D\uDC7E</span><span class="adv-mis-b"><b>Misja bossa</b><small>10 zadań ze wszystkich misji tej planety. Pokonaj strażnika!</small>
+      ${(() => {
+    const b = c.best(p.d, bossDef(p.d));
+    return `<span class="adv-row">${starRow(b ? starsOf(b.best) : 0)}<em>${b ? `${b.best}%` : "czeka na Ciebie"}</em></span>`;
+  })()}</span><span class="adv-mis-go" aria-hidden="true">▶</span></button>` : ""}
+  </div>`;
+}
+function vTrophies(c) {
+  const s = stats(c);
+  const bestOf = (id) => Math.max(0, ...s.ps.flatMap((p) => (p.d.games || []).filter((g) => g.id === id).map((g) => c.best(p.d, g)?.best || 0)));
+  const T = [
+    ["\uD83D\uDE80", "Start rakiety", "Zagraj w pierwszą misję", s.played > 0],
+    ["\uD83E\uDE90", "Zdobywca planety", "Zdobądź 3 gwiazdki na dowolnej planecie", s.ps.some((p) => p.done)],
+    ["⚡", "Kosmiczny rachmistrz", "Błyskawiczny rachmistrz: co najmniej 90%", bestOf("rachmistrz") >= 90],
+    ["⭐", "Zbieracz gwiazd", "Zbierz 25 gwiazdek", s.stars >= 25],
+    ["\uD83C\uDF1F", "Gwiezdny kolekcjoner", "Zbierz 60 gwiazdek", s.stars >= 60],
+    ["\uD83D\uDDFA️", "Odkrywca galaktyki", "Otwórz wszystkie planety", s.ps.every((p) => p.open)],
+    ["\uD83C\uDF96️", "Weteran misji", "Zagraj we wszystkie misje", s.played === s.games],
+    ["\uD83D\uDC51", "Mistrz Matematyki", "Wszystkie planety na 3 gwiazdki", s.ps.every((p) => p.done)]
+  ];
+  return `<section class="adv-panel"><h2 class="adv-h">Osiągnięcia <small>${T.filter((t) => t[3]).length} / ${T.length}</small></h2>
+    <div class="adv-tro">${T.map(([ic, n, d, ok]) => `<div class="adv-t${ok ? " ok" : ""}"><span aria-hidden="true">${ok ? ic : "\uD83D\uDD12"}</span><b>${n}</b><small>${d}</small></div>`).join("")}</div></section>`;
+}
+function vStats(c) {
+  const s = stats(c);
+  return `<section class="adv-panel"><h2 class="adv-h">Postęp misji <small>${s.stars} / ${s.maxStars} ★</small></h2>
+    ${s.ps.map((p) => `<button class="adv-srow" data-act="adv-planet" data-v="${p.d.id}" style="--pg:${LOOK[p.d.id].glow}">${planetBall(p.d.id, 44, !p.open, p.done)}
+      <span class="adv-mis-b"><b>${esc4(p.d.name)}</b><span class="adv-bar"><i style="width:${Math.max(3, p.pct)}%"></i></span></span><em>${p.pct}%</em></button>`).join("")}
+    <p class="adv-hint">Poziom rośnie z każdą zagraną misją (500 XP na poziom). Monety to suma Twoich najlepszych wyników i zagranych misji.</p></section>`;
+}
+var gensOf = (ds) => ds.flatMap((d) => (d.games || []).filter((g) => g.engine === "mathq").map((g) => g.cfg.gen));
+var hasBoss = (d) => gensOf([d]).length >= 2;
+function bossDef(d) {
+  const gens = gensOf([d]);
+  if (gens.length < 2)
+    return null;
+  return { id: "boss", icon: "\uD83D\uDC7E", name: `Boss: ${planetName(d)}`, desc: "Zadania ze wszystkich misji planety", engine: "mathq", cfg: { gen: () => gens[Math.floor(Math.random() * gens.length)](), mode: "mix", skin: "rocket", n: 10 } };
+}
+function finalDef(subj) {
+  const gens = gensOf(subj.dzialy);
+  return { id: "final", icon: "\uD83C\uDFC6", name: "Wielki finał galaktyki", desc: "Zadania ze wszystkich planet", engine: "mathq", cfg: { gen: () => gens[Math.floor(Math.random() * gens.length)](), mode: "mix", skin: "rocket", n: 15 } };
+}
+var SHIP = `<svg viewBox="0 0 220 130" width="220" height="130">
+  <defs><linearGradient id="advHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EEF8"/><stop offset=".55" stop-color="#7C88A8"/><stop offset="1" stop-color="#2B3350"/></linearGradient>
+  <radialGradient id="advFl" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#7FE3FF"/><stop offset="1" stop-color="#2A7BFF" stop-opacity="0"/></radialGradient></defs>
+  <g class="adv-flames"><ellipse cx="110" cy="112" rx="13" ry="22" fill="url(#advFl)"/><ellipse cx="72" cy="104" rx="9" ry="16" fill="url(#advFl)"/><ellipse cx="148" cy="104" rx="9" ry="16" fill="url(#advFl)"/></g>
+  <path d="M110 8 C124 26 132 52 134 86 L86 86 C88 52 96 26 110 8Z" fill="url(#advHull)" stroke="#1B2038" stroke-width="2"/>
+  <path d="M86 62 L18 92 L22 100 L88 86Z M134 62 L202 92 L198 100 L132 86Z" fill="url(#advHull)" stroke="#1B2038" stroke-width="2"/>
+  <path d="M64 70 L56 100 L80 92Z M156 70 L164 100 L140 92Z" fill="#3A4466" stroke="#1B2038" stroke-width="2"/>
+  <ellipse cx="110" cy="40" rx="9" ry="14" fill="#1C2D5E" stroke="#7FE3FF" stroke-width="2"/>
+  <circle cx="110" cy="92" r="11" fill="#2A3352" stroke="#7FE3FF" stroke-width="3"/><circle cx="72" cy="90" r="7" fill="#2A3352" stroke="#7FE3FF" stroke-width="2"/><circle cx="148" cy="90" r="7" fill="#2A3352" stroke="#7FE3FF" stroke-width="2"/>
+  <path d="M28 94 l6 -2 M186 92 l6 2" stroke="#FF5A5A" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 // src/core/exams.ts
 var KEY3 = "sprawdziany-exams";
@@ -10434,7 +10778,7 @@ var ACHS = [
   { id: "goal5", icon: "✅", name: "Słowny", desc: "5 razy ukończona dzienna porcja", ok: (m) => (m.cnt.goals || 0) >= 5 }
 ];
 function checkAch(m, now = Date.now()) {
-  const s = stats(m, undefined, now), out = [];
+  const s = stats2(m, undefined, now), out = [];
   for (const a of ACHS)
     if (!m.ach[a.id] && a.ok(m, s)) {
       m.ach[a.id] = now;
@@ -10518,7 +10862,7 @@ function interleave(a, key) {
         out.push(g[i]);
   return out;
 }
-function stats(m, subject, now = Date.now(), deck) {
+function stats2(m, subject, now = Date.now(), deck) {
   const nt = noteOf(m);
   const cs = m.cards.filter((c) => (!subject || nt(c).subject === subject) && (deck == null || nt(c).deck === deck));
   const s = { total: cs.length, fresh: 0, learning: 0, young: 0, mastered: 0, due: 0, reviews: 0, streak: streak(m, now), todayN: m.days[ymdOf(now)]?.n || 0, todaySubj: m.days[ymdOf(now)]?.subj.length || 0, retention: null, pct: 0 };
@@ -11145,7 +11489,7 @@ function resetPair() {
   PAIR = { sel: -1, done: [], err: 0, order, bad: -1 };
 }
 function memoryPanel(subject, deck) {
-  const m = mem(), st = stats(m, subject, Date.now(), deck), lv = levelOf(m.xp);
+  const m = mem(), st = stats2(m, subject, Date.now(), deck), lv = levelOf(m.xp);
   const q = buildSession(m, { subject, deck, exams: exams(), lessonSoon: lessonSoon() });
   const cs = q.map((id) => cardById(id));
   const nNew = cs.filter((c) => c.f.state === 0).length, nRev = cs.length - nNew;
@@ -11179,7 +11523,7 @@ function vMemory() {
   return `<section class="hello mm-hello"><h1>(Fiszki) Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
   <div class="seg mm-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${TAB === k ? "on" : ""}" aria-selected="${TAB === k}" data-act="mem-tab" data-v="${k}">${t}</button>`).join("")}</div>
   ${MSG ? `<p class="mm-msg" role="status">${esc(MSG)}</p>` : ""}
-  ${TAB === "learn" ? ACTIVE ? vSession() : vLearnHome() : TAB === "cards" ? ED ? vEditor() : vCards() : vStats()}`;
+  ${TAB === "learn" ? ACTIVE ? vSession() : vLearnHome() : TAB === "cards" ? ED ? vEditor() : vCards() : vStats2()}`;
 }
 function vLearnHome() {
   const m = mem(), done = SES.n > 0;
@@ -11192,15 +11536,15 @@ function vLearnHome() {
   ${memoryPanel()}
   ${ex.length ? `<section class="card stack"><h2>Przed sprawdzianem</h2>${ex.map((e) => {
     const s = e.subj;
-    const st = stats(m, s, Date.now(), e.dz || undefined);
+    const st = stats2(m, s, Date.now(), e.dz || undefined);
     return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? " – " + esc(deckName({ subject: s, deck: e.dz })) : ""}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, "fiszka", "fiszki", "fiszek")} · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? "" : " disabled"}>Powtórz</button></div>`;
   }).join("")}</section>` : ""}
   <section class="card stack"><h2>Przedmioty i działy</h2><p class="note-s">Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.</p>${SUBJ_IDS.map((s) => {
-    const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+    const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats2(m, s);
     return `<div class="mm-subj" style="--c:${cv(s)}"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, "fiszka", "fiszki", "fiszek")} · opanowanie ${st.pct}%</small></span></div>
     <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? "" : " disabled"}>Cały przedmiot${q ? ` <b>${q}</b>` : ""}</button>${decksOf(s).map((d, i) => {
       const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length;
-      const t = stats(m, s, Date.now(), d.id).total;
+      const t = stats2(m, s, Date.now(), d.id).total;
       return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? "" : " disabled"}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ""}</button>` : "";
     }).join("")}</div></div>`;
   }).join("")}</section>
@@ -11298,8 +11642,8 @@ function vEditor() {
     ${e.err ? `<p class="warn" role="alert">${esc(e.err)}</p>` : ""}
     <div class="row"><button class="primary" data-act="mem-save">Zapisz</button><button class="ghost" data-act="mem-cancel">Anuluj</button></div></section>`;
 }
-function vStats() {
-  const m = mem(), now = Date.now(), st = stats(m, undefined, now), today = m.days[todayYmd()];
+function vStats2() {
+  const m = mem(), now = Date.now(), st = stats2(m, undefined, now), today = m.days[todayYmd()];
   const hm = heatmap(m, 18, now), fc = forecast(m, 7, now), mx = Math.max(1, ...fc);
   const lvl = (n) => n < 0 ? "x" : n === 0 ? 0 : n < 10 ? 1 : n < 25 ? 2 : n < 50 ? 3 : 4;
   const hist = Object.entries(m.days).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
@@ -11314,11 +11658,11 @@ function vStats() {
   <section class="card stack"><h2>Prognoza powtórek</h2><div class="mm-fc">${fc.map((n, i) => `<div><span class="mm-fcb" style="height:${Math.round(n / mx * 70) + 2}px"></span><b>${n}</b><small>${i === 0 ? "dziś" : i === 1 ? "jutro" : WD[(new Date(now + i * 86400000).getDay() + 6) % 7]}</small></div>`).join("")}</div></section>
   <section class="card stack"><h2>Opanowanie materiału</h2><p class="note-s mm-leg"><span class="k k1"></span>utrwalone <span class="k k2"></span>w powtórkach <span class="k k3"></span>w nauce <span class="k k4"></span>nowe</p>
     ${SUBJ_IDS.map((s) => {
-    const a = stats(m, s, now);
+    const a = stats2(m, s, now);
     const seg = (k, c) => a.total ? `<i class="${c}" style="width:${k / a.total * 100}%"></i>` : "";
     return `<details class="mm-sub" style="--c:${cv(s)}"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, "k1")}${seg(a.young, "k2")}${seg(a.learning, "k3")}${seg(a.fresh, "k4")}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
       ${["", ...decksOf(s).map((d) => d.id)].map((dk) => {
-      const b = stats(m, s, now, dk);
+      const b = stats2(m, s, now, dk);
       return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ""}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : "";
     }).join("")}</details>`;
   }).join("")}</section>
@@ -11830,7 +12174,7 @@ function mountMemory() {
   }
 }
 function memSubject(s) {
-  const st = stats(mem(), s);
+  const st = stats2(mem(), s);
   return { due: buildSession(mem(), { subject: s, exams: exams(), lessonSoon: lessonSoon() }).length, pct: st.pct, total: st.total };
 }
 
@@ -12136,6 +12480,7 @@ function vGamesPanel() {
     return "";
   const cnt = (s) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   return `<section class="subj-panel games-panel" aria-labelledby="games-h"><div class="subj-panel-h"><h2 id="games-h">\uD83C\uDFAE Gry</h2><span class="note-s">Nauka przez zabawę – wybierz przedmiot</span></div>
+    ${advEntry()}
     <div class="subj-grid">${withGames.map((s) => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), "gra", "gry", "gier")}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">\uD83C\uDFAE ${cnt(s)} ${plural(cnt(s), "gra", "gry", "gier")}</span></button>`).join("")}</div></section>`;
 }
 function vAllGames() {
@@ -12143,6 +12488,7 @@ function vAllGames() {
   const cnt = (s) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find((s) => s.id === GSUB);
   return `<section class="hello"><h1>\uD83C\uDFAE Gry</h1><p class="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
+  ${advEntry()}
   <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map((s) => `<button class="subj sq gsub-b${cur?.id === s.id ? " on" : ""}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), "gra", "gry", "gier")}</span></button>`).join("")}</div>
   ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter((d) => d.games?.length).map((d) => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join("")}</section>` : ""}`;
 }
@@ -12154,12 +12500,37 @@ function startGame() {
   mountGame(root, g, d, (pct, label) => {
     recordGame(gKey(d, g), pct);
     addSession({ subj: subj.id, dzial: d.id, mode: "game", label: `${g.name} – ${label}`, pts: pct, max: 100, pct });
-  }, () => S.games[gKey(d, g)]?.best ?? null);
+  }, () => S.games[gKey(d, g)]?.best ?? null, GAME_FROM === "adv" ? "Wróć do mapy misji" : GAME_FROM === "advp" ? "Wróć na planetę" : "Wróć do działu");
 }
 document.addEventListener("game-exit", () => {
   GAME = null;
   go(GAME_FROM);
 });
+var ADVTAB = "map";
+var ADVP = "";
+var ADVMSG = "";
+var MATH2 = () => SUBJECTS.find((s) => s.id === "math");
+function advCtx() {
+  const subj = MATH2();
+  let xp = 0;
+  for (const d of subj.dzialy)
+    for (const g of [...d.games || [], { id: "boss" }, { id: "final" }]) {
+      const st = S.games[gKey(d, g)];
+      if (st)
+        xp += st.plays * 20 + st.best;
+    }
+  return { subj, best: (d, g) => S.games[gKey(d, g)], xp };
+}
+function advLaunch(d, g, from) {
+  SUBJ = MATH2();
+  DZ = d;
+  GAME = g;
+  GAME_FROM = from;
+  go("game");
+}
+var isAdv = () => VIEW === "adv" || VIEW === "advp" || VIEW === "game" && (GAME_FROM === "adv" || GAME_FROM === "advp");
+var advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Math Adventure – kosmiczne misje z matematyki"><span class="adv-entry-art" aria-hidden="true"><i></i><i></i><i></i><b>\uD83D\uDE80</b></span>
+  <span class="adv-entry-t"><small>NOWOŚĆ · MATEMATYKA</small><b>Math Adventure</b><span>Kosmiczne misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true">▶</span></button>`;
 var EXF = null;
 var EXMSG = "";
 var EXDEL = "";
@@ -13007,9 +13378,13 @@ function renderSettings() {
   }
   document.body.classList.toggle("drawer-open", SETTINGS);
 }
-var PARENT = { custom: "hub", plan: "hub", hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub" };
+var PARENT = { custom: "hub", plan: "hub", hub: "hub", subject: "hub", dzial: "subject", run: "dzial", result: "dzial", school: "dzial", progress: "hub", math: "dzial", game: "subject", memory: "hub", games: "hub", adv: "games", advp: "adv" };
 function render() {
-  const inSubj = VIEW !== "hub" && VIEW !== "plan" && VIEW !== "custom" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games");
+  const inSubj = VIEW !== "hub" && VIEW !== "plan" && VIEW !== "custom" && VIEW !== "progress" && VIEW !== "memory" && VIEW !== "games" && !(VIEW === "game" && GAME_FROM === "games") && !isAdv();
+  if (isAdv())
+    document.documentElement.dataset.adv = "1";
+  else
+    delete document.documentElement.dataset.adv;
   if (inSubj)
     document.documentElement.dataset.subj = SUBJ.id;
   else
@@ -13017,9 +13392,9 @@ function render() {
   const ROOT = ["hub", "plan", "progress", "memory"];
   $("#back").hidden = ROOT.includes(VIEW) && (VIEW !== "memory" || ROOT.includes(MFROM));
   const now = new Date;
-  $("#brand").innerHTML = inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=3" alt="" width="32" height="32"></span> KlasaUp 4';
+  $("#brand").innerHTML = isAdv() ? '<span class="ic" aria-hidden="true">\uD83D\uDE80</span> Misje' : inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=3" alt="" width="32" height="32"></span> KlasaUp 4';
   $("#brand-d").textContent = inSubj ? "" : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
-  const tabOf = VIEW === "plan" || VIEW === "progress" ? VIEW : VIEW === "memory" ? "memory" : "hub";
+  const tabOf = VIEW === "plan" || VIEW === "progress" ? VIEW : VIEW === "memory" || isAdv() ? "memory" : "hub";
   document.querySelectorAll("#tabbar button").forEach((b) => {
     const on = b.dataset.v === tabOf;
     b.classList.toggle("on", on);
@@ -13028,7 +13403,7 @@ function render() {
     else
       b.removeAttribute("aria-current");
   });
-  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => `<div id="game-root"></div>`, memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
+  const V = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   $("#main").innerHTML = V[VIEW]();
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
@@ -13348,6 +13723,67 @@ function act(a, el) {
       reset();
       location.reload();
       break;
+    case "adv":
+      ADVTAB = "map";
+      ADVMSG = "";
+      SUBJ = MATH2();
+      go("adv");
+      break;
+    case "adv-tab":
+      ADVTAB = v;
+      ADVMSG = "";
+      render();
+      break;
+    case "adv-planet": {
+      const p = planets(advCtx()).find((x) => x.d.id === v);
+      if (!p)
+        break;
+      if (!p.open) {
+        ADVTAB = "map";
+        ADVMSG = "\uD83D\uDD12 Ta planeta jest jeszcze zamknięta. Zdobądź 1 gwiazdkę na poprzedniej planecie, żeby tu dolecieć.";
+        render();
+        break;
+      }
+      ADVP = v;
+      ADVMSG = "";
+      go("advp");
+      break;
+    }
+    case "adv-start": {
+      if (ADVTAB !== "map") {
+        ADVTAB = "map";
+        render();
+        break;
+      }
+      const n = nextMission(advCtx());
+      if (n)
+        advLaunch(n.d, n.g, "adv");
+      break;
+    }
+    case "adv-game": {
+      const d = MATH2().dzialy.find((x) => x.id === ADVP);
+      const g = d?.games?.find((x) => x.id === v);
+      if (d && g)
+        advLaunch(d, g, "advp");
+      break;
+    }
+    case "adv-boss": {
+      const d = MATH2().dzialy.find((x) => x.id === ADVP);
+      const g = d && bossDef(d);
+      if (d && g)
+        advLaunch(d, g, "advp");
+      break;
+    }
+    case "adv-final": {
+      const c = advCtx();
+      if (!planets(c).every((p) => p.stars >= 1)) {
+        ADVMSG = "\uD83D\uDD12 Wielki finał otworzy się, gdy zdobędziesz choć 1 gwiazdkę na każdej planecie.";
+        render();
+        break;
+      }
+      advLaunch(MATH2().dzialy[0], finalDef(MATH2()), "adv");
+      break;
+    }
     case "game": {
       const d = el.dataset.d ? SUBJ.dzialy.find((x) => x.id === el.dataset.d) : DZ;
       if (d)

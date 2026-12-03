@@ -469,11 +469,11 @@ const sameAns = (x: string, y: string) => {
   return a === b || (a !== '' && !isNaN(+a) && !isNaN(+b) && Math.abs(+a - +b) < 1e-9);
 };
 function mathq(cfg: any): Engine {
-  const race = cfg?.skin === 'race', typed = cfg?.mode === 'pad' && !race;
+  const race = cfg?.skin === 'race'; let typed = cfg?.mode === 'pad' && !race;
   const st = { ...base(race ? 999 : cfg?.n || 8), cur: null as null | (MItem & { ok: string }), opts: [] as string[], val: '', pick: '', left: cfg?.sec || 60, answered: 0, seen: new Set<string>() };
   const round = () => {
     let c: MItem = cfg.gen(); for (let g = 0; g < 20 && st.seen.has(c.q); g++) c = cfg.gen();
-    st.seen.add(c.q); st.cur = { ...c, ok: c.a }; st.opts = c.opts ? shuffle(c.opts.includes(c.a) ? c.opts : [...c.opts.slice(0, 3), c.a]) : []; st.val = ''; st.pick = ''; st.fb = null;
+    st.seen.add(c.q); st.cur = { ...c, ok: c.a }; if (cfg?.mode === 'mix') typed = !race && !c.opts; st.opts = c.opts ? shuffle(c.opts.includes(c.a) ? c.opts : [...c.opts.slice(0, 3), c.a]) : []; st.val = ''; st.pick = ''; st.fb = null;
   };
   round();
   const reward = () => {
@@ -517,7 +517,7 @@ export function makeEngine(g: GameDef, dz: Dzial): Engine {
 let TIMER: any = null;
 export function stopGames() { clearInterval(TIMER); TIMER = null; }
 /** rysuje grę w root; finish(pct, opis) wołane raz na końcu */
-export function mountGame(root: HTMLElement, g: GameDef, dz: Dzial, finish: (pct: number, label: string) => void, best: () => number | null) {
+export function mountGame(root: HTMLElement, g: GameDef, dz: Dzial, finish: (pct: number, label: string) => void, best: () => number | null, exitLabel = 'Wróć do działu') {
   stopGames();
   let e = makeEngine(g, dz), reported = false;
   const draw = () => {
@@ -528,7 +528,7 @@ export function mountGame(root: HTMLElement, g: GameDef, dz: Dzial, finish: (pct
       const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0, b = best();
       root.innerHTML = `<section class="g-end card"><div class="g-stars" aria-label="${stars} z 3 gwiazdek">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><h2>${pct >= 90 ? 'Mistrzowsko!' : pct >= 60 ? 'Dobra robota!' : 'Ćwiczymy dalej!'}</h2>
         <p class="g-res">${e.result?.() || `Dobrze: ${e.score} z ${e.total}`} · <b>${pct}%</b></p>${b != null ? `<p class="note">Twój najlepszy wynik w tej grze: ${b}%</p>` : ''}
-        <div class="g-acts">${btn('again', '', 'Zagraj jeszcze raz', 'pri')}${btn('exit', '', 'Wróć do działu', 'soft')}</div></section>`;
+        <div class="g-acts">${btn('again', '', 'Zagraj jeszcze raz', 'pri')}${btn('exit', '', exitLabel, 'soft')}</div></section>`;
       return;
     }
     root.innerHTML = `<section class="g-wrap card"><div class="g-top"><b>${g.icon} ${g.name}</b>${e.total < 100 ? `<span class="g-prog" aria-label="Runda ${Math.min(e.done + 1, e.total)} z ${e.total}"><i style="width:${Math.round(100 * e.done / e.total)}%"></i></span><span class="g-cnt">${Math.min(e.done + 1, e.total)}/${e.total}</span>` : ''}<span class="g-score">★ ${e.score}</span></div>${e.view()}</section>`;
