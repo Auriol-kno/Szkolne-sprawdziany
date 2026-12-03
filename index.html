@@ -1218,6 +1218,27 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 :root .adv-game .g-fig{color:#fff}
 :root .adv-game .note,:root .adv-game .g-task,:root .adv-game .g-sum{color:#C9D5FA}
 @media (prefers-reduced-motion:reduce){.adv-ship,.adv-flames,.adv-planet.cur .adv-ball{animation:none}}
+/* sygnał dobrze / źle w grach */
+.g-sig-ok,.g-sig-bad{position:relative}
+.g-sig-ok::after,.g-sig-bad::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;border-radius:0;animation:gSig .7s ease-out forwards}
+.g-sig-ok::after{box-shadow:inset 0 0 0 6px #22C55E,inset 0 0 60px rgba(34,197,94,.55)}
+.g-sig-bad::after{box-shadow:inset 0 0 0 6px #F43F5E,inset 0 0 60px rgba(244,63,94,.55)}
+.g-sig-ok .g-btn.ok,.g-sig-ok .g-disp,.g-sig-ok .g-mc.ok{animation:gPop .45s cubic-bezier(.3,1.6,.5,1)}
+.g-sig-bad .g-btn.bad,.g-sig-bad .g-fb.bad,.g-sig-bad .g-wrap{animation:gShake .45s ease-in-out}
+.g-sig-ok .g-fb.ok{animation:gPop .45s cubic-bezier(.3,1.6,.5,1)}
+.g-fb{animation:gIn .25s ease-out}
+.g-fb.ok b::before{content:'✓ '}.g-fb.bad b::before{content:'✗ '}
+@keyframes gSig{0%{opacity:1}100%{opacity:0}}
+@keyframes gPop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes gShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes gIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.g-sig-ok *,.g-sig-bad *,.g-fb{animation:none!important}.g-sig-ok::after,.g-sig-bad::after{animation-duration:.01s}}
+/* Math Adventure: czytelny wynik i stopka */
+:root .adv-game .g-end .note{background:rgba(255,201,60,.14)!important;color:#FFE7A3!important;border:1.5px solid rgba(255,201,60,.55)!important;box-shadow:none!important;transform:none!important;font-family:inherit!important;font-weight:800;font-size:1rem;max-width:none;border-radius:14px;padding:10px 16px}
+:root .adv-game .g-end .g-res{color:#fff}
+:root .adv-game .g-end h2{color:#fff;text-shadow:0 0 16px rgba(79,216,255,.6)}
+:root .adv-game .g-btn.soft{background:rgba(18,28,80,.95)!important;color:#fff!important}
+:root[data-adv] .build,:root[data-adv] footer,:root[data-adv] .foot{color:#8FA0D8!important}
 
 </style>
 </head>
@@ -1233,7 +1254,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0631</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261203.0646</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -9922,6 +9943,16 @@ function stopGames() {
   clearInterval(TIMER);
   TIMER = null;
 }
+function signal(root, kind) {
+  const host = root.closest(".adv") || root;
+  host.classList.remove("g-sig-ok", "g-sig-bad");
+  host.offsetWidth;
+  host.classList.add("g-sig-" + kind);
+  setTimeout(() => host.classList.remove("g-sig-" + kind), 700);
+  try {
+    navigator.vibrate?.(kind === "ok" ? 30 : [60, 50, 60]);
+  } catch {}
+}
 function mountGame(root, g, dz, finish, best, exitLabel = "Wróć do działu") {
   stopGames();
   let e = makeEngine(g, dz), reported = false;
@@ -9958,8 +9989,12 @@ function mountGame(root, g, dz, finish, best, exitLabel = "Wróć do działu") {
       draw();
       return;
     }
+    const before = { fb: e.fb, score: e.score, answered: e.answered };
     e.on(a, v);
     draw();
+    const fb = e.fb, kind = fb && fb !== before.fb ? fb.ok ? "ok" : "bad" : e.score > before.score ? "ok" : e.answered > before.answered ? "bad" : "";
+    if (kind)
+      signal(root, kind);
   };
   const start = () => {
     stopGames();

@@ -517,6 +517,13 @@ export function makeEngine(g: GameDef, dz: Dzial): Engine {
 let TIMER: any = null;
 export function stopGames() { clearInterval(TIMER); TIMER = null; }
 /** rysuje grę w root; finish(pct, opis) wołane raz na końcu */
+/** błysk krawędzi ekranu + krótka wibracja (gdzie telefon ją obsługuje) */
+function signal(root: HTMLElement, kind: 'ok' | 'bad' | string) {
+  const host = root.closest('.adv') as HTMLElement || root;
+  host.classList.remove('g-sig-ok', 'g-sig-bad'); void host.offsetWidth; host.classList.add('g-sig-' + kind);
+  setTimeout(() => host.classList.remove('g-sig-' + kind), 700);
+  try { navigator.vibrate?.(kind === 'ok' ? 30 : [60, 50, 60]); } catch { /* */ }
+}
 export function mountGame(root: HTMLElement, g: GameDef, dz: Dzial, finish: (pct: number, label: string) => void, best: () => number | null, exitLabel = 'Wróć do działu') {
   stopGames();
   let e = makeEngine(g, dz), reported = false;
@@ -538,7 +545,11 @@ export function mountGame(root: HTMLElement, g: GameDef, dz: Dzial, finish: (pct
     const a = el.dataset.g!, v = el.dataset.v ?? '';
     if (a === 'exit') { stopGames(); root.dispatchEvent(new CustomEvent('game-exit', { bubbles: true })); return; }
     if (a === 'again') { e = makeEngine(g, dz); reported = false; start(); draw(); return; }
+    const before = { fb: (e as any).fb, score: e.score, answered: (e as any).answered };
     e.on(a, v); draw();
+    /* sygnał dobrze/źle: nowa informacja zwrotna, wzrost wyniku albo odpowiedź w wyścigu */
+    const fb = (e as any).fb, kind = fb && fb !== before.fb ? (fb.ok ? 'ok' : 'bad') : e.score > before.score ? 'ok' : (e as any).answered > before.answered ? 'bad' : '';
+    if (kind) signal(root, kind);
   };
   const start = () => { stopGames(); if (e.tick) TIMER = setInterval(() => { e.tick!(); if (document.body.contains(root)) draw(); else stopGames(); }, 1000); };
   root.addEventListener('click', onClick);
