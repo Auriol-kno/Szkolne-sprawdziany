@@ -13,8 +13,8 @@ import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMiss
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact } from './memoryUI';
-import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
+import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
+import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
@@ -1197,7 +1197,7 @@ function Calendar() {
     <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>{`${CAL_MN[CAL.m]} ${CAL.y}`}</b><button className="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>
     <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span></p>
-    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3>{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<Legacy html={calMemory(CAL.sel)} />
+    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3>{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
       {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <div className="row"><button className="primary" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button></div>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
 }
@@ -1212,7 +1212,7 @@ function Settings() {
   <aside className="drawer" role="dialog" aria-label="Ustawienia">
     <div className="drawer-h"><b>Ustawienia</b><button className="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     <Student />
-    <SetSec fold="cards" ic="🧠" title="Fiszki: import i eksport" c="przyroda"><Legacy html={memSettings()} /></SetSec>
+    <SetSec fold="cards" ic="🧠" title="Fiszki: import i eksport" c="przyroda"><MemSettings seq={RSEQ} /></SetSec>
     <SetSec fold="look" ic="🎨" title="Wygląd" c="hist"><p className="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div className="seg" role="group" aria-label="Tryb">{MODES.map(([m, n]) => <button key={m} className={mode === m ? 'on' : ''} data-act="mode" data-v={m} aria-pressed={String(mode === m)}>{n}</button>)}</div>
       <div className="lp-grid">{LOOKS.map(l => <button key={l.id} className={'lp' + (cur === l.id ? ' on' : '')} data-look={l.id} data-act="look" data-v={l.id} aria-pressed={String(cur === l.id)}>
@@ -1241,7 +1241,7 @@ function Settings() {
         <p className="bk-warn">{`${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.`}</p>
         {BK ? <p className="okmsg">{BK}</p> : null}
         <div className="reset-box bk-reset">{RCONF ? <div className="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button className="primary danger" data-act="resetok">Tak, wyczyść</button><button className="ghost" data-act="rconf-no">Anuluj</button></div> : <button className="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>}</div></details>
-      <Legacy html={vSync()} />
+      <Sync seq={RSEQ} />
     </SetSec>
     <p className="drawer-build">{document.getElementById('build')?.textContent || ''}</p>
   </aside></>;

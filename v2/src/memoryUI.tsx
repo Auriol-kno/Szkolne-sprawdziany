@@ -63,6 +63,8 @@ const TYPES: [NoteType, string, string][] = [['basic', 'Zwykła', '🃏'], ['rev
 const tIcon = (t: NoteType) => TYPES.find(x => x[0] === t)![2];
 const bar = (pct: number) => `<span class="mm-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></span>`;
 const opts = (list: [string, string][], v: string) => list.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+const subjList = (any = false): [string, string][] => [...(any ? [['', 'Wszystkie przedmioty']] as [string, string][] : []), ...SUBJ_IDS.map(s => [s, sName(s)] as [string, string])];
+const deckList = (s: SubjId | '', v: string, any = false): [string, string][] => [...(any ? [['*', 'Cały przedmiot']] as [string, string][] : []), ...(any || v === '' ? [['', 'Ogólne']] as [string, string][] : []), ...(s ? decksOf(s).map(d => [d.id, d.name] as [string, string]) : [])];
 const subjOpts = (v: string, any = false) => opts([...(any ? [['', 'Wszystkie przedmioty']] as [string, string][] : []), ...SUBJ_IDS.map(s => [s, sName(s)] as [string, string])], v);
 const deckOpts = (s: SubjId | '', v: string, any = false) => opts([...(any ? [['*', 'Cały przedmiot']] as [string, string][] : []), ...(any || v === '' ? [['', 'Ogólne']] as [string, string][] : []), ...(s ? decksOf(s).map(d => [d.id, d.name] as [string, string]) : [])], v);
 
@@ -481,6 +483,7 @@ export function memoryReact(): any {
 let MSEQ = 0; // pola formularzy odświeżane przy każdym renderze (jak dawny innerHTML) – klucz z numerem renderu
 const fk = (id: string) => `${id}#${MSEQ}`;
 const H = (html: string) => ({ dangerouslySetInnerHTML: { __html: html } });
+const styleOf = (css: string) => Object.fromEntries(css.split(';').map(x => x.split(':')).filter(x => x.length > 1 && x[0].trim()).map(([k, ...v]) => [k.trim().startsWith('--') ? k.trim() : k.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v.join(':').trim()]));
 function Session() {
   const c = cardById(Q[QI]), n = c && noteById(c.note);
   if (!c || !n) { ACTIVE = false; return <LearnHome />; }
@@ -492,15 +495,15 @@ function Session() {
   const intro = c.f.state === 0 && !INTRO.has(c.id) && n.type !== 'pairs';
   const head = <><div className="row mm-top"><span className="note-s">{`${QI + 1} / ${Q.length} · ${sName(n.subject)} · ${deckName(n)}`}</span><span className="mm-tag">{intro ? 'nowa – poznaj' : tag}</span>{SES.combo >= 3 ? <span className="mm-tag mm-combo">{`🔥 ${SES.combo} z rzędu`}</span> : null}{ex ? <span className="mm-tag ex">{`sprawdzian ${shortDate(ex.date)}`}</span> : null}</div>
     <Bar pct={QI / Q.length * 100} /></>;
-  if (intro) { const f0 = FLIP; FLIP = true; const face = cardFace(c, n); FLIP = f0;
+  if (intro) {
     return <section className="card stack mm-card mm-intro" style={{ '--c': cv(n.subject) }} key={'i' + c.id}>{head}
       <p className="mm-intro-h">✨ Nowa fiszka – przeczytaj i zapamiętaj. Za chwilę o nią zapytam.</p>
-      <div className="mm-face" {...H(face)} />
+      <div className="mm-face"><CardFace c={c} n={n} flip={true} /></div>
       <button className="primary mm-show" data-act="mem-intro">Zapamiętam! 👍</button>
       <div className="row"><button className="ghost" data-act="mem-stop">Zakończ</button></div></section>; }
   return <section className="card stack mm-card" style={{ '--c': cv(n.subject) }} key={'c' + c.id}>
     {head}
-    <div className="mm-face" {...H(cardFace(c, n))} />
+    <div className="mm-face"><CardFace c={c} n={n} /></div>
     {hand ? (FLIP ? (HAND ? <div className="mm-hand-res"><span className="eyebrow">Twoja odpowiedź</span><img src={HAND} alt="Twoja odpowiedź napisana odręcznie" /></div> : null)
       : <div className="mm-hand"><span className="eyebrow">Napisz odpowiedź</span><canvas key={fk('cv')} id="mm-canvas" aria-label="Pole do pisania odręcznego" /><button className="soft" data-act="mem-hand-clear">Wyczyść</button></div>) : null}
     {FLIP ? <><p className="mm-rate-q">Jak Ci poszło?</p><div className="mm-rate mm-rate3">{([[1, 'Jeszcze nie 🔁', 'wróci za chwilę'], [2, 'Prawie 🤏', backWhen(pv[1])], [3, 'Umiem! ✅', backWhen(pv[2])]] as const).map(([g, t, w]) => <button key={g} className={`mm-r r${g}${sug === g ? ' sug' : ''}`} data-act="mem-rate" data-v={g}><b>{t}</b><small>{w}</small></button>)}</div></>
@@ -562,4 +565,40 @@ function Stats() {
           {['', ...decksOf(s).map(d => d.id)].map(dk => { const b = stats(m, s, now, dk); return b.total ? <div className="mm-row" key={dk || '-'}><span className="mm-grow">{deckName({ subject: s, deck: dk })}<br /><Bar pct={b.pct} /><small className="note-s">{`${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ''}`}</small></span><button className="soft" data-act="mem-start" data-s={s} data-d={dk}>Ucz się</button></div> : null; })}</details>; })}</Fold>
     <Fold k="st-ach" title="Osiągnięcia"><div className="mm-achs">{ACHS.map(a => <div key={a.id} className={'mm-ach' + (m.ach[a.id] ? ' on' : '')}><span>{m.ach[a.id] ? a.icon : '🔒'}</span><b>{a.name}</b><small>{a.desc}</small></div>)}</div></Fold>
     <Fold k="st-hist" title="Historia nauki">{hist.length ? <table className="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>{hist.map(([d, x]) => <tr key={d}><td>{shortDate(d)}</td><td>{x.n}</td><td>{`${x.n ? Math.round(x.ok / x.n * 100) : 0}%`}</td><td>{x.nw}</td><td>{x.xp}</td></tr>)}</tbody></table> : <p className="note-s">Jeszcze nie było nauki.</p>}</Fold></>;
+}
+
+/* ======================= React (V3): fragmenty Nauki ======================= */
+/** <option> z listy [wartość, etykieta] – wybór przez defaultValue na <select> */
+const Opts = ({ list }: { list: [string, string][] }) => <>{list.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</>;
+export function CalMemory({ ymd }: { ymd: string }) {
+  const n = dueOn(mem(), ymd); if (!n) return null;
+  return <p className="mm-cal">🧠 Powtórki fiszek: <b>{n}</b>{ymd === todayYmd() ? <>{' '}<button className="soft" data-act="mem-start">Ucz się</button></> : null}</p>;
+}
+function CardFace({ c, n, flip }: { c: Card; n: Note; flip?: boolean }) {
+  const F = flip ?? FLIP;
+  const back = n.back ? <div className="mm-back">{n.back}</div> : null;
+  if (n.type === 'cloze') return <><div className="mm-q" {...H(clozeRender(n.front, c.ord, F, esc))} />{F ? back : null}</>;
+  if (n.type === 'image') return <>{n.front ? <div className="mm-q">{n.front}</div> : null}<div className="io">{n.img ? <img src={n.img} alt="Obrazek fiszki" /> : null}{(n.masks || []).map((k, i) => i === c.ord && F ? null : <div key={i} className={'io-m' + (i === c.ord ? ' q' : '')} style={styleOf(maskStyle(k))}>{i === c.ord ? '?' : ''}</div>)}</div>{F ? back : null}</>;
+  if (n.type === 'pairs') { const p = n.pairs || [];
+    return <><div className="mm-q">{n.front || 'Dopasuj pary'}</div><div className="pairs"><div className="pcol">{p.map((x, i) => <button key={i} className={'chip' + (PAIR.done.includes(i) ? ' right' : PAIR.sel === i ? ' on' : '')} data-act="mem-pl" data-v={i} disabled={PAIR.done.includes(i)}>{x[0]}</button>)}</div>
+      <div className="pcol">{PAIR.order.map(j => <button key={j} className={'chip' + (PAIR.done.includes(j) ? ' right' : PAIR.bad === j ? ' wrong' : '')} data-act="mem-pr" data-v={j} disabled={PAIR.done.includes(j)}>{p[j][1]}</button>)}</div></div>
+      <p className="note-s">{F ? `Wszystkie pary dopasowane${PAIR.err ? `, pomyłki: ${PAIR.err}` : ' bez pomyłki!'}` : 'Stuknij słowo po lewej, a potem jego parę po prawej.'}</p></>; }
+  const [f, b] = n.type === 'reverse' && c.ord === 1 ? [n.back, n.front] : [n.front, n.back];
+  return <><div className="mm-q">{f}</div>{F ? <div className="mm-back">{b}</div> : null}</>;
+}
+export function MemSettings({ seq }: { seq: number }) {
+  const n = mem().notes.filter(x => !IO.exp || x.subject === IO.exp).length;
+  return <><p className="note">Fiszki zapisują się tylko na tym urządzeniu (i w kopii zapasowej). Tu przeniesiesz je do pliku, wyślesz e-mailem albo dodasz z pliku.</p>
+    <h3>Eksport</h3>
+    <div className="mm-filters"><label>Przedmiot <select key={'es' + seq} id="mem-es" defaultValue={IO.exp}><Opts list={[['', 'Wszystkie przedmioty'], ...SUBJ_IDS.map(x => [x, sName(x)] as [string, string])]} /></select></label>
+      <label>Format <select key={'ef' + seq} id="mem-ef" defaultValue={IO.fmt}><Opts list={[['csv', 'CSV (Excel, Arkusze)'], ['anki', 'Anki (.txt)'], ['json', 'Kopia fiszek (.json)']]} /></select></label></div>
+    <p className="note-s">{`${n} ${plural(n, 'fiszka', 'fiszki', 'fiszek')} do eksportu${IO.fmt !== 'json' ? ' (bez fiszek obrazkowych – są w pliku .json i w kopii zapasowej)' : ''}.`}</p>
+    <div className="row"><button className="primary" data-act="mem-exp" data-v="share">✉️ Wyślij e-mailem</button><button className="soft" data-act="mem-exp" data-v="save">💾 Zapisz plik</button></div>
+    <p className="note-s">„Wyślij e-mailem” otwiera Udostępnij – wybierz Mail, plik będzie załącznikiem. Plik Anki: w Anki Plik → Importuj. Format .apkg nie jest obsługiwany.</p>
+    <h3>Import</h3>
+    <p className="note-s">CSV/TXT z kolumnami <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy do przedmiotu i działu wybranego niżej. Plik .json z eksportu też zadziała. Duplikaty są pomijane.</p>
+    <div className="mm-filters"><label>Przedmiot <select key={'is' + seq} id="mem-is" defaultValue={IO.subject}><Opts list={subjList()} /></select></label><label>Dział <select key={'id' + seq} id="mem-id" defaultValue={IO.deck}><Opts list={deckList(IO.subject, IO.deck)} /></select></label></div>
+    <div className="row"><label className="primary mm-file">📂 Wybierz plik<input key={'if' + seq} type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden={true} /></label></div>
+    <label className="mm-paste">albo wklej tekst<textarea key={'pa' + seq} id="mem-paste" rows={3} placeholder={'pies;dog\nkot;cat'} /></label><button className="soft" data-act="mem-paste">Importuj wklejony tekst</button>
+    {IO.msg ? <p className="mm-msg" role="status">{IO.msg}</p> : null}</>;
 }
