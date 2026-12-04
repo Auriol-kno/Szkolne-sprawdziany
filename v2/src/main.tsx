@@ -806,7 +806,8 @@ function renderSettings() {
   if (!el) { el = document.createElement('div'); el.id = 'settings-root'; document.body.appendChild(el); }
   const old = el.querySelector('.drawer') as HTMLElement | null, top = old ? old.scrollTop : 0;
   const folds = Array.from(el.querySelectorAll<HTMLDetailsElement>('details[data-fold][open]'), node => node.dataset.fold);
-  showReact(el, SETTINGS ? <HtmlTree html={vSettings()} seq={++RSEQ} /> : null);
+  showReact(el, SETTINGS ? <Settings /> : null);
+  (window as any).__klasaupSetParity = () => vSettings();
   el.querySelectorAll<HTMLDetailsElement>('details[data-fold]').forEach(node => node.open = folds.includes(node.dataset.fold));
   const nw = el.querySelector('.drawer') as HTMLElement | null; if (nw && old) { nw.classList.add('still'); nw.scrollTop = top; }
   document.body.classList.toggle('drawer-open', SETTINGS);
@@ -1096,6 +1097,51 @@ function Calendar() {
     <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3>{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<Legacy html={calMemory(CAL.sel)} />
       {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <div className="row"><button className="primary" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button></div>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
+}
+function SetSec({ fold, ic, title, c, children }: { fold: string; ic: string; title: string; c?: string; children?: any }) {
+  return <details data-fold={fold} className="stack set-sec" style={c ? { '--sc': `var(--c-${c})`, '--scs': `var(--cs-${c})` } : undefined}><summary className="set-h"><span className="set-ic" aria-hidden="true">{ic}</span>{title}</summary>{children}</details>;
+}
+const BkAct = ({ act, ic, t, s, main }: { act: string; ic: string; t: string; s: string; main?: boolean }) => <button className={'bk-act' + (main ? ' main' : '')} data-act={act}><span className="bk-ic" aria-hidden="true">{ic}</span><span className="bk-t"><b>{t}</b><small>{s}</small></span></button>;
+function Settings() {
+  const cur = getLook(), mode = getMode();
+  const tests = SUBJECTS.flatMap(s => s.dzialy.flatMap(d => (d.schoolTests || []).map(t => ({ s, d, t }))));
+  return <><div className="scrim" data-act="settings-close" />
+  <aside className="drawer" role="dialog" aria-label="Ustawienia">
+    <div className="drawer-h"><b>Ustawienia</b><button className="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
+    <Legacy html={vStudent()} />
+    <SetSec fold="cards" ic="🧠" title="Fiszki: import i eksport" c="przyroda"><Legacy html={memSettings()} /></SetSec>
+    <SetSec fold="look" ic="🎨" title="Wygląd" c="hist"><p className="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
+      <div className="seg" role="group" aria-label="Tryb">{MODES.map(([m, n]) => <button key={m} className={mode === m ? 'on' : ''} data-act="mode" data-v={m} aria-pressed={String(mode === m)}>{n}</button>)}</div>
+      <div className="lp-grid">{LOOKS.map(l => <button key={l.id} className={'lp' + (cur === l.id ? ' on' : '')} data-look={l.id} data-act="look" data-v={l.id} aria-pressed={String(cur === l.id)}>
+        <span className="lp-prev"><span className="lp-bar" /><span className="lp-card"><i /><i /><em /></span></span>
+        <b>{l.name + (cur === l.id ? ' ✓' : '')}</b><small>{l.desc}</small></button>)}</div></SetSec>
+    <SetSec fold="materials" ic="📚" title="Materiały w aplikacji" c="english"><p className="note">Zakres materiałów i działów, które już są – zanim dodasz nowe zdjęcia, sprawdź tu, żeby się nie dublowały.</p>
+      {SUBJECTS.map(s => <div className="mat" key={s.id}><b>{`${s.icon} ${s.name}`}</b>{s.book ? <p className="note">{s.book}</p> : null}<ul>{s.dzialy.map(d => <li key={d.id}><span>{d.name}{d.pages ? <>{' '}<small>{`(${d.pages})`}</small></> : null}</span><small>{`${d.lessons.length > 1 ? d.lessons.length + ' lekcji · ' : ''}${skillsOf(d).length} umiej.${d.tentative ? ' · ⚠ wstępne' : ''}`}</small></li>)}</ul></div>)}<Legacy html={vCustomMaterials()} /></SetSec>
+    <SetSec fold="archive" ic="🗂" title="Prywatne archiwum zdjęć"><button className="primary" data-act="archive">Otwórz archiwum</button></SetSec>
+    <SetSec fold="tests" ic="📝" title="Sprawdziany powtórkowe" c="hist">
+      <p className="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
+      {tests.length ? tests.map(({ s, d, t }) => <div className="mat-tw" key={t.id}><button className="mat-t" data-act="settings-test" data-s={s.id} data-d={d.id}><span>{`${s.icon} `}<b>{t.title}</b><small>{`${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}`}</small></span></button>
+        <div className="row mat-pr">{([['orig', '🖨 Czysty arkusz'], ['v1', '🖨 Wariant 1'], ['v2', '🖨 Wariant 2'], ['rand', '🖨 Losowy']] as const).map(([v, n]) => <button key={v} className="soft" data-act="print" data-t={t.id} data-v={v}>{n}</button>)}{t.id.startsWith('my-') ? <button className="soft" data-act="my-del" data-t={t.id}>🗑</button> : null}</div></div>) : <p className="note">Jeszcze żadnego.</p>}</SetSec>
+    <SetSec fold="syncbk" ic="🔄" title="Synchronizacja i kopia zapasowa" c="math">
+      <details data-fold="send" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary><Legacy html={vSendBody()} /></details>
+      <details data-fold="backup" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
+        <p className="note">{`Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.`}</p>
+        <p className="bk-has"><b>Zawiera:</b>{` ${['postępy i historię', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.`}</p>
+        <div className="bk-list">
+          <BkAct main act="bk-share" ic="📤" t="Wyślij pełną kopię" s="E-mail lub komunikator – plik jako załącznik" />
+          <BkAct act="bk-file" ic="💾" t="Zapisz kopię do pliku" s="Na tym urządzeniu (Pliki / Pobrane)" />
+          <BkAct act="bk-pick" ic="📂" t="Wczytaj kopię z pliku" s="Zastępuje obecne dane – można cofnąć" />
+          {hasPrev() ? <BkAct act="bk-undo" ic="↶" t="Cofnij wczytanie" s="Przywraca stan sprzed ostatniego wczytania" /> : null}
+          <BkAct act="bk-xlsx" ic="📊" t="Postępy w tabelach" s="Arkusz .xlsx dla opiekuna – tylko do odczytu" />
+        </div>
+        <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden={true} />
+        <p className="bk-warn">{`${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.`}</p>
+        {BK ? <p className="okmsg">{BK}</p> : null}
+        <div className="reset-box bk-reset">{RCONF ? <div className="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button className="primary danger" data-act="resetok">Tak, wyczyść</button><button className="ghost" data-act="rconf-no">Anuluj</button></div> : <button className="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>}</div></details>
+      <Legacy html={vSync()} />
+    </SetSec>
+    <p className="drawer-build">{document.getElementById('build')?.textContent || ''}</p>
+  </aside></>;
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact() };
