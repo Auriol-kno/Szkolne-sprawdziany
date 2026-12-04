@@ -1,5 +1,6 @@
 /* Wygląd: 5 wariantów kolorystyczne × 3 tryby (jasny, ciemny, jak w systemie).
    Wariant → <html data-look="...">, tryb → <html data-scheme="light|dark"> (dla „systemowego” liczony z prefers-color-scheme). */
+import { kv } from './infra/storage';
 
 type Subj = 'math' | 'english' | 'hist' | 'przyroda';
 /** [kolor przedmiotu, tło jasne, (opcjonalnie) kolor paska] */
@@ -176,12 +177,12 @@ export function looksCSS(): string {
 }
 
 const KEY = 'sprawdziany-look', MKEY = 'sprawdziany-mode';
-const get = (k: string, d: string) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+const get = (k: string, d: string) => { try { return kv.getItem(k) || d; } catch { return d; } };
 /** domyślny wygląd aplikacji: KlasaUP (kolory logo); wcześniej Komiks */
 export const DEFAULT_LOOK = 'klasaup';
 /** jednorazowo (nowa identyfikacja 2026-12-03) każdy dostaje motyw KlasaUP; potem zapisany wybór ma pierwszeństwo */
 const IDENT_KEY = 'sprawdziany-look-ident-v1';
-try { if (typeof localStorage !== 'undefined' && !localStorage.getItem(IDENT_KEY)) { localStorage.setItem(KEY, DEFAULT_LOOK); localStorage.setItem(IDENT_KEY, '1'); } } catch { /* */ }
+try { if (typeof localStorage !== 'undefined' && !kv.getItem(IDENT_KEY)) { kv.setItem(KEY, DEFAULT_LOOK); kv.setItem(IDENT_KEY, '1'); } } catch { /* */ }
 export const getLook = () => { const v = get(KEY, DEFAULT_LOOK); return LOOKS.some(l => l.id === v) ? v : DEFAULT_LOOK; };
 export const getMode = (): Mode => { const v = get(MKEY, 'system'); return (MODES.some(m => m[0] === v) ? v : 'system') as Mode; };
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -200,8 +201,8 @@ export function applyAll() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bar').trim() || '#2F4F4F');
 }
-export function setLook(id: string) { try { localStorage.setItem(KEY, id); } catch { /* */ } applyAll(); }
-export function setMode(m: Mode) { try { localStorage.setItem(MKEY, m); } catch { /* */ } applyAll(); }
+export function setLook(id: string) { try { kv.setItem(KEY, id); } catch { /* */ } applyAll(); }
+export function setMode(m: Mode) { try { kv.setItem(MKEY, m); } catch { /* */ } applyAll(); }
 mq?.addEventListener?.('change', () => { if (getMode() === 'system') applyAll(); });
 
 export const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap';

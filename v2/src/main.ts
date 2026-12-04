@@ -16,6 +16,7 @@ import { attachMy, deleteMy, printHTML } from './core/mytests';
 import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy } from './memoryUI';
 import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
+import { kv } from './infra/storage';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
@@ -515,18 +516,18 @@ const DRAFT = 'sprawdziany-draft';
 const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id)!;
 function saveDraft() {
   try {
-    if (RUN && !RUN.done) localStorage.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
-    else if (SCH && !SCH.res) localStorage.setItem(DRAFT, JSON.stringify({ kind: 'school', subj: SUBJ.id, dz: DZ.id, d: Date.now(), sch: { test: SCH.test.id, variant: SCH.variant, tasks: SCH.tasks, vals: SCH.vals } }));
-    else if (VIEW === 'result' || (VIEW === 'school' && SCH?.res)) localStorage.removeItem(DRAFT);
+    if (RUN && !RUN.done) kv.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
+    else if (SCH && !SCH.res) kv.setItem(DRAFT, JSON.stringify({ kind: 'school', subj: SUBJ.id, dz: DZ.id, d: Date.now(), sch: { test: SCH.test.id, variant: SCH.variant, tasks: SCH.tasks, vals: SCH.vals } }));
+    else if (VIEW === 'result' || (VIEW === 'school' && SCH?.res)) kv.removeItem(DRAFT);
   } catch { /* */ }
 }
 let DRAFT_INFO: { label: string; data: any } | null = null;
 function loadDraft() {
-  try { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (!d) return; const s = SUBJECTS.find(x => x.id === d.subj); if (!s) return;
+  try { const d = JSON.parse(kv.getItem(DRAFT) || 'null'); if (!d) return; const s = SUBJECTS.find(x => x.id === d.subj); if (!s) return;
     const label = d.kind === 'run' ? `${s.name}: ${d.run.label} (${d.run.mode === 'test' ? 'sprawdzian' : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian powtórkowy`;
     DRAFT_INFO = { label, data: d }; } catch { DRAFT_INFO = null; }
 }
-function clearDraft() { DRAFT_INFO = null; try { localStorage.removeItem(DRAFT); } catch { /* */ } }
+function clearDraft() { DRAFT_INFO = null; try { kv.removeItem(DRAFT); } catch { /* */ } }
 function resumeDraft() {
   const d = DRAFT_INFO?.data; if (!d) return;
   try {
@@ -586,13 +587,13 @@ function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) 
 }
 
 /* ---------- dane ucznia: wysyłanie wyników do rodzica (wszystkie przedmioty) ---------- */
-let CONTACT: { mail: string; tel: string } = (() => { try { return Object.assign({ mail: '', tel: '' }, JSON.parse(localStorage.getItem('kontakt-v1') || '{}')); } catch { return { mail: '', tel: '' }; } })();
-const saveContact = () => { try { localStorage.setItem('kontakt-v1', JSON.stringify(CONTACT)); } catch { /* */ } };
+let CONTACT: { mail: string; tel: string } = (() => { try { return Object.assign({ mail: '', tel: '' }, JSON.parse(kv.getItem('kontakt-v1') || '{}')); } catch { return { mail: '', tel: '' }; } })();
+const saveContact = () => { try { kv.setItem('kontakt-v1', JSON.stringify(CONTACT)); } catch { /* */ } };
 let SEND = { msg: '', copied: false, show: false }, RCONF = false;
 const ymdL = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /** postępy z modułu matematyki (osobny zapis 'lid4-v1') – bez ocen, same liczby */
 function mathInfo() {
-  try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (!m) return null;
+  try { const m = JSON.parse(kv.getItem('lid4-v1') || 'null'); if (!m) return null;
     const all = Object.values<any>(m.topics || {}).flatMap(t => t.recent || []);
     return { count: m.count || 0, today: (m.daily || {})[ymdL(new Date())] || 0, pct: all.length ? Math.round(all.reduce((a: number, b: number) => a + b, 0) / all.length * 100) : null }; } catch { return null; }
 }
@@ -628,7 +629,7 @@ function sendTo(kind: 'mail' | 'sms') {
 /** imię jest wspólne dla całej aplikacji – zapisujemy je też w module matematyki */
 function setName(v: string) {
   S.name = v.trim() || 'Franek'; save();
-  try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; localStorage.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
+  try { const m = JSON.parse(kv.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; kv.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
 }
 function vStudent(): string {
   return `<details data-fold="student" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">👤</span>Uczeń</summary>
@@ -652,7 +653,7 @@ const MODE_PL: Record<string, string> = { train: 'trening', test: 'sprawdzian', 
 const dt = (d: number | string) => new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
 const pctS = (a: number | null) => a == null ? 'jeszcze nie ćwiczone' : Math.round(a * 100) + '%';
 function buildReport() {
-  const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const ls = (k: string) => { try { return kv.getItem(k); } catch { return null; } };
   const look = LOOKS.find(l => l.id === getLook()), mi = mathInfo();
   const math: any = mi ? { 'rozwiązanych zadań': mi.count, 'średnia skuteczność': mi.pct == null ? '—' : mi.pct + '%', 'dziś zadań': mi.today } : 'jeszcze nie ćwiczona';
   try { const m = JSON.parse(ls('lid4-v1') || 'null'); if (m && mi) {
@@ -692,7 +693,7 @@ setReporter(buildReport);
 
 /* ---------- raport w arkuszu kalkulacyjnym (.xlsx) dla opiekuna / nauczyciela ---------- */
 function buildXlsx(): Blob {
-  const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const ls = (k: string) => { try { return kv.getItem(k); } catch { return null; } };
   const subjName = (id: string) => SUBJECTS.find(q => q.id === id)?.name || id;
   const dzName = (sid: string, did: string) => SUBJECTS.find(q => q.id === sid)?.dzialy.find(d => d.id === did)?.name || did;
   const day = (d: number) => new Date(d).toLocaleDateString('pl-PL'), hm = (d: number) => new Date(d).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });

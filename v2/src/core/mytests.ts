@@ -5,6 +5,7 @@
 import { esc } from './kit';
 import { ansText, spts, variantName } from './school';
 import type { Dzial, SchoolTest, SField, STask, Subject } from './types';
+import { kv } from '../infra/storage';
 
 export const MY_KEY = 'sprawdziany-mytests';
 export interface MyTest {
@@ -12,8 +13,8 @@ export interface MyTest {
   variants: Record<string, STask[]>;
 }
 
-export function loadMy(): MyTest[] { try { const a = JSON.parse(localStorage.getItem(MY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
-function saveMy(a: MyTest[]) { try { localStorage.setItem(MY_KEY, JSON.stringify(a)); } catch { /* */ } }
+export function loadMy(): MyTest[] { try { const a = JSON.parse(kv.getItem(MY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveMy(a: MyTest[]) { try { kv.setItem(MY_KEY, JSON.stringify(a)); } catch { /* */ } }
 export function deleteMy(id: string) { saveMy(loadMy().filter(t => t.id !== id)); }
 
 const KINDS = ['n', 'w', 'pair', 'sel', 'r', 'time', 't'];
