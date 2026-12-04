@@ -3,8 +3,6 @@
 -- Model: rodzina (families) → członkowie (owner = rodzic, child = urządzenie dziecka, viewer = podgląd)
 --        → jeden wiersz z danymi aplikacji (app_state). Dostęp chronią reguły RLS.
 
-create extension if not exists pgcrypto;
-
 create table if not exists public.families (
   id uuid primary key default gen_random_uuid(),
   name text not null default 'Rodzina',
@@ -99,7 +97,7 @@ begin
   select family_id into fid from public.family_members where user_id = auth.uid() and role = 'owner' limit 1;
   if fid is null then raise exception 'Tylko rodzic może tworzyć kody'; end if;
   delete from public.family_invites where family_id = fid and (expires_at < now() or used_by is not null);
-  c := upper(substr(translate(encode(gen_random_bytes(12), 'base64'), '+/=0O1IL', ''), 1, 8));
+  c := upper(substr(md5(gen_random_uuid()::text || clock_timestamp()::text), 1, 8));
   insert into public.family_invites(code, family_id, role, created_by) values (c, fid, p_role, auth.uid());
   return c;
 end $$;
