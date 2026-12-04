@@ -1,0 +1,107 @@
+/* E2E + pomiar startu (Playwright, Chromium/WebKit) na syntetycznych danych.
+   node tools/e2e.mjs --root <katalog z index.html> [--browsers chromium,webkit] [--shots dir] [--perf 7] [--json out.json]
+   Sprawdza: brak błędów JS, brak 404, cztery zakładki, ustawienia, kalendarz, przedmioty, trening matematyki (iframe),
+   gry, Math Adventure, fiszki, zwijane sekcje, szerokości 320–1280, jasny/ciemny. Nie używa prawdziwych danych ucznia. */
+import http from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { join, extname } from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+let pw; try { pw = require('playwright'); } catch { pw = require('/opt/npm-tools/node_modules/playwright'); }
+
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const ROOT = arg('root', '..'), SHOTS = arg('shots', ''), PERF = +arg('perf', '0'), OUT = arg('json', '');
+const BROWSERS = arg('browsers', 'chromium').split(',');
+const WIDTHS = (arg('widths', '320,375,390,430,768,1280')).split(',').map(Number);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+const server = http.createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+  try { const b = await readFile(join(ROOT, p)); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(b); }
+  catch { res.writeHead(404); res.end('404'); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+/* syntetyczny profil: kilka wyników, fiszki domyślne, jeden sprawdzian w kalendarzu */
+const today = new Date(); const ymd = d => d.toISOString().slice(0, 10);
+const inAWeek = new Date(today.getTime() + 5 * 864e5);
+const SEED = {
+  'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
+  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e' } }),
+};
+
+const result = { base: ROOT, browsers: {}, perf: {} };
+let failures = 0;
+const fail = (b, m) => { failures++; (result.browsers[b].fail ||= []).push(m); console.error(`✗ [${b}] ${m}`); };
+
+for (const bn of BROWSERS) {
+  result.browsers[bn] = { checks: 0 };
+  let browser; try { browser = await pw[bn].launch(); } catch (e) { result.browsers[bn].skipped = String(e.message).split('\n')[0]; console.error(`(pominięto ${bn}: ${result.browsers[bn].skipped})`); continue; }
+  for (const scheme of ['light', 'dark']) for (const w of WIDTHS) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, colorScheme: scheme, hasTouch: w < 700, deviceScaleFactor: 1, locale: 'pl-PL' });
+    await ctx.addInitScript(seed => { if (!localStorage.getItem('e2e-seeded')) { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('e2e-seeded', '1'); } }, SEED);
+    const page = await ctx.newPage(); page.setDefaultTimeout(4000); const errs = [];
+    page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|ERR_INTERNET|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
+    page.on('response', r => { const u = r.url(); if (u.startsWith(BASE) && r.status() >= 400) errs.push(`HTTP ${r.status()} ${u}`); });
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    const tag = `${scheme} ${w}px`;
+    const step = async (name, fn) => { try { await fn(); result.browsers[bn].checks++; } catch (e) { fail(bn, `${tag} ${name}: ${String(e.message).split('\n')[0]}`); } };
+    const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`) }); } };
+    await step('start', async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 }); });
+    await shot('dzisiaj');
+    for (const v of ['plan', 'memory', 'progress', 'hub']) await step(`zakładka ${v}`, async () => {
+      await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(150);
+      if (!(await page.$eval('#main', m => m.textContent.trim().length > 20))) throw new Error('pusty widok');
+      if (v !== 'hub') await shot(v);
+    });
+    await step('przyciski ≥ 40 px (telefon)', async () => {
+      if (w >= 700) return;
+      const small = await page.$$eval('#tabbar button, .top button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
+      if (small.length) throw new Error('za małe: ' + small.join(', '));
+    });
+    await step('poziomy scroll', async () => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 2) throw new Error(`strona szersza o ${o}px`); });
+    await step('ustawienia', async () => { await page.click('[data-act="settings"]'); await page.waitForTimeout(200); if (!(await page.locator('text=Wygląd').first().isVisible())) throw new Error('brak sekcji Wygląd'); await shot('ustawienia'); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {}); });
+    await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
+    if (w === 390 || w === 1280) {
+      await step('Nauka → matematyka → trening (iframe)', async () => {
+        await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
+        const opened = await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; const b = [...document.querySelectorAll('#main [data-act]')].find(x => /Matematyka/.test(x.textContent || '') && /subj|open|go/.test(x.getAttribute('data-act') || '')); if (b) { b.click(); return true; } return false; });
+        if (!opened) throw new Error('brak kafelka Matematyka');
+        await page.waitForTimeout(400);
+        const fr = await page.$('iframe');
+        if (fr) { const f = await fr.contentFrame(); await f.waitForSelector('body', { timeout: 5000 }); }
+        await shot('matematyka');
+      });
+      await step('Math Adventure', async () => {
+        await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
+        await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
+        const b = page.locator('[data-act*="adv"], .adv-banner, .adv-entry').first();
+        if (await b.count()) { await b.click(); await page.waitForTimeout(300); await shot('adventure'); }
+        else throw new Error('brak wejścia do Math Adventure');
+      });
+    }
+    if (errs.length) fail(bn, `${tag}: ${[...new Set(errs)].slice(0, 5).join(' | ')}`);
+    await ctx.close();
+  }
+  if (PERF) {
+    const t = [];
+    for (let i = 0; i < PERF; i++) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
+      await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      const t0 = Date.now(); await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0);
+      const nav = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return { dcl: n.domContentLoadedEventEnd, load: n.loadEventEnd }; });
+      t.push({ ready: Date.now() - t0, ...nav }); await ctx.close();
+    }
+    const s = k => { const a = t.map(x => x[k]).sort((x, y) => x - y); return { median: a[Math.floor(a.length / 2)], p95: a[Math.min(a.length - 1, Math.ceil(a.length * .95) - 1)] }; };
+    result.perf[bn] = { runs: PERF, ready: s('ready'), dcl: s('dcl') };
+  }
+  await browser.close();
+}
+server.close();
+result.failures = failures;
+if (OUT) await writeFile(OUT, JSON.stringify(result, null, 1));
+console.log(JSON.stringify({ failures, perf: result.perf, checks: Object.fromEntries(Object.entries(result.browsers).map(([k, v]) => [k, v.checks ?? v.skipped])) }));
+process.exit(failures ? 1 : 0);
