@@ -11,7 +11,7 @@ export const cloud = new Cloud(localStorage, fetchFn);
 let STEP: 'start' | 'sent' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
 let CHOICE: string[] = [];
 /** aplikacja iOS: link z e-maila otwiera się w Safari, więc tu łączymy się kodem rodzinnym */
-const NATIVE = !!(globalThis as any).Capacitor?.isNativePlatform?.();
+const NATIVE = (() => { const c = (globalThis as any).Capacitor; if (!c) return false; try { if (typeof c.isNativePlatform === 'function') return !!c.isNativePlatform(); if (typeof c.getPlatform === 'function') return c.getPlatform() !== 'web'; } catch { /* */ } return !!c.nativePromise || location.protocol === 'capacitor:'; })();
 let APPLYING = false, TIMER: ReturnType<typeof setTimeout> | null = null, PENDING_RELOAD = false;
 const ROLE: Record<Role, string> = { owner: 'Rodzic (właściciel danych)', child: 'Urządzenie dziecka', viewer: 'Podgląd rodzica – tylko odczyt' };
 

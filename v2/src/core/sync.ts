@@ -103,7 +103,18 @@ export function reconcile(store: KV, meta: Meta, remote: Remote['data'], role: R
 /* ---------- Supabase: logowanie i dane ---------- */
 export type Fetch = (url: string, init?: any) => Promise<{ ok: boolean; status: number; json(): Promise<any>; text(): Promise<string> }>;
 export class SyncError extends Error {}
-const msg = (d: any, st: number) => String(d?.msg || d?.message || d?.error_description || d?.error || `błąd ${st}`);
+/** komunikaty Supabase po polsku (najczęstsze) */
+export function plError(raw: string, st = 0): string {
+  const m = raw.toLowerCase();
+  if (m.includes('email rate limit') || m.includes('over_email_send_rate_limit') || (st === 429 && m.includes('email'))) return 'Wysłano za dużo e-maili w krótkim czasie – darmowa poczta Supabase pozwala tylko na kilka na godzinę. Spróbuj za około godzinę albo połącz to urządzenie kodem rodzinnym.';
+  if (m.includes('rate limit') || st === 429) return 'Za dużo prób w krótkim czasie – spróbuj za kilka minut.';
+  if (m.includes('anonymous sign-ins are disabled')) return 'W Supabase wyłączone jest logowanie anonimowe: Authentication → Sign In / Providers → Allow anonymous sign-ins.';
+  if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'W Supabase wyłączone są nowe konta: Authentication → Sign In / Providers → Allow new users to sign up.';
+  if (m.includes('invalid') && m.includes('email')) return 'Nieprawidłowy adres e-mail.';
+  if (m.includes('jwt') && m.includes('expired')) return 'Sesja wygasła – zaloguj się ponownie.';
+  return raw;
+}
+const msg = (d: any, st: number) => plError(String(d?.msg || d?.message || d?.error_description || d?.error || `błąd ${st}`), st);
 
 export const validServer = (url: string, key: string) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\/?$/i.test(url.trim()) && /^(sb_publishable_[\w-]{10,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)$/.test(key.trim());
 export class Cloud {

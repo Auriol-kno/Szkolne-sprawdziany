@@ -182,6 +182,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **Ustawienia → „🔄 Synchronizacja i kopia zapasowa”** (`data-fold="syncbk"`, na samym dole listy ustawień) z trzema osobnymi podsekcjami `details.set-sub`: „Wyślij wyniki rodzicowi” (`vSendBody()`, wcześniej osobna sekcja), „Kopia zapasowa postępów” (`data-fold="backup"`) i „Synchronizacja (opcjonalnie)” (`vSync()`). Sekcja „Uczeń” zawiera już tylko imię.
 
+- 2026-12-04: Synchronizacja – poprawki: wykrywanie aplikacji iOS (`NATIVE` w syncUI: `isNativePlatform` / `getPlatform` / `nativePromise` / `capacitor:`) – w aplikacji nie ma logowania e-mailem (link otwiera Safari), tylko kod rodzinny; komunikaty Supabase po polsku (`plError`: limit e-maili – darmowa poczta Supabase wysyła kilka na godzinę, wyłączone logowanie anonimowe itd.).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

@@ -1296,7 +1296,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1215</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1230</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -12825,7 +12825,23 @@ function reconcile(store, meta, remote, role, now = Date.now(), prefer) {
 
 class SyncError extends Error {
 }
-var msg = (d, st) => String(d?.msg || d?.message || d?.error_description || d?.error || `błąd ${st}`);
+function plError(raw, st = 0) {
+  const m = raw.toLowerCase();
+  if (m.includes("email rate limit") || m.includes("over_email_send_rate_limit") || st === 429 && m.includes("email"))
+    return "Wysłano za dużo e-maili w krótkim czasie – darmowa poczta Supabase pozwala tylko na kilka na godzinę. Spróbuj za około godzinę albo połącz to urządzenie kodem rodzinnym.";
+  if (m.includes("rate limit") || st === 429)
+    return "Za dużo prób w krótkim czasie – spróbuj za kilka minut.";
+  if (m.includes("anonymous sign-ins are disabled"))
+    return "W Supabase wyłączone jest logowanie anonimowe: Authentication → Sign In / Providers → Allow anonymous sign-ins.";
+  if (m.includes("signups not allowed") || m.includes("signup is disabled"))
+    return "W Supabase wyłączone są nowe konta: Authentication → Sign In / Providers → Allow new users to sign up.";
+  if (m.includes("invalid") && m.includes("email"))
+    return "Nieprawidłowy adres e-mail.";
+  if (m.includes("jwt") && m.includes("expired"))
+    return "Sesja wygasła – zaloguj się ponownie.";
+  return raw;
+}
+var msg = (d, st) => plError(String(d?.msg || d?.message || d?.error_description || d?.error || `błąd ${st}`), st);
 var validServer = (url, key) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\/?$/i.test(url.trim()) && /^(sb_publishable_[\w-]{10,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)$/.test(key.trim());
 
 class Cloud {
@@ -13043,7 +13059,18 @@ var BUSY = false;
 var INVITE = null;
 var DEL = false;
 var CHOICE = [];
-var NATIVE = !!globalThis.Capacitor?.isNativePlatform?.();
+var NATIVE = (() => {
+  const c = globalThis.Capacitor;
+  if (!c)
+    return false;
+  try {
+    if (typeof c.isNativePlatform === "function")
+      return !!c.isNativePlatform();
+    if (typeof c.getPlatform === "function")
+      return c.getPlatform() !== "web";
+  } catch {}
+  return !!c.nativePromise || location.protocol === "capacitor:";
+})();
 var APPLYING = false;
 var TIMER2 = null;
 var PENDING_RELOAD = false;

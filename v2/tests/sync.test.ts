@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { Cloud, mergeMem, mergeStore, reconcile, hash, tracked, type KV, MEM_KEY, STORE_KEY } from '../src/core/sync';
+import { plError, Cloud, mergeMem, mergeStore, reconcile, hash, tracked, type KV, MEM_KEY, STORE_KEY } from '../src/core/sync';
 import { fakeSupabase } from './fake-supabase';
 
 /** localStorage w pamięci – jedno „urządzenie” */
@@ -127,4 +127,10 @@ test('własna baza innej rodziny', async () => {
   await ca.sendLink('a@b.pl', 'https://x/'); expect(urls[0].startsWith('https://abcdefgh.supabase.co/auth/v1/otp')).toBe(true);
   expect(tracked('klasaup-sync-server')).toBe(false);
   ca.resetServer(); expect(ca.server.custom).toBe(false);
+});
+
+test('komunikaty Supabase po polsku', () => {
+  expect(plError('email rate limit exceeded', 429)).toContain('za dużo e-maili'.replace('za', 'za'));
+  expect(plError('Anonymous sign-ins are disabled', 422)).toContain('Allow anonymous sign-ins');
+  expect(plError('coś innego', 400)).toBe('coś innego');
 });
