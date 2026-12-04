@@ -73,7 +73,7 @@ for (const bn of BROWSERS) {
       const r = await page.evaluate(() => {
         const css = d => { const e = document.createElement('div'); e.setAttribute('style', d); return e.style.cssText; };
         const norm = html => { const t = document.createElement('template'); t.innerHTML = html; t.content.normalize();
-          const w = n => { if (n.nodeType === 3) { const x = n.textContent.replace(/\s+/g, ' ').trim(); return x ? JSON.stringify(x) : ''; } if (n.nodeType !== 1) return '';
+          const w = n => { if (n.nodeType === 1 && n.hasAttribute('data-v3')) return ''; if (n.nodeType === 3) { const x = n.textContent.replace(/\s+/g, ' ').trim(); return x ? JSON.stringify(x) : ''; } if (n.nodeType !== 1) return '';
             const a = [...n.attributes].map(x => [x.name, x.name === 'style' ? css(x.value) : x.value]).sort((p, q) => p[0] < q[0] ? -1 : 1);
             const kids = [...(n.content || n).childNodes].map(w).filter(Boolean).join(''); return `<${n.tagName.toLowerCase()} ${JSON.stringify(a)}>${kids}</>`; };
           return [...t.content.childNodes].map(w).filter(Boolean).join(''); };

@@ -18,7 +18,7 @@ import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
-import { Fragment } from 'react';
+import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { showReact, hideReact, Legacy, raw } from './ui/react';
 import { PREVIEW } from './infra/flags';
 
@@ -135,7 +135,7 @@ function planDate(day: number): string { const d = new Date(); const wd = (d.get
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
 /** Moje przedmioty – podstawa zakładki Nauka (na górze) */
 function vMySubjects(): string {
-  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
+  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h"><span class="sec-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="8.5" y="6.5" width="4.5" height="13.5" rx="1"/><path d="M14.4 7.6l4.3-1.2 3 13.2-4.3 1.2z"/><path d="M3 8.5h4.5M8.5 10.5h4.5M3 16h4.5"/></svg></span>Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
     <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
       return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
@@ -374,10 +374,9 @@ function renderCal() {
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
-  ${memoryPanel(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
-  `;
+  ${memoryPanel(SUBJ.id)}`;
 }
 function skillChip(sk: Skill, act: boolean): string {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
@@ -845,6 +844,41 @@ function ExRow({ e, withSubj }: { e: Exam; withSubj: boolean }) {
   return <div className={'ex-row' + (hw && e.done ? ' done' : '')}><Legacy html={exIcon(e)} /><span className="ex-t"><b>{withSubj ? <><Legacy html={s.icon} />{` ${s.name} · `}</> : null}{hw ? 'praca domowa · ' : ''}{shortDate(e.date)}</b>{' '}<small>{hw && e.done ? 'zrobione' : whenTxt(e.date)}</small>{dz || e.note ? <small>{dz}{dz && e.note ? ' · ' : ''}{e.note}</small> : null}</span>
     {hw ? <button className="soft hw-btn" data-act="hw-done" data-v={e.id}>{e.done ? 'Cofnij' : '✓ Zrobione'}</button> : null}<button className="soft" data-act="ex-del" data-v={e.id} aria-label="Usuń">{EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>;
 }
+/** pasek „teraz” na planie lekcji: przesuwa się z godziną (w trakcie lekcji i przerw), tylko dla dzisiejszego dnia */
+function NowLine({ day }: { day: number }) {
+  const [, tick] = useState(0);
+  const ref = useRef<HTMLDivElement | null>(null), txt = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => { const t = () => tick(x => x + 1); const id = setInterval(t, 30_000); addEventListener('resize', t); return () => { clearInterval(id); removeEventListener('resize', t); }; }, []);
+  useLayoutEffect(() => {
+    const el = ref.current, list = el?.parentElement as HTMLElement | null; if (!el || !list || !txt.current) return;
+    const p = nowPos(day, new Date(), list);
+    el.hidden = !p; if (!p) return;
+    el.style.top = p.top + 'px'; txt.current.textContent = p.label; el.setAttribute('aria-label', p.label);
+  });
+  return <div className="now-line" data-v3="" ref={ref} hidden={true} role="note"><span className="now-t" ref={txt} /></div>;
+}
+const hm = (m: number) => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+const minTxt = (m: number) => { const x = Math.max(1, Math.ceil(m)); return `${x} min`; };
+/** położenie paska „teraz” (px od góry listy) i opis; null = nie pokazywać */
+function nowPos(day: number, now: Date, list: HTMLElement): { top: number; label: string } | null {
+  if (isWeekend(now) || todayIdx(now) !== day) return null;
+  const les = PLAN[day]; if (!les.length) return null;
+  const rows = Array.from(list.children).filter(r => r.classList.contains('les-w') && r.querySelector('.les')) as HTMLElement[];
+  if (rows.length !== les.length) return null;
+  const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, t = hm(m);
+  const S = les.map(l => toMin(HOURS[l[0]])), E = S.map(x => x + 45), last = les.length - 1;
+  const top = (i: number) => rows[i].offsetTop, bot = (i: number) => rows[i].offsetTop + rows[i].offsetHeight;
+  if (m < S[0] - 60 || m >= E[last]) return null;
+  if (m < S[0]) return { top: Math.max(0, top(0) - 5), label: `${t} · za ${minTxt(S[0] - m)} lekcja ${les[0][0]}` };
+  for (let i = 0; i <= last; i++) {
+    if (m < E[i]) {
+      if (m >= S[i]) return { top: top(i) + rows[i].offsetHeight * (m - S[i]) / 45, label: `${t} · lekcja ${les[i][0]} · zostało ${minTxt(E[i] - m)}` };
+      const a = bot(i - 1), b = top(i), f = (m - E[i - 1]) / Math.max(1, S[i] - E[i - 1]);
+      return { top: a + (b - a) * f, label: `${t} · przerwa · za ${minTxt(S[i] - m)} lekcja ${les[i][0]}` };
+    }
+  }
+  return null;
+}
 function PlanLessons() {
   const today = todayIdx(), we = isWeekend();
   const les: any[] = PLAN[PDAY].map(l => {
@@ -869,7 +903,7 @@ function PlanLessons() {
   const ex = EXTRAS[PDAY];
   return <section className="plan stack"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div className="days" role="group" aria-label="Dzień tygodnia">{DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return <button key={i} className={i === PDAY ? 'on' : ''} data-act="pday" data-v={i} aria-pressed={String(i === PDAY)} aria-label={`${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}`}>{d}{nn ? <i className="dot" aria-hidden="true" /> : null}</button>; })}</div>
-    <div className="les-list">{les}</div>
+    <div className="les-list">{les}{PDAY === today && !we ? <NowLine day={PDAY} /> : null}</div>
     <p className="plan-key"><span className="pk"><span className="key-on" />kolorowe przedmioty mają ćwiczenia</span><span className="pk"><span className="key-nb" {...raw(ico(NOTE_IC, 16))} />dodaj karteczkę, żeby nie zapomnieć</span></p>
     {ex.length ? <div className="notes"><span className="eyebrow">Poza szkołą</span><div className="notes-l">{ex.map(([h, w], i) => <div className="note" key={i}><b>{h}</b><span>{w}</span></div>)}</div></div> : null}</section>;
 }
@@ -963,9 +997,9 @@ function Exams({ subj }: { subj: string }) {
 function SubjectView() {
   return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · kl. 4`}</span><h1>Działy</h1><p className="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
     <Exams subj={SUBJ.id} />
-    <Legacy html={memoryPanel(SUBJ.id)} />
     <section className="dz-list">{SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
-      return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><Legacy html={dzExam(d.id)} />{d.legacy ? null : <Legacy html={bar(m.pct)} />}</span></button>; })}</section></>;
+      return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><Legacy html={dzExam(d.id)} />{d.legacy ? null : <Legacy html={bar(m.pct)} />}</span></button>; })}</section>
+    <Legacy html={memoryPanel(SUBJ.id)} /></>;
 }
 function DzialView() {
   const d = DZ, sk = skillsOf(d), can = playable(sk).length > 0;
