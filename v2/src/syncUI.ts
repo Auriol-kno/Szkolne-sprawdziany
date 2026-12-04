@@ -93,7 +93,7 @@ export function vSync(): string {
       ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>${esc(INVITE.code)}</b></p>` : ''}</div>` : ''}
     <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === 'owner' ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ''}</div>
     ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ''}`;
-  return `<details data-fold="sync" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}${body}</details>`;
+  return `<details data-fold="sync" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}${body}</details>`;
 }
 
 const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();

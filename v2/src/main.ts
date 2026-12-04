@@ -634,15 +634,17 @@ function vStudent(): string {
   return `<details data-fold="student" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">👤</span>Uczeń</summary>
       <label class="fld-s"><span class="lbl">Imię ucznia</span><input id="name-in" class="name-in" value="${esc(S.name)}" maxlength="24" autocomplete="off"></label>
       <p class="note">Imię widać na ekranie startowym i w zestawieniu wyników (we wszystkich przedmiotach).</p></details>
-    ${vPlanEdit()}
-    <details data-fold="send" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary>
-      <p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
+    ${vPlanEdit()}`;
+}
+/** Wyślij wyniki rodzicowi – podsekcja „Synchronizacja i kopia zapasowa” */
+function vSendBody(): string {
+  return `<p class="note">Zestawienie ze wszystkich przedmiotów (bez ocen – tylko punkty i procenty). Adres i numer zapamiętamy na tym urządzeniu.</p>
       <label class="fld-s"><span class="lbl">E-mail rodzica</span><input data-ct="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="imie@gmail.com" value="${esc(CONTACT.mail)}"></label>
       <label class="fld-s"><span class="lbl">Telefon rodzica (SMS)</span><input data-ct="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200" value="${esc(CONTACT.tel)}"></label>
       <div class="row"><button class="primary" data-act="smail">✉ Wyślij e-mailem</button><button class="primary" data-act="ssms">💬 Wyślij SMS-em</button><button class="ghost" data-act="scopy">Kopiuj zestawienie</button></div>
       ${SEND.msg ? `<p class="warn">${esc(SEND.msg)}</p>` : ''}${SEND.copied ? '<p class="okmsg">Skopiowano – wklej w wiadomości.</p>' : ''}
       ${SEND.show ? `<textarea class="bk-in" rows="8" readonly>${esc(summaryText())}</textarea>` : ''}
-      <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p></details>`;
+      <p class="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem – trzeba go jeszcze wysłać.</p>`;
 }
 
 /* ---------- czytelny raport w pliku kopii (dla rodzica) ---------- */
@@ -775,21 +777,6 @@ function vSettings(): string {
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
-    ${vSync()}
-    <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
-      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.</p>
-      <p class="bk-has"><b>Zawiera:</b> ${['postępy i historię', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.</p>
-      <div class="bk-list">
-        <button class="bk-act main" data-act="bk-share"><span class="bk-ic" aria-hidden="true">📤</span><span class="bk-t"><b>Wyślij pełną kopię</b><small>E-mail lub komunikator – plik jako załącznik</small></span></button>
-        <button class="bk-act" data-act="bk-file"><span class="bk-ic" aria-hidden="true">💾</span><span class="bk-t"><b>Zapisz kopię do pliku</b><small>Na tym urządzeniu (Pliki / Pobrane)</small></span></button>
-        <button class="bk-act" data-act="bk-pick"><span class="bk-ic" aria-hidden="true">📂</span><span class="bk-t"><b>Wczytaj kopię z pliku</b><small>Zastępuje obecne dane – można cofnąć</small></span></button>
-        ${hasPrev() ? '<button class="bk-act" data-act="bk-undo"><span class="bk-ic" aria-hidden="true">↶</span><span class="bk-t"><b>Cofnij wczytanie</b><small>Przywraca stan sprzed ostatniego wczytania</small></span></button>' : ''}
-        <button class="bk-act" data-act="bk-xlsx"><span class="bk-ic" aria-hidden="true">📊</span><span class="bk-t"><b>Postępy w tabelach</b><small>Arkusz .xlsx dla opiekuna – tylko do odczytu</small></span></button>
-      </div>
-      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
-      <p class="bk-warn">${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.</p>
-      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}
-      <div class="reset-box bk-reset">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></details>
     <details data-fold="cards" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🧠</span>Fiszki: import i eksport</summary>${memSettings()}</details>
     <details data-fold="look" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🎨</span>Wygląd</summary><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? 'on' : ''}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join('')}</div>
@@ -803,6 +790,24 @@ function vSettings(): string {
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
         <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">🖨 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">🖨 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">🖨 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">🖨 Losowy</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</details>
+    <details data-fold="syncbk" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🔄</span>Synchronizacja i kopia zapasowa</summary>
+      <details data-fold="send" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary>${vSendBody()}</details>
+      <details data-fold="backup" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
+      <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.</p>
+      <p class="bk-has"><b>Zawiera:</b> ${['postępy i historię', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.</p>
+      <div class="bk-list">
+        <button class="bk-act main" data-act="bk-share"><span class="bk-ic" aria-hidden="true">📤</span><span class="bk-t"><b>Wyślij pełną kopię</b><small>E-mail lub komunikator – plik jako załącznik</small></span></button>
+        <button class="bk-act" data-act="bk-file"><span class="bk-ic" aria-hidden="true">💾</span><span class="bk-t"><b>Zapisz kopię do pliku</b><small>Na tym urządzeniu (Pliki / Pobrane)</small></span></button>
+        <button class="bk-act" data-act="bk-pick"><span class="bk-ic" aria-hidden="true">📂</span><span class="bk-t"><b>Wczytaj kopię z pliku</b><small>Zastępuje obecne dane – można cofnąć</small></span></button>
+        ${hasPrev() ? '<button class="bk-act" data-act="bk-undo"><span class="bk-ic" aria-hidden="true">↶</span><span class="bk-t"><b>Cofnij wczytanie</b><small>Przywraca stan sprzed ostatniego wczytania</small></span></button>' : ''}
+        <button class="bk-act" data-act="bk-xlsx"><span class="bk-ic" aria-hidden="true">📊</span><span class="bk-t"><b>Postępy w tabelach</b><small>Arkusz .xlsx dla opiekuna – tylko do odczytu</small></span></button>
+      </div>
+      <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden>
+      <p class="bk-warn">${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.</p>
+      ${BK ? `<p class="okmsg">${esc(BK)}</p>` : ''}
+      <div class="reset-box bk-reset">${RCONF ? `<div class="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button class="primary danger" data-act="resetok">Tak, wyczyść</button><button class="ghost" data-act="rconf-no">Anuluj</button></div>` : '<button class="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>'}</div></details>
+      ${vSync()}
+    </details>
     <p class="drawer-build">${esc(document.getElementById('build')?.textContent || '')}</p>
   </aside>`;
 }

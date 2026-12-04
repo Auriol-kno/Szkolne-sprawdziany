@@ -180,6 +180,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **Synchronizacja – własna baza (opcja dodatkowa)**: w Ustawieniach → Synchronizacja „⚙️ Własna baza danych” – inna rodzina może podać adres swojego projektu Supabase i klucz publishable (`Cloud.setServer`, zapis w `klasaup-sync-server`, poza synchronizacją i kopią); domyślnie projekt twórcy (`SB_URL`/`SB_KEY`). Instrukcja dla własnej bazy: `supabase/schema.sql` (w trzech częściach, jeśli SQL Editor ucina długi tekst; ostrzeżenie „Run without RLS” to fałszywy alarm – RLS włącza sam skrypt).
 
+- 2026-12-04: **Ustawienia → „🔄 Synchronizacja i kopia zapasowa”** (`data-fold="syncbk"`, na samym dole listy ustawień) z trzema osobnymi podsekcjami `details.set-sub`: „Wyślij wyniki rodzicowi” (`vSendBody()`, wcześniej osobna sekcja), „Kopia zapasowa postępów” (`data-fold="backup"`) i „Synchronizacja (opcjonalnie)” (`vSync()`). Sekcja „Uczeń” zawiera już tylko imię.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
