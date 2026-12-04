@@ -9,7 +9,7 @@ import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, 
 import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
-import { vAdvMap, vAdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
+import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
@@ -1144,7 +1144,10 @@ function Settings() {
   </aside></>;
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
-const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact() };
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact(),
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
+  game: () => isAdv() ? <div className="adv adv-game"><div id="game-root" /></div> : <div id="game-root" />, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
 let RSEQ = 0;
 function render() {
@@ -1154,7 +1157,7 @@ function render() {
   const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
   const now = new Date();
-  $('#brand').innerHTML = isAdv() ? `<span class="ic" aria-hidden="true">${advEmblem(28, 'top')}</span> Misje` : inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=8" alt="" width="32" height="32"></span> KlasaUp 4';
+  showReact($('#brand'), isAdv() ? <><span className="ic" aria-hidden="true" {...raw(advEmblem(28, 'top'))} /> Misje</> : inSubj ? <><span className="ic" {...raw(SUBJ.icon)} />{` ${SUBJ.name} `}<small>kl. 4</small></> : <><span className="ic" aria-hidden="true"><img className="brand-logo" src="icon-512.png?v=8" alt="" width={32} height={32} /></span> KlasaUp 4</>);
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });

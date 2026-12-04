@@ -209,7 +209,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **V3 – dodatki od rodzica**: na planie lekcji (zakładka Plan, dzisiejszy dzień) czerwony pasek „teraz” przesuwający się z godziną – w trakcie lekcji (np. „lekcja 6 · zostało 5 min”), w przerwie i godzinę przed pierwszą lekcją (`NowLine`/`nowPos` w main.tsx, lekcja = 45 min, odświeżanie co 30 s); w Nauce ikona (książki) przy „Moje przedmioty” (`.sec-ic`); w widoku przedmiotu fiszki na samym dole, pod działami. **Matematyka bez iframe** (Shadow DOM, `mathHost.ts`) i ekrany w **React** (Dzisiaj, Plan, Postępy, przedmiot, dział, gry, trening, sprawdziany, wynik, własny przedmiot). Scalone do main na polecenie rodzica.
 
-- 2026-12-04: **Cały interfejs renderuje React** (R5–R6): Nauka i panel fiszek jako komponenty JSX; pozostałe widoki (sesja i edytor fiszek, ustawienia, kalendarz, wydruk, Math Adventure, gry) przez `HtmlTree` z dotychczasowych szablonów; silniki gier i moduł matematyki w kontenerach React. Wygląd bez zmian (zrzuty identyczne).
+- 2026-12-04: **R7**: komponenty JSX także dla sesji/listy/edytora/statystyk fiszek, kalendarza, Ustawień, Math Adventure i nagłówka; HtmlTree tylko w wydruku. Wcześniej: **Cały interfejs renderuje React** (R5–R6): Nauka i panel fiszek jako komponenty JSX; pozostałe widoki (sesja i edytor fiszek, ustawienia, kalendarz, wydruk, Math Adventure, gry) przez `HtmlTree` z dotychczasowych szablonów; silniki gier i moduł matematyki w kontenerach React. Wygląd bez zmian (zrzuty identyczne).
 
 ## Zasady od rodzica (obowiązkowe)
 

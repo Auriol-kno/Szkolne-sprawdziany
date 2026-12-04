@@ -87,7 +87,11 @@ for (const bn of BROWSERS) {
     };
     const openAll = () => page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
     const openSubj = name => page.evaluate(n => { for (const d of document.querySelectorAll('#main details')) d.open = true; [...document.querySelectorAll('#main [data-act]')].find(x => (x.textContent || '').includes(n) && /subj/.test(x.dataset.act || ''))?.click(); }, name);
-    const PAR = [['memory'], ['memory', async () => { await openAll(); await page.click('#main .mm-panel [data-act="mem-start"]'); }],
+    const PAR = [['memory'], ['memory', async () => { await openAll(); await page.click('#main [data-act*="adv"] >> nth=0'); }],
+      ['memory', async () => { await openAll(); await page.click('#main [data-act*="adv"] >> nth=0'); await page.click('#main [data-act="adv-planet"] >> nth=0'); }],
+      ['memory', async () => { await openAll(); await page.click('#main [data-act*="adv"] >> nth=0'); await page.click('#main [data-act="adv-tab"][data-v="trophy"]'); }],
+      ['memory', async () => { await openAll(); await page.click('#main [data-act*="adv"] >> nth=0'); await page.click('#main [data-act="adv-tab"][data-v="stats"]'); }],
+      ['memory', async () => { await openAll(); await page.click('#main .mm-panel [data-act="mem-start"]'); }],
       ['memory', async () => { await openAll(); await page.click('#main .mm-panel [data-act="mem-start"]'); for (let i = 0; i < 3; i++) { const b = page.locator('#main [data-act="mem-intro"], #main [data-act="mem-flip"]').first(); if (await b.count()) await b.click(); await page.waitForTimeout(60); } }],
       ['memory', async () => { await openAll(); await page.click('#main [data-act="mem-tab"][data-v="cards"] >> nth=0'); }],
       ['memory', async () => { await openAll(); await page.click('#main [data-act="mem-tab"][data-v="cards"] >> nth=0'); await page.click('#main [data-act="mem-new-card"]'); await page.click('#main [data-act="mem-type"][data-v="pairs"]'); }],
