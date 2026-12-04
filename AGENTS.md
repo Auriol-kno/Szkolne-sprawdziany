@@ -186,6 +186,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **Konto rodzica: e-mail + hasło** (działa w aplikacji iOS i w przeglądarce, bez wysyłania e-maili przy logowaniu): `signInPassword` (`/auth/v1/token?grant_type=password`), `signUpPassword` (gdy w Supabase włączone „Confirm email” – raz link potwierdzający, potem logowanie hasłem), `setPassword` (PUT `/auth/v1/user`; w Ustawieniach „🔑 Hasło do konta rodzica” – dla kont założonych linkiem). Link logowania z e-maila zostaje tylko w przeglądarce jako opcja „Bez hasła?”.
 
+- 2026-12-04: Konto rodzica – poprawki: „Załóż konto” na zajęty adres (Supabase zwraca użytkownika bez `identities` i nie wysyła e-maila) → komunikat „To konto już istnieje…”; **„Nie pamiętam hasła / konto bez hasła”** (`recover()` → e-mail z linkiem; w aplikacji iOS link prowadzi na stronę web, która po powrocie z `type=recovery` sama otwiera Ustawienia → Synchronizacja → 🔑 Hasło).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

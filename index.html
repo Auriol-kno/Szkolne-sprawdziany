@@ -1298,7 +1298,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1234</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1253</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -12954,7 +12954,13 @@ class Cloud {
       this.take(d);
       return "ok";
     }
+    const ids = d?.identities ?? d?.user?.identities;
+    if (Array.isArray(ids) && ids.length === 0)
+      throw new SyncError("To konto już istnieje. Wpisz hasło i kliknij „Zaloguj”, a jeśli konto nie ma jeszcze hasła – kliknij „Nie pamiętam hasła”.");
     return "confirm";
+  }
+  recover(email, redirect) {
+    return this.req("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect), { method: "POST", body: { email: email.trim() }, auth: false });
   }
   async setPassword(password) {
     await this.req("/auth/v1/user", { method: "PUT", body: { password } });
@@ -13073,11 +13079,13 @@ class Cloud {
 }
 
 // src/syncUI.ts
+var WEB_URL = "https://auriol-kno.github.io/Szkolne-sprawdziany/";
 var REPO_SQL = "https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql";
 var C2 = { renderSettings: () => {}, idle: () => true };
 var fetchFn = (u, i) => fetch(u, i);
 var cloud = new Cloud(localStorage, fetchFn);
 var STEP = "start";
+var SETPW = false;
 var EMAIL = "";
 var MSG2 = "";
 var ERR = "";
@@ -13177,6 +13185,10 @@ function initSync(c) {
     history.replaceState(null, "", location.pathname + location.search);
     if (cloud.fromHash(h)) {
       MSG2 = "Zalogowano ✓";
+      if (/type=recovery/.test(h)) {
+        SETPW = true;
+        C2.openSync?.();
+      }
       run(async () => {
         if (!await cloud.findFamily())
           await cloud.createFamily();
@@ -13229,6 +13241,8 @@ function vSync() {
       <label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
       <label class="sy-l">Hasło<input id="sy-pass" type="password" autocomplete="current-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
       <div class="row"><button class="primary" data-act="sy-login"${BUSY ? " disabled" : ""}>Zaloguj</button><button class="soft" data-act="sy-signup"${BUSY ? " disabled" : ""}>Załóż konto</button></div>
+      <p class="note-s"><button class="sy-link" data-act="sy-forgot">Nie pamiętam hasła / konto bez hasła</button></p>
+      ${STEP === "reset" ? `<p class="note-s sy-info">\uD83D\uDCE7 Wysłaliśmy e-mail na <b>${esc(EMAIL)}</b>. Kliknij w nim link – otworzy się strona KlasaUp w przeglądarce, gdzie ustawisz nowe hasło.${NATIVE ? " Potem wróć do aplikacji i zaloguj się tym hasłem." : ""}</p>` : ""}
       ${STEP === "confirm" ? `<p class="note-s sy-info">\uD83D\uDCE7 Wysłaliśmy e-mail na <b>${esc(EMAIL)}</b>. Kliknij w nim link potwierdzający (może otworzyć się w przeglądarce), a potem wróć tutaj i kliknij „Zaloguj”.</p>` : ""}
       ${!NATIVE ? STEP === "sent" ? `<p class="note-s sy-info">\uD83D\uDCE7 Wysłano link na <b>${esc(EMAIL)}</b>. Otwórz e-mail <b>w tej przeglądarce</b> i kliknij link – wrócisz tu zalogowany.</p>` : `<p class="note-s">Bez hasła? <button class="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>` : ""}
     </div>
@@ -13245,7 +13259,7 @@ function vSync() {
     ${m.role === "owner" ? `<div class="sy-box"><b>Dodaj do rodziny</b><p class="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
       <div class="row"><button class="soft" data-act="sy-inv" data-v="child">\uD83D\uDCF1 Urządzenie dziecka</button><button class="soft" data-act="sy-inv" data-v="viewer">\uD83D\uDC40 Podgląd dla rodzica</button></div>
       ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === "child" ? "Kod dla urządzenia dziecka" : "Kod podglądu"}</span><b>${esc(INVITE.code)}</b></p>` : ""}</div>` : ""}
-    ${s.email && !s.anon ? `<details class="sy-adv"><summary>\uD83D\uDD11 Hasło do konta rodzica</summary><p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
+    ${s.email && !s.anon ? `<details class="sy-adv"${SETPW ? " open" : ""}><summary>\uD83D\uDD11 Hasło do konta rodzica</summary>${SETPW ? '<p class="sy-info note-s">Ustaw nowe hasło – potem zaloguj się nim w aplikacji na iPhonie.</p>' : ""}<p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
       <label class="sy-l">Nowe hasło<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
       <button class="soft" data-act="sy-setpw">Zapisz hasło</button></details>` : ""}
     <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === "owner" ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ""}</div>
@@ -13310,6 +13324,19 @@ function syncAct(a, el) {
       });
       break;
     }
+    case "sy-forgot": {
+      EMAIL = val("sy-email");
+      if (!/^\S+@\S+\.\S+$/.test(EMAIL)) {
+        ERR = "Wpisz najpierw swój e-mail.";
+        C2.renderSettings();
+        break;
+      }
+      run(async () => {
+        await cloud.recover(EMAIL, NATIVE ? WEB_URL : location.origin + location.pathname);
+        STEP = "reset";
+      });
+      break;
+    }
     case "sy-setpw": {
       const pw = document.getElementById("sy-newpass")?.value || "";
       if (pw.length < 8) {
@@ -13319,6 +13346,7 @@ function syncAct(a, el) {
       }
       run(async () => {
         await cloud.setPassword(pw);
+        SETPW = false;
         MSG2 = "Hasło zapisane ✓ – możesz nim logować się w aplikacji.";
       });
       break;
@@ -15388,7 +15416,13 @@ loadNotes();
 applyAll();
 loadDraft();
 render();
-initSync({ renderSettings, idle: () => !["run", "school", "game", "advp", "math"].includes(VIEW) && !memBusy() });
+initSync({ renderSettings, idle: () => !["run", "school", "game", "advp", "math"].includes(VIEW) && !memBusy(), openSync: () => {
+  SETTINGS = true;
+  renderSettings();
+  document.querySelectorAll('details[data-fold="syncbk"],details[data-fold="sync"]').forEach((d) => {
+    d.open = true;
+  });
+} });
 
 </script>
 </body>

@@ -1,14 +1,16 @@
 /* Ustawienia → Synchronizacja (opcjonalnie) i automatyczna synchronizacja w tle. */
 import { Cloud, SyncError, tracked, type Role, type Prefer } from './core/sync';
+const WEB_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/';
 const REPO_SQL = 'https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql';
 import { esc } from './core/kit';
 
-interface Ctx { renderSettings: () => void; idle: () => boolean }
+interface Ctx { renderSettings: () => void; idle: () => boolean; openSync?: () => void }
 let C: Ctx = { renderSettings: () => {}, idle: () => true };
 const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
 export const cloud = new Cloud(localStorage, fetchFn);
 
-let STEP: 'start' | 'sent' | 'confirm' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
+let STEP: 'start' | 'sent' | 'confirm' | 'reset' = 'start',
+  SETPW = false, EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
 let CHOICE: string[] = [];
 /** aplikacja iOS: link z e-maila otwiera się w Safari, więc tu łączymy się kodem rodzinnym */
 const NATIVE = (() => { const c = (globalThis as any).Capacitor; if (!c) return false; try { if (typeof c.isNativePlatform === 'function') return !!c.isNativePlatform(); if (typeof c.getPlatform === 'function') return c.getPlatform() !== 'web'; } catch { /* */ } return !!c.nativePromise || location.protocol === 'capacitor:'; })();
@@ -45,7 +47,7 @@ export function initSync(c: Ctx) {
   // powrót z linku logowania z e-maila: sesja w adresie strony
   if (/access_token=|error_description=/.test(location.hash)) {
     const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
-    if (cloud.fromHash(h)) { MSG = 'Zalogowano ✓'; run(async () => { if (!(await cloud.findFamily())) await cloud.createFamily(); await first(); }); }
+    if (cloud.fromHash(h)) { MSG = 'Zalogowano ✓'; if (/type=recovery/.test(h)) { SETPW = true; C.openSync?.(); } run(async () => { if (!(await cloud.findFamily())) await cloud.createFamily(); await first(); }); }
     else { const e = new URLSearchParams(h.slice(1)).get('error_description'); ERR = e ? 'Logowanie: ' + e.replace(/\+/g, ' ') + '. Wyślij link jeszcze raz.' : 'Nie udało się zalogować – wyślij link jeszcze raz.'; }
   }
   try { if (sessionStorage.getItem('klasaup-sync-note')) { sessionStorage.removeItem('klasaup-sync-note'); MSG = 'Pobrano zmiany z innego urządzenia ✓'; } } catch { /* */ }
@@ -77,6 +79,8 @@ export function vSync(): string {
       <label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
       <label class="sy-l">Hasło<input id="sy-pass" type="password" autocomplete="current-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
       <div class="row"><button class="primary" data-act="sy-login"${BUSY ? ' disabled' : ''}>Zaloguj</button><button class="soft" data-act="sy-signup"${BUSY ? ' disabled' : ''}>Załóż konto</button></div>
+      <p class="note-s"><button class="sy-link" data-act="sy-forgot">Nie pamiętam hasła / konto bez hasła</button></p>
+      ${STEP === 'reset' ? `<p class="note-s sy-info">📧 Wysłaliśmy e-mail na <b>${esc(EMAIL)}</b>. Kliknij w nim link – otworzy się strona KlasaUp w przeglądarce, gdzie ustawisz nowe hasło.${NATIVE ? ' Potem wróć do aplikacji i zaloguj się tym hasłem.' : ''}</p>` : ''}
       ${STEP === 'confirm' ? `<p class="note-s sy-info">📧 Wysłaliśmy e-mail na <b>${esc(EMAIL)}</b>. Kliknij w nim link potwierdzający (może otworzyć się w przeglądarce), a potem wróć tutaj i kliknij „Zaloguj”.</p>` : ''}
       ${!NATIVE ? (STEP === 'sent' ? `<p class="note-s sy-info">📧 Wysłano link na <b>${esc(EMAIL)}</b>. Otwórz e-mail <b>w tej przeglądarce</b> i kliknij link – wrócisz tu zalogowany.</p>`
         : `<p class="note-s">Bez hasła? <button class="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>`) : ''}
@@ -93,7 +97,7 @@ export function vSync(): string {
     ${m.role === 'owner' ? `<div class="sy-box"><b>Dodaj do rodziny</b><p class="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
       <div class="row"><button class="soft" data-act="sy-inv" data-v="child">📱 Urządzenie dziecka</button><button class="soft" data-act="sy-inv" data-v="viewer">👀 Podgląd dla rodzica</button></div>
       ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>${esc(INVITE.code)}</b></p>` : ''}</div>` : ''}
-    ${s!.email && !s!.anon ? `<details class="sy-adv"><summary>🔑 Hasło do konta rodzica</summary><p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
+    ${s!.email && !s!.anon ? `<details class="sy-adv"${SETPW ? ' open' : ''}><summary>🔑 Hasło do konta rodzica</summary>${SETPW ? '<p class="sy-info note-s">Ustaw nowe hasło – potem zaloguj się nim w aplikacji na iPhonie.</p>' : ''}<p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
       <label class="sy-l">Nowe hasło<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
       <button class="soft" data-act="sy-setpw">Zapisz hasło</button></details>` : ''}
     <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === 'owner' ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ''}</div>
@@ -122,8 +126,10 @@ export function syncAct(a: string, el: HTMLElement): boolean {
         if (a === 'sy-login') await cloud.signInPassword(EMAIL, pw);
         STEP = 'start'; if (!(await cloud.findFamily())) await cloud.createFamily(); await first();
       }); break; }
+    case 'sy-forgot': { EMAIL = val('sy-email'); if (!/^\S+@\S+\.\S+$/.test(EMAIL)) { ERR = 'Wpisz najpierw swój e-mail.'; C.renderSettings(); break; }
+      run(async () => { await cloud.recover(EMAIL, NATIVE ? WEB_URL : location.origin + location.pathname); STEP = 'reset'; }); break; }
     case 'sy-setpw': { const pw = (document.getElementById('sy-newpass') as HTMLInputElement | null)?.value || ''; if (pw.length < 8) { ERR = 'Hasło musi mieć co najmniej 8 znaków.'; C.renderSettings(); break; }
-      run(async () => { await cloud.setPassword(pw); MSG = 'Hasło zapisane ✓ – możesz nim logować się w aplikacji.'; }); break; }
+      run(async () => { await cloud.setPassword(pw); SETPW = false; MSG = 'Hasło zapisane ✓ – możesz nim logować się w aplikacji.'; }); break; }
     case 'sy-send': EMAIL = val('sy-email'); if (!/^\S+@\S+\.\S+$/.test(EMAIL)) { ERR = 'Wpisz poprawny adres e-mail.'; C.renderSettings(); break; }
       run(async () => { await cloud.sendLink(EMAIL, location.origin + location.pathname); STEP = 'sent'; MSG = 'Wysłano link ✓'; }); break;
     case 'sy-back': STEP = 'start'; ERR = ''; C.renderSettings(); break;

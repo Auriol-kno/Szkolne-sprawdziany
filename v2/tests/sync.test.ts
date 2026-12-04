@@ -143,6 +143,7 @@ test('konto rodzica: e-mail i hasło (aplikacja iOS)', async () => {
   await expect(cb.signInPassword('tata@x.pl', 'zle-haslo')).rejects.toThrow('Zły e-mail albo hasło');
   await cb.signInPassword('tata@x.pl', 'dlugiehaslo1'); expect(await cb.findFamily()).toBe(ca.meta.fam); expect(cb.meta.role).toBe('owner');
   await expect(cb.signUpPassword('tata@x.pl', 'innehaslo123')).rejects.toThrow('już istnieje');
+  await cb.recover('tata@x.pl', 'https://auriol-kno.github.io/Szkolne-sprawdziany/');
   // z potwierdzeniem e-maila: konto czeka na kliknięcie linku
   const sc = fakeSupabase({ confirm: true }); const cc = new Cloud(new Mem(), sc.f);
   expect(await cc.signUpPassword('mama@x.pl', 'dlugiehaslo1')).toBe('confirm');

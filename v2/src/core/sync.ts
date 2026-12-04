@@ -162,8 +162,13 @@ export class Cloud {
   /** nowe konto; 'confirm' = Supabase wymaga potwierdzenia adresu (link w e-mailu), potem logowanie hasłem */
   async signUpPassword(email: string, password: string): Promise<'ok' | 'confirm'> {
     const d = await this.req('/auth/v1/signup', { method: 'POST', body: { email: email.trim(), password }, auth: false });
-    if (d?.access_token) { this.take(d); return 'ok'; } return 'confirm';
+    if (d?.access_token) { this.take(d); return 'ok'; }
+    // Supabase nie zdradza, że adres jest zajęty: zwraca „pustego” użytkownika bez tożsamości i nie wysyła e-maila
+    const ids = d?.identities ?? d?.user?.identities; if (Array.isArray(ids) && ids.length === 0) throw new SyncError('To konto już istnieje. Wpisz hasło i kliknij „Zaloguj”, a jeśli konto nie ma jeszcze hasła – kliknij „Nie pamiętam hasła”.');
+    return 'confirm';
   }
+  /** e-mail z linkiem do ustawienia hasła (otwiera stronę aplikacji w przeglądarce, zalogowaną) */
+  recover(email: string, redirect: string) { return this.req('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), { method: 'POST', body: { email: email.trim() }, auth: false }); }
   /** zalogowany rodzic ustawia/zmienia hasło (np. konto założone linkiem) */
   async setPassword(password: string) { await this.req('/auth/v1/user', { method: 'PUT', body: { password } }); }
   /** link logowania na e-mail (domyślny szablon Supabase) – po kliknięciu wraca na `redirect` z sesją w adresie (#access_token=…) */

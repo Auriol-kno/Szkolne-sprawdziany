@@ -1008,4 +1008,4 @@ loadNotes();
 applyAll();
 loadDraft();
 render();
-initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math'].includes(VIEW) && !memBusy() });
+initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math'].includes(VIEW) && !memBusy(), openSync: () => { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); } });
