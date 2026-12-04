@@ -33,6 +33,8 @@ let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
 interface Item { skill: Skill; q: Question; level: Level }
 interface Run {
+  /** „Uzupełnij odpowiedź.” po „Sprawdź” bez odpowiedzi – do następnej akcji (V3: stan zamiast dopisywania do DOM) */
+  warn?: boolean;
   mode: 'train' | 'test'; label: string; skills: Skill[]; n: number; i: number;
   items: Item[]; vals: any[][]; res: ({ ok: boolean[]; pts: number; max: number; msg?: string } | null)[];
   hint: boolean[]; seen: Set<string>; fixedLevel?: Level; done: boolean;
@@ -424,7 +426,7 @@ function vRun(): string {
     ${qBody(it.q, r.i, r.vals[r.i], !!res, !!res)}
     ${r.hint[r.i] && !res ? `<p class="hint"><b>Podpowiedź:</b> ${it.q.hint || it.skill.hint || ''}</p>` : ''}
     ${res ? `<div class="fb ${res.pts === res.max ? 'ok' : res.pts ? 'part' : 'bad'}" role="status"><p class="fb-v">${verdict(res)}</p><p class="expl">${it.q.expl}</p>${res.msg ? `<p class="lvmsg">${res.msg}</p>` : ''}</div>` : ''}
-    <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? '' : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button></div>
+    <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? '' : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button>${r.warn && !res ? '<span class="warn">Uzupełnij odpowiedź.</span>' : ''}</div>
   </section>`;
 }
 function memoryText(html:string):string {
@@ -983,8 +985,57 @@ function DzialView() {
       <div className="tmap">{l.skills.map(s => <Legacy key={s.id} html={skillChip(s, s.gens.length > 0)} />)}</div></section>)}
     <Legacy html={memoryPanel(SUBJ.id, d.id)} /></>;
 }
+function RunView() {
+  const r = RUN!;
+  if (r.mode === 'test') {
+    return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · próbny sprawdzian`}</span><h1>{r.label}</h1><p className="lead">Rozwiąż wszystkie zadania, a potem oddaj sprawdzian. Wynik i ocena pojawią się po oddaniu.</p></section>
+      {r.items.map((it, i) => <section className="card task" key={`t${r.label}${i}`}><div className="task-h"><span className="tn">{`Zadanie ${i + 1}.`}</span><span className="pts">{`(..... / ${it.q.fields.length} p.)`}</span><span className="tag">{it.skill.name}</span></div><Legacy html={qBody(it.q, i, r.vals[i], false, false)} /></section>)}
+      <section className="acts">{CONFIRM ? <><span className="warn">Nie wszystkie zadania są rozwiązane. Oddać mimo to?</span><button className="primary" data-act="handok">Oddaj</button><button className="ghost" data-act="handno">Wracam</button></> : <button className="primary" data-act="hand">Oddaj sprawdzian</button>}<button className="soft" data-act="dzial" data-v={DZ.id}>Przerwij</button></section></>;
+  }
+  const it = r.items[r.i], res = r.res[r.i];
+  return <><section className="run-top"><span className="t">{r.label}</span><span className="cnt">{`${r.i + 1} / ${r.n}`}</span></section><div className="bar"><i style={{ width: `${(r.i + (res ? 1 : 0)) / r.n * 100}%` }} /></div>
+    <section className="card task" key={`q${r.i}`}><div className="task-h"><span className="tn">{`Zadanie ${r.i + 1}.`}</span><span className="tag">{`${it.skill.name} · ${LV[it.level]}`}</span></div>
+      <Legacy html={qBody(it.q, r.i, r.vals[r.i], !!res, !!res)} />
+      {r.hint[r.i] && !res ? <p className="hint" {...raw(`<b>Podpowiedź:</b> ${it.q.hint || it.skill.hint || ''}`)} /> : null}
+      {res ? <div className={`fb ${res.pts === res.max ? 'ok' : res.pts ? 'part' : 'bad'}`} role="status"><p className="fb-v" {...raw(verdict(res))} /><p className="expl" {...raw(it.q.expl)} />{res.msg ? <p className="lvmsg" {...raw(res.msg)} /> : null}</div> : null}
+      <div className="acts">{res ? <button className="primary" data-act="next">{r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button> : <><button className="primary" data-act="check">Sprawdź</button>{r.hint[r.i] || !(it.q.hint || it.skill.hint) ? null : <button className="ghost" data-act="hint">Podpowiedź</button>}</>}<button className="soft sp" data-act="dzial" data-v={DZ.id}>Przerwij</button>{r.warn && !res ? <span className="warn">Uzupełnij odpowiedź.</span> : null}</div>
+    </section></>;
+}
+function ResultView() {
+  const r = RUN!; const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
+  const pct = max ? Math.round(pts / max * 100) : 0, [g, gl] = gradeOf(pct);
+  const weak = [...new Set(r.items.filter((_, i) => r.res[i] && r.res[i]!.pts < r.res[i]!.max).map(it => it.skill))];
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · ${r.mode === 'test' ? 'wynik sprawdzianu' : 'koniec treningu'}`}</span><h1>{r.label}</h1></section>
+    <section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${pts} / ${max} p.`}</b><span>{`${pct}%`}{r.mode === 'test' ? <>{' · ocena '}<b>{g}</b>{` (${gl})`}</> : null}</span></div>
+      <p>{weak.length ? `Do poćwiczenia: ${weak.map(s => s.name).join(', ')}.` : 'Wszystko dobrze – brawo!'}</p>
+      <div className="row">{weak.length ? <button className="primary" data-act="fix">Popraw słabe umiejętności</button> : null}<button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div></section>
+    {r.mode === 'test' ? r.items.map((it, i) => { const x = r.res[i]!; return <section className="card task" key={i}><div className="task-h"><span className="tn">{`Zadanie ${i + 1}.`}</span><span className="pts">(<span className="got">{x.pts}</span>{` / ${x.max} p.)`}</span><span className="tag">{it.skill.name}</span></div><Legacy html={qBody(it.q, i, r.vals[i], true, true)} /><div className={`fb ${x.pts === x.max ? 'ok' : x.pts ? 'part' : 'bad'}`}><p className="expl" {...raw(it.q.expl)} /></div></section>; }) : null}</>;
+}
+function SchoolView() {
+  const s = SCH!, t = s.test, res = s.res, orig = s.variant === 'orig';
+  let top: any = null;
+  if (res) { const [g, gl] = gradeOf(res.pct); const bad = s.tasks.filter((q, i) => res.per[i] < q.pts).map(q => q.n);
+    const weakNames = res.weak.map(id => skillsOf(DZ).find(x => x.id === id)?.name || id);
+    top = <section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${spts(res.tot)} / ${t.max} p.`}</b><span>{`${res.pct}% · ocena `}<b>{g}</b>{` (${gl})`}</span></div>
+      <p>{bad.length ? `Popraw zadania: ${bad.join(', ')}. Umiejętności do poćwiczenia: ${weakNames.join(', ')}.` : 'Wszystko dobrze – brawo!'}</p>
+      <div className="row"><button className="primary" data-act="school" data-t={t.id} data-v="rand">Nowy losowy zestaw</button><button className="ghost" data-act="school" data-t={t.id} data-v={s.variant}>{s.variant === 'rand' ? 'Nowe liczby' : 'Jeszcze raz'}</button><button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div></section>; }
+  return <><section className="hello"><span className="eyebrow">{`${t.title} · ${variantName(s.variant)}`}</span><h1>{orig ? 'Sprawdzian powtórkowy' : 'Sprawdzian do ćwiczeń'}</h1>
+      <p className="lead">{res ? 'Zielone – dobrze, czerwone – popraw. Obok jest poprawna odpowiedź, pod zadaniem wyjaśnienie.' : 'Rozwiąż wszystkie zadania jak w szkole (obliczenia na kartce), a na końcu kliknij „Sprawdź sprawdzian”.'}</p></section>
+    {top}{s.tasks.map((q, i) => <Legacy key={`${t.id}${s.variant}${i}`} html={taskHTML(q, i, s.vals, res, orig)} />)}
+    {res ? null : <section className="acts"><button className="primary" data-act="scheck">Sprawdź sprawdzian</button><button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć</button></section>}</>;
+}
+function CustomView() {
+  const c = customById(CSUB); if (!c) return <Hub />;
+  const m = memSubject(c.id as any);
+  return <><section className="hello"><span className="eyebrow">Własny przedmiot</span><h1>{c.name}</h1></section>
+    <section className="card stack"><div className="row sec-row"><h2 className="sec-h">Fiszki</h2><span className="note-s">{`${m.total} ${plural(m.total, 'fiszka', 'fiszki', 'fiszek')}`}</span></div>
+      <div className="row"><button className="primary" data-act="mem-start" data-s={c.id} disabled={!m.due}>{m.due ? `Ucz się (${m.due})` : 'Brak fiszek na dziś'}</button><button className="soft" data-act="mem-tab" data-v="cards" data-s={c.id}>Dodaj / edytuj fiszki</button></div></section>
+    <section className="card stack"><h2 className="sec-h">Materiały</h2>
+      {c.materials.length ? c.materials.map(x => <details className="cm-item" key={x.id} open={CMOPEN === x.id}><summary><b>{x.title}</b></summary>{x.text ? <div className="cm-text" {...raw(esc(x.text).replace(/\n/g, '<br>'))} /> : <p className="note-s">Bez notatki.</p>}<div className="row"><button className="soft" data-act="mem-start" data-s={c.id} data-d={x.id}>Fiszki z tego materiału</button><button className="soft" data-act="cm-del" data-s={c.id} data-v={x.id}>Usuń</button></div></details>) : <p className="note-s">Nie ma jeszcze materiałów – dodaj pierwszy poniżej.</p>}
+      <Legacy html={matForm(c.id)} />{CMSG ? <p className="okmsg">{CMSG}</p> : null}</section></>;
+}
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
-const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames /> };
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView /> };
 
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
@@ -1022,6 +1073,7 @@ function tabGo(v: View) {
 function advScroll() { requestAnimationFrame(() => (document.querySelector('.adv-planet.cur') || document.querySelector('.adv-launch'))?.scrollIntoView({ block: 'center' })); }
 
 function act(a: string, el: HTMLElement) {
+  if (RUN) RUN.warn = false;
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
   if (syncAct(a, el)) return;
@@ -1075,7 +1127,7 @@ function act(a: string, el: HTMLElement) {
     case 'hint': RUN!.hint[RUN!.i] = true; render(); break;
     case 'check': {
       const r = RUN!, it = r.items[r.i];
-      if (isEmpty(it.q, r.vals[r.i])) { const w = document.querySelector('.task .acts'); if (w && !w.querySelector('.warn')) w.insertAdjacentHTML('beforeend', '<span class="warn">Uzupełnij odpowiedź.</span>'); return; }
+      if (isEmpty(it.q, r.vals[r.i])) { r.warn = true; render(); return; }
       const g = gradeQ(it.q, r.vals[r.i]); const msg = record(SUBJ.id, it.skill.id, g.pts / g.max, !r.fixedLevel);
       r.res[r.i] = { ...g, msg }; render(); break;
     }

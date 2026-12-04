@@ -30,6 +30,7 @@ const inAWeek = new Date(today.getTime() + 5 * 864e5);
 const SEED = {
   'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
   'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e' } }),
+  'sprawdziany-custom': JSON.stringify({ v: 1, subjects: [{ id: 'c-e2e', name: 'Szachy e2e', materials: [{ id: 'm1', title: 'Debiuty', text: 'e4 e5\nSkoczek f3' }] }] }),
 };
 
 const result = { base: ROOT, browsers: {}, perf: {} };
@@ -48,7 +49,7 @@ for (const bn of BROWSERS) {
     page.on('response', r => { const u = r.url(); if (u.startsWith(BASE) && r.status() >= 400) errs.push(`HTTP ${r.status()} ${u}`); });
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     const tag = `${scheme} ${w}px`;
-    const step = async (name, fn) => { try { await fn(); result.browsers[bn].checks++; } catch (e) { fail(bn, `${tag} ${name}: ${String(e.message).split('\n')[0]}`); } };
+    const step = async (name, fn) => { try { await fn(); result.browsers[bn].checks++; } catch (e) { fail(bn, `${tag} ${name}: ${/różnica DOM/.test(e.message) ? String(e.message).split('Call log')[0] : String(e.message).split('\n')[0]}`); } };
     const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`), timeout: 20000, animations: 'disabled' }); } };
     await step('start', async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 }); });
     await shot('dzisiaj');
@@ -88,7 +89,15 @@ for (const bn of BROWSERS) {
     const PAR = [['hub'], ['plan'], ['plan', async () => page.click('#main [data-act="lnote"]')], ['progress'], ['hub', async () => page.click('#main .tn-add')],
       ['memory', async () => { await openSubj('Historia'); }], ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); }],
       ['memory', async () => { await openSubj('Przyroda'); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }],
-      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.click('#main [data-act="games-open"]'); }]];
+      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.click('#main [data-act="games-open"]'); }],
+      ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); }],
+      ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); await page.click('#main [data-act="check"]'); }],
+      ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); await page.click('#main [data-act="hint"]').catch(() => {}); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main .dz'); await page.click('#main [data-act="dtest"]'); await page.click('#main [data-act="hand"]'); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main .dz'); await page.click('#main [data-act="dtest"]'); await page.click('#main [data-act="hand"]'); await page.click('#main [data-act="handok"]'); }],
+      ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="v1"]'); }],
+      ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="orig"]'); await page.click('#main [data-act="scheck"]'); }],
+      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.locator('#main [data-act]', { hasText: 'Szachy e2e' }).first().click(); }]];
     if (MIG) for (const [v, pre] of PAR) await step(`zgodność React ${v}${pre ? ' + akcja' : ''}`, async () => {
       await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
       if (pre) { await pre(); await page.waitForTimeout(150); }
