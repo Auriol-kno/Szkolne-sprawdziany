@@ -1281,6 +1281,8 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 .drawer details.set-sub[open]{display:flex;flex-direction:column;gap:10px}
 .drawer details.set-sub .note{min-width:0;background:none;border:0;box-shadow:none;transform:none;padding:0;margin:0;max-width:none;font-size:.92rem;line-height:1.45;color:var(--muted)}
 .drawer details.set-sub .note::before,.drawer details.set-sub .note::after{display:none}
+.sy-link{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:0}
+.sy-info{background:var(--hl);border-radius:12px;padding:10px 12px;color:var(--fg)}
 
 </style>
 </head>
@@ -1296,7 +1298,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1230</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1234</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -12835,6 +12837,16 @@ function plError(raw, st = 0) {
     return "W Supabase wyłączone jest logowanie anonimowe: Authentication → Sign In / Providers → Allow anonymous sign-ins.";
   if (m.includes("signups not allowed") || m.includes("signup is disabled"))
     return "W Supabase wyłączone są nowe konta: Authentication → Sign In / Providers → Allow new users to sign up.";
+  if (m.includes("invalid login credentials"))
+    return "Zły e-mail albo hasło.";
+  if (m.includes("email not confirmed"))
+    return "Najpierw potwierdź adres – kliknij link w e-mailu od Supabase, a potem wróć tutaj i kliknij „Zaloguj”.";
+  if (m.includes("already registered") || m.includes("already exists"))
+    return "To konto już istnieje – wpisz hasło i kliknij „Zaloguj”.";
+  if (m.includes("password") && (m.includes("at least") || m.includes("weak") || m.includes("short")))
+    return "Hasło jest za słabe – użyj co najmniej 8 znaków.";
+  if (m.includes("same_password") || m.includes("different from the old"))
+    return "To hasło jest już ustawione.";
   if (m.includes("invalid") && m.includes("email"))
     return "Nieprawidłowy adres e-mail.";
   if (m.includes("jwt") && m.includes("expired"))
@@ -12932,6 +12944,20 @@ class Cloud {
     if (Date.now() < s.exp)
       return s;
     return this.take(await this.req("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh }, auth: false }));
+  }
+  async signInPassword(email, password) {
+    return this.take(await this.req("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email.trim(), password }, auth: false }));
+  }
+  async signUpPassword(email, password) {
+    const d = await this.req("/auth/v1/signup", { method: "POST", body: { email: email.trim(), password }, auth: false });
+    if (d?.access_token) {
+      this.take(d);
+      return "ok";
+    }
+    return "confirm";
+  }
+  async setPassword(password) {
+    await this.req("/auth/v1/user", { method: "PUT", body: { password } });
   }
   sendLink(email, redirect) {
     return this.req("/auth/v1/otp?redirect_to=" + encodeURIComponent(redirect), { method: "POST", body: { email: email.trim(), create_user: true }, auth: false });
@@ -13199,10 +13225,13 @@ function vSync() {
   let body;
   if (!on)
     body = `<p class="note">Opcjonalnie: te same postępy, fiszki i plan na iPhonie i w przeglądarce, a rodzina może podglądać wyniki. Dane dalej są w telefonie – chmura to wspólna kopia na serwerze w UE. Zdjęcia sprawdzianów nie trafiają do chmury.</p>
-    ${NATIVE ? `<div class="sy-box"><b>Rodzic</b><p class="note-s">Logowanie e-mailem działa w przeglądarce: otwórz KlasaUp w Safari lub na komputerze, zaloguj się w Ustawieniach → Synchronizacja i utwórz tam kod dla tego iPhone'a.</p></div>` : `<div class="sy-box"><b>Rodzic: zaloguj się e-mailem</b>
-      ${STEP === "start" ? `<label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="email" inputmode="email" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
-      <button class="primary" data-act="sy-send"${BUSY ? " disabled" : ""}>Wyślij link logowania</button>` : `<p class="note-s">Wysłano e-mail na <b>${esc(EMAIL)}</b>. Otwórz go <b>na tym urządzeniu, w tej przeglądarce</b> i kliknij link w wiadomości („Log In” albo „Confirm email address”) – wrócisz tu zalogowany. Sprawdź też folder spam.</p>
-      <button class="ghost" data-act="sy-back">Zmień e-mail / wyślij ponownie</button>`}</div>`}
+    <div class="sy-box"><b>Rodzic: konto rodzica</b>
+      <label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
+      <label class="sy-l">Hasło<input id="sy-pass" type="password" autocomplete="current-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
+      <div class="row"><button class="primary" data-act="sy-login"${BUSY ? " disabled" : ""}>Zaloguj</button><button class="soft" data-act="sy-signup"${BUSY ? " disabled" : ""}>Załóż konto</button></div>
+      ${STEP === "confirm" ? `<p class="note-s sy-info">\uD83D\uDCE7 Wysłaliśmy e-mail na <b>${esc(EMAIL)}</b>. Kliknij w nim link potwierdzający (może otworzyć się w przeglądarce), a potem wróć tutaj i kliknij „Zaloguj”.</p>` : ""}
+      ${!NATIVE ? STEP === "sent" ? `<p class="note-s sy-info">\uD83D\uDCE7 Wysłano link na <b>${esc(EMAIL)}</b>. Otwórz e-mail <b>w tej przeglądarce</b> i kliknij link – wrócisz tu zalogowany.</p>` : `<p class="note-s">Bez hasła? <button class="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>` : ""}
+    </div>
     <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
       <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
       <button class="soft" data-act="sy-join"${BUSY ? " disabled" : ""}>Połącz</button></div>
@@ -13216,6 +13245,9 @@ function vSync() {
     ${m.role === "owner" ? `<div class="sy-box"><b>Dodaj do rodziny</b><p class="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
       <div class="row"><button class="soft" data-act="sy-inv" data-v="child">\uD83D\uDCF1 Urządzenie dziecka</button><button class="soft" data-act="sy-inv" data-v="viewer">\uD83D\uDC40 Podgląd dla rodzica</button></div>
       ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === "child" ? "Kod dla urządzenia dziecka" : "Kod podglądu"}</span><b>${esc(INVITE.code)}</b></p>` : ""}</div>` : ""}
+    ${s.email && !s.anon ? `<details class="sy-adv"><summary>\uD83D\uDD11 Hasło do konta rodzica</summary><p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
+      <label class="sy-l">Nowe hasło<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
+      <button class="soft" data-act="sy-setpw">Zapisz hasło</button></details>` : ""}
     <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === "owner" ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ""}</div>
     ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ""}`;
   return `<details data-fold="sync" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ""}</summary>${msg}${body}</details>`;
@@ -13249,6 +13281,48 @@ function syncAct(a, el) {
     return false;
   MSG2 = "";
   switch (a) {
+    case "sy-login":
+    case "sy-signup": {
+      EMAIL = val("sy-email");
+      const pw = document.getElementById("sy-pass")?.value || "";
+      if (!/^\S+@\S+\.\S+$/.test(EMAIL)) {
+        ERR = "Wpisz poprawny adres e-mail.";
+        C2.renderSettings();
+        break;
+      }
+      if (pw.length < 8) {
+        ERR = "Hasło musi mieć co najmniej 8 znaków.";
+        C2.renderSettings();
+        break;
+      }
+      run(async () => {
+        if (a === "sy-signup" && await cloud.signUpPassword(EMAIL, pw) === "confirm") {
+          STEP = "confirm";
+          MSG2 = "Konto założone ✓";
+          return;
+        }
+        if (a === "sy-login")
+          await cloud.signInPassword(EMAIL, pw);
+        STEP = "start";
+        if (!await cloud.findFamily())
+          await cloud.createFamily();
+        await first();
+      });
+      break;
+    }
+    case "sy-setpw": {
+      const pw = document.getElementById("sy-newpass")?.value || "";
+      if (pw.length < 8) {
+        ERR = "Hasło musi mieć co najmniej 8 znaków.";
+        C2.renderSettings();
+        break;
+      }
+      run(async () => {
+        await cloud.setPassword(pw);
+        MSG2 = "Hasło zapisane ✓ – możesz nim logować się w aplikacji.";
+      });
+      break;
+    }
     case "sy-send":
       EMAIL = val("sy-email");
       if (!/^\S+@\S+\.\S+$/.test(EMAIL)) {

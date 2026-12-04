@@ -110,6 +110,11 @@ export function plError(raw: string, st = 0): string {
   if (m.includes('rate limit') || st === 429) return 'Za dużo prób w krótkim czasie – spróbuj za kilka minut.';
   if (m.includes('anonymous sign-ins are disabled')) return 'W Supabase wyłączone jest logowanie anonimowe: Authentication → Sign In / Providers → Allow anonymous sign-ins.';
   if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'W Supabase wyłączone są nowe konta: Authentication → Sign In / Providers → Allow new users to sign up.';
+  if (m.includes('invalid login credentials')) return 'Zły e-mail albo hasło.';
+  if (m.includes('email not confirmed')) return 'Najpierw potwierdź adres – kliknij link w e-mailu od Supabase, a potem wróć tutaj i kliknij „Zaloguj”.';
+  if (m.includes('already registered') || m.includes('already exists')) return 'To konto już istnieje – wpisz hasło i kliknij „Zaloguj”.';
+  if (m.includes('password') && (m.includes('at least') || m.includes('weak') || m.includes('short'))) return 'Hasło jest za słabe – użyj co najmniej 8 znaków.';
+  if (m.includes('same_password') || m.includes('different from the old')) return 'To hasło jest już ustawione.';
   if (m.includes('invalid') && m.includes('email')) return 'Nieprawidłowy adres e-mail.';
   if (m.includes('jwt') && m.includes('expired')) return 'Sesja wygasła – zaloguj się ponownie.';
   return raw;
@@ -152,6 +157,15 @@ export class Cloud {
     if (Date.now() < s.exp) return s;
     return this.take(await this.req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh }, auth: false }));
   }
+  /** konto rodzica: e-mail + hasło – działa w aplikacji iOS i w przeglądarce, bez wysyłania e-maili przy logowaniu */
+  async signInPassword(email: string, password: string) { return this.take(await this.req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email.trim(), password }, auth: false })); }
+  /** nowe konto; 'confirm' = Supabase wymaga potwierdzenia adresu (link w e-mailu), potem logowanie hasłem */
+  async signUpPassword(email: string, password: string): Promise<'ok' | 'confirm'> {
+    const d = await this.req('/auth/v1/signup', { method: 'POST', body: { email: email.trim(), password }, auth: false });
+    if (d?.access_token) { this.take(d); return 'ok'; } return 'confirm';
+  }
+  /** zalogowany rodzic ustawia/zmienia hasło (np. konto założone linkiem) */
+  async setPassword(password: string) { await this.req('/auth/v1/user', { method: 'PUT', body: { password } }); }
   /** link logowania na e-mail (domyślny szablon Supabase) – po kliknięciu wraca na `redirect` z sesją w adresie (#access_token=…) */
   sendLink(email: string, redirect: string) { return this.req('/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect), { method: 'POST', body: { email: email.trim(), create_user: true }, auth: false }); }
   /** odczyt sesji z adresu po kliknięciu linku; true = zalogowano */

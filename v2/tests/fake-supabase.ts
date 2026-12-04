@@ -1,7 +1,8 @@
 import type { Fetch } from '../src/core/sync';
 
 /** udawany Supabase: Auth + PostgREST + funkcje z supabase/schema.sql (z regułami ról) */
-export function fakeSupabase() {
+export function fakeSupabase(opts: { confirm?: boolean } = {}) {
+  const pw = new Map<string, string>(); const confirmed = new Set<string>();
   let uid = 0; const users = new Map<string, { id: string; email: string | null; anon: boolean }>();
   const tokens = new Map<string, string>(); // access → user id
   const fams = new Map<string, { state: any; rev: number; members: Map<string, string> }>();
@@ -15,6 +16,9 @@ export function fakeSupabase() {
     const who = tokens.get((init.headers?.Authorization || '').replace('Bearer ', ''));
     if (p === '/auth/v1/otp') { sent.set(body.email, '123456'); return res(200, {}); }
     if (p === '/auth/v1/verify') { if (sent.get(body.email) !== body.token) return res(403, { msg: 'Kod nieprawidłowy' }); let x = [...users.values()].find(v => v.email === body.email); if (!x) { x = { id: 'u' + ++uid, email: body.email, anon: false }; users.set(x.id, x); } return res(200, issue(x)); }
+    if (p === '/auth/v1/token' && u.searchParams.get('grant_type') === 'password') { const x = [...users.values()].find(v => v.email === body.email); if (!x || pw.get(x.id) !== body.password) return res(400, { error_description: 'Invalid login credentials' }); if (!confirmed.has(x.id)) return res(400, { msg: 'Email not confirmed' }); return res(200, issue(x)); }
+    if (p === '/auth/v1/signup' && body.email) { if ([...users.values()].some(v => v.email === body.email)) return res(422, { msg: 'User already registered' }); if (String(body.password || '').length < 8) return res(422, { msg: 'Password should be at least 8 characters.' }); const x = { id: 'u' + ++uid, email: body.email, anon: false }; users.set(x.id, x); pw.set(x.id, body.password); if (opts.confirm) return res(200, { id: x.id, email: x.email }); confirmed.add(x.id); return res(200, issue(x)); }
+    if (p === '/auth/v1/user' && init.method === 'PUT') { const w = tokens.get((init.headers?.Authorization || '').replace('Bearer ', '')); if (!w) return res(401, {}); pw.set(w, body.password); confirmed.add(w); return res(200, { id: w }); }
     if (p === '/auth/v1/signup') { const x = { id: 'u' + ++uid, email: null, anon: true }; users.set(x.id, x); return res(200, issue(x)); }
     if (p === '/auth/v1/logout') return res(204, null);
     if (!who) return res(401, { message: 'JWT' });
@@ -33,7 +37,8 @@ export function fakeSupabase() {
     return res(404, { message: 'brak ' + p });
   };
   /** to, co Supabase dopisuje do adresu po kliknięciu linku z e-maila */
+  const confirm = (email: string) => { const x = [...users.values()].find(v => v.email === email); if (x) confirmed.add(x.id); };
   const magic = (email: string) => { let x = [...users.values()].find(v => v.email === email); if (!x) { x = { id: 'u' + ++uid, email, anon: false }; users.set(x.id, x); } const t = issue(x); return `#access_token=${t.access_token}&expires_in=3600&refresh_token=${t.refresh_token}&token_type=bearer&type=magiclink`; };
-  return { f, fams, magic };
+  return { f, fams, magic, confirm };
 }
 

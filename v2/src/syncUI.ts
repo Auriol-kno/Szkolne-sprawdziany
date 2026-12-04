@@ -8,7 +8,7 @@ let C: Ctx = { renderSettings: () => {}, idle: () => true };
 const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
 export const cloud = new Cloud(localStorage, fetchFn);
 
-let STEP: 'start' | 'sent' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
+let STEP: 'start' | 'sent' | 'confirm' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
 let CHOICE: string[] = [];
 /** aplikacja iOS: link z e-maila otwiera się w Safari, więc tu łączymy się kodem rodzinnym */
 const NATIVE = (() => { const c = (globalThis as any).Capacitor; if (!c) return false; try { if (typeof c.isNativePlatform === 'function') return !!c.isNativePlatform(); if (typeof c.getPlatform === 'function') return c.getPlatform() !== 'web'; } catch { /* */ } return !!c.nativePromise || location.protocol === 'capacitor:'; })();
@@ -73,12 +73,14 @@ export function vSync(): string {
   const msg = `${ERR ? `<p class="sy-err" role="alert">${esc(ERR)}</p>` : ''}${MSG && !ERR ? `<p class="okmsg" role="status">${esc(MSG)}</p>` : ''}`;
   let body: string;
   if (!on) body = `<p class="note">Opcjonalnie: te same postępy, fiszki i plan na iPhonie i w przeglądarce, a rodzina może podglądać wyniki. Dane dalej są w telefonie – chmura to wspólna kopia na serwerze w UE. Zdjęcia sprawdzianów nie trafiają do chmury.</p>
-    ${NATIVE ? `<div class="sy-box"><b>Rodzic</b><p class="note-s">Logowanie e-mailem działa w przeglądarce: otwórz KlasaUp w Safari lub na komputerze, zaloguj się w Ustawieniach → Synchronizacja i utwórz tam kod dla tego iPhone'a.</p></div>`
-    : `<div class="sy-box"><b>Rodzic: zaloguj się e-mailem</b>
-      ${STEP === 'start' ? `<label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="email" inputmode="email" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
-      <button class="primary" data-act="sy-send"${BUSY ? ' disabled' : ''}>Wyślij link logowania</button>`
-      : `<p class="note-s">Wysłano e-mail na <b>${esc(EMAIL)}</b>. Otwórz go <b>na tym urządzeniu, w tej przeglądarce</b> i kliknij link w wiadomości („Log In” albo „Confirm email address”) – wrócisz tu zalogowany. Sprawdź też folder spam.</p>
-      <button class="ghost" data-act="sy-back">Zmień e-mail / wyślij ponownie</button>`}</div>`}
+    <div class="sy-box"><b>Rodzic: konto rodzica</b>
+      <label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
+      <label class="sy-l">Hasło<input id="sy-pass" type="password" autocomplete="current-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
+      <div class="row"><button class="primary" data-act="sy-login"${BUSY ? ' disabled' : ''}>Zaloguj</button><button class="soft" data-act="sy-signup"${BUSY ? ' disabled' : ''}>Załóż konto</button></div>
+      ${STEP === 'confirm' ? `<p class="note-s sy-info">📧 Wysłaliśmy e-mail na <b>${esc(EMAIL)}</b>. Kliknij w nim link potwierdzający (może otworzyć się w przeglądarce), a potem wróć tutaj i kliknij „Zaloguj”.</p>` : ''}
+      ${!NATIVE ? (STEP === 'sent' ? `<p class="note-s sy-info">📧 Wysłano link na <b>${esc(EMAIL)}</b>. Otwórz e-mail <b>w tej przeglądarce</b> i kliknij link – wrócisz tu zalogowany.</p>`
+        : `<p class="note-s">Bez hasła? <button class="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>`) : ''}
+    </div>
     <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
       <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
       <button class="soft" data-act="sy-join"${BUSY ? ' disabled' : ''}>Połącz</button></div>
@@ -91,6 +93,9 @@ export function vSync(): string {
     ${m.role === 'owner' ? `<div class="sy-box"><b>Dodaj do rodziny</b><p class="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
       <div class="row"><button class="soft" data-act="sy-inv" data-v="child">📱 Urządzenie dziecka</button><button class="soft" data-act="sy-inv" data-v="viewer">👀 Podgląd dla rodzica</button></div>
       ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>${esc(INVITE.code)}</b></p>` : ''}</div>` : ''}
+    ${s!.email && !s!.anon ? `<details class="sy-adv"><summary>🔑 Hasło do konta rodzica</summary><p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
+      <label class="sy-l">Nowe hasło<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
+      <button class="soft" data-act="sy-setpw">Zapisz hasło</button></details>` : ''}
     <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === 'owner' ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ''}</div>
     ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ''}`;
   return `<details data-fold="sync" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}${body}</details>`;
@@ -109,6 +114,16 @@ export function syncAct(a: string, el: HTMLElement): boolean {
   if (!a.startsWith('sy-')) return false;
   MSG = '';
   switch (a) {
+    case 'sy-login': case 'sy-signup': { EMAIL = val('sy-email'); const pw = (document.getElementById('sy-pass') as HTMLInputElement | null)?.value || '';
+      if (!/^\S+@\S+\.\S+$/.test(EMAIL)) { ERR = 'Wpisz poprawny adres e-mail.'; C.renderSettings(); break; }
+      if (pw.length < 8) { ERR = 'Hasło musi mieć co najmniej 8 znaków.'; C.renderSettings(); break; }
+      run(async () => {
+        if (a === 'sy-signup' && (await cloud.signUpPassword(EMAIL, pw)) === 'confirm') { STEP = 'confirm'; MSG = 'Konto założone ✓'; return; }
+        if (a === 'sy-login') await cloud.signInPassword(EMAIL, pw);
+        STEP = 'start'; if (!(await cloud.findFamily())) await cloud.createFamily(); await first();
+      }); break; }
+    case 'sy-setpw': { const pw = (document.getElementById('sy-newpass') as HTMLInputElement | null)?.value || ''; if (pw.length < 8) { ERR = 'Hasło musi mieć co najmniej 8 znaków.'; C.renderSettings(); break; }
+      run(async () => { await cloud.setPassword(pw); MSG = 'Hasło zapisane ✓ – możesz nim logować się w aplikacji.'; }); break; }
     case 'sy-send': EMAIL = val('sy-email'); if (!/^\S+@\S+\.\S+$/.test(EMAIL)) { ERR = 'Wpisz poprawny adres e-mail.'; C.renderSettings(); break; }
       run(async () => { await cloud.sendLink(EMAIL, location.origin + location.pathname); STEP = 'sent'; MSG = 'Wysłano link ✓'; }); break;
     case 'sy-back': STEP = 'start'; ERR = ''; C.renderSettings(); break;

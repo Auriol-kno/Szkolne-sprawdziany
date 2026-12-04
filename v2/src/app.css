@@ -981,3 +981,5 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 .drawer details.set-sub[open]{display:flex;flex-direction:column;gap:10px}
 .drawer details.set-sub .note{min-width:0;background:none;border:0;box-shadow:none;transform:none;padding:0;margin:0;max-width:none;font-size:.92rem;line-height:1.45;color:var(--muted)}
 .drawer details.set-sub .note::before,.drawer details.set-sub .note::after{display:none}
+.sy-link{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:0}
+.sy-info{background:var(--hl);border-radius:12px;padding:10px 12px;color:var(--fg)}

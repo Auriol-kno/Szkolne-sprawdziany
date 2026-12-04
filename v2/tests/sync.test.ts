@@ -134,3 +134,21 @@ test('komunikaty Supabase po polsku', () => {
   expect(plError('Anonymous sign-ins are disabled', 422)).toContain('Allow anonymous sign-ins');
   expect(plError('coś innego', 400)).toBe('coś innego');
 });
+
+test('konto rodzica: e-mail i hasło (aplikacja iOS)', async () => {
+  const sb = fakeSupabase(); const ca = new Cloud(new Mem(), sb.f);
+  await expect(ca.signUpPassword('tata@x.pl', 'krotkie')).rejects.toThrow('co najmniej 8');
+  expect(await ca.signUpPassword('tata@x.pl', 'dlugiehaslo1')).toBe('ok'); await ca.createFamily();
+  const cb = new Cloud(new Mem(), sb.f);
+  await expect(cb.signInPassword('tata@x.pl', 'zle-haslo')).rejects.toThrow('Zły e-mail albo hasło');
+  await cb.signInPassword('tata@x.pl', 'dlugiehaslo1'); expect(await cb.findFamily()).toBe(ca.meta.fam); expect(cb.meta.role).toBe('owner');
+  await expect(cb.signUpPassword('tata@x.pl', 'innehaslo123')).rejects.toThrow('już istnieje');
+  // z potwierdzeniem e-maila: konto czeka na kliknięcie linku
+  const sc = fakeSupabase({ confirm: true }); const cc = new Cloud(new Mem(), sc.f);
+  expect(await cc.signUpPassword('mama@x.pl', 'dlugiehaslo1')).toBe('confirm');
+  await expect(cc.signInPassword('mama@x.pl', 'dlugiehaslo1')).rejects.toThrow('potwierdź');
+  sc.confirm('mama@x.pl'); await cc.signInPassword('mama@x.pl', 'dlugiehaslo1'); expect(cc.session!.email).toBe('mama@x.pl');
+  // konto z linku: ustawienie hasła
+  const cd = new Cloud(new Mem(), sb.f); cd.fromHash(sb.magic('babcia@x.pl')); await cd.setPassword('haslo-babci-1');
+  const ce = new Cloud(new Mem(), sb.f); await ce.signInPassword('babcia@x.pl', 'haslo-babci-1'); expect(ce.session!.email).toBe('babcia@x.pl');
+});
