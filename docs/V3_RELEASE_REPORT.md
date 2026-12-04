@@ -10,7 +10,9 @@
 - **React** – przepisane ekrany: Dzisiaj, Plan, Postępy, przedmiot, dział, gry (lista), trening, próbny sprawdzian, wynik, sprawdzian powtórkowy, własny przedmiot. Dowody: zgodność DOM z V2 dla 17 stanów × jasny/ciemny (E2E) i zrzuty V2/V3 z zamrożonym czasem – 0 różnych pikseli (16 scen). Jeszcze w starym kodzie (kolejne etapy R4+): Nauka/Akademia pamięci, ustawienia, kalendarz, silniki gier, Math Adventure, wnętrze modułu matematyki.
 - Vite: serwer deweloperski i kontrola w CI; produkcyjny plik nadal z Bun (jedna strona offline) – ADR 0001.
 - Rozmiar `index.html` 1 300 733 → 1 377 804 B (+5,9 %; gzip 405 407 → 455 465 B, +12 %), React częściowo skompensowany minifikacją; start Chromium lokalnie +6 % (w budżecie 10 %).
-- Poprawka zasady 40 px: przycisk „Wstecz” 38 → 40 px.
+- Poprawka zasady 40 px: przycisk „Wstecz” 38 → 40 px (w podwidokach przesuwa tło w kratkę o 2 px – stąd różnice pikseli w porównaniu wizualnym CI dla przedmiotu/działu/gier; bez tej poprawki 16/16 scen identycznych, sprawdzone lokalnie).
+- **CI 195512f (run 47356525614): success** – Bun 638/0, E2E Chromium + WebKit (332 kontroli każdy, w tym zgodność DOM React), podgląd 60/0, Vite 7.3.8 build OK. Start V2 → V3 na tym samym runnerze: Chromium 180 → 199 ms (**+10,6 %**, przekroczony próg ostrzeżenia 10 %, poniżej progu błędu), WebKit 276 → 295 ms (+6,9 %). Koszt React ok. 19 ms – do zmniejszenia w kolejnym etapie (np. renderowanie pierwszego widoku przed załadowaniem reszty).
+- **Nowy podpisany kandydat Ad Hoc** z React i matematyką bez iframe: run 47356548838 – success (CFBundleVersion 4.1), artefakt `LEVEL4-AdHoc-IPA` 3 647 801 B, zip sha256 `95a1347b9dd2a2a2d40f7134684c08e605f9533354b6f166b12aa81b06f99e7e`, ważny do 2026-12-11. Bez TestFlight.
 
 ## Co zmieniło się dla ucznia
 Wygląd i funkcje – bez zmian (macierz: `docs/V3_PARITY_MATRIX.md`). Jedyne widoczne różnice: zniknęły numery stron materiałów z 6 ciekawostek matematyki („S. 126” → „figury” itp.), z podpisu jednego zadania Kangura i z 8 objaśnień w historii („Odpowiedź z klucza ze s. 152.” → „Odpowiedź z klucza.”) – zgodnie z wcześniejszą zasadą rodzica.
