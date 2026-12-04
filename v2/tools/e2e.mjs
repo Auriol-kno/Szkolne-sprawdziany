@@ -86,7 +86,7 @@ for (const bn of BROWSERS) {
       if (!r.same) throw new Error(`${r.view}: różnica DOM @${r.at}\n React: ${r.a}\n V2:    ${r.b}`);
     };
     const openSubj = name => page.evaluate(n => { for (const d of document.querySelectorAll('#main details')) d.open = true; [...document.querySelectorAll('#main [data-act]')].find(x => (x.textContent || '').includes(n) && /subj/.test(x.dataset.act || ''))?.click(); }, name);
-    const PAR = [['hub'], ['plan'], ['plan', async () => page.click('#main [data-act="lnote"]')], ['progress'], ['hub', async () => page.click('#main .tn-add')],
+    const PAR = [['memory'], ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.waitForTimeout(100); }], ['hub'], ['plan'], ['plan', async () => page.click('#main [data-act="lnote"]')], ['progress'], ['hub', async () => page.click('#main .tn-add')],
       ['memory', async () => { await openSubj('Historia'); }], ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); }],
       ['memory', async () => { await openSubj('Przyroda'); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }],
       ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.click('#main [data-act="games-open"]'); }],

@@ -40,8 +40,10 @@ v2/
   tests/content.test.ts bun test – treść i klucze sprawdzianów
   tests/contrast.test.ts bun test – kontrast (WCAG AA 4.5:1) każdego wariantu i trybu; nowy wariant musi przejść
   src/boot.ts           (V3) punkt startu: migracje danych → import main.tsx
-  src/main.tsx          (V3, dawniej main.ts) widoki; zakładki Dzisiaj/Plan/Postępy w React (REACT_VIEWS), reszta v*() → migracja ekran po ekranie
-  src/ui/react.tsx      (V3) showReact/hideReact (korzeń React na #main), Legacy (osadzanie nieprzepisanego HTML), raw()
+  src/main.tsx          (V3, dawniej main.ts) widoki; w React (REACT_VIEWS): Dzisiaj, Plan, Postępy, Nauka (strona główna), przedmiot, dział, gry, trening, sprawdziany, wynik, własny przedmiot; reszta v*() → migracja ekran po ekranie
+  src/memoryUI.tsx      (V3) Akademia pamięci; MemoryPanel i strona główna Nauki w React (memoryReact), sesja/fiszki/statystyki – dawne v*()
+  src/ui/Fold.tsx       (V3) zwijana sekcja w React
+  src/ui/react.tsx      (V3) showReact/hideReact (korzenie React: #main, #cal-root, #settings-root, #print-root), Legacy, raw(), HtmlTree (szablon → drzewo React dla widoków bez komponentu JSX; nie edytuj DOM w obszarach React – tylko w elementach nieprzezroczystych OPAQUE_ID/OPAQUE_CLASS)
   src/mathHost.ts       (V3) moduł matematyki bez iframe (Shadow DOM)
   src/infra/storage.ts  (V3) StoragePort `kv` – JEDYNY dostęp do localStorage w kodzie v2 (nie używaj localStorage bezpośrednio)
   src/infra/migrate.ts  (V3) wersja schematu, snapshot w IndexedDB, rollback (ADR 0002)
@@ -206,6 +208,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-12-04: **V3 (gałąź feature/klasaup-v3, Claude; nie scalone)** – modernizacja ewolucyjna wg docs/V3_CLAUDE_HANDOFF_2026-12-04.md: StoragePort `kv`, migracje danych z snapshotem w IndexedDB i rollbackiem (start przez `src/boot.ts`), silnik matematyki wydzielony do `content/math/engine.js` (+ testy 69×3×150 i golden V2), podgląd `--preview` (bez synchronizacji), E2E Playwright + CI „KlasaUp V3 CI” (Chromium + WebKit), ADR 0001 (bez React/Vite – pomiar), usunięte widoczne odwołania do stron materiałów (ciekawostki matematyki, Kangur, 8 objaśnień w historii). Raport: docs/V3_RELEASE_REPORT.md.
 
 - 2026-12-04: **V3 – dodatki od rodzica**: na planie lekcji (zakładka Plan, dzisiejszy dzień) czerwony pasek „teraz” przesuwający się z godziną – w trakcie lekcji (np. „lekcja 6 · zostało 5 min”), w przerwie i godzinę przed pierwszą lekcją (`NowLine`/`nowPos` w main.tsx, lekcja = 45 min, odświeżanie co 30 s); w Nauce ikona (książki) przy „Moje przedmioty” (`.sec-ic`); w widoku przedmiotu fiszki na samym dole, pod działami. **Matematyka bez iframe** (Shadow DOM, `mathHost.ts`) i ekrany w **React** (Dzisiaj, Plan, Postępy, przedmiot, dział, gry, trening, sprawdziany, wynik, własny przedmiot). Scalone do main na polecenie rodzica.
+
+- 2026-12-04: **Cały interfejs renderuje React** (R5–R6): Nauka i panel fiszek jako komponenty JSX; pozostałe widoki (sesja i edytor fiszek, ustawienia, kalendarz, wydruk, Math Adventure, gry) przez `HtmlTree` z dotychczasowych szablonów; silniki gier i moduł matematyki w kontenerach React. Wygląd bez zmian (zrzuty identyczne).
 
 ## Zasady od rodzica (obowiązkowe)
 
