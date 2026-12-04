@@ -19,7 +19,7 @@ import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } f
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
 import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { showReact, hideReact, Legacy, raw } from './ui/react';
+import { showReact, Legacy, raw, HtmlTree } from './ui/react';
 import { Fold } from './ui/Fold';
 import { PREVIEW } from './infra/flags';
 
@@ -352,7 +352,7 @@ function renderCal() {
   const tb = document.getElementById('calb-day'); if (tb) tb.textContent = String(new Date().getDate());
   let el = document.getElementById('cal-root'); if (!el) { el = document.createElement('div'); el.id = 'cal-root'; document.body.appendChild(el); }
   const n = upcoming().length + hwPending().length, b = document.getElementById('calb-n'); if (b) { b.hidden = !n; b.textContent = String(n); }
-  if (!CAL.open) { el.innerHTML = ''; document.body.classList.remove('cal-open'); return; }
+  if (!CAL.open) { showReact(el, null); document.body.classList.remove('cal-open'); return; }
   document.body.classList.add('cal-open');
   const MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
   const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
@@ -364,13 +364,13 @@ function renderCal() {
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
-  el.innerHTML = `<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
+  showReact(el, <HtmlTree seq={++RSEQ} html={`<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
     <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
     <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
     <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${calMemory(CAL.sel)}
       ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel, EXF!.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? '' : ' disabled'}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ''}</div>
-    ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`;
+    ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`} />);
 }
 
 function vSubject(): string {
@@ -769,7 +769,7 @@ function openPrint(id: string, v: string) {
 function renderPrint() {
   let el = document.getElementById('print-root');
   if (!el) { el = document.createElement('div'); el.id = 'print-root'; document.body.appendChild(el); }
-  el.innerHTML = PRINT || ''; document.body.classList.toggle('printing', !!PRINT);
+  showReact(el, PRINT ? <HtmlTree html={PRINT} seq={++RSEQ} /> : null); document.body.classList.toggle('printing', !!PRINT);
   if (PRINT) el.scrollTop = 0;
 }
 
@@ -821,7 +821,7 @@ function renderSettings() {
   if (!el) { el = document.createElement('div'); el.id = 'settings-root'; document.body.appendChild(el); }
   const old = el.querySelector('.drawer') as HTMLElement | null, top = old ? old.scrollTop : 0;
   const folds = Array.from(el.querySelectorAll<HTMLDetailsElement>('details[data-fold][open]'), node => node.dataset.fold);
-  el.innerHTML = SETTINGS ? vSettings() : '';
+  showReact(el, SETTINGS ? <HtmlTree html={vSettings()} seq={++RSEQ} /> : null);
   el.querySelectorAll<HTMLDetailsElement>('details[data-fold]').forEach(node => node.open = folds.includes(node.dataset.fold));
   const nw = el.querySelector('.drawer') as HTMLElement | null; if (nw && old) { nw.classList.add('still'); nw.scrollTop = top; }
   document.body.classList.toggle('drawer-open', SETTINGS);
@@ -1086,6 +1086,7 @@ function GamesPanel() {
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact() };
 
+let RSEQ = 0;
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
@@ -1099,9 +1100,10 @@ function render() {
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
-  if (RV) showReact($('#main'), RVn); else { hideReact($('#main')); $('#main').innerHTML = V[VIEW](); }
+  /* V3: cały #main renderuje React – komponenty JSX albo (widoki jeszcze nieprzepisane) HtmlTree z dawnego szablonu */
+  showReact($('#main'), RV ? RVn : <HtmlTree html={V[VIEW]()} seq={++RSEQ} />);
   /* test zgodności: HTML dawnej funkcji widoku (wzorzec) – porównywany z DOM z React w E2E */
-  (window as any).__klasaupParity = () => ({ view: VIEW, react: !!RV, legacy: V[VIEW]() });
+  (window as any).__klasaupParity = () => ({ view: VIEW, react: true, jsx: RV, legacy: V[VIEW]() });
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath(); else if (MATHMOD) { MATHMOD.dispose(); MATHMOD = null; }
   memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();
