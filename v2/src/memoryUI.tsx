@@ -7,7 +7,7 @@ import { loadExams, shortDate, whenTxt, todayYmd } from './core/exams';
 import { saveBlob, shareBlob } from './core/backup';
 import {
   load, save, setStarter, rate, buildSession, stats, forecast, heatmap, dueOn, levelOf, finishDay, addNote, updateNote, deleteNote, addMistakes, checkAch, setCustomSubjects,
-  clozeRender, clozeAnswers, examFor, toCSV, toAnki, parseCSV, importRows, newToday, noteError, ACHS, SUBJ_IDS, plain,
+  clozeRender, clozeAnswers, examFor, toCSV, toAnki, parseCSV, importRows, newToday, noteError, ACHS, SUBJ_IDS, plain, IMG_MAX_NOTES, IMG_MAX_CHARS, imageCount,
   type Mem, type Note, type Card, type NoteType, type SubjId, type ExamInfo, type Mask, type Rating,
 } from './core/memory';
 import { preview, cardR } from './core/fsrs';
@@ -297,11 +297,25 @@ function exportFile(how: 'share' | 'save') {
 }
 
 /* ---------- obrazki ---------- */
+/** zmniejsza obrazek do JPEG mieszczącego się w limicie (najpierw jakość, potem wymiary) */
+function shrinkImage(img: HTMLImageElement): string {
+  let side = 800, q = 0.72, out = '';
+  for (let i = 0; i < 8; i++) {
+    const k = Math.min(1, side / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+    const g = cv.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+    out = cv.toDataURL('image/jpeg', q); if (out.length <= IMG_IDEAL_CHARS) break;
+    if (q > 0.5) q -= 0.1; else side = Math.round(side * 0.8);
+  }
+  return out;
+}
+const IMG_IDEAL_CHARS = 120_000;
+/** wolne miejsce na obrazek: edycja istniejącej fiszki obrazkowej albo poniżej limitu */
+const imageSlot = () => (!!ED?.id && mem().notes.some(n => n.id === ED!.id && n.type === 'image')) || imageCount(mem()) < IMG_MAX_NOTES;
 function loadImage(file: File) {
+  if (ED && !imageSlot()) { ED.err = `Masz już ${IMG_MAX_NOTES} fiszek z obrazkiem – usuń którąś, żeby dodać nową.`; C.render(); return; }
   const url = URL.createObjectURL(file); const img = new Image();
-  img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
-    const g = cv.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-    if (ED) { ED.img = cv.toDataURL('image/jpeg', 0.72); ED.masks = []; ED.err = ''; } C.render(); };
+  img.onload = () => { URL.revokeObjectURL(url); const d = shrinkImage(img);
+    if (ED) { if (d.length > IMG_MAX_CHARS) ED.err = 'Obrazek jest za duży – wybierz mniejszy albo przytnij zdjęcie.'; else { ED.img = d; ED.masks = []; ED.err = ''; } } C.render(); };
   img.onerror = () => { URL.revokeObjectURL(url); if (ED) ED.err = 'Nie udało się wczytać obrazka.'; C.render(); };
   img.src = url;
 }

@@ -5,6 +5,7 @@ export function fakeSupabase(opts: { confirm?: boolean } = {}) {
   const pw = new Map<string, string>(); const confirmed = new Set<string>();
   let uid = 0; const users = new Map<string, { id: string; email: string | null; anon: boolean }>();
   const tokens = new Map<string, string>(); // access → user id
+  const deleted = new Set<string>(); // usunięte konta
   const fams = new Map<string, { state: any; rev: number; members: Map<string, string> }>();
   const invites = new Map<string, { fam: string; role: string; used: boolean }>();
   let fid = 0, inv = 0; const sent = new Map<string, string>();
@@ -13,7 +14,7 @@ export function fakeSupabase(opts: { confirm?: boolean } = {}) {
   const res = (status: number, body: unknown) => ({ ok: status < 300, status, json: async () => body, text: async () => body == null ? '' : JSON.stringify(body) });
   const f: Fetch = async (url, init = {}) => {
     const u = new URL(url); const p = u.pathname; const body = init.body ? JSON.parse(init.body) : {};
-    const who = tokens.get((init.headers?.Authorization || '').replace('Bearer ', ''));
+    const tw = tokens.get((init.headers?.Authorization || '').replace('Bearer ', '')); const who = tw && !deleted.has(tw) ? tw : undefined;
     if (p === '/auth/v1/otp') { sent.set(body.email, '123456'); return res(200, {}); }
     if (p === '/auth/v1/verify') { if (sent.get(body.email) !== body.token) return res(403, { msg: 'Kod nieprawidłowy' }); let x = [...users.values()].find(v => v.email === body.email); if (!x) { x = { id: 'u' + ++uid, email: body.email, anon: false }; users.set(x.id, x); } return res(200, issue(x)); }
     if (p === '/auth/v1/token' && u.searchParams.get('grant_type') === 'password') { const x = [...users.values()].find(v => v.email === body.email); if (!x || pw.get(x.id) !== body.password) return res(400, { error_description: 'Invalid login credentials' }); if (!confirmed.has(x.id)) return res(400, { msg: 'Email not confirmed' }); return res(200, issue(x)); }
@@ -27,6 +28,7 @@ export function fakeSupabase(opts: { confirm?: boolean } = {}) {
     if (p === '/rest/v1/rpc/create_family') { for (const [id, fm] of fams) if (fm.members.get(who) === 'owner') return res(200, id); const id = 'f' + ++fid; fams.set(id, { state: { keys: {} }, rev: 0, members: new Map([[who, 'owner']]) }); return res(200, id); }
     if (p === '/rest/v1/rpc/make_invite') { const own = [...fams].find(([, fm]) => fm.members.get(who) === 'owner'); if (!own) return res(400, { message: 'Tylko rodzic' }); const c = 'KOD' + String(++inv).padStart(5, '0'); invites.set(c, { fam: own[0], role: body.p_role, used: false }); return res(200, c); }
     if (p === '/rest/v1/rpc/join_family') { const i = invites.get(body.p_code); if (!i || i.used) return res(400, { message: 'Kod jest nieprawidłowy albo wygasł' }); i.used = true; fams.get(i.fam)!.members.set(who, i.role); return res(200, i.fam); }
+    if (p === '/rest/v1/rpc/delete_my_account') { if (!who) return res(401, { message: 'Nie zalogowano' }); for (const [id, fm] of [...fams]) { if (fm.members.get(who) === 'owner') fams.delete(id); else fm.members.delete(who); } deleted.add(who); users.delete(who); return res(204, null); }
     if (p === '/rest/v1/rpc/delete_family') { if (roleIn(body.p_family) !== 'owner') return res(400, { message: 'Tylko rodzic' }); fams.delete(body.p_family); return res(204, null); }
     const q = (k: string) => (u.searchParams.get(k) || '').replace(/^eq\./, '');
     if (p === '/rest/v1/family_members') { if (q('family_id')) { const r = roleIn(q('family_id')); return res(200, r ? [{ role: r }] : []); } return res(200, [...fams].filter(([, fm]) => fm.members.has(who)).map(([id, fm]) => ({ family_id: id, role: fm.members.get(who) }))); }
@@ -40,6 +42,6 @@ export function fakeSupabase(opts: { confirm?: boolean } = {}) {
   /** to, co Supabase dopisuje do adresu po kliknięciu linku z e-maila */
   const confirm = (email: string) => { const x = [...users.values()].find(v => v.email === email); if (x) confirmed.add(x.id); };
   const magic = (email: string) => { let x = [...users.values()].find(v => v.email === email); if (!x) { x = { id: 'u' + ++uid, email, anon: false }; users.set(x.id, x); } const t = issue(x); return `#access_token=${t.access_token}&expires_in=3600&refresh_token=${t.refresh_token}&token_type=bearer&type=magiclink`; };
-  return { f, fams, magic, confirm };
+  return { f, fams, magic, confirm, users };
 }
 

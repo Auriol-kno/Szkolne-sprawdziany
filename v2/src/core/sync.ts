@@ -116,6 +116,8 @@ export function plError(raw: string, st = 0): string {
   if (m.includes('password') && (m.includes('at least') || m.includes('weak') || m.includes('short'))) return 'Hasło jest za słabe – użyj co najmniej 8 znaków.';
   if (m.includes('same_password') || m.includes('different from the old')) return 'To hasło jest już ustawione.';
   if (m.includes('invalid') && m.includes('email')) return 'Nieprawidłowy adres e-mail.';
+  if (m.includes('klasaup_too_big')) return 'Za dużo danych do synchronizacji (najczęściej obrazki w fiszkach) – usuń część fiszek z obrazkiem i spróbuj ponownie. Na tym urządzeniu nic nie zginęło.';
+  if (m.includes('delete_my_account') && (m.includes('could not find') || m.includes('pgrst202') || st === 404)) return 'Ta baza nie umie jeszcze usuwać kont – właściciel bazy musi uruchomić nowy skrypt schema.sql w Supabase.';
   if (m.includes('jwt') && m.includes('expired')) return 'Sesja wygasła – zaloguj się ponownie.';
   return raw;
 }
@@ -204,6 +206,8 @@ export class Cloud {
   makeInvite(role: 'child' | 'viewer'): Promise<string> { return this.req('/rest/v1/rpc/make_invite', { method: 'POST', body: { p_role: role } }); }
   members(): Promise<{ role: Role; label: string | null; user_id: string }[]> { return this.req(`/rest/v1/family_members?select=role,label,user_id&family_id=eq.${this.meta.fam}&order=created_at.asc`); }
   async deleteCloud(): Promise<void> { await this.req('/rest/v1/rpc/delete_family', { method: 'POST', body: { p_family: this.meta.fam } }); this.signOutLocal(); }
+  /** usuwa konto z chmury (rodzic – razem z danymi rodziny); dane na urządzeniu zostają */
+  async deleteAccount(): Promise<void> { await this.req('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} }); this.signOutLocal(); }
   async signOut(): Promise<void> { try { await this.req('/auth/v1/logout', { method: 'POST' }); } catch { /* i tak wylogowujemy lokalnie */ } this.signOutLocal(); }
   signOutLocal() { this.session = null; this.store.removeItem(META_KEY); }
 

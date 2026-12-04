@@ -12,7 +12,7 @@ const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
 export const cloud = new Cloud(kv, fetchFn);
 
 let STEP: 'start' | 'sent' | 'confirm' | 'reset' = 'start',
-  SETPW = false, EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
+  SETPW = false, EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false, DELACC = false;
 let CHOICE: string[] = [];
 /** aplikacja iOS: link z e-maila otwiera się w Safari, więc tu łączymy się kodem rodzinnym */
 const NATIVE = (() => { const c = (globalThis as any).Capacitor; if (!c) return false; try { if (typeof c.isNativePlatform === 'function') return !!c.isNativePlatform(); if (typeof c.getPlatform === 'function') return c.getPlatform() !== 'web'; } catch { /* */ } return !!c.nativePromise || location.protocol === 'capacitor:'; })();
@@ -106,10 +106,16 @@ export function vSync(): string {
       <label class="sy-l">Nowe hasło<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
       <button class="soft" data-act="sy-setpw">Zapisz hasło</button></details>` : ''}
     <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === 'owner' ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ''}</div>
-    ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ''}`;
+    ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ''}
+    <div class="row"><button class="ghost danger-t" data-act="sy-acc">🗑️ Usuń konto</button></div>
+    ${DELACC ? `<div class="confirm"><p>${accText(m.role)}</p><button class="primary danger" data-act="sy-acc-ok">Tak, usuń konto</button><button class="ghost" data-act="sy-acc-no">Anuluj</button></div>` : ''}`;
   return `<details data-fold="sync" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}${body}</details>`;
 }
 
+/** treść potwierdzenia usunięcia konta – zależnie od roli */
+const accText = (r: Role | null) => r === 'owner'
+  ? 'Usunąć konto rodzica? Znikną: konto, wszystkie dane rodziny z chmury i połączenia innych urządzeń. Dane w telefonach zostają. Tego nie da się cofnąć.'
+  : 'Usunąć konto tego urządzenia z chmury? Urządzenie odłączy się od rodziny, a dane na nim zostaną. Tego nie da się cofnąć.';
 const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();
 async function run(f: () => Promise<void>) {
   if (BUSY) return; BUSY = true; ERR = ''; C.renderSettings();
@@ -147,9 +153,12 @@ export function syncAct(a: string, el: HTMLElement): boolean {
     case 'sy-pick': syncNow(true, el.dataset.v as Prefer); break;
     case 'sy-inv': run(async () => { INVITE = { code: await cloud.makeInvite(el.dataset.v as 'child' | 'viewer'), role: el.dataset.v as 'child' | 'viewer' }; }); break;
     case 'sy-out': run(async () => { await cloud.signOut(); INVITE = null; MSG = 'Wylogowano – dane zostały na tym urządzeniu.'; }); break;
-    case 'sy-del': DEL = true; C.renderSettings(); break;
+    case 'sy-del': DEL = true; DELACC = false; C.renderSettings(); break;
     case 'sy-del-no': DEL = false; C.renderSettings(); break;
     case 'sy-del-ok': DEL = false; run(async () => { await cloud.deleteCloud(); INVITE = null; MSG = 'Dane usunięte z chmury. Na tym urządzeniu wszystko zostało.'; }); break;
+    case 'sy-acc': DELACC = true; DEL = false; C.renderSettings(); break;
+    case 'sy-acc-no': DELACC = false; C.renderSettings(); break;
+    case 'sy-acc-ok': DELACC = false; run(async () => { await cloud.deleteAccount(); INVITE = null; MSG = 'Konto usunięte. Na tym urządzeniu wszystko zostało – aplikacja działa dalej bez synchronizacji.'; }); break;
   }
   return true;
 }
@@ -196,6 +205,8 @@ export function Sync({ seq }: { seq: number }) {
       <label className="sy-l">Nowe hasło<input key={'np' + seq} id="sy-newpass" type="password" autoComplete="new-password" minLength={8} placeholder="co najmniej 8 znaków" /></label>
       <button className="soft" data-act="sy-setpw">Zapisz hasło</button></details> : null}
     <div className="row"><button className="ghost" data-act="sy-out">Wyloguj to urządzenie</button>{m.role === 'owner' ? <button className="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button> : null}</div>
-    {DEL ? <div className="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button className="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button className="ghost" data-act="sy-del-no">Anuluj</button></div> : null}</>;
+    {DEL ? <div className="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button className="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button className="ghost" data-act="sy-del-no">Anuluj</button></div> : null}
+    <div className="row"><button className="ghost danger-t" data-act="sy-acc">🗑️ Usuń konto</button></div>
+    {DELACC ? <div className="confirm"><p>{accText(m.role)}</p><button className="primary danger" data-act="sy-acc-ok">Tak, usuń konto</button><button className="ghost" data-act="sy-acc-no">Anuluj</button></div> : null}</>;
   return <details data-fold="sync" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie){on ? <>{' '}<small className="sy-on">włączona</small></> : null}</summary>{msg}{body}</details>;
 }

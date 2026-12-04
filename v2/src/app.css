@@ -991,3 +991,5 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 @media (prefers-reduced-motion:no-preference){.now-line{transition:top .8s ease}}
 /* V3: ikona przy „Moje przedmioty” (Nauka) */
 .sec-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:10px;vertical-align:-8px;border-radius:10px;background:var(--ink);color:var(--on-ink,#fff);box-shadow:0 3px 8px color-mix(in srgb,var(--ink) 30%,transparent)}
+/* Synchronizacja i potwierdzenia (usuwanie konta/danych): przyciski co najmniej 40 px */
+details[data-fold="sync"] button.primary,details[data-fold="sync"] button.ghost,details[data-fold="sync"] button.soft,.confirm button{min-height:40px}
