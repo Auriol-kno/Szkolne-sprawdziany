@@ -2,6 +2,7 @@
    `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
    Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
 import { kv } from '../src/infra/storage';
+import { isNewInstall } from '../src/infra/install';
 
 /** ikony przedmiotów: ścieżki SVG 24×24 rysowane konturem */
 export const ICONS: Record<string, string> = {
@@ -67,9 +68,12 @@ const DEF_EXTRAS: [string, string][][] = [
 const PLAN_KEY = 'sprawdziany-plan';
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 /** aktualny plan: zapisany przez użytkownika albo domyślny */
+/** nowe urządzenie zaczyna od pustego planu (uzupełnia go w Ustawieniach); dotychczasowe – od planu domyślnego */
+const defPlan = (): Lesson[][] => isNewInstall() ? [[], [], [], [], []] : clone(DEF_PLAN);
+const defExtras = (): [string, string][][] => isNewInstall() ? [[], [], [], [], []] : clone(DEF_EXTRAS);
 export let HOURS: string[] = clone(DEF_HOURS);
-export let PLAN: Lesson[][] = clone(DEF_PLAN);
-export let EXTRAS: [string, string][][] = clone(DEF_EXTRAS);
+export let PLAN: Lesson[][] = defPlan();
+export let EXTRAS: [string, string][][] = defExtras();
 /** przerwa obiadowa na dany dzień: [po lekcji nr, godzina] albo null */
 export type Lunch = [number, string] | null;
 export let LUNCH: Lunch[] = [null, null, null, null, null];
@@ -92,7 +96,7 @@ export function savePlan() {
   try { kv.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS, lunch: LUNCH })); } catch { /* */ }
 }
 export function resetPlan() {
-  HOURS = clone(DEF_HOURS); PLAN = clone(DEF_PLAN); EXTRAS = clone(DEF_EXTRAS); LUNCH = [null, null, null, null, null];
+  HOURS = clone(DEF_HOURS); PLAN = defPlan(); EXTRAS = defExtras(); LUNCH = [null, null, null, null, null];
   try { kv.removeItem(PLAN_KEY); } catch { /* */ }
 }
 export const planEdited = () => { try { return kv.getItem(PLAN_KEY) != null; } catch { return false; } };

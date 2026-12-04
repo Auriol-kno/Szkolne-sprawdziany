@@ -30,6 +30,7 @@ const inAWeek = new Date(today.getTime() + 5 * 864e5);
 const SEED = {
   'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
   'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e' } }),
+  'klasaup-install-v1': 'old', // istniejące urządzenie (plan domyślny); nową instalację sprawdza osobny krok
   'sprawdziany-custom': JSON.stringify({ v: 1, subjects: [{ id: 'c-e2e', name: 'Szachy e2e', materials: [{ id: 'm1', title: 'Debiuty', text: 'e4 e5\nSkoczek f3' }] }] }),
 };
 
@@ -156,6 +157,21 @@ for (const bn of BROWSERS) {
       });
     }
     if (errs.length) fail(bn, `${tag}: ${[...new Set(errs)].slice(0, 5).join(' | ')}`);
+    await ctx.close();
+  }
+  if (MIG && !PREV) { // nowa instalacja: pusty plan z przyciskiem „Uzupełnij plan lekcji”, imię „Uczeń”
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pl-PL' }); const page = await ctx.newPage(); page.setDefaultTimeout(6000);
+    const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    try {
+      await page.goto(BASE); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 });
+      await page.click('#tabbar [data-v="plan"]'); await page.waitForSelector('[data-act="plan-setup"]');
+      const r = await page.evaluate(() => ({ inst: localStorage.getItem('klasaup-install-v1'), name: JSON.parse(localStorage.getItem('sprawdziany-v2') || '{}').name, plan: JSON.parse(localStorage.getItem('sprawdziany-plan') || '{}').plan }));
+      if (r.inst !== 'new' || r.name !== 'Uczeń' || !Array.isArray(r.plan) || r.plan.some(d => d.length)) throw new Error(JSON.stringify(r).slice(0, 200));
+      await page.click('[data-act="plan-setup"]'); await page.waitForTimeout(400);
+      if (!(await page.locator('#settings-root details[data-fold="plan"][open]').count())) throw new Error('nie otworzył edycji planu');
+      if (errs.length) throw new Error(errs.join(' | '));
+      result.browsers[bn].checks++;
+    } catch (e) { fail(bn, 'nowa instalacja: ' + String(e.message).split('\n')[0]); }
     await ctx.close();
   }
   if (PERF) {

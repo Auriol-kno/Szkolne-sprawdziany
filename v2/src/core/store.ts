@@ -1,6 +1,7 @@
 /* Zapis postępów w przeglądarce (osobno od starej wersji). */
 import { today } from './kit';
 import { kv } from '../infra/storage';
+import { defaultName } from '../infra/install';
 
 export interface SkillStat { recent: number[]; level: 1 | 2 | 3; streak: number; n: number }
 export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz' | 'game'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
@@ -8,7 +9,7 @@ export interface Store { v: 2; name: string; skills: Record<string, SkillStat>; 
 export interface GameStat { plays: number; best: number; last: number; d: number }
 
 const KEY = 'sprawdziany-v2';
-const blank = (): Store => ({ v: 2, name: 'Franek', skills: {}, sessions: [], days: [], school: {}, games: {} });
+const blank = (): Store => ({ v: 2, name: defaultName(), skills: {}, sessions: [], days: [], school: {}, games: {} });
 
 export function load(): Store {
   try { const s = JSON.parse(kv.getItem(KEY) || 'null'); if (s && s.v === 2) return Object.assign(blank(), s); } catch { /* brak zapisu */ }

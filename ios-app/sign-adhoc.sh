@@ -31,13 +31,16 @@ PY
 mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 cp "$tmp/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
 cp "$tmp/profile.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$uuid.mobileprovision"
+# wersja w App Store (musi się zgadzać z wersją w App Store Connect) – ios-app/VERSION
+export APP_VERSION="$(tr -d '[:space:]' < "$(dirname "$0")/VERSION")"
+test -n "$APP_VERSION"
 # Configure signing only for the application target, not CocoaPods frameworks.
 ruby -rxcodeproj -e '
 p=Xcodeproj::Project.open("ios/App/App.xcodeproj")
 t=p.targets.find{|x| x.name=="App"} or abort "App target missing"
 t.build_configurations.each do |c|
   next unless c.name=="Release"
-  c.build_settings.merge!({"CODE_SIGN_STYLE"=>"Manual","CODE_SIGN_IDENTITY"=>"Apple Distribution","DEVELOPMENT_TEAM"=>ENV.fetch("APPLE_TEAM_ID"),"PROVISIONING_PROFILE_SPECIFIER"=>ENV.fetch("PROFILE_UUID"),"MARKETING_VERSION"=>"0.1.0","CURRENT_PROJECT_VERSION"=>"#{ENV.fetch("GITHUB_RUN_NUMBER")}.#{ENV.fetch("GITHUB_RUN_ATTEMPT","1")}"})
+  c.build_settings.merge!({"CODE_SIGN_STYLE"=>"Manual","CODE_SIGN_IDENTITY"=>"Apple Distribution","DEVELOPMENT_TEAM"=>ENV.fetch("APPLE_TEAM_ID"),"PROVISIONING_PROFILE_SPECIFIER"=>ENV.fetch("PROFILE_UUID"),"MARKETING_VERSION"=>ENV.fetch("APP_VERSION"),"CURRENT_PROJECT_VERSION"=>"#{ENV.fetch("GITHUB_RUN_NUMBER")}.#{ENV.fetch("GITHUB_RUN_ATTEMPT","1")}"})
 end
 p.root_object.attributes["TargetAttributes"] ||= {}
 (p.root_object.attributes["TargetAttributes"][t.uuid] ||= {})["ProvisioningStyle"]="Manual"

@@ -3,7 +3,8 @@
    Dostępne z gospodarza (mathHost.ts): h, Frag, showReact, HtmlTree, document (cień), localStorage (kv). */
 /* ---------- storage ---------- */
 const KEY='lid4-v1';
-function blank(){return{v:1,name:'Franek',topics:{},levels:{},sessions:[],days:[],daily:{},count:0}}
+function defName(){try{return localStorage.getItem('klasaup-install-v1')==='new'?'Uczeń':'Franek'}catch(e){return'Franek'}}
+function blank(){return{v:1,name:defName(),topics:{},levels:{},sessions:[],days:[],daily:{},count:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(blank(),s)}catch(e){}return blank()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load();
@@ -417,7 +418,7 @@ function setV(arr,k,el){if(el.dataset.p!=null){const a=Array.isArray(arr[k])?arr
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#main').addEventListener('input',e=>{
   const el=e.target;
-  if(el.id==='name-in'){S.name=el.value.trim()||'Franek';save();return}
+  if(el.id==='name-in'){S.name=el.value.trim()||defName();save();return}
   if(el.dataset.ct){CONTACT[el.dataset.ct]=el.value;saveContact();SEND.msg='';return}
   if(el.dataset.k==null)return;const k=+el.dataset.k;
   if(el.dataset.ns==='w')setV(WARM.vals,k,el);

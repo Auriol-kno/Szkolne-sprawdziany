@@ -1,0 +1,8 @@
+KlasaUp 4 is a Polish-language study app for 4th-grade students. No sign-in is required: every feature works offline right after launch, and all data stays on the device.
+
+Account (optional, for syncing between devices): Settings (gear icon, top right) → "Synchronizacja i kopia zapasowa" → "Synchronizacja" → enter any email and a password of at least 8 characters → "Załóż konto". You can also join a family without email using a one-time family code.
+Account deletion (Guideline 5.1.1(v)): same screen → "Usuń konto" → "Tak, usuń konto". The parent account is deleted together with all family data in the cloud; data on the device remains.
+
+Camera, photo library and Face ID are used only by the private on-device archive of school test photos (iPhone app); these photos are never uploaded. Notifications (alarm and reminders) are scheduled locally.
+There are no ads, no analytics, no tracking and no in-app purchases.
+To see a filled-in timetable quickly: tab "Plan" → "Uzupełnij plan lekcji".

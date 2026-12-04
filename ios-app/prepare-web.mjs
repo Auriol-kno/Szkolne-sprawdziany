@@ -9,6 +9,7 @@ for (const name of ['index.html','icon-512.png','apple-touch-icon.png']) {
 // numer kompilacji iOS w stopce (taki sam jak build w TestFlight: numer przebiegu.próba)
 if (process.env.GITHUB_RUN_NUMBER) {
   const f = fileURLToPath(new URL('index.html', dest));
-  const ios = `iOS 0.1.0 (${process.env.GITHUB_RUN_NUMBER}.${process.env.GITHUB_RUN_ATTEMPT || '1'})`;
+  const ver = (await readFile(fileURLToPath(new URL('./VERSION', import.meta.url)), 'utf8')).trim();
+  const ios = `iOS ${ver} (${process.env.GITHUB_RUN_NUMBER}.${process.env.GITHUB_RUN_ATTEMPT || '1'})`;
   await writeFile(f, (await readFile(f, 'utf8')).replace(/Kompilacja: web ([^<]*)/, `Kompilacja: ${ios} · web $1`));
 }

@@ -1,6 +1,6 @@
 {
   "name": "level4-ios",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "prepare:web": "node prepare-web.mjs",
