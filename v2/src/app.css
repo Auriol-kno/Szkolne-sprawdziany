@@ -969,3 +969,6 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 .sy-code b{font-size:1.8rem;letter-spacing:.18em;font-family:ui-monospace,Menlo,monospace}
 .danger-t{color:#B42318}
 .viewer-note{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--hl);font-weight:700}
+.sy-adv{border:1.5px dashed var(--line);border-radius:16px;padding:12px 14px}
+.sy-adv summary{cursor:pointer;font-weight:800}
+.sy-adv[open]{display:flex;flex-direction:column;gap:10px}

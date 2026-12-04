@@ -12,6 +12,8 @@ const LEGACY = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 
 /** klucze tylko dla tego urządzenia – nie wędrują do chmury */
 const LOCAL_ONLY = new Set(['sprawdziany-backup-prev', 'sprawdziany-draft', 'sprawdziany-look-ident-v1', 'sprawdziany-last-backup', 'sprawdziany-migrated-legacy']);
 export const AUTH_KEY = 'klasaup-sync-auth';
+/** własny projekt Supabase (inna rodzina): { url, key } – gdy brak, domyślny projekt aplikacji */
+export const SERVER_KEY = 'klasaup-sync-server';
 export const META_KEY = 'klasaup-sync-meta';
 export const MEM_KEY = 'sprawdziany-memory-v2';
 export const STORE_KEY = 'sprawdziany-v2';
@@ -103,17 +105,27 @@ export type Fetch = (url: string, init?: any) => Promise<{ ok: boolean; status: 
 export class SyncError extends Error {}
 const msg = (d: any, st: number) => String(d?.msg || d?.message || d?.error_description || d?.error || `błąd ${st}`);
 
+export const validServer = (url: string, key: string) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\/?$/i.test(url.trim()) && /^(sb_publishable_[\w-]{10,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)$/.test(key.trim());
 export class Cloud {
-  constructor(private store: KV, private f: Fetch, private url = SB_URL, private key = SB_KEY) {}
+  constructor(private store: KV, private f: Fetch, private fixed?: { url: string; key: string }) {}
+  /** serwer: stały (testy), własny z ustawień albo domyślny */
+  get server(): { url: string; key: string; custom: boolean } {
+    if (this.fixed) return { ...this.fixed, custom: false };
+    try { const c = JSON.parse(this.store.getItem(SERVER_KEY) || 'null'); if (c?.url && c?.key) return { url: String(c.url).replace(/\/+$/, ''), key: c.key, custom: true }; } catch { /* */ }
+    return { url: SB_URL, key: SB_KEY, custom: false };
+  }
+  setServer(url: string, key: string) { if (!validServer(url, key)) throw new SyncError('Sprawdź adres projektu (https://…supabase.co) i klucz publishable.'); this.store.setItem(SERVER_KEY, JSON.stringify({ url: url.trim().replace(/\/+$/, ''), key: key.trim() })); }
+  resetServer() { this.store.removeItem(SERVER_KEY); }
   get session(): Session | null { try { return JSON.parse(this.store.getItem(AUTH_KEY) || 'null'); } catch { return null; } }
   set session(s: Session | null) { if (s) this.store.setItem(AUTH_KEY, JSON.stringify(s)); else this.store.removeItem(AUTH_KEY); }
   get meta(): Meta { try { return Object.assign({ fam: null, role: null, base: {}, last: 0, rev: 0 }, JSON.parse(this.store.getItem(META_KEY) || '{}')); } catch { return { fam: null, role: null, base: {}, last: 0, rev: 0 }; } }
   set meta(m: Meta) { this.store.setItem(META_KEY, JSON.stringify(m)); }
 
   private async req(path: string, init: { method?: string; body?: unknown; auth?: boolean; headers?: Record<string, string> } = {}): Promise<any> {
-    const h: Record<string, string> = { apikey: this.key, 'Content-Type': 'application/json', ...(init.headers || {}) };
+    const sv = this.server;
+    const h: Record<string, string> = { apikey: sv.key, 'Content-Type': 'application/json', ...(init.headers || {}) };
     if (init.auth !== false) { const s = await this.fresh(); h.Authorization = 'Bearer ' + s.access; }
-    let r; try { r = await this.f(this.url + path, { method: init.method || 'GET', headers: h, body: init.body === undefined ? undefined : JSON.stringify(init.body) }); }
+    let r; try { r = await this.f(sv.url + path, { method: init.method || 'GET', headers: h, body: init.body === undefined ? undefined : JSON.stringify(init.body) }); }
     catch { throw new SyncError('Brak połączenia z internetem.'); }
     const t = await r.text(); let d: any = null; try { d = t ? JSON.parse(t) : null; } catch { d = t; }
     if (!r.ok) throw new SyncError(msg(d, r.status));

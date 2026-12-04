@@ -116,3 +116,15 @@ test('logowanie linkiem z e-maila (domyślny szablon Supabase)', async () => {
   expect(ca.session!.email).toBe('mama@example.com'); expect(ca.session!.anon).toBe(false);
   expect(await ca.findFamily()).toBe(null); await ca.createFamily(); expect((await ca.sync(1)).conflicts).toEqual([]);
 });
+
+test('własna baza innej rodziny', async () => {
+  const sb = fakeSupabase(); const A = new Mem(); const urls: string[] = [];
+  const ca = new Cloud(A, (u, i) => { urls.push(u); return sb.f(u, i); });
+  expect(ca.server.custom).toBe(false); expect(ca.server.url).toContain('eoqpnqwhwafzanrhorib');
+  expect(() => ca.setServer('http://zly', 'x')).toThrow();
+  ca.setServer('https://abcdefgh.supabase.co/', 'sb_publishable_abcdefghijklmnop');
+  expect(ca.server).toEqual({ url: 'https://abcdefgh.supabase.co', key: 'sb_publishable_abcdefghijklmnop', custom: true });
+  await ca.sendLink('a@b.pl', 'https://x/'); expect(urls[0].startsWith('https://abcdefgh.supabase.co/auth/v1/otp')).toBe(true);
+  expect(tracked('klasaup-sync-server')).toBe(false);
+  ca.resetServer(); expect(ca.server.custom).toBe(false);
+});

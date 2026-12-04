@@ -1269,6 +1269,9 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 .sy-code b{font-size:1.8rem;letter-spacing:.18em;font-family:ui-monospace,Menlo,monospace}
 .danger-t{color:#B42318}
 .viewer-note{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--hl);font-weight:700}
+.sy-adv{border:1.5px dashed var(--line);border-radius:16px;padding:12px 14px}
+.sy-adv summary{cursor:pointer;font-weight:800}
+.sy-adv[open]{display:flex;flex-direction:column;gap:10px}
 
 </style>
 </head>
@@ -1284,7 +1287,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1130</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1146</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -12645,6 +12648,7 @@ var PREFIX2 = "sprawdziany-";
 var LEGACY = ["lid4-v1", "hist4-v1", "prz4-v1", "ang4-v1", "school-tests-v1", "subj-order-v1", "subj-order-v2", "kontakt-v1"];
 var LOCAL_ONLY = new Set(["sprawdziany-backup-prev", "sprawdziany-draft", "sprawdziany-look-ident-v1", "sprawdziany-last-backup", "sprawdziany-migrated-legacy"]);
 var AUTH_KEY = "klasaup-sync-auth";
+var SERVER_KEY = "klasaup-sync-server";
 var META_KEY = "klasaup-sync-meta";
 var MEM_KEY = "sprawdziany-memory-v2";
 var STORE_KEY = "sprawdziany-v2";
@@ -12813,17 +12817,34 @@ function reconcile(store, meta, remote, role, now = Date.now(), prefer) {
 class SyncError extends Error {
 }
 var msg = (d, st) => String(d?.msg || d?.message || d?.error_description || d?.error || `błąd ${st}`);
+var validServer = (url, key) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\/?$/i.test(url.trim()) && /^(sb_publishable_[\w-]{10,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)$/.test(key.trim());
 
 class Cloud {
   store;
   f;
-  url;
-  key;
-  constructor(store, f, url = SB_URL, key = SB_KEY) {
+  fixed;
+  constructor(store, f, fixed) {
     this.store = store;
     this.f = f;
-    this.url = url;
-    this.key = key;
+    this.fixed = fixed;
+  }
+  get server() {
+    if (this.fixed)
+      return { ...this.fixed, custom: false };
+    try {
+      const c = JSON.parse(this.store.getItem(SERVER_KEY) || "null");
+      if (c?.url && c?.key)
+        return { url: String(c.url).replace(/\/+$/, ""), key: c.key, custom: true };
+    } catch {}
+    return { url: SB_URL, key: SB_KEY, custom: false };
+  }
+  setServer(url, key) {
+    if (!validServer(url, key))
+      throw new SyncError("Sprawdź adres projektu (https://…supabase.co) i klucz publishable.");
+    this.store.setItem(SERVER_KEY, JSON.stringify({ url: url.trim().replace(/\/+$/, ""), key: key.trim() }));
+  }
+  resetServer() {
+    this.store.removeItem(SERVER_KEY);
   }
   get session() {
     try {
@@ -12849,14 +12870,15 @@ class Cloud {
     this.store.setItem(META_KEY, JSON.stringify(m));
   }
   async req(path, init = {}) {
-    const h = { apikey: this.key, "Content-Type": "application/json", ...init.headers || {} };
+    const sv = this.server;
+    const h = { apikey: sv.key, "Content-Type": "application/json", ...init.headers || {} };
     if (init.auth !== false) {
       const s = await this.fresh();
       h.Authorization = "Bearer " + s.access;
     }
     let r;
     try {
-      r = await this.f(this.url + path, { method: init.method || "GET", headers: h, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+      r = await this.f(sv.url + path, { method: init.method || "GET", headers: h, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
     } catch {
       throw new SyncError("Brak połączenia z internetem.");
     }
@@ -13000,6 +13022,7 @@ class Cloud {
 }
 
 // src/syncUI.ts
+var REPO_SQL = "https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql";
 var C2 = { renderSettings: () => {}, idle: () => true };
 var fetchFn = (u, i) => fetch(u, i);
 var cloud = new Cloud(localStorage, fetchFn);
@@ -13123,6 +13146,16 @@ function initSync(c) {
 }
 var NAMES = { "sprawdziany-plan": "plan lekcji i przerwy", "sprawdziany-exams": "sprawdziany i prace domowe", "sprawdziany-lnotes": "karteczki przy lekcjach", "sprawdziany-custom": "własne przedmioty", "sprawdziany-mytests": "własne sprawdziany", "sprawdziany-look": "wygląd", "sprawdziany-mode": "tryb jasny/ciemny", "kontakt-v1": "kontakt do rodzica", "lid4-v1": "postępy z matematyki" };
 var keyName = (k) => NAMES[k] || "inne ustawienia";
+var host = (u) => u.replace(/^https?:\/\//, "");
+function vServer() {
+  const sv = cloud.server;
+  return `<details class="sy-adv"${sv.custom ? " open" : ""}><summary>⚙️ Własna baza danych (opcja dodatkowa)</summary>
+    <p class="note-s">Domyślnie aplikacja łączy się z bazą twórcy aplikacji – każda rodzina widzi tylko swoje dane. Jeśli wolisz własną: załóż darmowy projekt na supabase.com, w SQL Editor uruchom <a href="${REPO_SQL}" target="_blank" rel="noopener">skrypt schema.sql</a>, włącz Allow anonymous sign-ins, w URL Configuration wpisz adres tej strony, a tu podaj adres projektu i klucz publishable.</p>
+    <p class="note-s">Teraz: <b>${esc(host(sv.url))}</b>${sv.custom ? " (własna)" : " (domyślna)"}</p>
+    <label class="sy-l">Adres projektu<input id="sy-url" inputmode="url" autocomplete="off" placeholder="https://twoj-projekt.supabase.co" value="${sv.custom ? esc(sv.url) : ""}"></label>
+    <label class="sy-l">Klucz publishable (nie secret!)<input id="sy-key" autocomplete="off" placeholder="sb_publishable_…" value="${sv.custom ? esc(sv.key) : ""}"></label>
+    <div class="row"><button class="soft" data-act="sy-srv">Zapisz własną bazę</button>${sv.custom ? '<button class="ghost" data-act="sy-srv-reset">Wróć do domyślnej</button>' : ""}</div></details>`;
+}
 var when = (t) => t ? new Date(t).toLocaleString("pl-PL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "jeszcze nie";
 function vSync() {
   const { session: s, meta: m } = cloud, on = !!s && !!m.fam;
@@ -13136,9 +13169,10 @@ function vSync() {
       <button class="ghost" data-act="sy-back">Zmień e-mail / wyślij ponownie</button>`}</div>`}
     <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
       <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
-      <button class="soft" data-act="sy-join"${BUSY ? " disabled" : ""}>Połącz</button></div>`;
+      <button class="soft" data-act="sy-join"${BUSY ? " disabled" : ""}>Połącz</button></div>
+    ${vServer()}`;
   else
-    body = `<p class="sy-st"><span class="sy-dot" aria-hidden="true"></span><b>${ROLE2[m.role || "child"]}</b></p>${s.email ? `<p class="note-s sy-acc">Konto: ${esc(s.email)}</p>` : ""}
+    body = `<p class="sy-st"><span class="sy-dot" aria-hidden="true"></span><b>${ROLE2[m.role || "child"]}</b></p>${s.email ? `<p class="note-s sy-acc">Konto: ${esc(s.email)}</p>` : ""}<p class="note-s sy-acc">Baza: ${esc(host(cloud.server.url))}${cloud.server.custom ? " (własna)" : ""}</p>
     <p class="note-s">Ostatnia synchronizacja: ${when(m.last)}. ${m.role === "viewer" ? "Podgląd pobiera dane dziecka – zmiany na tym urządzeniu nie trafiają do chmury." : "Zmiany wysyłają się same po chwili, a nowe dane z innych urządzeń pobierają się przy otwarciu aplikacji."}</p>
     ${CHOICE.length ? `<div class="sy-box sy-choice" role="alert"><b>Na tym urządzeniu i w chmurze są różne dane</b><p class="note-s">Różnią się: ${[...new Set(CHOICE.map(keyName))].join(", ")}. Fiszki i wyniki połączę automatycznie – nic z nich nie zginie. Które z pozostałych danych zostawić?</p>
       <div class="row"><button class="primary" data-act="sy-pick" data-v="remote">☁️ Z chmury (rodziny)</button><button class="soft" data-act="sy-pick" data-v="local">\uD83D\uDCF1 Z tego urządzenia</button></div></div>` : ""}
@@ -13220,6 +13254,22 @@ function syncAct(a, el) {
     }
     case "sy-now":
       syncNow(true);
+      break;
+    case "sy-srv":
+      try {
+        cloud.setServer(val("sy-url"), val("sy-key"));
+        ERR = "";
+        MSG2 = "Zapisano własną bazę ✓ – teraz zaloguj się albo połącz kodem.";
+      } catch (e) {
+        ERR = e.message;
+      }
+      C2.renderSettings();
+      break;
+    case "sy-srv-reset":
+      cloud.resetServer();
+      ERR = "";
+      MSG2 = "Przywrócono domyślną bazę.";
+      C2.renderSettings();
       break;
     case "sy-pick":
       syncNow(true, el.dataset.v);

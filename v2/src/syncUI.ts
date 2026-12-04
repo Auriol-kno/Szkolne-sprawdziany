@@ -1,5 +1,6 @@
 /* Ustawienia → Synchronizacja (opcjonalnie) i automatyczna synchronizacja w tle. */
 import { Cloud, SyncError, tracked, type Role, type Prefer } from './core/sync';
+const REPO_SQL = 'https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql';
 import { esc } from './core/kit';
 
 interface Ctx { renderSettings: () => void; idle: () => boolean }
@@ -55,6 +56,17 @@ export function initSync(c: Ctx) {
 
 const NAMES: Record<string, string> = { 'sprawdziany-plan': 'plan lekcji i przerwy', 'sprawdziany-exams': 'sprawdziany i prace domowe', 'sprawdziany-lnotes': 'karteczki przy lekcjach', 'sprawdziany-custom': 'własne przedmioty', 'sprawdziany-mytests': 'własne sprawdziany', 'sprawdziany-look': 'wygląd', 'sprawdziany-mode': 'tryb jasny/ciemny', 'kontakt-v1': 'kontakt do rodzica', 'lid4-v1': 'postępy z matematyki' };
 const keyName = (k: string) => NAMES[k] || 'inne ustawienia';
+const host = (u: string) => u.replace(/^https?:\/\//, '');
+/** opcja dodatkowa: własny projekt Supabase (inna rodzina, własne dane) */
+function vServer(): string {
+  const sv = cloud.server;
+  return `<details class="sy-adv"${sv.custom ? ' open' : ''}><summary>⚙️ Własna baza danych (opcja dodatkowa)</summary>
+    <p class="note-s">Domyślnie aplikacja łączy się z bazą twórcy aplikacji – każda rodzina widzi tylko swoje dane. Jeśli wolisz własną: załóż darmowy projekt na supabase.com, w SQL Editor uruchom <a href="${REPO_SQL}" target="_blank" rel="noopener">skrypt schema.sql</a>, włącz Allow anonymous sign-ins, w URL Configuration wpisz adres tej strony, a tu podaj adres projektu i klucz publishable.</p>
+    <p class="note-s">Teraz: <b>${esc(host(sv.url))}</b>${sv.custom ? ' (własna)' : ' (domyślna)'}</p>
+    <label class="sy-l">Adres projektu<input id="sy-url" inputmode="url" autocomplete="off" placeholder="https://twoj-projekt.supabase.co" value="${sv.custom ? esc(sv.url) : ''}"></label>
+    <label class="sy-l">Klucz publishable (nie secret!)<input id="sy-key" autocomplete="off" placeholder="sb_publishable_…" value="${sv.custom ? esc(sv.key) : ''}"></label>
+    <div class="row"><button class="soft" data-act="sy-srv">Zapisz własną bazę</button>${sv.custom ? '<button class="ghost" data-act="sy-srv-reset">Wróć do domyślnej</button>' : ''}</div></details>`;
+}
 const when = (t: number) => t ? new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'jeszcze nie';
 export function vSync(): string {
   const s = cloud.session, m = cloud.meta, on = !!s && !!m.fam;
@@ -69,8 +81,9 @@ export function vSync(): string {
       <button class="ghost" data-act="sy-back">Zmień e-mail / wyślij ponownie</button>`}</div>`}
     <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
       <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
-      <button class="soft" data-act="sy-join"${BUSY ? ' disabled' : ''}>Połącz</button></div>`;
-  else body = `<p class="sy-st"><span class="sy-dot" aria-hidden="true"></span><b>${ROLE[m.role || 'child']}</b></p>${s!.email ? `<p class="note-s sy-acc">Konto: ${esc(s!.email)}</p>` : ''}
+      <button class="soft" data-act="sy-join"${BUSY ? ' disabled' : ''}>Połącz</button></div>
+    ${vServer()}`;
+  else body = `<p class="sy-st"><span class="sy-dot" aria-hidden="true"></span><b>${ROLE[m.role || 'child']}</b></p>${s!.email ? `<p class="note-s sy-acc">Konto: ${esc(s!.email)}</p>` : ''}<p class="note-s sy-acc">Baza: ${esc(host(cloud.server.url))}${cloud.server.custom ? ' (własna)' : ''}</p>
     <p class="note-s">Ostatnia synchronizacja: ${when(m.last)}. ${m.role === 'viewer' ? 'Podgląd pobiera dane dziecka – zmiany na tym urządzeniu nie trafiają do chmury.' : 'Zmiany wysyłają się same po chwili, a nowe dane z innych urządzeń pobierają się przy otwarciu aplikacji.'}</p>
     ${CHOICE.length ? `<div class="sy-box sy-choice" role="alert"><b>Na tym urządzeniu i w chmurze są różne dane</b><p class="note-s">Różnią się: ${[...new Set(CHOICE.map(keyName))].join(', ')}. Fiszki i wyniki połączę automatycznie – nic z nich nie zginie. Które z pozostałych danych zostawić?</p>
       <div class="row"><button class="primary" data-act="sy-pick" data-v="remote">☁️ Z chmury (rodziny)</button><button class="soft" data-act="sy-pick" data-v="local">📱 Z tego urządzenia</button></div></div>` : ''}
@@ -102,6 +115,8 @@ export function syncAct(a: string, el: HTMLElement): boolean {
     case 'sy-join': { const code = val('sy-join'); if (code.length < 4) { ERR = 'Wpisz kod rodzinny.'; C.renderSettings(); break; }
       run(async () => { if (!cloud.session) await cloud.anonymous(); try { await cloud.joinFamily(code); } catch (e) { if (cloud.session?.anon && !cloud.meta.fam) cloud.signOutLocal(); throw e; } await first(); }); break; }
     case 'sy-now': syncNow(true); break;
+    case 'sy-srv': try { cloud.setServer(val('sy-url'), val('sy-key')); ERR = ''; MSG = 'Zapisano własną bazę ✓ – teraz zaloguj się albo połącz kodem.'; } catch (e) { ERR = (e as Error).message; } C.renderSettings(); break;
+    case 'sy-srv-reset': cloud.resetServer(); ERR = ''; MSG = 'Przywrócono domyślną bazę.'; C.renderSettings(); break;
     case 'sy-pick': syncNow(true, el.dataset.v as Prefer); break;
     case 'sy-inv': run(async () => { INVITE = { code: await cloud.makeInvite(el.dataset.v as 'child' | 'viewer'), role: el.dataset.v as 'child' | 'viewer' }; }); break;
     case 'sy-out': run(async () => { await cloud.signOut(); INVITE = null; MSG = 'Wylogowano – dane zostały na tym urządzeniu.'; }); break;
