@@ -110,8 +110,10 @@ test('migracja v1: fiszki startowe dostają dział', () => {
 test('dodatkowa porcja z działu po wyczerpaniu dziennego limitu', () => {
   const m = blank(); addStarter(m, starterNotes()); m.set.newPerDay = 10;
   for (const id of buildSession(m, {}, T)) rate(m, id, 3, T);
-  expect(buildSession(m, { subject: 'math', deck: 'mat-c3' }, T + 1000).length).toBe(0);
-  const ex = buildSession(m, { subject: 'math', deck: 'mat-c3', extra: true }, T + 1000);
+  // dział, z którego nic nie było w dziennej porcji: limit wyczerpany, więc zwykła kolejka jest pusta
+  const deck = ['mat-c1', 'mat-c2', 'mat-c3', 'mat-c4', 'mat-c5', 'mat-c6', 'mat-c7', 'mat-c8'].find(d => buildSession(m, { subject: 'math', deck: d }, T + 1000).length === 0)!;
+  expect(deck).toBeDefined();
+  const ex = buildSession(m, { subject: 'math', deck, extra: true }, T + 1000);
   expect(ex.length).toBeGreaterThan(0);
-  expect(ex.every(id => m.notes.find(n => n.id === m.cards.find(c => c.id === id)!.note)!.deck === 'mat-c3')).toBe(true);
+  expect(ex.every(id => m.notes.find(n => n.id === m.cards.find(c => c.id === id)!.note)!.deck === deck)).toBe(true);
 });

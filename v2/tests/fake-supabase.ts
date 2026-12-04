@@ -7,7 +7,8 @@ export function fakeSupabase() {
   const fams = new Map<string, { state: any; rev: number; members: Map<string, string> }>();
   const invites = new Map<string, { fam: string; role: string; used: boolean }>();
   let fid = 0, inv = 0; const sent = new Map<string, string>();
-  const issue = (u: { id: string; email: string | null; anon: boolean }) => { const a = 'tok' + Math.random(); tokens.set(a, u.id); return { access_token: a, refresh_token: 'r' + a, expires_in: 3600, user: { id: u.id, email: u.email, is_anonymous: u.anon } }; };
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const issue = (u: { id: string; email: string | null; anon: boolean }) => { const a = b64({ alg: 'HS256' }) + '.' + b64({ sub: u.id, email: u.email, is_anonymous: u.anon, n: Math.random() }) + '.sig'; tokens.set(a, u.id); return { access_token: a, refresh_token: 'r' + a, expires_in: 3600, user: { id: u.id, email: u.email, is_anonymous: u.anon } }; };
   const res = (status: number, body: unknown) => ({ ok: status < 300, status, json: async () => body, text: async () => body == null ? '' : JSON.stringify(body) });
   const f: Fetch = async (url, init = {}) => {
     const u = new URL(url); const p = u.pathname; const body = init.body ? JSON.parse(init.body) : {};
@@ -31,6 +32,8 @@ export function fakeSupabase() {
     }
     return res(404, { message: 'brak ' + p });
   };
-  return { f, fams };
+  /** to, co Supabase dopisuje do adresu po kliknięciu linku z e-maila */
+  const magic = (email: string) => { let x = [...users.values()].find(v => v.email === email); if (!x) { x = { id: 'u' + ++uid, email, anon: false }; users.set(x.id, x); } const t = issue(x); return `#access_token=${t.access_token}&expires_in=3600&refresh_token=${t.refresh_token}&token_type=bearer&type=magiclink`; };
+  return { f, fams, magic };
 }
 

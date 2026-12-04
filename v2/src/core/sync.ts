@@ -129,7 +129,18 @@ export class Cloud {
     if (Date.now() < s.exp) return s;
     return this.take(await this.req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh }, auth: false }));
   }
-  /** kod logowania na e-mail (rodzic) */
+  /** link logowania na e-mail (domyślny szablon Supabase) – po kliknięciu wraca na `redirect` z sesją w adresie (#access_token=…) */
+  sendLink(email: string, redirect: string) { return this.req('/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect), { method: 'POST', body: { email: email.trim(), create_user: true }, auth: false }); }
+  /** odczyt sesji z adresu po kliknięciu linku; true = zalogowano */
+  fromHash(hash: string): boolean {
+    const q = new URLSearchParams(hash.replace(/^#/, '')); const access = q.get('access_token'), refresh = q.get('refresh_token');
+    if (!access || !refresh) return false;
+    let p: any = {}; try { const b = access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); p = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - b.length % 4) % 4))))); } catch { return false; }
+    if (!p.sub) return false;
+    this.session = { access, refresh, exp: Date.now() + (+(q.get('expires_in') || 3600)) * 1000 - 60_000, user: p.sub, email: p.email || null, anon: !!p.is_anonymous };
+    return true;
+  }
+  /** kod logowania na e-mail (wymaga własnego szablonu z {{ .Token }}) */
   sendCode(email: string) { return this.req('/auth/v1/otp', { method: 'POST', body: { email: email.trim(), create_user: true }, auth: false }); }
   async verifyCode(email: string, code: string) { return this.take(await this.req('/auth/v1/verify', { method: 'POST', body: { type: 'email', email: email.trim(), token: code.replace(/\s/g, '') }, auth: false })); }
   /** urządzenie bez e-maila (dziecko, podgląd) – konto anonimowe, potem kod rodzinny */

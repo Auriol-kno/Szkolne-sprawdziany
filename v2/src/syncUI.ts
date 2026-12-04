@@ -7,8 +7,10 @@ let C: Ctx = { renderSettings: () => {}, idle: () => true };
 const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
 export const cloud = new Cloud(localStorage, fetchFn);
 
-let STEP: 'start' | 'code' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
+let STEP: 'start' | 'sent' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
 let CHOICE: string[] = [];
+/** aplikacja iOS: link z e-maila otwiera się w Safari, więc tu łączymy się kodem rodzinnym */
+const NATIVE = !!(globalThis as any).Capacitor?.isNativePlatform?.();
 let APPLYING = false, TIMER: ReturnType<typeof setTimeout> | null = null, PENDING_RELOAD = false;
 const ROLE: Record<Role, string> = { owner: 'Rodzic (właściciel danych)', child: 'Urządzenie dziecka', viewer: 'Podgląd rodzica – tylko odczyt' };
 
@@ -39,6 +41,12 @@ export function initSync(c: Ctx) {
   const set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
   Storage.prototype.setItem = function (k: string, v: string) { set.call(this, k, v); if (this === localStorage && tracked(k)) schedule(); };
   Storage.prototype.removeItem = function (k: string) { rem.call(this, k); if (this === localStorage && tracked(k)) schedule(); };
+  // powrót z linku logowania z e-maila: sesja w adresie strony
+  if (/access_token=|error_description=/.test(location.hash)) {
+    const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
+    if (cloud.fromHash(h)) { MSG = 'Zalogowano ✓'; run(async () => { if (!(await cloud.findFamily())) await cloud.createFamily(); await first(); }); }
+    else { const e = new URLSearchParams(h.slice(1)).get('error_description'); ERR = e ? 'Logowanie: ' + e.replace(/\+/g, ' ') + '. Wyślij link jeszcze raz.' : 'Nie udało się zalogować – wyślij link jeszcze raz.'; }
+  }
   try { if (sessionStorage.getItem('klasaup-sync-note')) { sessionStorage.removeItem('klasaup-sync-note'); MSG = 'Pobrano zmiany z innego urządzenia ✓'; } } catch { /* */ }
   if (syncOn()) syncNow();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (TIMER) { clearTimeout(TIMER); TIMER = null; syncNow(); } });
@@ -53,12 +61,12 @@ export function vSync(): string {
   const msg = `${ERR ? `<p class="sy-err" role="alert">${esc(ERR)}</p>` : ''}${MSG && !ERR ? `<p class="okmsg" role="status">${esc(MSG)}</p>` : ''}`;
   let body: string;
   if (!on) body = `<p class="note">Opcjonalnie: te same postępy, fiszki i plan na iPhonie i w przeglądarce, a rodzina może podglądać wyniki. Dane dalej są w telefonie – chmura to wspólna kopia na serwerze w UE. Zdjęcia sprawdzianów nie trafiają do chmury.</p>
-    <div class="sy-box"><b>Rodzic: zaloguj się e-mailem</b>
+    ${NATIVE ? `<div class="sy-box"><b>Rodzic</b><p class="note-s">Logowanie e-mailem działa w przeglądarce: otwórz KlasaUp w Safari lub na komputerze, zaloguj się w Ustawieniach → Synchronizacja i utwórz tam kod dla tego iPhone'a.</p></div>`
+    : `<div class="sy-box"><b>Rodzic: zaloguj się e-mailem</b>
       ${STEP === 'start' ? `<label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="email" inputmode="email" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
-      <button class="primary" data-act="sy-send"${BUSY ? ' disabled' : ''}>Wyślij kod na e-mail</button>`
-      : `<p class="note-s">Kod wysłany na <b>${esc(EMAIL)}</b>. Sprawdź też folder spam.</p>
-      <label class="sy-l">Kod z e-maila<input id="sy-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label>
-      <div class="row"><button class="primary" data-act="sy-verify"${BUSY ? ' disabled' : ''}>Zaloguj</button><button class="ghost" data-act="sy-back">Zmień e-mail</button></div>`}</div>
+      <button class="primary" data-act="sy-send"${BUSY ? ' disabled' : ''}>Wyślij link logowania</button>`
+      : `<p class="note-s">Wysłano e-mail na <b>${esc(EMAIL)}</b>. Otwórz go <b>na tym urządzeniu, w tej przeglądarce</b> i kliknij link w wiadomości („Log In” albo „Confirm email address”) – wrócisz tu zalogowany. Sprawdź też folder spam.</p>
+      <button class="ghost" data-act="sy-back">Zmień e-mail / wyślij ponownie</button>`}</div>`}
     <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
       <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
       <button class="soft" data-act="sy-join"${BUSY ? ' disabled' : ''}>Połącz</button></div>`;
@@ -89,10 +97,8 @@ export function syncAct(a: string, el: HTMLElement): boolean {
   MSG = '';
   switch (a) {
     case 'sy-send': EMAIL = val('sy-email'); if (!/^\S+@\S+\.\S+$/.test(EMAIL)) { ERR = 'Wpisz poprawny adres e-mail.'; C.renderSettings(); break; }
-      run(async () => { await cloud.sendCode(EMAIL); STEP = 'code'; MSG = 'Wysłano kod ✓'; }); break;
+      run(async () => { await cloud.sendLink(EMAIL, location.origin + location.pathname); STEP = 'sent'; MSG = 'Wysłano link ✓'; }); break;
     case 'sy-back': STEP = 'start'; ERR = ''; C.renderSettings(); break;
-    case 'sy-verify': { const code = val('sy-code'); if (!/^\d{6,10}$/.test(code.replace(/\s/g, ''))) { ERR = 'Wpisz kod z e-maila (same cyfry).'; C.renderSettings(); break; }
-      run(async () => { await cloud.verifyCode(EMAIL, code); if (!(await cloud.findFamily())) await cloud.createFamily(); STEP = 'start'; await first(); }); break; }
     case 'sy-join': { const code = val('sy-join'); if (code.length < 4) { ERR = 'Wpisz kod rodzinny.'; C.renderSettings(); break; }
       run(async () => { if (!cloud.session) await cloud.anonymous(); try { await cloud.joinFamily(code); } catch (e) { if (cloud.session?.anon && !cloud.meta.fam) cloud.signOutLocal(); throw e; } await first(); }); break; }
     case 'sy-now': syncNow(true); break;

@@ -107,3 +107,12 @@ test('pierwsze połączenie: różny plan – aplikacja pyta, fiszki łączy sam
   // dalej już bez pytań: zmiana u rodzica trafia do dziecka
   A.setItem('sprawdziany-plan', 'NOWY'); await ca.sync(5); expect((await cb.sync(6)).conflicts).toEqual([]); expect(B.getItem('sprawdziany-plan')).toBe('NOWY');
 });
+
+test('logowanie linkiem z e-maila (domyślny szablon Supabase)', async () => {
+  const sb = fakeSupabase(); const A = new Mem(); const ca = new Cloud(A, sb.f);
+  await ca.sendLink('mama@example.com', 'https://auriol-kno.github.io/Szkolne-sprawdziany/');
+  expect(ca.fromHash('#error_description=Email+link+is+invalid')).toBe(false);
+  expect(ca.fromHash(sb.magic('mama@example.com'))).toBe(true);
+  expect(ca.session!.email).toBe('mama@example.com'); expect(ca.session!.anon).toBe(false);
+  expect(await ca.findFamily()).toBe(null); await ca.createFamily(); expect((await ca.sync(1)).conflicts).toEqual([]);
+});
