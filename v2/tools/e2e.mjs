@@ -49,7 +49,7 @@ for (const bn of BROWSERS) {
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     const tag = `${scheme} ${w}px`;
     const step = async (name, fn) => { try { await fn(); result.browsers[bn].checks++; } catch (e) { fail(bn, `${tag} ${name}: ${String(e.message).split('\n')[0]}`); } };
-    const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`) }); } };
+    const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`), timeout: 20000, animations: 'disabled' }); } };
     await step('start', async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 }); });
     await shot('dzisiaj');
     if (MIG) await step('migracja V3 (IndexedDB snapshot, schema 1)', async () => {

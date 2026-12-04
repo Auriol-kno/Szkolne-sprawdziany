@@ -39,7 +39,15 @@ v2/
   content/math/sprawdziany/*.ts sprawdziany powtórkowe (wersja podstawowa + warianty)
   tests/content.test.ts bun test – treść i klucze sprawdzianów
   tests/contrast.test.ts bun test – kontrast (WCAG AA 4.5:1) każdego wariantu i trybu; nowy wariant musi przejść
+  src/boot.ts           (V3) punkt startu: migracje danych → import main.ts
+  src/infra/storage.ts  (V3) StoragePort `kv` – JEDYNY dostęp do localStorage w kodzie v2 (nie używaj localStorage bezpośrednio)
+  src/infra/migrate.ts  (V3) wersja schematu, snapshot w IndexedDB, rollback (ADR 0002)
+  src/infra/flags.ts    (V3) PREVIEW (build --preview)
+  src/core/mathEngine.ts (V3) ładowanie silnika matematyki bez DOM (testy, przyszły renderer bez iframe)
+  content/math/engine.js (V3) GENERATORY MATEMATYKI (wcześniej w src/math_app.html) – wstawiane do modułu przy budowaniu
+  tools/                (V3) e2e.mjs (Playwright), inventory.ts, golden.ts, perf-compare.mjs, pilot-react.ts
 ```
+Dokumentacja V3: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/V3_PROGRESS.md`, `docs/V3_PARITY_MATRIX.md`, `docs/V3_BASELINE.md`, `docs/V3_RELEASE_REPORT.md`, `docs/CONTENT_RISKS.md`.
 
 ## Model treści
 
@@ -62,7 +70,10 @@ v2/
 
 ```sh
 cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja → index.html (i przekierowanie v2/index.html)
+bun run build.ts --preview                              # podgląd V3 → v2/dist-preview/ (nie nadpisuje produkcji)
+node tools/e2e.mjs --root .. [--browsers chromium,webkit] [--perf 9]   # E2E + pomiar startu (Playwright)
 ```
+Zadania matematyki edytuj w `v2/content/math/engine.js` (nie w `src/math_app.html` – tam jest tylko UI modułu i znacznik `/*@@MATH_ENGINE@@*/`). Test `math-engine.test.ts` losuje każdy generator 150× na poziom i porównuje odcisk z V2 (`tests/fixtures/math-golden.json`); świadoma zmiana treści = wpis w `tools/golden.ts` (INTENTIONAL) i nowy odcisk.
 Testy v2 uruchamiają każdy generator 150× (unikalne odpowiedzi, poprawny klucz, brak NaN/undefined) i sprawdzają, że klucz każdego wariantu sprawdzianu szkolnego daje maksimum punktów.
 W środowisku bez sieci nie da się instalować pakietów – projekt nie ma zależności npm (TypeScript + bun wystarczą).
 
@@ -76,6 +87,7 @@ W środowisku bez sieci nie da się instalować pakietów – projekt nie ma zal
 - `sprawdziany-mytests` – sprawdziany dodane ze zdjęć (przez AI)
 - `sprawdziany-memory-v2` – fiszki, harmonogram FSRS, historia, XP (`sprawdziany-memory-v1` – stara wersja, tylko do migracji)
 - dawne klucze: `lid4-v1` (matematyka – nadal używany przez moduł), `hist4-v1`, `prz4-v1`, `ang4-v1`, `school-tests-v1`, `subj-order-v2`
+- (V3) `klasaup-v3-schema` (wersja schematu), `klasaup-v3-migration` (dziennik migracji) – poza kopią i synchronizacją; snapshoty w IndexedDB `klasaup-v3-snapshots` (ostatnie 3)
 Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-sprawdziany', format:1, date, data}`). Zmieniając format danych, podnieś `FORMAT` i dodaj migrację w `store.ts`/`backup.ts` – nie kasuj starych kluczy.
 
 ## Pułapki
@@ -187,6 +199,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 - 2026-12-04: **Konto rodzica: e-mail + hasło** (działa w aplikacji iOS i w przeglądarce, bez wysyłania e-maili przy logowaniu): `signInPassword` (`/auth/v1/token?grant_type=password`), `signUpPassword` (gdy w Supabase włączone „Confirm email” – raz link potwierdzający, potem logowanie hasłem), `setPassword` (PUT `/auth/v1/user`; w Ustawieniach „🔑 Hasło do konta rodzica” – dla kont założonych linkiem). Link logowania z e-maila zostaje tylko w przeglądarce jako opcja „Bez hasła?”.
 
 - 2026-12-04: Konto rodzica – poprawki: „Załóż konto” na zajęty adres (Supabase zwraca użytkownika bez `identities` i nie wysyła e-maila) → komunikat „To konto już istnieje…”; **„Nie pamiętam hasła / konto bez hasła”** (`recover()` → e-mail z linkiem; w aplikacji iOS link prowadzi na stronę web, która po powrocie z `type=recovery` sama otwiera Ustawienia → Synchronizacja → 🔑 Hasło).
+
+- 2026-12-04: **V3 (gałąź feature/klasaup-v3, Claude; nie scalone)** – modernizacja ewolucyjna wg docs/V3_CLAUDE_HANDOFF_2026-12-04.md: StoragePort `kv`, migracje danych z snapshotem w IndexedDB i rollbackiem (start przez `src/boot.ts`), silnik matematyki wydzielony do `content/math/engine.js` (+ testy 69×3×150 i golden V2), podgląd `--preview` (bez synchronizacji), E2E Playwright + CI „KlasaUp V3 CI” (Chromium + WebKit), ADR 0001 (bez React/Vite – pomiar), usunięte widoczne odwołania do stron materiałów (ciekawostki matematyki, Kangur, 8 objaśnień w historii). Raport: docs/V3_RELEASE_REPORT.md.
 
 ## Zasady od rodzica (obowiązkowe)
 
