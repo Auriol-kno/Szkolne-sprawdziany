@@ -1,0 +1,57 @@
+name: LEVEL 4 App Store – opis i zrzuty
+# Wysyła do App Store Connect opis, słowa kluczowe, adresy (pomoc, prywatność), kategorię, dane do recenzji
+# i zrzuty ekranu z ios-app/appstore. Nie wysyła buildu i NIE zgłasza aplikacji do recenzji.
+# Ankietę wiekową, „App Privacy”, cenę i dostępność wypełnia się w App Store Connect ręcznie.
+on:
+  workflow_dispatch:
+    inputs:
+      phone:
+        description: 'Telefon kontaktowy dla recenzenta Apple (np. +48 600 000 000) – nie jest publiczny'
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    environment: testflight
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sprawdź, czy uzupełniono e-mail kontaktowy
+        run: |
+          if grep -rl '__EMAIL__' privacy.html support.html ios-app/appstore; then
+            echo '::error::Uzupełnij e-mail kontaktowy (zamiast __EMAIL__) w privacy.html, support.html i ios-app/appstore.'; exit 1; fi
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Zainstaluj fastlane
+        run: gem install fastlane --no-document
+      - name: Wyślij opis i zrzuty do App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          REVIEW_PHONE: ${{ inputs.phone }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+        run: |
+          set -euo pipefail
+          : "${ASC_KEY_ID:?Missing ASC_KEY_ID}"; : "${ASC_ISSUER_ID:?Missing ASC_ISSUER_ID}"; : "${ASC_PRIVATE_KEY:?Missing ASC_PRIVATE_KEY}"
+          umask 077
+          KEY="$RUNNER_TEMP/asc_key.json"; trap 'rm -f "$KEY"' EXIT
+          jq -n --arg id "$ASC_KEY_ID" --arg iss "$ASC_ISSUER_ID" --arg key "$ASC_PRIVATE_KEY" '{key_id:$id, issuer_id:$iss, key:$key, in_house:false}' > "$KEY"
+          META="$RUNNER_TEMP/metadata"; cp -R ios-app/appstore/metadata "$META"
+          if [ -n "$REVIEW_PHONE" ]; then printf '%s\n' "$REVIEW_PHONE" > "$META/review_information/phone_number.txt"; fi
+          fastlane deliver \
+            --api_key_path "$KEY" \
+            --app_identifier com.tomekkno.level4 \
+            --app_version "$(tr -d '[:space:]' < ios-app/VERSION)" \
+            --platform ios \
+            --metadata_path "$META" \
+            --screenshots_path ios-app/appstore/screenshots \
+            --skip_binary_upload true \
+            --overwrite_screenshots true \
+            --submit_for_review false \
+            --automatic_release false \
+            --run_precheck_before_submit false \
+            --force true

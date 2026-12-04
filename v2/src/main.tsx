@@ -24,6 +24,7 @@ import { GameHost } from './ui/GameHost';
 import { SchoolTask, PrintSheet, printTasks } from './ui/school';
 import { Fold } from './ui/Fold';
 import { PREVIEW } from './infra/flags';
+import { defaultName, isNewInstall } from './infra/install';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
@@ -130,6 +131,7 @@ function vPlan(): string {
   return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}">${d}${nn ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div>
     <div class="les-list">${les.join('')}</div>
+    ${PLAN.every(d => !d.length) ? `<div class="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button class="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div>` : ''}
     <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join('')}</div></div>` : ''}</section>`;
 }
@@ -541,7 +543,7 @@ function vPlanEdit(): string {
   const d = PED, opts = (sel: string) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   const nrs = (sel: number) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i}. ${esc(h)}</option>`).join('');
   return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</summary>
-    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? ' Plan jest zmieniony względem domyślnego.' : ''}</p>
+    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? 'on' : ''}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS[i]}">${x}</button>`).join('')}</div>
     <span class="lbl">Lekcje – ${DAYS[d].toLowerCase()}</span>
     <div class="pe-list">${PLAN[d].map((l, i) => `<div class="pe-row">
@@ -562,7 +564,7 @@ function vPlanEdit(): string {
     <div><button class="soft" data-act="pe-ex-add">+ Dodaj karteczkę</button></div>
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join('')}</div></details>
-    ${PRESET ? `<div class="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ''}
+    ${PRESET ? `<div class="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() && !isNewInstall() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ''}
     ${vCustomSubjects()}
   </details>`;
 }
@@ -619,7 +621,7 @@ function sendTo(kind: 'mail' | 'sms') {
 }
 /** imię jest wspólne dla całej aplikacji – zapisujemy je też w module matematyki */
 function setName(v: string) {
-  S.name = v.trim() || 'Franek'; save();
+  S.name = v.trim() || defaultName(); save();
   try { const m = JSON.parse(kv.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; kv.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
 }
 function vStudent(): string {
@@ -661,7 +663,7 @@ function buildReport() {
     'podsumowanie': summaryText().split('\n'),
     'ustawienia aplikacji': {
       'wygląd': look ? look.name : getLook(), 'tryb': (MODES.find(m => m[0] === getMode()) || ['', ''])[1],
-      'plan lekcji': planEdited() ? 'zmieniony w Ustawieniach' : 'domyślny',
+      'plan lekcji': planEdited() && !isNewInstall() ? 'zmieniony w Ustawieniach' : 'domyślny',
       'karteczki przy lekcjach': notesInPlan().map(([d, l, t]) => `${DAYS[d]}, lekcja ${l[0]} (${PSUBJ[l[1]].name}): ${t}`),
       'żółte karteczki': EXTRAS.map((d, i) => d.length ? `${DAYS[i]}: ${d.map(x => x.join(' ')).join('; ')}` : '').filter(Boolean),
       'ostatnia kopia': lastBackup() ? dt(lastBackup()!) : 'pierwsza',
@@ -717,7 +719,7 @@ function buildXlsx(): Blob {
   const school: Cell[][] = [['Przedmiot', 'Sprawdzian', 'Wariant', 'Najlepszy wynik (%)']];
   for (const sj of SUBJECTS) for (const d of sj.dzialy) for (const t of d.schoolTests || []) for (const k of VARIANTS) { const v = S.school[`${t.id}/${k}`]; if (v != null) school.push([sj.name, t.title, variantName(k), v]); }
   // 6. ustawienia
-  const set: Cell[][] = [['Ustawienie', 'Wartość'], ['Wygląd', look ? look.name : getLook()], ['Tryb', (MODES.find(x => x[0] === getMode()) || ['', ''])[1]], ['Plan lekcji', planEdited() ? 'zmieniony w Ustawieniach' : 'domyślny'],
+  const set: Cell[][] = [['Ustawienie', 'Wartość'], ['Wygląd', look ? look.name : getLook()], ['Tryb', (MODES.find(x => x[0] === getMode()) || ['', ''])[1]], ['Plan lekcji', planEdited() && !isNewInstall() ? 'zmieniony w Ustawieniach' : 'domyślny'],
     ['Ostatnia kopia', lastBackup() ? dt(lastBackup()!) : '—'], ...EXTRAS.flatMap((d, i) => d.map(x => [`Karteczka – ${DAYS[i]}`, x.join(' ')] as Cell[])),
     ...notesInPlan().map(([d, l, t]) => [`Karteczka przy lekcji – ${DAYS[d]}, ${l[0]}. ${PSUBJ[l[1]].name}`, t] as Cell[])];
   const bytes = makeXlsx([
@@ -882,7 +884,7 @@ function PlanEdit() {
   const d = PED, q = RSEQ, dl = DAYS[d].toLowerCase();
   const lunchOpts = (PLAN[d].length ? PLAN[d].map(l => l[0]) : HOURS.map((_, i) => i)).filter((n, i, a) => a.indexOf(n) === i);
   return <details data-fold="plan" className="stack pe set-sec" style={{ '--sc': 'var(--c-hist)', '--scs': 'var(--cs-hist)' }}><summary className="set-h"><span className="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</summary>
-    <p className="note">{`Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() ? ' Plan jest zmieniony względem domyślnego.' : ''}`}</p>
+    <p className="note">{`Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}`}</p>
     <div className="seg" role="group" aria-label="Dzień do edycji">{DAYS_SHORT.map((x, i) => <button key={i} className={i === d ? 'on' : ''} data-act="ped" data-v={i} aria-pressed={String(i === d)} aria-label={DAYS[i]}>{x}</button>)}</div>
     <span className="lbl">{`Lekcje – ${dl}`}</span>
     <div className="pe-list">{PLAN[d].length ? PLAN[d].map((l, i) => <div className="pe-row" key={`${q}-${i}`}>
@@ -903,7 +905,7 @@ function PlanEdit() {
     <div><button className="soft" data-act="pe-ex-add">+ Dodaj karteczkę</button></div>
     <details className="pe-hours"><summary className="lbl">Godziny lekcji (dzwonki)</summary>
       <div className="pe-h">{HOURS.map((h, i) => <label key={`${q}-${i}`}><span>{`${i}.`}</span><input data-pe="hour" data-i={i} defaultValue={h} inputMode="numeric" aria-label={`Początek lekcji ${i}`} /></label>)}</div></details>
-    {PRESET ? <div className="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button className="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button className="ghost" data-act="pe-reset-no">Anuluj</button></div> : planEdited() ? <div><button className="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div> : null}
+    {PRESET ? <div className="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button className="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button className="ghost" data-act="pe-reset-no">Anuluj</button></div> : planEdited() && !isNewInstall() ? <div><button className="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div> : null}
     <CustomSubjects />
   </details>;
 }
@@ -996,6 +998,7 @@ function PlanLessons() {
   return <section className="plan stack"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div className="days" role="group" aria-label="Dzień tygodnia">{DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return <button key={i} className={i === PDAY ? 'on' : ''} data-act="pday" data-v={i} aria-pressed={String(i === PDAY)} aria-label={`${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}`}>{d}{nn ? <i className="dot" aria-hidden="true" /> : null}</button>; })}</div>
     <div className="les-list">{les}{PDAY === today && !we ? <NowLine day={PDAY} /> : null}</div>
+    {PLAN.every(d => !d.length) ? <div className="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button className="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div> : null}
     <p className="plan-key"><span className="pk"><span className="key-on" />kolorowe przedmioty mają ćwiczenia</span><span className="pk"><span className="key-nb" {...raw(ico(NOTE_IC, 16))} />dodaj karteczkę, żeby nie zapomnieć</span></p>
     {ex.length ? <div className="notes"><span className="eyebrow">Poza szkołą</span><div className="notes-l">{ex.map(([h, w], i) => <div className="note" key={i}><b>{h}</b><span>{w}</span></div>)}</div></div> : null}</section>;
 }
@@ -1308,6 +1311,9 @@ function act(a: string, el: HTMLElement) {
     case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || ''); NEDIT = null; render(); break;
     case 'lnote-del': setNote(v, ''); NEDIT = null; render(); break;
     case 'lnote-cancel': NEDIT = null; render(); break;
+    case 'plan-setup': SETTINGS = true; renderSettings(); requestAnimationFrame(() => {
+      const d = document.querySelector('#settings-root details[data-fold="plan"]') as HTMLElement | null; let x: HTMLElement | null = d;
+      while (x) { if (x instanceof HTMLDetailsElement) x.open = true; x = x.parentElement; } d?.scrollIntoView({ block: 'start' }); }); break;
     case 'settings': SETTINGS = !SETTINGS; SEND = { msg: '', copied: false, show: false }; RCONF = false; renderSettings(); break;
     case 'settings-close': SETTINGS = false; PRESET = false; PED = -1; render(); break;
     case 'ped': PED = +v; PRESET = false; renderSettings(); break;

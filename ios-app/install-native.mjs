@@ -18,6 +18,8 @@ for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sp
 // nazwa pod ikoną na iPhonie
 xml = xml.replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDisplayName</key>\n\t<string>KlasaUp 4</string>');
 if (!xml.includes('<key>CFBundleDisplayName</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleDisplayName</key><string>KlasaUp 4</string>\n</dict>\n</plist>');
+// tylko standardowe szyfrowanie (HTTPS) – App Store Connect nie pyta o eksport przy każdym buildzie
+if (!xml.includes('<key>ITSAppUsesNonExemptEncryption</key>')) xml = xml.replace('</dict>\n</plist>', '<key>ITSAppUsesNonExemptEncryption</key><false/>\n</dict>\n</plist>');
 await writeFile(plist,xml);
 
 // Apple App Store: minimum supported iOS version is 15.0.
