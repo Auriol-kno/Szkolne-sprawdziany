@@ -53,7 +53,9 @@ jobs:
       - name: E2E preview build
         working-directory: v2
         run: node tools/e2e.mjs --root dist-preview --browsers chromium,webkit --preview --widths 390 --json ../e2e/preview.json
-          node tools/visual-diff.mjs "$RUNNER_TEMP/v2base" .. ../e2e/visual-diff || echo '::warning::różnice wizualne V2/V3 – zobacz e2e/visual-diff'
+      - name: Visual diff V2 vs V3 (frozen clock, same data)
+        working-directory: v2
+        run: node tools/visual-diff.mjs "$RUNNER_TEMP/v2base" .. ../e2e/visual-diff || echo '::warning::różnice wizualne V2/V3 – zobacz e2e/visual-diff'
       - name: Start time V2 vs V3 (same runner)
         working-directory: v2
         run: |

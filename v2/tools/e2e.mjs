@@ -112,7 +112,7 @@ for (const bn of BROWSERS) {
     await step('poziomy scroll', async () => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 2) throw new Error(`strona szersza o ${o}px`); });
     await step('ustawienia', async () => { await page.click('[data-act="settings"]'); await page.waitForTimeout(200); if (!(await page.locator('text=Wygląd').first().isVisible())) throw new Error('brak sekcji Wygląd'); await shot('ustawienia'); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {}); });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
-    if (w === 390 || w === 1280) {
+    if (MIG && (w === 390 || w === 1280)) {
       await step('Nauka → matematyka → trening (bez iframe)', async () => {
         await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
         const opened = await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; const b = [...document.querySelectorAll('#main [data-act]')].find(x => /Matematyka/.test(x.textContent || '') && /subj|open|go/.test(x.getAttribute('data-act') || '')); if (b) { b.click(); return true; } return false; });

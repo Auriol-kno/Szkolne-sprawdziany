@@ -12,7 +12,7 @@ Legenda: **AUTO** – test Bun, **E2E** – `v2/tools/e2e.mjs` (Chromium + WebKi
 | Ustawienia (zwijane sekcje, uczeń, wygląd, plan, materiały) | main.ts | E2E ustawienia | E2E ✓ | E2E ✓ |
 | 4 przedmioty: działy, lekcje, umiejętności, poziomy, generatory | content/*, core/kit.ts | AUTO content.test.ts (150×/generator) | ✓ | ✓ |
 | Matematyka: 69 generatorów × 3 poziomy, droga do wyniku, ułamki, przecinek/kropka, rysunki SVG | src/math_app.html → content/math/engine.js | AUTO math-engine.test.ts (150×, klucz = max, golden V2) | brak testów | AUTO ✓ (nowe) |
-| Matematyka – UI (trening, sprawdzian, Kangur, ciekawostki, postępy) w iframe | src/math_app.html | E2E wejście, syntax.test.ts | ✓ | ✓ (iframe zostaje) |
+| Matematyka – UI (trening, sprawdzian, Kangur, ciekawostki, postępy) | src/math_app.html → v2/src/mathHost.ts (Shadow DOM) | E2E: brak iframe, Kangur, klawiatura, motyw; syntax.test.ts | ✓ (iframe) | ✓ bez iframe |
 | Sprawdziany powtórkowe: podstawowy, v1–v5, losowy, klucze, wydruk | core/school.ts, content/math/sprawdziany | AUTO content.test.ts | ✓ | ✓ |
 | Sprawdziany ze zdjęcia (polecenie AI, import JSON, warianty) | core/mytests.ts | KOD | ✓ | ✓ |
 | Wznawianie szkiców | main.ts (`sprawdziany-draft`) | KOD | ✓ | ✓ |
@@ -37,3 +37,4 @@ Legenda: **AUTO** – test Bun, **E2E** – `v2/tools/e2e.mjs` (Chromium + WebKi
 | iOS: archiwum (PHPicker, maskowanie, Face ID, .paper) | ArchiveView.swift, SchoolTools.swift | – | RĘCZNIE | RĘCZNIE (kod bez zmian) |
 | iOS: start, powrót z tła, safe area, klawiatura | Capacitor 7, Xcode 26.6 | CI build | RĘCZNIE | RĘCZNIE |
 | Aktualizacja aplikacji iOS z danymi (ten sam bundle ID) | – | – | – | RĘCZNIE (wymagany eksport kopii przed instalacją) |
+| Ekrany React: Dzisiaj, Plan, Postępy, przedmiot, dział, gry, trening, sprawdzian, wynik, sprawdzian powtórkowy, własny przedmiot | v2/src/main.tsx (REACT_VIEWS), v2/src/ui/react.tsx | E2E zgodność DOM 17 stanów × 2 tryby; tools/visual-diff.mjs 0 różnych pikseli | – | AUTO ✓ |

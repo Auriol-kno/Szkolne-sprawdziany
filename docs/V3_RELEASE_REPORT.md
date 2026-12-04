@@ -5,6 +5,13 @@
 - Gałąź: `feature/klasaup-v3` (baseline `7545ec8` = main = backup). Commity etapów: A `998b90f`, B `9fb41bc`, C `087ba41`, E `53b44e7`, F `fa6f503`, G `e3af380` + `8447c35`, H/I – commit z tym raportem.
 - Draft PR do `main` (bez merge) – link w opisie zadania / na GitHubie.
 
+## Aktualizacja 2026-12-04 (po decyzjach właściciela)
+- **Matematyka bez iframe** – ten sam interfejs i silnik w Shadow DOM dokumentu (`v2/src/mathHost.ts`); E2E sprawdza brak iframe, brak zmiennych globalnych, style i motyw. Zmiana odczuwalna: klawiatura ekranowa matematyki leży teraz nad dolnym paskiem (w V2 pasek zasłaniał jej dolny rząd), a wyniki matematyki uruchamiają automatyczną synchronizację jak pozostałe dane.
+- **React** – przepisane ekrany: Dzisiaj, Plan, Postępy, przedmiot, dział, gry (lista), trening, próbny sprawdzian, wynik, sprawdzian powtórkowy, własny przedmiot. Dowody: zgodność DOM z V2 dla 17 stanów × jasny/ciemny (E2E) i zrzuty V2/V3 z zamrożonym czasem – 0 różnych pikseli (16 scen). Jeszcze w starym kodzie (kolejne etapy R4+): Nauka/Akademia pamięci, ustawienia, kalendarz, silniki gier, Math Adventure, wnętrze modułu matematyki.
+- Vite: serwer deweloperski i kontrola w CI; produkcyjny plik nadal z Bun (jedna strona offline) – ADR 0001.
+- Rozmiar `index.html` 1 300 733 → 1 377 804 B (+5,9 %; gzip 405 407 → 455 465 B, +12 %), React częściowo skompensowany minifikacją; start Chromium lokalnie +6 % (w budżecie 10 %).
+- Poprawka zasady 40 px: przycisk „Wstecz” 38 → 40 px.
+
 ## Co zmieniło się dla ucznia
 Wygląd i funkcje – bez zmian (macierz: `docs/V3_PARITY_MATRIX.md`). Jedyne widoczne różnice: zniknęły numery stron materiałów z 6 ciekawostek matematyki („S. 126” → „figury” itp.), z podpisu jednego zadania Kangura i z 8 objaśnień w historii („Odpowiedź z klucza ze s. 152.” → „Odpowiedź z klucza.”) – zgodnie z wcześniejszą zasadą rodzica.
 
