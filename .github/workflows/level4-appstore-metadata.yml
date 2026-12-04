@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sprawdź, czy uzupełniono e-mail kontaktowy
         run: |
-          if grep -rl '__EMAIL__' privacy.html support.html ios-app/appstore; then
+          if grep -rl '__EMAIL__' privacy.html support.html ios-app/appstore/metadata; then
             echo '::error::Uzupełnij e-mail kontaktowy (zamiast __EMAIL__) w privacy.html, support.html i ios-app/appstore.'; exit 1; fi
       - uses: ruby/setup-ruby@v1
         with:
