@@ -5,6 +5,13 @@
   "scripts": {
     "build": "bun run build.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:preview": "bun run build.ts --preview",
+    "dev": "bun run build.ts --dev-html && vite",
+    "e2e": "node tools/e2e.mjs --root .."
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
   }
 }

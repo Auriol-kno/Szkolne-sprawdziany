@@ -39,7 +39,10 @@ v2/
   content/math/sprawdziany/*.ts sprawdziany powtórkowe (wersja podstawowa + warianty)
   tests/content.test.ts bun test – treść i klucze sprawdzianów
   tests/contrast.test.ts bun test – kontrast (WCAG AA 4.5:1) każdego wariantu i trybu; nowy wariant musi przejść
-  src/boot.ts           (V3) punkt startu: migracje danych → import main.ts
+  src/boot.ts           (V3) punkt startu: migracje danych → import main.tsx
+  src/main.tsx          (V3, dawniej main.ts) widoki; zakładki Dzisiaj/Plan/Postępy w React (REACT_VIEWS), reszta v*() → migracja ekran po ekranie
+  src/ui/react.tsx      (V3) showReact/hideReact (korzeń React na #main), Legacy (osadzanie nieprzepisanego HTML), raw()
+  src/mathHost.ts       (V3) moduł matematyki bez iframe (Shadow DOM)
   src/infra/storage.ts  (V3) StoragePort `kv` – JEDYNY dostęp do localStorage w kodzie v2 (nie używaj localStorage bezpośrednio)
   src/infra/migrate.ts  (V3) wersja schematu, snapshot w IndexedDB, rollback (ADR 0002)
   src/infra/flags.ts    (V3) PREVIEW (build --preview)
@@ -75,7 +78,7 @@ node tools/e2e.mjs --root .. [--browsers chromium,webkit] [--perf 9]   # E2E + p
 ```
 Zadania matematyki edytuj w `v2/content/math/engine.js` (nie w `src/math_app.html` – tam jest tylko UI modułu i znacznik `/*@@MATH_ENGINE@@*/`). Test `math-engine.test.ts` losuje każdy generator 150× na poziom i porównuje odcisk z V2 (`tests/fixtures/math-golden.json`); świadoma zmiana treści = wpis w `tools/golden.ts` (INTENTIONAL) i nowy odcisk.
 Testy v2 uruchamiają każdy generator 150× (unikalne odpowiedzi, poprawny klucz, brak NaN/undefined) i sprawdzają, że klucz każdego wariantu sprawdzianu szkolnego daje maksimum punktów.
-W środowisku bez sieci nie da się instalować pakietów – projekt nie ma zależności npm (TypeScript + bun wystarczą).
+Zależności: `react`, `react-dom` (v2/package-lock.json) – `cd v2 && npm ci` przed budowaniem. W środowisku bez rejestru npm: dowiązania `v2/node_modules/{react,react-dom,scheduler}` do lokalnej kopii. Vite: `bun run build.ts --dev-html && npx vite` (tylko dev/CI).
 
 ## Zapisywane dane (localStorage, to samo origin co GitHub Pages)
 

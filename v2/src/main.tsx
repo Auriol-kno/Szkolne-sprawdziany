@@ -18,6 +18,8 @@ import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
+import { Fragment } from 'react';
+import { showReact, hideReact, Legacy, raw } from './ui/react';
 import { PREVIEW } from './infra/flags';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -824,6 +826,115 @@ function renderSettings() {
 
 /* ---------- render i nawigacja ---------- */
 const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv' };
+/* ======================= Widoki React (V3, decyzja właściciela) =======================
+   Ten sam DOM i klasy co dawne funkcje v*() (zostają jako wzorzec do testu zgodności __klasaupParity, do usunięcia po akceptacji).
+   Zdarzenia: data-act + delegowany handler (bez onClick). Nieprzepisane fragmenty: <Legacy html={…}/>. */
+const foldIsOpen = (k: string) => homeOpen(k);
+function Fold({ k, title, note = '', extra = '', cls = '', children }: { k: string; title: string; note?: string; extra?: string; cls?: string; children?: any }) {
+  return <details className={'subj-panel fold mm-fold' + (cls ? ' ' + cls : '')} data-home-fold={k} open={foldIsOpen(k)}><summary className="subj-panel-h"><h2>{title}</h2>{extra ? <Legacy html={extra} /> : null}{note ? <span className="note-s">{note}</span> : null}<span className="fold-ar" aria-hidden="true">›</span></summary><div className="stack">{children}</div></details>;
+}
+function NoteEditor({ k, label, val, ph }: { k: string; label: string; val: string; ph: string }) {
+  return <div className="lnote-ed tn-ed"><label className="lnote-l" htmlFor="lnote-in">{label}</label>
+    <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder={ph} defaultValue={val} />
+    <div className="row"><button className="primary" data-act="lnote-save" data-v={k}>Zapisz</button>{val ? <button className="soft" data-act="lnote-del" data-v={k}>Usuń</button> : null}<button className="ghost" data-act="lnote-cancel">Anuluj</button></div></div>;
+}
+function ExRow({ e, withSubj }: { e: Exam; withSubj: boolean }) {
+  const s = sInfo(e.subj), hw = e.kind === 'hw', dz = dzName(e);
+  return <div className={'ex-row' + (hw && e.done ? ' done' : '')}><Legacy html={exIcon(e)} /><span className="ex-t"><b>{withSubj ? <><Legacy html={s.icon} />{` ${s.name} · `}</> : null}{hw ? 'praca domowa · ' : ''}{shortDate(e.date)}</b>{' '}<small>{hw && e.done ? 'zrobione' : whenTxt(e.date)}</small>{dz || e.note ? <small>{dz}{dz && e.note ? ' · ' : ''}{e.note}</small> : null}</span>
+    {hw ? <button className="soft hw-btn" data-act="hw-done" data-v={e.id}>{e.done ? 'Cofnij' : '✓ Zrobione'}</button> : null}<button className="soft" data-act="ex-del" data-v={e.id} aria-label="Usuń">{EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>;
+}
+function PlanLessons() {
+  const today = todayIdx(), we = isWeekend();
+  const les: any[] = PLAN[PDAY].map(l => {
+    const [n, k, room, who] = l, p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
+    const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
+    const t = <><span className="les-t"><b>{n}</b><small>{HOURS[n]}</small></span><span className="les-ic" {...raw(ico(p.icon))} /><span className="les-x"><b>{p.name}</b><small>{where}</small></span>
+      <button className={'les-nb' + (note ? ' has' : '')} data-act="lnote" data-v={key} aria-label={`${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}`} aria-expanded={String(editing)} {...raw(ico(NOTE_IC, 20))} /></>;
+    const sid = exSubjId(k), exHere = upcoming(sid).find(e => e.date === planDate(PDAY));
+    const hwHere = loadExams().find(e => e.kind === 'hw' && e.subj === sid && e.date === planDate(PDAY));
+    const marks = <>{exHere ? <b className="ex-i les-ex" title="Sprawdzian">!</b> : null}{hwHere ? (hwHere.done ? <b className="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b> : <b className="ex-i hw les-ex" title="Praca domowa">!</b>) : null}</>;
+    const row = p.subj ? <div className={'les on' + (exHere ? ' has-ex' : '')} style={{ '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` }}>{t}<button className="primary les-go" data-act="subj" data-v={p.subj}>Ćwicz</button>{marks}</div>
+      : <div className={'les' + (exHere ? ' has-ex' : '')}>{t}{marks}</div>;
+    const below = editing ? <div className="lnote-ed"><label className="lnote-l" htmlFor="lnote-in">{`Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}`}</label>
+        <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza" defaultValue={note || ''} />
+        <div className="row"><button className="primary" data-act="lnote-save" data-v={key}>Zapisz</button>{note ? <button className="soft" data-act="lnote-del" data-v={key}>Usuń karteczkę</button> : null}<button className="ghost" data-act="lnote-cancel">Anuluj</button></div></div>
+      : note ? <button className="lnote" data-act="lnote" data-v={key} aria-label={`Karteczka: ${note}. Dotknij, aby zmienić`}>{note}</button> : null;
+    return <div className="les-w" key={key}>{row}{below}</div>;
+  });
+  const lu = LUNCH[PDAY];
+  if (lu) { const at = PLAN[PDAY].filter(l => l[0] <= lu[0]).length;
+    les.splice(at, 0, <div className="les-w" key="lunch"><div className="les-lunch" role="note"><span aria-hidden="true">🍽</span><span>Przerwa obiadowa{lu[1] ? <>{' '}<small>{`· ${lu[1]}`}</small></> : null}</span></div></div>); }
+  const ex = EXTRAS[PDAY];
+  return <section className="plan stack"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
+    <div className="days" role="group" aria-label="Dzień tygodnia">{DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return <button key={i} className={i === PDAY ? 'on' : ''} data-act="pday" data-v={i} aria-pressed={String(i === PDAY)} aria-label={`${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}`}>{d}{nn ? <i className="dot" aria-hidden="true" /> : null}</button>; })}</div>
+    <div className="les-list">{les}</div>
+    <p className="plan-key"><span className="pk"><span className="key-on" />kolorowe przedmioty mają ćwiczenia</span><span className="pk"><span className="key-nb" {...raw(ico(NOTE_IC, 16))} />dodaj karteczkę, żeby nie zapomnieć</span></p>
+    {ex.length ? <div className="notes"><span className="eyebrow">Poza szkołą</span><div className="notes-l">{ex.map(([h, w], i) => <div className="note" key={i}><b>{h}</b><span>{w}</span></div>)}</div></div> : null}</section>;
+}
+function PlanView() {
+  const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
+  return <><section className="hello"><h1>Plan</h1><p className="lead">Plan lekcji, karteczki, sprawdziany i prace domowe.</p></section>
+    <PlanLessons />
+    <section className="card stack"><div className="row" style={{ justifyContent: 'space-between' }}><h2>Sprawdziany i prace domowe</h2><button className="primary" data-act="cal">📅 Kalendarz</button></div>
+      {soon.length ? soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note-s">Nic nie jest zapowiedziane. Dodaj sprawdzian albo pracę domową w kalendarzu.</p>}</section></>;
+}
+function TodayNotes({ day }: { day: number }) {
+  const ext = day >= 0 ? EXTRAS[day] : [];
+  const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
+  const info = LNOTES[dayKey()] || '';
+  const edit = NEDIT && (NEDIT === dayKey() || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const editLes = edit && edit !== dayKey() ? les.find(l => lessonKey(day, l) === edit) : null;
+  const sname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
+  return <section className="today-notes" aria-label="Karteczki na dziś"><h2 className="sec-h">Karteczki na dziś</h2><div className="tn-l">
+    {ext.map(([h, w], i) => <div className="tn tn-ext" key={'e' + i}><span className="tn-k">{h}</span>{w}</div>)}
+    {les.map(l => <button key={lessonKey(day, l)} className="tn tn-les" data-act="lnote" data-v={lessonKey(day, l)} aria-label={`Karteczka – ${sname(l)}: ${LNOTES[lessonKey(day, l)]}. Dotknij, aby zmienić`}><span className="tn-k">{sname(l)}</span>{LNOTES[lessonKey(day, l)]}</button>)}
+    {info ? <button className="tn tn-info" data-act="lnote" data-v={dayKey()} aria-label={`Moja informacja na dziś: ${info}. Dotknij, aby zmienić`}><span className="tn-k">Pamiętaj</span>{info}</button>
+      : <button className="tn-add" data-act="lnote" data-v={dayKey()} aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę" {...raw(ico(NOTE_IC, 22) + '<span class="tn-plus" aria-hidden="true">+</span>')} />}</div>
+    {edit ? <NoteEditor k={edit} label={editLes ? `Karteczka – ${PSUBJ[editLes[1]]?.name || ''}` : 'Moja karteczka na dziś'} val={edit === dayKey() ? info : LNOTES[edit] || ''} ph="np. strój na W-F, oddać książkę, trening o 17:10" /> : null}</section>;
+}
+function Homework() {
+  const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
+  if (!list.length) return null;
+  return <section className="card hw-card"><div className="row sec-row"><h2 className="sec-h">Prace domowe</h2><button className="soft" data-act="cal">＋ Dodaj</button></div><div className="hw-l">{list.slice(0, 5).map(e => { const si = sInfo(e.subj), n = daysTo(e.date);
+    return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true">!</span><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
+}
+function Hub() {
+  const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const next = today.find(l => toMin(HOURS[l[0]]) + 45 > nowMin);
+  const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
+  const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
+  const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
+  const tmWord = we || di === 4 ? 'na poniedziałek' : 'na jutro';
+  const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj || (customById(l[1]) ? l[1] : '')).filter(Boolean) as string[])];
+  const cnt = today.length;
+  const rows = appTomorrow.map(id => { const cu = customById(id); const name = cu ? cu.name : SUBJECTS.find(x => x.id === id)!.name; const m = memSubject(id as any); const e = upcoming(id)[0];
+    const asV = cu && !m.due;
+    return <button key={id} className="prep-r" data-act={asV ? 'csubj' : 'mem-start'} {...{ [asV ? 'data-v' : 'data-s']: id }} style={{ '--c': cu ? 'var(--ink)' : `var(--c-${id})` }}><span className="prep-ic" {...raw(ico(cu ? CUSTOM_ICON : ICONS[id], 24))} /><span className="prep-t"><b>{name}</b><small>{`${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}`}</small></span><span className="prep-ch" aria-hidden="true">›</span></button>; });
+  return <>{isViewer() ? <p className="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p> : null}{DRAFT_INFO ? <section className="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>{DRAFT_INFO.label}</b></span><div className="row"><button className="primary" data-act="draft">Wróć do niego</button><button className="soft" data-act="draft-del">Usuń</button></div></section> : null}
+    <button className="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
+      <span className="day-eb">Twój dzień</span>
+      <span className="day-h">{we ? 'Weekend – dziś bez lekcji' : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji'}</span>
+      <span className="day-s">{we ? 'Dobry moment na krótką powtórkę.' : next ? `${toMin(HOURS[next[0]]) <= nowMin ? 'Teraz' : 'Następna'}: ${lname(next)} · ${HOURS[next[0]]}${next[2] ? ' · ' + next[2] : ''}` : cnt ? 'Lekcje na dziś skończone 🎉' : ''}</span>
+      {ex ? <span className="day-sep" /> : null}
+      {ex ? <span className="day-i" {...raw(svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>') + esc(`Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${sInfo(ex.subj).name}`))} /> : null}
+    </button>
+    <TodayNotes day={we ? -1 : di} />
+    <Homework />
+    <section className="card prep"><h2>{`Przygotuj się ${tmWord}`}</h2>{rows.length ? rows : <p className="note-s">{tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>}</section></>;
+}
+function Progress() {
+  const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
+  return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
+      <div><button className="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+    <Legacy html={memoryPanel(undefined, undefined, 'pg-mem')} />
+    {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
+      return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
+    <Fold k="pg-sess" title="Ostatnie sesje">{S.sessions.length ? S.sessions.slice(0, 12).map((x, i) => <div className="pg-row" key={i}><span>{`${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${x.label}`}</span><b>{`${spts(x.pts)}/${x.max} · ${x.pct}%`}</b></div>) : <p className="note">Jeszcze nic.</p>}</Fold></>;
+}
+/** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress /> };
+
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
@@ -836,7 +947,10 @@ function render() {
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
-  $('#main').innerHTML = V[VIEW]();
+  const RV = REACT_VIEWS[VIEW];
+  if (RV) showReact($('#main'), RV()); else { hideReact($('#main')); $('#main').innerHTML = V[VIEW](); }
+  /* test zgodności: HTML dawnej funkcji widoku (wzorzec) – porównywany z DOM z React w E2E */
+  (window as any).__klasaupParity = () => ({ view: VIEW, react: !!RV, legacy: V[VIEW]() });
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath(); else if (MATHMOD) { MATHMOD.dispose(); MATHMOD = null; }
   memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();

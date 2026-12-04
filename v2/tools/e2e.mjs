@@ -12,7 +12,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require('/opt/npm-tools
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const ROOT = arg('root', '..'), SHOTS = arg('shots', ''), PERF = +arg('perf', '0'), OUT = arg('json', '');
 const BROWSERS = arg('browsers', 'chromium').split(',');
-const PREV = process.argv.includes('--preview'), MIG = !process.argv.includes('--no-migration');
+const PREV = process.argv.includes('--preview'), MIG = !process.argv.includes('--no-migration'); // --no-migration = strona bazowa V2 (bez migracji i bez testu zgodności React)
 const WIDTHS = (arg('widths', '320,375,390,430,768,1280')).split(',').map(Number);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -67,6 +67,25 @@ for (const bn of BROWSERS) {
       if (!(await page.$eval('#main', m => m.textContent.trim().length > 20))) throw new Error('pusty widok');
       if (v !== 'hub') await shot(v);
     });
+    /* zgodność widoków React z dawnymi funkcjami v*() (ten sam DOM po normalizacji) */
+    if (MIG) for (const [v, pre] of [['hub', null], ['plan', null], ['plan', '[data-act="lnote"]'], ['progress', null], ['hub', '.tn-add']]) await step(`zgodność React ${v}${pre ? ' + ' + pre : ''}`, async () => {
+      await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
+      if (pre) { await page.click('#main ' + pre); await page.waitForTimeout(100); }
+      const r = await page.evaluate(() => {
+        const css = d => { const e = document.createElement('div'); e.setAttribute('style', d); return e.style.cssText; };
+        const norm = html => { const t = document.createElement('template'); t.innerHTML = html; t.content.normalize();
+          const w = n => { if (n.nodeType === 3) { const x = n.textContent.replace(/\s+/g, ' ').trim(); return x ? JSON.stringify(x) : ''; } if (n.nodeType !== 1) return '';
+            const a = [...n.attributes].map(x => [x.name, x.name === 'style' ? css(x.value) : x.value]).sort((p, q) => p[0] < q[0] ? -1 : 1);
+            const kids = [...(n.content || n).childNodes].map(w).filter(Boolean).join(''); return `<${n.tagName.toLowerCase()} ${JSON.stringify(a)}>${kids}</>`; };
+          return [...t.content.childNodes].map(w).filter(Boolean).join(''); };
+        const p = window.__klasaupParity(); const a = norm(document.querySelector('#main').innerHTML), b = norm(p.legacy);
+        let i = 0; while (i < a.length && a[i] === b[i]) i++;
+        return { react: p.react, same: a === b, at: i, a: a.slice(Math.max(0, i - 80), i + 120), b: b.slice(Math.max(0, i - 80), i + 120) };
+      });
+      if (!r.react) throw new Error('widok nie jest w React');
+      if (!r.same) throw new Error(`różnica DOM @${r.at}\n React: ${r.a}\n V2:    ${r.b}`);
+      if (pre) await page.click('#main [data-act="lnote-cancel"]');
+    });
     await step('przyciski ≥ 40 px (telefon)', async () => {
       if (w >= 700) return;
       const small = await page.$$eval('#tabbar button, .top button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
@@ -99,6 +118,7 @@ for (const bn of BROWSERS) {
         await shot('matematyka-zadanie');
       });
       await step('Math Adventure', async () => {
+        await page.evaluate(() => document.querySelector('#math-host')?.shadowRoot?.activeElement?.blur()); await page.waitForTimeout(250); // klawiatura ekranowa modułu zasłania pasek, dopóki pole ma fokus
         await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
         await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
         const b = page.locator('[data-act*="adv"], .adv-banner, .adv-entry').first();

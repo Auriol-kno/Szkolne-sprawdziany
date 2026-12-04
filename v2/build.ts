@@ -5,7 +5,7 @@ import { mathHtml } from './tools/lib/mathSource';
 
 /** --preview: podgląd V3 do v2/dist-preview/ (nigdy nie nadpisuje produkcyjnego /index.html) */
 const PREVIEW = process.argv.includes('--preview');
-const out = await Bun.build({ entrypoints: ['./src/boot.ts'], target: 'browser', minify: false, format: 'esm', define: { __PREVIEW__: PREVIEW ? 'true' : 'false' } });
+const out = await Bun.build({ entrypoints: ['./src/boot.ts'], target: 'browser', minify: true, format: 'esm', define: { __PREVIEW__: PREVIEW ? 'true' : 'false', 'process.env.NODE_ENV': '"production"' } });
 if (!out.success) { console.error(out.logs); process.exit(1); }
 const js = (await out.outputs[0].text()).replace(/<\/script/gi, '<\\/script');
 const css = readFileSync('./src/legacy.css', 'utf8') + '\n' + readFileSync('./src/app.css', 'utf8');
@@ -15,7 +15,9 @@ const math = mathHtml().replace(/<\/script/g, '<%%/S').replace(/<script/g, '<%%S
 const STAMP = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '.');
 const PREVIEW_BAR = `<div class="v3-preview" role="note" style="background:#5B12D6;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-align:center;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top))">PODGLĄD V3 · tryb testowy · bez synchronizacji · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</div>
 <script>if(/(^|\\.)auriol-kno\\.github\\.io$/.test(location.hostname)){document.write('<p style="font:16px system-ui;padding:24px">Podgląd V3 nie może działać pod adresem produkcyjnym (wspólne dane ucznia). Otwórz go z pliku lub osobnego adresu.</p>');throw new Error('preview on production origin')}</script>`;
-const page = (base: string) => `<!doctype html>
+/** --dev-html: dev.html dla Vite (skrypt z src/boot.ts zamiast wklejonego bundla) */
+const DEV = process.argv.includes('--dev-html');
+const page = (base: string, dev = false) => `<!doctype html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
@@ -47,12 +49,11 @@ ${PREVIEW ? PREVIEW_BAR : ''}<header class="top"><div class="top-in">
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
 <footer class="made"><small class="build" id="build">Kompilacja: web ${STAMP}</small></footer>
 <script type="text/plain" id="math-src">${math}</script>
-<script type="module">
-${js}
-</script>
+${dev ? '<script type="module" src="/src/boot.ts"></script>' : `<script type="module">\n${js}\n</script>`}
 </body>
 </html>
 `;
+if (DEV) { writeFileSync('./dev.html', page('../', true)); console.log('dev.html (Vite: npx vite → /dev.html)'); process.exit(0); }
 if (PREVIEW) {
   mkdirSync('./dist-preview', { recursive: true });
   writeFileSync('./dist-preview/index.html', page(''));

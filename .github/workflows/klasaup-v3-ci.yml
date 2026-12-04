@@ -23,6 +23,7 @@ jobs:
       - name: Build, unit/integration tests, typecheck
         working-directory: v2
         run: |
+          npm ci --no-audit --no-fund   # React (v2/package-lock.json)
           bun run build.ts
           bun test
           bunx --package typescript tsc --noEmit
@@ -35,10 +36,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/v2base"
           git show FETCH_HEAD:index.html > "$RUNNER_TEMP/v2base/index.html"
           cp icon-512.png apple-touch-icon.png "$RUNNER_TEMP/v2base/"
+      - name: Vite build check (dev/CI tool; production stays Bun single-file)
+        working-directory: v2
+        run: |
+          bun run build.ts --dev-html
+          npm install --no-save --no-package-lock vite@7
+          npx vite build
       - name: Install Playwright (pinned, CI only)
         working-directory: v2
         run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
+          npm install --no-save --no-package-lock playwright@1.63.0 sharp
           npx playwright install --with-deps chromium webkit
       - name: E2E production build (Chromium + WebKit, 320–1280 px, light/dark) + start time
         working-directory: v2
@@ -46,6 +53,7 @@ jobs:
       - name: E2E preview build
         working-directory: v2
         run: node tools/e2e.mjs --root dist-preview --browsers chromium,webkit --preview --widths 390 --json ../e2e/preview.json
+          node tools/visual-diff.mjs "$RUNNER_TEMP/v2base" .. ../e2e/visual-diff || echo '::warning::różnice wizualne V2/V3 – zobacz e2e/visual-diff'
       - name: Start time V2 vs V3 (same runner)
         working-directory: v2
         run: |
