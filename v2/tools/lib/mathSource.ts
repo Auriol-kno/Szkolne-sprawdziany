@@ -10,3 +10,4 @@ export function mathHtml(): string {
   if (!existsSync(eng)) throw new Error('Brak content/math/engine.js');
   return tpl.replace(ENGINE_MARK, () => readFileSync(eng, 'utf8'));
 }
+export const mathEngineJs = () => readFileSync(rel('../../content/math/engine.js'), 'utf8');

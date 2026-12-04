@@ -1,12 +1,13 @@
 /* Buduje v2/index.html – jedna samodzielna strona (JS + CSS + moduł matematyki w środku).
    Uruchom: bun run build.ts (z katalogu v2) */
 import { readFileSync, writeFileSync } from 'fs';
+import { mathHtml } from './tools/lib/mathSource';
 
 const out = await Bun.build({ entrypoints: ['./src/main.ts'], target: 'browser', minify: false, format: 'esm' });
 if (!out.success) { console.error(out.logs); process.exit(1); }
 const js = (await out.outputs[0].text()).replace(/<\/script/gi, '<\\/script');
 const css = readFileSync('./src/legacy.css', 'utf8') + '\n' + readFileSync('./src/app.css', 'utf8');
-const math = readFileSync('../src/math_app.html', 'utf8').replace(/<\/script/g, '<%%/S').replace(/<script/g, '<%%S');
+const math = mathHtml().replace(/<\/script/g, '<%%/S').replace(/<script/g, '<%%S');
 
 /** numer kompilacji (czas budowania, UTC); w aplikacji iOS prepare-web.mjs dopisuje numer buildu TestFlight */
 const STAMP = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '.');

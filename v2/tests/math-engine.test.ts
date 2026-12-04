@@ -3,10 +3,17 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync, existsSync } from 'fs';
 import { loadMathEngine, seededRandom, correctValues, type MathQ } from '../src/core/mathEngine';
-import { mathHtml } from '../tools/lib/mathSource';
+import { mathHtml, mathEngineJs } from '../tools/lib/mathSource';
 import { goldenOf, GOLDEN_NOW as NOW } from '../tools/lib/mathGolden';
 
-const html = mathHtml();
+const html = mathEngineJs();
+
+test('moduł matematyki składa się z szablonu i silnika', () => {
+  const h = mathHtml();
+  expect(h.includes('/*@@MATH_ENGINE@@*/')).toBe(false);
+  expect(h.includes(html)).toBe(true);
+  expect(/<\/script/i.test(html)).toBe(false);
+});
 const N = 150;
 
 function clean(q: MathQ) {

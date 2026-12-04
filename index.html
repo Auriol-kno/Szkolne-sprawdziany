@@ -1298,7 +1298,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1253</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1345</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -1718,6 +1718,9 @@ html .top .nav button.on,html .top .nav button.on:hover{background:var(--bar-on)
 <main id="main"></main>
 
 <%%S>
+/* Silnik matematyki KlasaUp 4: pomocnicze, działy, tematy, generatory, Kangur, ciekawostki, budowa i ocenianie zadań.
+   Zwykły skrypt bez DOM i bez zapisu – wstawiany do src/math_app.html w miejsce znacznika (build) i ładowany w testach (mathEngine.ts).
+   Nie może zawierać zamykającego znacznika skryptu. */
 /* ---------- helpers ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const P=a=>a[Math.floor(Math.random()*a.length)];
@@ -3045,20 +3048,20 @@ cbword(L){
     path:[{label:'Objętość w litrach',ans:V}],hint:'Zamień wymiary na decymetry, oblicz objętość w dm³ (litrach).',expl:`${a/10} · ${b/10} · ${c/10} = ${V} dm³ = ${V} l, czyli ${V} kg.`};
 }
 });
-/* Kangur: gra w skreślanie kółek (s. 236) */
+/* Kangur: gra w skreślanie kółek */
 KANG.push({l:2,g:()=>{let n;do{n=R(4,14)}while(n%3===0);const o=kOpts(n%3,[1,2,3,4,5]);
   return kq(`Gra dla dwóch osób: gracze na zmianę skreślają 1 lub 2 kółka. Wygrywa ten, kto skreśli ostatnie kółko. Zostało ${n} kółek i ruch należy do ciebie. Ile kółek musisz skreślić, żeby na pewno wygrać?`,o,
   [{label:`Jaką resztę daje ${n} przy dzieleniu przez 3?`,ans:n%3}],'Zostaw przeciwnikowi liczbę kółek podzielną przez 3. Wtedy zawsze możesz odpowiedzieć tak, by w parze ruchów ubyły 3 kółka.',
-  `Skreśl ${n%3}, zostanie ${n-n%3} (podzielne przez 3). Gdy przeciwnik skreśli 1, ty 2, a gdy 2, ty 1. Ostatnie kółko będzie twoje.`,'W krainie łamigłówek, s. 236')}});
+  `Skreśl ${n%3}, zostanie ${n-n%3} (podzielne przez 3). Gdy przeciwnik skreśli 1, ty 2, a gdy 2, ty 1. Ostatnie kółko będzie twoje.`,'klasyczna gra logiczna')}});
 G.mix=function(L){const ids=TOPICS.filter(t=>!['k','u'].includes(t.ch)).map(t=>t.id),id=P(ids),q=G[id](L);q.html+=`<span class="src">Temat: ${T[id].name} (${C[T[id].ch].name})</span>`;return q};
 
 
 /* ---------- ciekawostki ---------- */
 const FUN=[
- {t:'Punkt i prosta według Euklidesa',pg:'s. 126',tx:'Ponad 2000 lat temu grecki uczony Euklides w „Elementach” opisał punkt jako coś, co nie ma żadnych części, a linię jako długość bez szerokości. Narysowany punkt ma zawsze jakąś wielkość, ale w matematyce wyobrażamy go sobie jako idealnie mały.'},
- {t:'Miary angielskie i metryczne',pg:'s. 133',tx:'W Polsce układ metryczny (metry, kilogramy) wprowadzono urzędowo w 1919 roku. W krajach anglosaskich używa się nadal własnych miar: cal to około 25 mm, stopa ma 12 cali, jard ma 3 stopy, a mila 1760 jardów.',ex:'1 stopa = 12 cali ≈ 12 · 25 mm = 300 mm\n1 jard = 3 stopy = 36 cali'},
- {t:'Mnożenie w kratce (metoda indyjska)',pg:'s. 121',tx:'Inny sposób mnożenia pisemnego: rysujesz kratkę, w każdym polu wpisujesz iloczyn dwóch cyfr (cyfrę dziesiątek nad przekątną, jedności pod nią), a potem dodajesz liczby wzdłuż przekątnych, zaczynając od prawego dolnego rogu.',ex:'23 · 45:\n2·4=08  3·4=12\n2·5=10  3·5=15\nPrzekątne od prawej: 5 | 1+0+2=3 | 1+1+8=10 (0, przenieś 1) | 0+1=1\nWynik: 1035'},
- {t:'System dwójkowy',pg:'s. 95',tx:'Komputery zapisują liczby tylko za pomocą dwóch cyfr: 0 i 1. Miejsca w liczbie mają wartości 1, 2, 4, 8, 16… (kolejne potęgi dwójki), a nie 1, 10, 100.',ex:'1011 (dwójkowo) = 8 + 0 + 2 + 1 = 11\n13 = 8 + 4 + 1 = 1101'},
+ {t:'Punkt i prosta według Euklidesa',pg:'figury',tx:'Ponad 2000 lat temu grecki uczony Euklides w „Elementach” opisał punkt jako coś, co nie ma żadnych części, a linię jako długość bez szerokości. Narysowany punkt ma zawsze jakąś wielkość, ale w matematyce wyobrażamy go sobie jako idealnie mały.'},
+ {t:'Miary angielskie i metryczne',pg:'miary',tx:'W Polsce układ metryczny (metry, kilogramy) wprowadzono urzędowo w 1919 roku. W krajach anglosaskich używa się nadal własnych miar: cal to około 25 mm, stopa ma 12 cali, jard ma 3 stopy, a mila 1760 jardów.',ex:'1 stopa = 12 cali ≈ 12 · 25 mm = 300 mm\n1 jard = 3 stopy = 36 cali'},
+ {t:'Mnożenie w kratce (metoda indyjska)',pg:'działania pisemne',tx:'Inny sposób mnożenia pisemnego: rysujesz kratkę, w każdym polu wpisujesz iloczyn dwóch cyfr (cyfrę dziesiątek nad przekątną, jedności pod nią), a potem dodajesz liczby wzdłuż przekątnych, zaczynając od prawego dolnego rogu.',ex:'23 · 45:\n2·4=08  3·4=12\n2·5=10  3·5=15\nPrzekątne od prawej: 5 | 1+0+2=3 | 1+1+8=10 (0, przenieś 1) | 0+1=1\nWynik: 1035'},
+ {t:'System dwójkowy',pg:'systemy liczbowe',tx:'Komputery zapisują liczby tylko za pomocą dwóch cyfr: 0 i 1. Miejsca w liczbie mają wartości 1, 2, 4, 8, 16… (kolejne potęgi dwójki), a nie 1, 10, 100.',ex:'1011 (dwójkowo) = 8 + 0 + 2 + 1 = 11\n13 = 8 + 4 + 1 = 1101'},
  {t:'Cyfry rzymskie nie mają zera',pg:'dział 2',tx:'W systemie rzymskim używa się liter I, V, X, L, C, D, M. Jeżeli mniejsza cyfra stoi przed większą, odejmujemy ją (IV = 4, IX = 9, XL = 40, XC = 90). Zera nie ma, a dłuższe liczby zapisuje się coraz dłuższym ciągiem liter.',ex:'MCMXCIV = 1000 + 900 + 90 + 4 = 1994'},
  {t:'Dlaczego jest rok przestępny?',pg:'z kalendarzem za pan brat',tx:'Ziemia obiega Słońce w około 365 dni i prawie 6 godzin. Co cztery lata zbiera się prawie dodatkowa doba, więc dodajemy 29 lutego. Lata dzielące się przez 100 przestępne nie są, chyba że dzielą się też przez 400 (rok 2000 był przestępny, 1900 nie).',ex:'Przestępne: 2024, 2028, 2032\nNie przestępne: 2025, 2026, 2027'},
  {t:'Najmniejsza książka świata?',pg:'miary',tx:'Najmniejsze książki świata mają okładki mniejsze niż paznokieć – czyta się je przez lupę. Zmierz linijką swój paznokieć: ile ma milimetrów?'},
@@ -3069,10 +3072,30 @@ const FUN=[
  {t:'Jeden ułamek, wiele zapisów',pg:'rozszerzanie i skracanie',tx:'Gdy pomnożysz albo podzielisz licznik i mianownik przez tę samą liczbę, ułamek się nie zmieni. Dlatego 1/2, 2/4, 3/6 i 50/100 to ta sama połowa.',ex:'1/2 = 2/4 = 5/10 = 50/100 = 0,5'},
  {t:'Zera na końcu nic nie zmieniają',pg:'ułamki dziesiętne',tx:'Zera dopisane na końcu ułamka dziesiętnego nie zmieniają jego wartości: 0,5 = 0,50 = 0,500. Przydaje się to przy porównywaniu i odejmowaniu.',ex:'3,7 i 3,72 → 3,70 < 3,72'},
  {t:'Dlaczego cm² to 100 mm²?',pg:'jednostki pola',tx:'Kwadrat o boku 1 cm ma bok 10 mm, więc mieści 10 rzędów po 10 kwadracików 1 mm × 1 mm. Tak samo 1 m² = 100 dm², a 1 dm² = 100 cm².',ex:'1 cm² = 10 · 10 = 100 mm²\n1 m² = 100 · 100 = 10 000 cm²'},
- {t:'Litr to sześcian o krawędzi 1 dm',pg:'s. 258',tx:'1 l = 1 dm³ = 1000 cm³, a 1 ml = 1 cm³. Woda jest wygodna: 1 ml wody waży 1 g, a 1 l wody waży 1 kg.',ex:'Akwarium 50 cm × 30 cm × 20 cm\n= 5 dm · 3 dm · 2 dm = 30 dm³ = 30 l'},
+ {t:'Litr to sześcian o krawędzi 1 dm',pg:'objętość',tx:'1 l = 1 dm³ = 1000 cm³, a 1 ml = 1 cm³. Woda jest wygodna: 1 ml wody waży 1 g, a 1 l wody waży 1 kg.',ex:'Akwarium 50 cm × 30 cm × 20 cm\n= 5 dm · 3 dm · 2 dm = 30 dm³ = 30 l'},
  {t:'Dawne jednostki objętości',pg:'dawne miary',tx:'Dawniej w Polsce płyny i zboże mierzono w garncach, kwartach i kwaterkach, a większe ilości w korcach i beczkach. Dawne miary: 1 garniec = 4 litry = 4 kwarty = 16 kwaterek, 32 garnce = 1 korzec, 48 garnców = 1 beczka.'},
- {t:'Gra w skreślanie kółek',pg:'s. 236',tx:'Gracze skreślają na zmianę 1 lub 2 kółka, wygrywa ten, kto skreśli ostatnie. Sekret: zostawiaj przeciwnikowi liczbę kółek podzielną przez 3. Wtedy w każdej parze ruchów ubywają 3 kółka i ostatnie skreślisz ty.'}
+ {t:'Gra w skreślanie kółek',pg:'gry',tx:'Gracze skreślają na zmianę 1 lub 2 kółka, wygrywa ten, kto skreśli ostatnie. Sekret: zostawiaj przeciwnikowi liczbę kółek podzielną przez 3. Wtedy w każdej parze ruchów ubywają 3 kółka i ostatnie skreślisz ty.'}
 ];
+
+/* ---------- questions ---------- */
+const PATHTOP=new Set(['word','neigh','age','diff','times','puzzle','wtext','rect','scale','frword','frimp','dcword','arcomp','arword','cbsurf','cbedge','cbword','cbliter']);
+const REP=id=>id==='kang'?5:id==='mix'?10:1;
+function makeQ(id,L,seen,wp){
+  let q;for(let k=0;k<8;k++){q=G[id](L);if(!seen||!seen.has(q.html))break}
+  q.topic=id;q.level=L;q.path=q.path||[];q.hasPath=!!(wp&&q.path.length&&(PATHTOP.has(id)||L>=3||Math.random()<0.2));
+  if(q.hasPath)q.fields=q.path.map(p=>Object.assign({},p,{path:true})).concat(q.fields);
+  q.max=q.fields.length;seen&&seen.add(q.html);return q;
+}
+function parseNum(v){if(v==null)return null;const s=String(v).replace(/[\s .]/g,'').replace(/^[−–]/,'-');if(!/^-?\d+$/.test(s))return null;return parseInt(s,10)}
+function isEmpty(q,vals){return q.fields.some((fd,k)=>fd.mark?vals[k]==null:fd.kind==='frac'?!(Array.isArray(vals[k])&&vals[k].some(x=>String(x??'').trim())):!String(vals[k]??'').trim())}
+function parseDec(v){if(v==null)return null;const s=String(v).replace(/\s/g,'').replace(',','.').replace(/^[−–]/,'-');if(!/^-?\d+(\.\d+)?$/.test(s))return null;return parseFloat(s)}
+function parseFrac(v){if(!Array.isArray(v))return null;const t=v.map(x=>String(x??'').trim()),num=x=>x===''?null:parseNum(x);
+  const w=t[0]===''?0:num(t[0]),n=t[1]===''?0:num(t[1]),d=t[2]===''?(n===0?1:null):num(t[2]);if(w==null||n==null||d==null||d<=0)return null;return[w,n,d]}
+function chkFrac(fd,v){const p=parseFrac(v);if(!p)return false;const[a,b,c]=fd.ans;if(p[0]*p[2]*c+p[1]*c!==(a*c+b)*p[2])return false;
+  if(fd.exact)return p[0]===a&&p[1]*c===b*p[2]&&(p[2]===c||b===0);
+  if(fd.form==='mixed'&&p[1]>=p[2])return false;if(fd.nowhole&&p[0]!==0)return false;return true}
+function chkField(fd,v){if(fd.kind==='sel')return v===fd.ans;if(fd.kind==='frac')return chkFrac(fd,v);if(fd.kind==='dec'){const x=parseDec(v);return x!=null&&Math.abs(x-fd.ans)<1e-9}return parseNum(v)===fd.ans}
+function gradeQ(q,vals){const ok=q.fields.map((fd,k)=>fd.mark?vals[k]===fd.ans:chkField(fd,vals[k]));return{ok,pts:ok.filter(Boolean).length,max:q.max}}
 
 /* ---------- storage ---------- */
 const KEY='lid4-v1';
@@ -3105,25 +3128,6 @@ function weakTopics(){
   return pr.concat(rest).slice(0,3);
 }
 
-/* ---------- questions ---------- */
-const PATHTOP=new Set(['word','neigh','age','diff','times','puzzle','wtext','rect','scale','frword','frimp','dcword','arcomp','arword','cbsurf','cbedge','cbword','cbliter']);
-const REP=id=>id==='kang'?5:id==='mix'?10:1;
-function makeQ(id,L,seen,wp){
-  let q;for(let k=0;k<8;k++){q=G[id](L);if(!seen||!seen.has(q.html))break}
-  q.topic=id;q.level=L;q.path=q.path||[];q.hasPath=!!(wp&&q.path.length&&(PATHTOP.has(id)||L>=3||Math.random()<0.2));
-  if(q.hasPath)q.fields=q.path.map(p=>Object.assign({},p,{path:true})).concat(q.fields);
-  q.max=q.fields.length;seen&&seen.add(q.html);return q;
-}
-function parseNum(v){if(v==null)return null;const s=String(v).replace(/[\s .]/g,'').replace(/^[−–]/,'-');if(!/^-?\d+$/.test(s))return null;return parseInt(s,10)}
-function isEmpty(q,vals){return q.fields.some((fd,k)=>fd.mark?vals[k]==null:fd.kind==='frac'?!(Array.isArray(vals[k])&&vals[k].some(x=>String(x??'').trim())):!String(vals[k]??'').trim())}
-function parseDec(v){if(v==null)return null;const s=String(v).replace(/\s/g,'').replace(',','.').replace(/^[−–]/,'-');if(!/^-?\d+(\.\d+)?$/.test(s))return null;return parseFloat(s)}
-function parseFrac(v){if(!Array.isArray(v))return null;const t=v.map(x=>String(x??'').trim()),num=x=>x===''?null:parseNum(x);
-  const w=t[0]===''?0:num(t[0]),n=t[1]===''?0:num(t[1]),d=t[2]===''?(n===0?1:null):num(t[2]);if(w==null||n==null||d==null||d<=0)return null;return[w,n,d]}
-function chkFrac(fd,v){const p=parseFrac(v);if(!p)return false;const[a,b,c]=fd.ans;if(p[0]*p[2]*c+p[1]*c!==(a*c+b)*p[2])return false;
-  if(fd.exact)return p[0]===a&&p[1]*c===b*p[2]&&(p[2]===c||b===0);
-  if(fd.form==='mixed'&&p[1]>=p[2])return false;if(fd.nowhole&&p[0]!==0)return false;return true}
-function chkField(fd,v){if(fd.kind==='sel')return v===fd.ans;if(fd.kind==='frac')return chkFrac(fd,v);if(fd.kind==='dec'){const x=parseDec(v);return x!=null&&Math.abs(x-fd.ans)<1e-9}return parseNum(v)===fd.ans}
-function gradeQ(q,vals){const ok=q.fields.map((fd,k)=>fd.mark?vals[k]===fd.ans:chkField(fd,vals[k]));return{ok,pts:ok.filter(Boolean).length,max:q.max}}
 function selLabel(fd,v){const o=(fd.opts||[]).find(x=>x[0]===v);return o?o[1]:(v||'—')}
 function ansText(fd){
   if(fd.mark)return`liczba ${fd.show} (zielona kreska)`;
@@ -4489,7 +4493,7 @@ var B_R2 = {
       return { q: `W jakim regionie leży <b>${x[0]}</b>?`, ok: x[1], bad: pickN(["Wielkopolska", "Małopolska", "Mazowsze", "Pomorze", "Podlasie", "Śląsk"].filter((v) => v !== x[1]), 3), expl: `${x[0]} leży w regionie: ${x[1]}.` };
     }),
     O(2, "Którego regionu częścią są Kaszuby?", "Pomorza", ["Śląska", "Mazowsza", "Małopolski"], "Kaszuby leżą na Pomorzu (Pomorze Gdańskie)."),
-    SQ(3, "Mapa z zadania 6: litery A–D (odpowiedzi ze s. 152).", ["Pomorze", "Wielkopolska", "Małopolska", "Mazowsze"], [["A – na północy, nad morzem", 0], ["B – w środkowo-zachodniej Polsce", 1], ["C – na południowym wschodzie", 2], ["D – w środku, z Warszawą", 3]], 4, listExpl),
+    SQ(3, "Mapa z zadania 6: litery A–D.", ["Pomorze", "Wielkopolska", "Małopolska", "Mazowsze"], [["A – na północy, nad morzem", 0], ["B – w środkowo-zachodniej Polsce", 1], ["C – na południowym wschodzie", 2], ["D – w środku, z Warszawą", 3]], 4, listExpl),
     O(3, "Jaki region przez kilkaset lat był niezależny od Polski?", "Mazowsze", ["Małopolska", "Wielkopolska", "Kujawy"], "Pod koniec XVI wieku Warszawa została jego stolicą."),
     O(3, "Kto budował swoje państwo na Warmii i Mazurach?", "zakon krzyżacki", ["Rzymianie", "Wandalowie", "Piastowie"], "Pamiątką po nim są liczne zamki.")
   ],
@@ -4548,7 +4552,7 @@ var B_R2 = {
     SQ(2, "Co oznaczamy na mapie ikonami? (zadanie 9)", ["bitwy", "miejsca zawarcia umów"], [["skrzyżowane miecze ✕", 0], ["karta papieru", 1]], 2, listExpl),
     NM(3, () => ({ q: "Mapa „Polska Władysława Łokietka w latach 1305–1333” (zadanie 8).", fields: [F("W którym roku Łokietek został koronowany?", 1320, "n"), F("Pod jaką miejscowością w 1331 roku doszło do bitwy? (pod …)", "Płowcami", "t", { alts: ["Plowcami", "Płowce", "pod Płowcami"] })], expl: "Koronacja w 1320 roku, bitwa pod Płowcami w 1331. W 1333 roku państwo składało się z Wielkopolski i Małopolski." })),
     O(3, "Z jakich dwóch części składało się państwo Władysława Łokietka w 1333 roku?", "z Wielkopolski i Małopolski", ["z Pomorza i Mazowsza", "ze Śląska i Kujaw", "z Warmii i Podlasia"], "Zadanie 8B – odpowiedź z klucza."),
-    O(3, "Mała ojczyzna to (zadanie 5):", "miejsce, w którym żyjemy na co dzień, np. miasto, dzielnica lub wieś", ["cały kontynent", "kraj sąsiedni", "szkoła w innym mieście"], "Odpowiedź z klucza ze s. 152.")
+    O(3, "Mała ojczyzna to (zadanie 5):", "miejsce, w którym żyjemy na co dzień, np. miasto, dzielnica lub wieś", ["cały kontynent", "kraj sąsiedni", "szkoła w innym mieście"], "Odpowiedź z klucza.")
   ]
 };
 var CH_R3 = { 20: "III.1 Jak żyli pierwsi ludzie?", 21: "III.2 Pierwsze cywilizacje", 22: "III.3 W starożytnym Egipcie", 23: "III.4 Osiągnięcia starożytnych Egipcjan", 24: "Tajemnice: Jakie tajemnice kryje Dolina Królów?", 25: "III.5 Od hieroglifów do alfabetu", 26: "Rozdział III – sprawdź wiedzę" };
@@ -4623,7 +4627,7 @@ var B_R3 = {
     O(2, "Kiedy przypadał szczyt potęgi Babilonii?", "w XVIII wieku p.n.e.", ["w I wieku n.e.", "w X wieku p.n.e.", "w V wieku n.e."], "Wtedy panował Hammurabi."),
     O(2, "Jaki wynalazek Sumerów udoskonalili Babilończycy?", "kalendarz", ["koło", "żagiel", "alfabet"], "Wprowadzili też tydzień siedmiodniowy."),
     O(3, "Czym była Brama Isztar?", "jedną z głównych bram Babilonu z cegieł pokrytych niebieskim szkliwem", ["grobowcem faraona", "sumeryjskim zikkuratem", "rzymskim łukiem triumfalnym"], "Zdobiły ją sylwetki byków i lwów."),
-    O(3, "Na jakiej rzece zbudowano Babilon?", "Eufrat", ["Nil", "Tygrys", "Jordan"], "Odpowiedź z mapy na s. 68.")
+    O(3, "Na jakiej rzece zbudowano Babilon?", "Eufrat", ["Nil", "Tygrys", "Jordan"], "Odpowiedź z mapy.")
   ],
   egipt: [
     O(1, "Nad jaką rzeką powstało państwo egipskie?", "Nil", ["Eufrat", "Tyber", "Wisła"], "Nil to najdłuższa rzeka na świecie."),
@@ -4631,7 +4635,7 @@ var B_R3 = {
     O(1, "Kiedy powstało państwo egipskie?", "około 3000 roku p.n.e.", ["w 753 roku p.n.e.", "około 10 tysięcy lat p.n.e.", "w 30 roku p.n.e."], "Upadło w 30 roku p.n.e."),
     SQ(2, "Dolny czy Górny Egipt?", ["Dolny Egipt", "Górny Egipt"], [["przy ujściu Nilu do morza", 0], ["najwięcej terenów rolniczych", 0], ["rzeka dzieli się na odnogi", 0], ["południowa część kraju", 1], ["głównie pustynia", 1], ["wąski pas ziemi uprawnej wzdłuż Nilu", 1]], 4, listExpl),
     O(2, "Czym są oazy?", "miejscami na pustyni z wodą i roślinnością", ["piramidami", "kanałami", "świątyniami"], "Odpoczywają w nich podróżnicy i kupcy."),
-    O(2, "Jakie krainy były podporządkowane Egiptowi w XV wieku p.n.e.?", "Kanaan i Syria", ["Grecja i Italia", "Mezopotamia i Persja", "Kartagina i Hiszpania"], "Odpowiedź z mapy na s. 71."),
+    O(2, "Jakie krainy były podporządkowane Egiptowi w XV wieku p.n.e.?", "Kanaan i Syria", ["Grecja i Italia", "Mezopotamia i Persja", "Kartagina i Hiszpania"], "Odpowiedź z mapy."),
     O(3, "Jak Herodot oceniał pracę egipskich chłopów?", "uważał, że zbierają plony z najmniejszym trudem, bo rzeka sama nawadnia pola", ["uważał ją za najcięższą na świecie", "twierdził, że chłopi nie pracowali", "pisał, że w Egipcie nie było pól"], "Herodot był greckim autorem „Dziejów”."),
     O(3, "Kiedy odkryto źródła Nilu?", "dopiero w XIX wieku", ["w starożytności", "w średniowieczu", "w XXI wieku"], "Starożytni Egipcjanie nie wiedzieli, gdzie Nil się zaczyna.")
   ],
@@ -4696,9 +4700,9 @@ var B_R3 = {
       return { q: `Który lud: <b>${l[1]}</b>?`, ok: l[0], bad: LUDY.filter((x) => x !== l).map((x) => x[0]), expl: `${l[0]} – ${l[1]}.` };
     }),
     SQ(2, "Kto jest twórcą? (zadanie 2)", ["Fenicjanie", "Sumerowie", "Egipcjanie", "Babilończycy"], [["alfabet", 0], ["pismo klinowe", 1], ["hieroglify", 2], ["kodeks Hammurabiego", 3]], 4, listExpl),
-    O(2, "Dlaczego religię Egipcjan nazywamy politeistyczną? (zadanie 4)", "bo wierzyli w wielu bogów", ["bo czcili jednego Boga", "bo nie mieli bogów", "bo wierzyli tylko w faraona"], "Odpowiedź z klucza ze s. 152."),
+    O(2, "Dlaczego religię Egipcjan nazywamy politeistyczną? (zadanie 4)", "bo wierzyli w wielu bogów", ["bo czcili jednego Boga", "bo nie mieli bogów", "bo wierzyli tylko w faraona"], "Odpowiedź z klucza."),
     SQ(3, "Która grupa społeczna Egiptu? (zadanie 8)", ["chłopi", "kapłani", "rzemieślnicy"], [["uprawiali ziemię", 0], ["sprawowali obrzędy religijne", 1], ["wytwarzali narzędzia, ubrania i broń", 2]], 3, listExpl),
-    O(3, "Czym była rewolucja neolityczna i jakie miała skutki? (zadanie 6)", "przejściem z koczowniczego na osiadły tryb życia; na Żyznym Półksiężycu narodziło się rolnictwo i hodowla", ["wynalezieniem pisma i budową piramid", "upadkiem Rzymu", "powstaniem alfabetu"], "Odpowiedź z klucza ze s. 152.")
+    O(3, "Czym była rewolucja neolityczna i jakie miała skutki? (zadanie 6)", "przejściem z koczowniczego na osiadły tryb życia; na Żyznym Półksiężycu narodziło się rolnictwo i hodowla", ["wynalezieniem pisma i budową piramid", "upadkiem Rzymu", "powstaniem alfabetu"], "Odpowiedź z klucza.")
   ]
 };
 var CH_R4 = { 30: "IV.1 Świat starożytnych Greków", 31: "IV.2 W starożytnych Atenach", 32: "IV.3 Osiągnięcia starożytnych Greków", 33: "IV.4 W greckim teatrze i na stadionie", 34: "Tajemnice: Kim byli najdzielniejsi z Greków?", 35: "Rozdział IV – sprawdź wiedzę" };
@@ -4728,7 +4732,7 @@ var B_R4 = {
     O(2, "Jakie były największe greckie polis?", "Ateny i Sparta", ["Rzym i Kartagina", "Ur i Babilon", "Memfis i Teby egipskie"], "Większość polis była niewielka."),
     O(2, "Co uprawiano w Grecji na równinach i w dolinach?", "zboże, oliwki i winorośl", ["ryż i herbatę", "kawę i kakao", "ziemniaki i kukurydzę"], "W Grecji było mało urodzajnej ziemi."),
     O(2, "Do czego służyły pasma górskie w Grecji?", "były naturalnymi granicami między polis i chroniły przed wrogami", ["tylko do wspinaczki", "do budowy piramid", "do uprawy zboża"], "Zatoki dobrze służyły jako porty."),
-    O(2, "Na jakim półwyspie leżą Sparta, Korynt i Olimpia?", "Peloponez", ["Apeniński", "Iberyjski", "Synaj"], "Odpowiedź z mapy na s. 91."),
+    O(2, "Na jakim półwyspie leżą Sparta, Korynt i Olimpia?", "Peloponez", ["Apeniński", "Iberyjski", "Synaj"], "Odpowiedź z mapy."),
     O(3, "Kiedy powstała zjednoczona Grecja?", "w XIX wieku", ["w VIII wieku p.n.e.", "w 476 roku", "w 1918 roku"], "W starożytności Grecy nie stworzyli wspólnego państwa. Dziś Grecja należy do UE, stolicą są Ateny."),
     D(3, () => {
       const ok = P(["Kreta", "Eubea", "Rodos", "Lesbos"]);
@@ -4740,7 +4744,7 @@ var B_R4 = {
     SQ(1, "Co łączyło starożytnych Greków?", ["łączyło Greków", "nie łączyło Greków"], [["wspólny język – greka", 0], ["ten sam alfabet", 0], ["wiara w tych samych bogów", 0], ["sport", 0], ["wspólne państwo", 1], ["jeden król dla całej Grecji", 1]], 4, listExpl),
     O(2, "Dlaczego Grecy czuli się wspólnotą, choć żyli w różnych polis?", "łączył ich język, kultura, religia, sport i walka ze wspólnym wrogiem", ["bo mieli jednego cesarza", "bo mieszkali w jednym mieście", "bo płacili podatki Rzymowi"], "Mieli silne poczucie więzi i dumy."),
     O(2, "Z jakim obcym ludem Grecy wspólnie walczyli?", "z Persami", ["z Rzymianami", "z Germanami", "z Egipcjanami"], "Małe polis często wojowały ze sobą, ale przeciw Persom walczyły razem."),
-    O(3, "Czym różni się krajobraz Grecji od krajobrazu Egiptu?", "Grecja jest górzysta, z zatokami i wyspami, bez wielkich rzek; Egipt to pustynia z doliną Nilu", ["niczym", "Grecja to pustynia", "w Egipcie są wysokie góry i wyspy"], "Zadanie przy zdjęciu na s. 90.")
+    O(3, "Czym różni się krajobraz Grecji od krajobrazu Egiptu?", "Grecja jest górzysta, z zatokami i wyspami, bez wielkich rzek; Egipt to pustynia z doliną Nilu", ["niczym", "Grecja to pustynia", "w Egipcie są wysokie góry i wyspy"], "Zadanie przy zdjęciu.")
   ],
   grBog: [
     D(1, () => {
@@ -4822,7 +4826,7 @@ var B_R4 = {
     SQ(2, "„Iliada” czy „Odyseja”?", ["„Iliada”", "„Odyseja”"], [["wojna trojańska", 0], ["bohater Achilles", 0], ["powrót do domu trwał 10 lat", 1], ["wierna Penelopa czeka na Itace", 1]], 4, listExpl),
     O(3, "Kto według tradycji był autorem „Iliady” i „Odysei”?", "Homer", ["Sokrates", "Fidiasz", "Perykles"], "Według tradycji był niewidomym poetą."),
     O(3, "Czym był koń trojański?", "drewnianą konstrukcją, w której ukryli się greccy wojownicy", ["koniem Achillesa", "posągiem w Atenach", "nagrodą na igrzyskach"], "Trojanie wprowadzili go do miasta, a nocą Grecy otworzyli bramy."),
-    O(3, "Dlaczego tułaczka Odyseusza trwała tak długo?", "bo mściwy Posejdon mu nie przebaczał", ["bo zgubił mapę", "bo nie chciał wracać", "bo wygrał igrzyska"], "Fragment „Odysei” na s. 107."),
+    O(3, "Dlaczego tułaczka Odyseusza trwała tak długo?", "bo mściwy Posejdon mu nie przebaczał", ["bo zgubił mapę", "bo nie chciał wracać", "bo wygrał igrzyska"], "Fragment „Odysei”."),
     NM(3, () => ({ q: "Teatr w Epidauros – ile tysięcy widzów mieściła widownia (ponad …)?", fields: [F("Liczba tysięcy", 12, "n", { unit: "tys." })], expl: "Ponad 12 tysięcy osób." }))
   ],
   grSport: [
@@ -5085,7 +5089,7 @@ var B_R5 = {
       const e = pickN(RZEV, 4).sort((a, b) => (a.bc ? -a.y : a.y) - (b.bc ? -b.y : b.y));
       return { steps: e.map((x) => `${x.t} (${x.y} ${x.bc ? "p.n.e." : "n.e."})`), expl: "Pamiętaj: w p.n.e. większa liczba oznacza wcześniejszy rok." };
     }),
-    SQ(2, "Kto to mówi? (zadanie 6 ze s. 145)", ["Paweł z Tarsu", "Juliusz Cezar"], [["W I wieku n.e. nawróciłem się na chrześcijaństwo.", 0], ["Głosiłem nauki Chrystusa podczas podróży po imperium.", 0], ["Wprowadziłem w Rzymie nowy kalendarz.", 1], ["Zginąłem z rąk spiskowców w 44 roku p.n.e.", 1]], 4, listExpl),
+    SQ(2, "Kto to mówi? (zadanie 6)", ["Paweł z Tarsu", "Juliusz Cezar"], [["W I wieku n.e. nawróciłem się na chrześcijaństwo.", 0], ["Głosiłem nauki Chrystusa podczas podróży po imperium.", 0], ["Wprowadziłem w Rzymie nowy kalendarz.", 1], ["Zginąłem z rąk spiskowców w 44 roku p.n.e.", 1]], 4, listExpl),
     SQ(2, "Który zabytek i jaka funkcja? (zadania 5 i 8)", ["łuk triumfalny", "amfiteatr (Koloseum)", "akwedukt"], [["brama, przez którą wjeżdżał zwycięski wódz", 0], ["Łuk Konstantyna Wielkiego", 0], ["walki gladiatorów", 1], ["widownia na 50 tysięcy osób", 1], ["doprowadzał wodę z gór do miasta", 2], ["Pont du Gard", 2]], 5, listExpl),
     SQ(3, "Która grupa społeczna? (zadanie 7)", GRP, [["Zajmowali się rolnictwem, rzemiosłem i handlem. Byli wolni.", 1], ["Mieli prawo uczestniczyć w zgromadzeniu ludowym.", 1], ["Należeli do właściciela i nie decydowali o swoim losie.", 2], ["Byli członkami najbogatszych rodów i sprawowali najważniejsze urzędy.", 0]], 4, listExpl),
     D(3, () => {
@@ -8131,6 +8135,19 @@ var SUBJECTS = [
 ];
 attachGames(SUBJECTS);
 
+// src/infra/storage.ts
+var impl = null;
+var cur = () => impl ?? globalThis.localStorage;
+var kv = {
+  get length() {
+    return cur().length;
+  },
+  key: (i) => cur().key(i),
+  getItem: (k) => cur().getItem(k),
+  setItem: (k, v) => cur().setItem(k, v),
+  removeItem: (k) => cur().removeItem(k)
+};
+
 // content/plan.ts
 var ICONS = {
   math: "M4 7h6M7 4v6M14 7h6M14 15h6M14 19h6M4 15l5 5M9 15l-5 5",
@@ -8189,7 +8206,7 @@ var EXTRAS = clone(DEF_EXTRAS);
 var LUNCH = [null, null, null, null, null];
 function loadPlan() {
   try {
-    const d = JSON.parse(localStorage.getItem(PLAN_KEY) || "null");
+    const d = JSON.parse(kv.getItem(PLAN_KEY) || "null");
     if (d && d.v === 1 && Array.isArray(d.plan) && d.plan.length === 5 && Array.isArray(d.extras) && Array.isArray(d.hours)) {
       HOURS = DEF_HOURS.map((h, i) => typeof d.hours[i] === "string" ? d.hours[i] : h);
       PLAN2 = d.plan.map((day) => day.filter((l) => Array.isArray(l) && PSUBJ[l[1]]).map((l) => [Math.max(0, Math.min(9, +l[0] || 0)), l[1], String(l[2] ?? ""), String(l[3] ?? "")]));
@@ -8203,14 +8220,14 @@ function loadPlan() {
     }
   } catch {}
   try {
-    if (localStorage.getItem(PLAN_KEY) == null)
+    if (kv.getItem(PLAN_KEY) == null)
       savePlan();
   } catch {}
 }
 function savePlan() {
   PLAN2.forEach((day) => day.sort((a, b) => a[0] - b[0]));
   try {
-    localStorage.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN2, extras: EXTRAS, lunch: LUNCH }));
+    kv.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN2, extras: EXTRAS, lunch: LUNCH }));
   } catch {}
 }
 function resetPlan() {
@@ -8219,12 +8236,12 @@ function resetPlan() {
   EXTRAS = clone(DEF_EXTRAS);
   LUNCH = [null, null, null, null, null];
   try {
-    localStorage.removeItem(PLAN_KEY);
+    kv.removeItem(PLAN_KEY);
   } catch {}
 }
 var planEdited = () => {
   try {
-    return localStorage.getItem(PLAN_KEY) != null;
+    return kv.getItem(PLAN_KEY) != null;
   } catch {
     return false;
   }
@@ -8248,7 +8265,7 @@ var lessonKey = (day, l) => `${day}-${l[0]}-${l[1]}`;
 var LNOTES = {};
 function loadNotes() {
   try {
-    const d = JSON.parse(localStorage.getItem(NOTES_KEY) || "null");
+    const d = JSON.parse(kv.getItem(NOTES_KEY) || "null");
     if (d && d.v === 1 && d.notes && typeof d.notes === "object")
       LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === "string" && t.trim()));
   } catch {}
@@ -8260,7 +8277,7 @@ function setNote(key, text) {
   else
     delete LNOTES[key];
   try {
-    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES }));
+    kv.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES }));
   } catch {}
 }
 var notesInPlan = () => PLAN2.flatMap((day, di) => day.filter((l) => LNOTES[lessonKey(di, l)]).map((l) => [di, l, LNOTES[lessonKey(di, l)]]));
@@ -8270,7 +8287,7 @@ var KEY = "sprawdziany-v2";
 var blank = () => ({ v: 2, name: "Franek", skills: {}, sessions: [], days: [], school: {}, games: {} });
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    const s = JSON.parse(kv.getItem(KEY) || "null");
     if (s && s.v === 2)
       return Object.assign(blank(), s);
   } catch {}
@@ -8279,11 +8296,11 @@ function load() {
 var S = load();
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(S));
+    kv.setItem(KEY, JSON.stringify(S));
   } catch {}
 }
 try {
-  if (localStorage.getItem(KEY) == null)
+  if (kv.getItem(KEY) == null)
     save();
 } catch {}
 function reset() {
@@ -8357,12 +8374,12 @@ function streakDays() {
 function migrateLegacy() {
   const FLAG = "sprawdziany-migrated-legacy";
   try {
-    if (localStorage.getItem(FLAG))
+    if (kv.getItem(FLAG))
       return;
     const MAP = [["hist4-v1", "hist"], ["prz4-v1", "przyroda"], ["ang4-v1", "english"]];
     let n = 0;
     for (const [key, subj] of MAP) {
-      const old = JSON.parse(localStorage.getItem(key) || "null");
+      const old = JSON.parse(kv.getItem(key) || "null");
       if (!old || !old.topics)
         continue;
       for (const [id, t] of Object.entries(old.topics)) {
@@ -8376,12 +8393,12 @@ function migrateLegacy() {
       for (const d of old.days || [])
         if (!S.days.includes(d))
           S.days.push(d);
-      if (!localStorage.getItem("sprawdziany-v2") && old.name)
+      if (!kv.getItem("sprawdziany-v2") && old.name)
         S.name = old.name;
     }
     if (n)
       save();
-    localStorage.setItem(FLAG, new Date().toISOString());
+    kv.setItem(FLAG, new Date().toISOString());
   } catch {}
 }
 function recordGame(key, pct) {
@@ -8755,7 +8772,7 @@ var KEY2 = "sprawdziany-look";
 var MKEY = "sprawdziany-mode";
 var get = (k, d) => {
   try {
-    return localStorage.getItem(k) || d;
+    return kv.getItem(k) || d;
   } catch {
     return d;
   }
@@ -8763,9 +8780,9 @@ var get = (k, d) => {
 var DEFAULT_LOOK = "klasaup";
 var IDENT_KEY = "sprawdziany-look-ident-v1";
 try {
-  if (typeof localStorage !== "undefined" && !localStorage.getItem(IDENT_KEY)) {
-    localStorage.setItem(KEY2, DEFAULT_LOOK);
-    localStorage.setItem(IDENT_KEY, "1");
+  if (typeof localStorage !== "undefined" && !kv.getItem(IDENT_KEY)) {
+    kv.setItem(KEY2, DEFAULT_LOOK);
+    kv.setItem(IDENT_KEY, "1");
   }
 } catch {}
 var getLook = () => {
@@ -8799,13 +8816,13 @@ function applyAll() {
 }
 function setLook(id) {
   try {
-    localStorage.setItem(KEY2, id);
+    kv.setItem(KEY2, id);
   } catch {}
   applyAll();
 }
 function setMode(m) {
   try {
-    localStorage.setItem(MKEY, m);
+    kv.setItem(MKEY, m);
   } catch {}
   applyAll();
 }
@@ -8833,8 +8850,8 @@ var setReporter = (f) => {
 function ourKeys() {
   const out = [];
   try {
-    for (let i = 0;i < localStorage.length; i++) {
-      const k = localStorage.key(i);
+    for (let i = 0;i < kv.length; i++) {
+      const k = kv.key(i);
       if (k.startsWith(PREFIX) && k !== PREV || LEGACY_KEYS.includes(k))
         out.push(k);
     }
@@ -8844,7 +8861,7 @@ function ourKeys() {
 function makeBackup(withReport = false) {
   const data = {};
   for (const k of ourKeys()) {
-    const v = localStorage.getItem(k);
+    const v = kv.getItem(k);
     if (v != null)
       data[k] = v;
   }
@@ -8870,9 +8887,9 @@ function restore(text) {
     return { ok: false, error: "Kopia pochodzi z nowszej wersji aplikacji – najpierw odśwież aplikację." };
   const keys = Object.keys(b.data).filter((k) => k.startsWith(PREFIX) && k !== PREV || LEGACY_KEYS.includes(k));
   try {
-    localStorage.setItem(PREV, backupText());
+    kv.setItem(PREV, backupText());
     for (const k of keys)
-      localStorage.setItem(k, b.data[k]);
+      kv.setItem(k, b.data[k]);
   } catch {
     return { ok: false, error: "Nie udało się zapisać (brak miejsca albo tryb prywatny)." };
   }
@@ -8880,22 +8897,22 @@ function restore(text) {
 }
 var hasPrev = () => {
   try {
-    return !!localStorage.getItem(PREV);
+    return !!kv.getItem(PREV);
   } catch {
     return false;
   }
 };
 function undoRestore() {
   try {
-    const t = localStorage.getItem(PREV);
+    const t = kv.getItem(PREV);
     if (!t)
       return false;
     const b = JSON.parse(t);
     for (const k of ourKeys())
-      localStorage.removeItem(k);
+      kv.removeItem(k);
     for (const [k, v] of Object.entries(b.data))
-      localStorage.setItem(k, v);
-    localStorage.removeItem(PREV);
+      kv.setItem(k, v);
+    kv.removeItem(PREV);
     return true;
   } catch {
     return false;
@@ -8942,7 +8959,7 @@ async function restoreArchive(text) {
 }
 var mark = () => {
   try {
-    localStorage.setItem("sprawdziany-last-backup", new Date().toISOString());
+    kv.setItem("sprawdziany-last-backup", new Date().toISOString());
   } catch {}
 };
 async function download() {
@@ -8985,7 +9002,7 @@ async function shareFile(title, text) {
 }
 var lastBackup = () => {
   try {
-    return localStorage.getItem("sprawdziany-last-backup");
+    return kv.getItem("sprawdziany-last-backup");
   } catch {
     return null;
   }
@@ -10298,7 +10315,7 @@ var ymd2 = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0"
 var todayYmd = () => ymd2(new Date);
 function loadExams() {
   try {
-    const a = JSON.parse(localStorage.getItem(KEY3) || "[]");
+    const a = JSON.parse(kv.getItem(KEY3) || "[]");
     return Array.isArray(a) ? a : [];
   } catch {
     return [];
@@ -10306,7 +10323,7 @@ function loadExams() {
 }
 function saveExams(a) {
   try {
-    localStorage.setItem(KEY3, JSON.stringify(a.sort((x, y) => x.date.localeCompare(y.date))));
+    kv.setItem(KEY3, JSON.stringify(a.sort((x, y) => x.date.localeCompare(y.date))));
   } catch {}
 }
 function addExam(e) {
@@ -10356,7 +10373,7 @@ var CUSTOM_ICON = "M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .
 var uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function load2() {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY4) || "null");
+    const d = JSON.parse(kv.getItem(KEY4) || "null");
     if (d && d.v === 1 && Array.isArray(d.subjects))
       return d.subjects.filter((s) => s && /^c-[a-z0-9]+$/.test(s.id) && typeof s.name === "string").map((s) => ({ id: s.id, name: s.name.slice(0, 40), materials: (Array.isArray(s.materials) ? s.materials : []).filter((m) => m && typeof m.id === "string" && typeof m.title === "string").map((m) => ({ id: m.id, title: m.title.slice(0, 80), text: String(m.text || "").slice(0, 5000), d: +m.d || 0 })) }));
   } catch {}
@@ -10371,7 +10388,7 @@ register();
 function save2() {
   register();
   try {
-    localStorage.setItem(KEY4, JSON.stringify({ v: 1, subjects: CUSTOM }));
+    kv.setItem(KEY4, JSON.stringify({ v: 1, subjects: CUSTOM }));
     return true;
   } catch {
     return false;
@@ -10423,7 +10440,7 @@ function deleteMaterial(sid, mid) {
 var MY_KEY = "sprawdziany-mytests";
 function loadMy() {
   try {
-    const a = JSON.parse(localStorage.getItem(MY_KEY) || "[]");
+    const a = JSON.parse(kv.getItem(MY_KEY) || "[]");
     return Array.isArray(a) ? a : [];
   } catch {
     return [];
@@ -10431,7 +10448,7 @@ function loadMy() {
 }
 function saveMy(a) {
   try {
-    localStorage.setItem(MY_KEY, JSON.stringify(a));
+    kv.setItem(MY_KEY, JSON.stringify(a));
   } catch {}
 }
 function deleteMy(id) {
@@ -10715,13 +10732,13 @@ var STARTER_VER = 0;
 function load3() {
   let m = null;
   try {
-    const raw = localStorage.getItem(KEY5);
+    const raw = kv.getItem(KEY5);
     if (raw)
       m = sane(JSON.parse(raw));
   } catch {}
   let old = null;
   try {
-    old = localStorage.getItem(OLD_KEY);
+    old = kv.getItem(OLD_KEY);
   } catch {}
   if (!m) {
     m = migrateV1(old);
@@ -10751,7 +10768,7 @@ function save3(m) {
   if (m.log.length > LOG_MAX)
     m.log = m.log.slice(-LOG_MAX);
   try {
-    localStorage.setItem(KEY5, JSON.stringify(m));
+    kv.setItem(KEY5, JSON.stringify(m));
     return true;
   } catch {
     return false;
@@ -14125,17 +14142,17 @@ var findSkill = (id) => SUBJ.dzialy.flatMap(skillsOf).find((s) => s.id === id);
 function saveDraft() {
   try {
     if (RUN && !RUN.done)
-      localStorage.setItem(DRAFT, JSON.stringify({ kind: "run", subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map((s) => s.id), order: (RUN.order || []).map((s) => s.id), items: RUN.items.map((it) => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
+      kv.setItem(DRAFT, JSON.stringify({ kind: "run", subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map((s) => s.id), order: (RUN.order || []).map((s) => s.id), items: RUN.items.map((it) => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
     else if (SCH && !SCH.res)
-      localStorage.setItem(DRAFT, JSON.stringify({ kind: "school", subj: SUBJ.id, dz: DZ.id, d: Date.now(), sch: { test: SCH.test.id, variant: SCH.variant, tasks: SCH.tasks, vals: SCH.vals } }));
+      kv.setItem(DRAFT, JSON.stringify({ kind: "school", subj: SUBJ.id, dz: DZ.id, d: Date.now(), sch: { test: SCH.test.id, variant: SCH.variant, tasks: SCH.tasks, vals: SCH.vals } }));
     else if (VIEW === "result" || VIEW === "school" && SCH?.res)
-      localStorage.removeItem(DRAFT);
+      kv.removeItem(DRAFT);
   } catch {}
 }
 var DRAFT_INFO = null;
 function loadDraft() {
   try {
-    const d = JSON.parse(localStorage.getItem(DRAFT) || "null");
+    const d = JSON.parse(kv.getItem(DRAFT) || "null");
     if (!d)
       return;
     const s = SUBJECTS.find((x) => x.id === d.subj);
@@ -14150,7 +14167,7 @@ function loadDraft() {
 function clearDraft() {
   DRAFT_INFO = null;
   try {
-    localStorage.removeItem(DRAFT);
+    kv.removeItem(DRAFT);
   } catch {}
 }
 function resumeDraft() {
@@ -14257,14 +14274,14 @@ function planField(el, rerender) {
 }
 var CONTACT = (() => {
   try {
-    return Object.assign({ mail: "", tel: "" }, JSON.parse(localStorage.getItem("kontakt-v1") || "{}"));
+    return Object.assign({ mail: "", tel: "" }, JSON.parse(kv.getItem("kontakt-v1") || "{}"));
   } catch {
     return { mail: "", tel: "" };
   }
 })();
 var saveContact = () => {
   try {
-    localStorage.setItem("kontakt-v1", JSON.stringify(CONTACT));
+    kv.setItem("kontakt-v1", JSON.stringify(CONTACT));
   } catch {}
 };
 var SEND = { msg: "", copied: false, show: false };
@@ -14272,7 +14289,7 @@ var RCONF = false;
 var ymdL = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function mathInfo() {
   try {
-    const m = JSON.parse(localStorage.getItem("lid4-v1") || "null");
+    const m = JSON.parse(kv.getItem("lid4-v1") || "null");
     if (!m)
       return null;
     const all = Object.values(m.topics || {}).flatMap((t) => t.recent || []);
@@ -14345,10 +14362,10 @@ function setName(v) {
   S.name = v.trim() || "Franek";
   save();
   try {
-    const m = JSON.parse(localStorage.getItem("lid4-v1") || "null");
+    const m = JSON.parse(kv.getItem("lid4-v1") || "null");
     if (m) {
       m.name = S.name;
-      localStorage.setItem("lid4-v1", JSON.stringify(m));
+      kv.setItem("lid4-v1", JSON.stringify(m));
     }
   } catch {}
 }
@@ -14373,7 +14390,7 @@ var pctS = (a) => a == null ? "jeszcze nie ćwiczone" : Math.round(a * 100) + "%
 function buildReport() {
   const ls = (k) => {
     try {
-      return localStorage.getItem(k);
+      return kv.getItem(k);
     } catch {
       return null;
     }
@@ -14449,7 +14466,7 @@ setReporter(buildReport);
 function buildXlsx() {
   const ls = (k) => {
     try {
-      return localStorage.getItem(k);
+      return kv.getItem(k);
     } catch {
       return null;
     }

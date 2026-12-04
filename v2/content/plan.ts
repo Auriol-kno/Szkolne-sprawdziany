@@ -1,6 +1,7 @@
 /* Plan lekcji – domyślny plan z karteczkami „poza szkołą”.
    `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
    Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
+import { kv } from '../src/infra/storage';
 
 /** ikony przedmiotów: ścieżki SVG 24×24 rysowane konturem */
 export const ICONS: Record<string, string> = {
@@ -74,7 +75,7 @@ export type Lunch = [number, string] | null;
 export let LUNCH: Lunch[] = [null, null, null, null, null];
 export function loadPlan() {
   try {
-    const d = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+    const d = JSON.parse(kv.getItem(PLAN_KEY) || 'null');
     if (d && d.v === 1 && Array.isArray(d.plan) && d.plan.length === 5 && Array.isArray(d.extras) && Array.isArray(d.hours)) {
       HOURS = DEF_HOURS.map((h, i) => typeof d.hours[i] === 'string' ? d.hours[i] : h);
       PLAN = d.plan.map((day: any[]) => day.filter(l => Array.isArray(l) && PSUBJ[l[1]]).map(l => [Math.max(0, Math.min(9, +l[0] || 0)), l[1], String(l[2] ?? ''), String(l[3] ?? '')] as Lesson));
@@ -84,17 +85,17 @@ export function loadPlan() {
     }
   } catch { /* zostaje plan domyślny */ }
   // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
-  try { if (localStorage.getItem(PLAN_KEY) == null) savePlan(); } catch { /* */ }
+  try { if (kv.getItem(PLAN_KEY) == null) savePlan(); } catch { /* */ }
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));
-  try { localStorage.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS, lunch: LUNCH })); } catch { /* */ }
+  try { kv.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS, lunch: LUNCH })); } catch { /* */ }
 }
 export function resetPlan() {
   HOURS = clone(DEF_HOURS); PLAN = clone(DEF_PLAN); EXTRAS = clone(DEF_EXTRAS); LUNCH = [null, null, null, null, null];
-  try { localStorage.removeItem(PLAN_KEY); } catch { /* */ }
+  try { kv.removeItem(PLAN_KEY); } catch { /* */ }
 }
-export const planEdited = () => { try { return localStorage.getItem(PLAN_KEY) != null; } catch { return false; } };
+export const planEdited = () => { try { return kv.getItem(PLAN_KEY) != null; } catch { return false; } };
 
 /** dzień do pokazania na starcie: dziś (pn–pt), w weekend poniedziałek */
 export const todayIdx = (d = new Date()) => { const w = d.getDay(); return w >= 1 && w <= 5 ? w - 1 : 0; };
@@ -113,12 +114,12 @@ const NOTES_KEY = 'sprawdziany-lnotes';
 export const lessonKey = (day: number, l: Lesson) => `${day}-${l[0]}-${l[1]}`;
 export let LNOTES: Record<string, string> = {};
 export function loadNotes() {
-  try { const d = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null'); if (d && d.v === 1 && d.notes && typeof d.notes === 'object') LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === 'string' && (t as string).trim()) as [string, string][]); } catch { /* */ }
+  try { const d = JSON.parse(kv.getItem(NOTES_KEY) || 'null'); if (d && d.v === 1 && d.notes && typeof d.notes === 'object') LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === 'string' && (t as string).trim()) as [string, string][]); } catch { /* */ }
 }
 export function setNote(key: string, text: string) {
   const t = text.trim().slice(0, 300);
   if (t) LNOTES[key] = t; else delete LNOTES[key];
-  try { localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES })); } catch { /* */ }
+  try { kv.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES })); } catch { /* */ }
 }
 /** karteczki, które pasują do obecnego planu: [dzień, lekcja, tekst] */
 export const notesInPlan = (): [number, Lesson, string][] => PLAN.flatMap((day, di) => day.filter(l => LNOTES[lessonKey(di, l)]).map(l => [di, l, LNOTES[lessonKey(di, l)]] as [number, Lesson, string]));

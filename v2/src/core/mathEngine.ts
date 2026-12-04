@@ -33,11 +33,12 @@ export function seededRandom(seed: number): () => number {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+/** html: dokument modułu (V2) albo sam skrypt content/math/engine.js (V3) */
 export function loadMathEngine(html: string, opts: { random?: () => number; now?: number } = {}): MathEngine {
   const M = Object.create(Math); if (opts.random) M.random = opts.random;
   const now = opts.now;
   const D: any = now == null ? Date : class extends Date { constructor(...a: any[]) { if (a.length) super(...(a as [])); else super(now!); } static now() { return now!; } };
-  const fn = new Function('Math', 'Date', 'localStorage', 'document', 'window', engineSource(html) + '\nreturn {G,TOPICS,CH,KANG,FUN,PATHTOP,makeQ,gradeQ,chkField};');
+  const fn = new Function('Math', 'Date', 'localStorage', 'document', 'window', (html.includes('<script>') ? engineSource(html) : html) + '\nreturn {G,TOPICS,CH,KANG,FUN,PATHTOP,makeQ,gradeQ,chkField};');
   return fn(M, D, undefined, undefined, undefined);
 }
 

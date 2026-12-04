@@ -70,9 +70,17 @@ for (const bn of BROWSERS) {
         const opened = await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; const b = [...document.querySelectorAll('#main [data-act]')].find(x => /Matematyka/.test(x.textContent || '') && /subj|open|go/.test(x.getAttribute('data-act') || '')); if (b) { b.click(); return true; } return false; });
         if (!opened) throw new Error('brak kafelka Matematyka');
         await page.waitForTimeout(400);
-        const fr = await page.$('iframe');
-        if (fr) { const f = await fr.contentFrame(); await f.waitForSelector('body', { timeout: 5000 }); }
         await shot('matematyka');
+        const dz = page.locator('#main [data-act]', { hasText: 'Liczby i działania' }).first();
+        await dz.click(); await page.waitForSelector('#math-frame', { timeout: 5000 });
+        const f = await (await page.$('#math-frame')).contentFrame();
+        await f.waitForFunction(() => typeof render === 'function' && document.body.textContent.length > 50, null, { timeout: 8000 });
+        await f.evaluate(() => { VIEW = 'fun'; render(); });
+        await f.click('[data-act="kstart"][data-v="5"]');
+        await f.waitForSelector('.q-text, .expr, input, select', { timeout: 5000 });
+        const qs = await f.evaluate(() => { const o = []; for (const id of TOPICS.map(t => t.id)) for (const L of [1, 2, 3]) { const q = makeQ(id, L, null, true); const g = gradeQ(q, q.fields.map(fd => fd.mark || fd.kind === 'sel' ? fd.ans : fd.kind === 'frac' ? fd.ans.map(String) : fd.kind === 'dec' ? String(fd.ans).replace('.', ',') : String(fd.ans))); if (g.pts !== g.max) o.push(id + L); } return o; });
+        if (qs.length) throw new Error('klucz w iframe nie daje maksimum: ' + qs.join(','));
+        await shot('matematyka-zadanie');
       });
       await step('Math Adventure', async () => {
         await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
