@@ -21,6 +21,8 @@ export function memRefreshSubjects() { setCustomSubjects(CUSTOM.map(c => c.id));
 interface Ctx { render: () => void; open: () => void; settings: () => void; extra?: () => string; subjects?: () => string }
 let C: Ctx = { render: () => {}, open: () => {}, settings: () => {} };
 export const initMemory = (c: Ctx) => { C = c; };
+/** trwa sesja fiszek – synchronizacja nie przeładowuje wtedy aplikacji */
+export const memBusy = () => ACTIVE;
 
 let M: Mem | null = null;
 const mem = () => (M ||= load());

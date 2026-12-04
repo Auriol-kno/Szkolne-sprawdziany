@@ -1,0 +1,107 @@
+/* Ustawienia → Synchronizacja (opcjonalnie) i automatyczna synchronizacja w tle. */
+import { Cloud, SyncError, tracked, type Role, type Prefer } from './core/sync';
+import { esc } from './core/kit';
+
+interface Ctx { renderSettings: () => void; idle: () => boolean }
+let C: Ctx = { renderSettings: () => {}, idle: () => true };
+const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
+export const cloud = new Cloud(localStorage, fetchFn);
+
+let STEP: 'start' | 'code' = 'start', EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
+let CHOICE: string[] = [];
+let APPLYING = false, TIMER: ReturnType<typeof setTimeout> | null = null, PENDING_RELOAD = false;
+const ROLE: Record<Role, string> = { owner: 'Rodzic (właściciel danych)', child: 'Urządzenie dziecka', viewer: 'Podgląd rodzica – tylko odczyt' };
+
+export const syncOn = () => !!cloud.session && !!cloud.meta.fam;
+export const isViewer = () => syncOn() && cloud.meta.role === 'viewer';
+
+/** synchronizacja; gdy przyszły zmiany z innego urządzenia – przeładowanie (od razu albo po skończonym ćwiczeniu) */
+export async function syncNow(manual = false, prefer?: Prefer): Promise<void> {
+  if (!syncOn() || BUSY) return;
+  BUSY = true; if (manual) { ERR = ''; MSG = 'Synchronizuję…'; C.renderSettings(); }
+  APPLYING = true;
+  try {
+    const r = await cloud.sync(Date.now(), prefer);
+    CHOICE = r.conflicts;
+    if (CHOICE.length) { MSG = ''; return; }
+    MSG = manual ? (r.pulled.length ? 'Pobrano zmiany z innego urządzenia – odświeżam…' : r.pushed ? 'Wysłano zmiany do chmury ✓' : 'Wszystko aktualne ✓') : MSG;
+    if (r.pulled.length) { if (C.idle()) reload(); else PENDING_RELOAD = true; }
+  } catch (e) { ERR = e instanceof SyncError ? e.message : 'Synchronizacja nie powiodła się.'; if (!manual) ERR = 'Ostatnia synchronizacja: ' + ERR; }
+  finally { APPLYING = false; BUSY = false; C.renderSettings(); }
+}
+function reload() { try { sessionStorage.setItem('klasaup-sync-note', '1'); } catch { /* */ } setTimeout(() => location.reload(), 400); }
+/** aplikacja woła przy każdym renderze – zaległe przeładowanie po skończonym ćwiczeniu */
+export function syncIdleCheck() { if (PENDING_RELOAD && C.idle()) { PENDING_RELOAD = false; reload(); } }
+function schedule() { if (!syncOn() || APPLYING || isViewer()) return; if (TIMER) clearTimeout(TIMER); TIMER = setTimeout(() => { TIMER = null; syncNow(); }, 12_000); }
+
+export function initSync(c: Ctx) {
+  C = c;
+  const set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
+  Storage.prototype.setItem = function (k: string, v: string) { set.call(this, k, v); if (this === localStorage && tracked(k)) schedule(); };
+  Storage.prototype.removeItem = function (k: string) { rem.call(this, k); if (this === localStorage && tracked(k)) schedule(); };
+  try { if (sessionStorage.getItem('klasaup-sync-note')) { sessionStorage.removeItem('klasaup-sync-note'); MSG = 'Pobrano zmiany z innego urządzenia ✓'; } } catch { /* */ }
+  if (syncOn()) syncNow();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (TIMER) { clearTimeout(TIMER); TIMER = null; syncNow(); } });
+  addEventListener('online', () => syncNow());
+}
+
+const NAMES: Record<string, string> = { 'sprawdziany-plan': 'plan lekcji i przerwy', 'sprawdziany-exams': 'sprawdziany i prace domowe', 'sprawdziany-lnotes': 'karteczki przy lekcjach', 'sprawdziany-custom': 'własne przedmioty', 'sprawdziany-mytests': 'własne sprawdziany', 'sprawdziany-look': 'wygląd', 'sprawdziany-mode': 'tryb jasny/ciemny', 'kontakt-v1': 'kontakt do rodzica', 'lid4-v1': 'postępy z matematyki' };
+const keyName = (k: string) => NAMES[k] || 'inne ustawienia';
+const when = (t: number) => t ? new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'jeszcze nie';
+export function vSync(): string {
+  const s = cloud.session, m = cloud.meta, on = !!s && !!m.fam;
+  const msg = `${ERR ? `<p class="sy-err" role="alert">${esc(ERR)}</p>` : ''}${MSG && !ERR ? `<p class="okmsg" role="status">${esc(MSG)}</p>` : ''}`;
+  let body: string;
+  if (!on) body = `<p class="note">Opcjonalnie: te same postępy, fiszki i plan na iPhonie i w przeglądarce, a rodzina może podglądać wyniki. Dane dalej są w telefonie – chmura to wspólna kopia na serwerze w UE. Zdjęcia sprawdzianów nie trafiają do chmury.</p>
+    <div class="sy-box"><b>Rodzic: zaloguj się e-mailem</b>
+      ${STEP === 'start' ? `<label class="sy-l">E-mail<input id="sy-email" type="email" autocomplete="email" inputmode="email" value="${esc(EMAIL)}" placeholder="rodzic@example.com"></label>
+      <button class="primary" data-act="sy-send"${BUSY ? ' disabled' : ''}>Wyślij kod na e-mail</button>`
+      : `<p class="note-s">Kod wysłany na <b>${esc(EMAIL)}</b>. Sprawdź też folder spam.</p>
+      <label class="sy-l">Kod z e-maila<input id="sy-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456"></label>
+      <div class="row"><button class="primary" data-act="sy-verify"${BUSY ? ' disabled' : ''}>Zaloguj</button><button class="ghost" data-act="sy-back">Zmień e-mail</button></div>`}</div>
+    <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
+      <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
+      <button class="soft" data-act="sy-join"${BUSY ? ' disabled' : ''}>Połącz</button></div>`;
+  else body = `<p class="sy-st"><span class="sy-dot" aria-hidden="true"></span><b>${ROLE[m.role || 'child']}</b></p>${s!.email ? `<p class="note-s sy-acc">Konto: ${esc(s!.email)}</p>` : ''}
+    <p class="note-s">Ostatnia synchronizacja: ${when(m.last)}. ${m.role === 'viewer' ? 'Podgląd pobiera dane dziecka – zmiany na tym urządzeniu nie trafiają do chmury.' : 'Zmiany wysyłają się same po chwili, a nowe dane z innych urządzeń pobierają się przy otwarciu aplikacji.'}</p>
+    ${CHOICE.length ? `<div class="sy-box sy-choice" role="alert"><b>Na tym urządzeniu i w chmurze są różne dane</b><p class="note-s">Różnią się: ${[...new Set(CHOICE.map(keyName))].join(', ')}. Fiszki i wyniki połączę automatycznie – nic z nich nie zginie. Które z pozostałych danych zostawić?</p>
+      <div class="row"><button class="primary" data-act="sy-pick" data-v="remote">☁️ Z chmury (rodziny)</button><button class="soft" data-act="sy-pick" data-v="local">📱 Z tego urządzenia</button></div></div>` : ''}
+    <div class="row"><button class="primary" data-act="sy-now"${BUSY || CHOICE.length ? ' disabled' : ''}>Synchronizuj teraz</button></div>
+    ${m.role === 'owner' ? `<div class="sy-box"><b>Dodaj do rodziny</b><p class="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
+      <div class="row"><button class="soft" data-act="sy-inv" data-v="child">📱 Urządzenie dziecka</button><button class="soft" data-act="sy-inv" data-v="viewer">👀 Podgląd dla rodzica</button></div>
+      ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>${esc(INVITE.code)}</b></p>` : ''}</div>` : ''}
+    <div class="row"><button class="ghost" data-act="sy-out">Wyloguj to urządzenie</button>${m.role === 'owner' ? `<button class="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button>` : ''}</div>
+    ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ''}`;
+  return `<details data-fold="sync" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}${body}</details>`;
+}
+
+const val = (id: string) => ((document.getElementById(id) as HTMLInputElement | null)?.value || '').trim();
+async function run(f: () => Promise<void>) {
+  if (BUSY) return; BUSY = true; ERR = ''; C.renderSettings();
+  try { await f(); } catch (e) { ERR = e instanceof SyncError ? e.message : 'Coś poszło nie tak – spróbuj ponownie.'; }
+  finally { BUSY = false; C.renderSettings(); }
+}
+/** pierwsze połączenie: łączy dane z telefonu z chmurą (nic nie ginie) */
+async function first() { MSG = 'Połączono – łączę dane z chmurą…'; C.renderSettings(); BUSY = false; await syncNow(); if (!CHOICE.length) MSG = MSG.startsWith('Pobrano') ? MSG : 'Synchronizacja włączona ✓'; }
+
+export function syncAct(a: string, el: HTMLElement): boolean {
+  if (!a.startsWith('sy-')) return false;
+  MSG = '';
+  switch (a) {
+    case 'sy-send': EMAIL = val('sy-email'); if (!/^\S+@\S+\.\S+$/.test(EMAIL)) { ERR = 'Wpisz poprawny adres e-mail.'; C.renderSettings(); break; }
+      run(async () => { await cloud.sendCode(EMAIL); STEP = 'code'; MSG = 'Wysłano kod ✓'; }); break;
+    case 'sy-back': STEP = 'start'; ERR = ''; C.renderSettings(); break;
+    case 'sy-verify': { const code = val('sy-code'); if (!/^\d{6,10}$/.test(code.replace(/\s/g, ''))) { ERR = 'Wpisz kod z e-maila (same cyfry).'; C.renderSettings(); break; }
+      run(async () => { await cloud.verifyCode(EMAIL, code); if (!(await cloud.findFamily())) await cloud.createFamily(); STEP = 'start'; await first(); }); break; }
+    case 'sy-join': { const code = val('sy-join'); if (code.length < 4) { ERR = 'Wpisz kod rodzinny.'; C.renderSettings(); break; }
+      run(async () => { if (!cloud.session) await cloud.anonymous(); try { await cloud.joinFamily(code); } catch (e) { if (cloud.session?.anon && !cloud.meta.fam) cloud.signOutLocal(); throw e; } await first(); }); break; }
+    case 'sy-now': syncNow(true); break;
+    case 'sy-pick': syncNow(true, el.dataset.v as Prefer); break;
+    case 'sy-inv': run(async () => { INVITE = { code: await cloud.makeInvite(el.dataset.v as 'child' | 'viewer'), role: el.dataset.v as 'child' | 'viewer' }; }); break;
+    case 'sy-out': run(async () => { await cloud.signOut(); INVITE = null; MSG = 'Wylogowano – dane zostały na tym urządzeniu.'; }); break;
+    case 'sy-del': DEL = true; C.renderSettings(); break;
+    case 'sy-del-no': DEL = false; C.renderSettings(); break;
+    case 'sy-del-ok': DEL = false; run(async () => { await cloud.deleteCloud(); INVITE = null; MSG = 'Dane usunięte z chmury. Na tym urządzeniu wszystko zostało.'; }); break;
+  }
+  return true;
+}

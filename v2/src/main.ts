@@ -13,7 +13,8 @@ import { vAdvMap, vAdvPlanet, planets as advPlanets, nextMission, bossDef, final
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec } from './memoryUI';
+import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy } from './memoryUI';
+import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -218,7 +219,7 @@ function vHub(): string {
     ...appTomorrow.map(id => { const cu = customById(id); const name = cu ? esc(cu.name) : SUBJECTS.find(x => x.id === id)!.name; const m = memSubject(id as any); const e = upcoming(id)[0];
       return `<button class="prep-r" data-act="${cu && !m.due ? 'csubj' : 'mem-start'}" data-${cu && !m.due ? 'v' : 's'}="${id}" style="--c:${cu ? 'var(--ink)' : `var(--c-${id})`}"><span class="prep-ic">${ico(cu ? CUSTOM_ICON : ICONS[id], 24)}</span><span class="prep-t"><b>${name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
   ];
-  return `${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
+  return `${isViewer() ? '<p class="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p>' : ''}${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
   ${dayCard}
   ${vTodayNotes(we ? -1 : di)}
   ${vHomework()}
@@ -774,6 +775,7 @@ function vSettings(): string {
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
+    ${vSync()}
     <details data-fold="backup" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
       <p class="note">Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.</p>
       <p class="bk-has"><b>Zawiera:</b> ${['postępy i historię', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.</p>
@@ -837,6 +839,7 @@ function render() {
   renderCal();
   renderSettings();
   saveDraft();
+  syncIdleCheck();
 }
 function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
 /** zakładka w dolnym pasku: zawsze strona startowa zakładki – także z gry, treningu, sprawdzianu, misji czy sesji fiszek (rozpoczęte ćwiczenie zostaje w szkicu) */
@@ -851,6 +854,7 @@ function advScroll() { requestAnimationFrame(() => (document.querySelector('.adv
 function act(a: string, el: HTMLElement) {
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
+  if (syncAct(a, el)) return;
   if (memAct(a, el)) return;
   switch (a) {
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
@@ -999,3 +1003,4 @@ loadNotes();
 applyAll();
 loadDraft();
 render();
+initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math'].includes(VIEW) && !memBusy() });

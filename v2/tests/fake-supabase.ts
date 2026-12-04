@@ -1,0 +1,36 @@
+import type { Fetch } from '../src/core/sync';
+
+/** udawany Supabase: Auth + PostgREST + funkcje z supabase/schema.sql (z regułami ról) */
+export function fakeSupabase() {
+  let uid = 0; const users = new Map<string, { id: string; email: string | null; anon: boolean }>();
+  const tokens = new Map<string, string>(); // access → user id
+  const fams = new Map<string, { state: any; rev: number; members: Map<string, string> }>();
+  const invites = new Map<string, { fam: string; role: string; used: boolean }>();
+  let fid = 0, inv = 0; const sent = new Map<string, string>();
+  const issue = (u: { id: string; email: string | null; anon: boolean }) => { const a = 'tok' + Math.random(); tokens.set(a, u.id); return { access_token: a, refresh_token: 'r' + a, expires_in: 3600, user: { id: u.id, email: u.email, is_anonymous: u.anon } }; };
+  const res = (status: number, body: unknown) => ({ ok: status < 300, status, json: async () => body, text: async () => body == null ? '' : JSON.stringify(body) });
+  const f: Fetch = async (url, init = {}) => {
+    const u = new URL(url); const p = u.pathname; const body = init.body ? JSON.parse(init.body) : {};
+    const who = tokens.get((init.headers?.Authorization || '').replace('Bearer ', ''));
+    if (p === '/auth/v1/otp') { sent.set(body.email, '123456'); return res(200, {}); }
+    if (p === '/auth/v1/verify') { if (sent.get(body.email) !== body.token) return res(403, { msg: 'Kod nieprawidłowy' }); let x = [...users.values()].find(v => v.email === body.email); if (!x) { x = { id: 'u' + ++uid, email: body.email, anon: false }; users.set(x.id, x); } return res(200, issue(x)); }
+    if (p === '/auth/v1/signup') { const x = { id: 'u' + ++uid, email: null, anon: true }; users.set(x.id, x); return res(200, issue(x)); }
+    if (p === '/auth/v1/logout') return res(204, null);
+    if (!who) return res(401, { message: 'JWT' });
+    const roleIn = (fam: string) => fams.get(fam)?.members.get(who);
+    if (p === '/rest/v1/rpc/create_family') { for (const [id, fm] of fams) if (fm.members.get(who) === 'owner') return res(200, id); const id = 'f' + ++fid; fams.set(id, { state: { keys: {} }, rev: 0, members: new Map([[who, 'owner']]) }); return res(200, id); }
+    if (p === '/rest/v1/rpc/make_invite') { const own = [...fams].find(([, fm]) => fm.members.get(who) === 'owner'); if (!own) return res(400, { message: 'Tylko rodzic' }); const c = 'KOD' + String(++inv).padStart(5, '0'); invites.set(c, { fam: own[0], role: body.p_role, used: false }); return res(200, c); }
+    if (p === '/rest/v1/rpc/join_family') { const i = invites.get(body.p_code); if (!i || i.used) return res(400, { message: 'Kod jest nieprawidłowy albo wygasł' }); i.used = true; fams.get(i.fam)!.members.set(who, i.role); return res(200, i.fam); }
+    if (p === '/rest/v1/rpc/delete_family') { if (roleIn(body.p_family) !== 'owner') return res(400, { message: 'Tylko rodzic' }); fams.delete(body.p_family); return res(204, null); }
+    const q = (k: string) => (u.searchParams.get(k) || '').replace(/^eq\./, '');
+    if (p === '/rest/v1/family_members') { if (q('family_id')) { const r = roleIn(q('family_id')); return res(200, r ? [{ role: r }] : []); } return res(200, [...fams].filter(([, fm]) => fm.members.has(who)).map(([id, fm]) => ({ family_id: id, role: fm.members.get(who) }))); }
+    if (p === '/rest/v1/app_state') {
+      const fam = q('family_id'), fm = fams.get(fam), r = roleIn(fam); if (!fm || !r) return res(200, []);
+      if ((init.method || 'GET') === 'GET') return res(200, [{ data: fm.state, rev: fm.rev }]);
+      if (init.method === 'PATCH') { if (r === 'viewer' || String(fm.rev) !== q('rev')) return res(200, []); fm.state = body.data; fm.rev = body.rev; return res(200, [{ rev: fm.rev }]); }
+    }
+    return res(404, { message: 'brak ' + p });
+  };
+  return { f, fams };
+}
+
