@@ -5,7 +5,7 @@ import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, today
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
-import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, resolved, scheme, type Mode } from './themes';
+import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, lookAttrs, resolved, scheme, type Mode } from './themes';
 import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
@@ -16,6 +16,11 @@ import { attachMy, deleteMy, printHTML } from './core/mytests';
 import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy } from './memoryUI';
 import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
+import { kv } from './infra/storage';
+import { mountMathModule, type MathModule } from './mathHost';
+import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { showReact, hideReact, Legacy, raw } from './ui/react';
+import { PREVIEW } from './infra/flags';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
@@ -28,6 +33,8 @@ let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
 interface Item { skill: Skill; q: Question; level: Level }
 interface Run {
+  /** „Uzupełnij odpowiedź.” po „Sprawdź” bez odpowiedzi – do następnej akcji (V3: stan zamiast dopisywania do DOM) */
+  warn?: boolean;
   mode: 'train' | 'test'; label: string; skills: Skill[]; n: number; i: number;
   items: Item[]; vals: any[][]; res: ({ ok: boolean[]; pts: number; max: number; msg?: string } | null)[];
   hint: boolean[]; seen: Set<string>; fixedLevel?: Level; done: boolean;
@@ -128,7 +135,7 @@ function planDate(day: number): string { const d = new Date(); const wd = (d.get
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
 /** Moje przedmioty – podstawa zakładki Nauka (na górze) */
 function vMySubjects(): string {
-  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
+  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h"><span class="sec-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="8.5" y="6.5" width="4.5" height="13.5" rx="1"/><path d="M14.4 7.6l4.3-1.2 3 13.2-4.3 1.2z"/><path d="M3 8.5h4.5M8.5 10.5h4.5M3 16h4.5"/></svg></span>Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
     <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
       return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
@@ -367,10 +374,9 @@ function renderCal() {
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
-  ${memoryPanel(SUBJ.id)}
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
-  `;
+  ${memoryPanel(SUBJ.id)}`;
 }
 function skillChip(sk: Skill, act: boolean): string {
   const a = acc(SUBJ.id, sk.id), [c, l] = status(a);
@@ -419,7 +425,7 @@ function vRun(): string {
     ${qBody(it.q, r.i, r.vals[r.i], !!res, !!res)}
     ${r.hint[r.i] && !res ? `<p class="hint"><b>Podpowiedź:</b> ${it.q.hint || it.skill.hint || ''}</p>` : ''}
     ${res ? `<div class="fb ${res.pts === res.max ? 'ok' : res.pts ? 'part' : 'bad'}" role="status"><p class="fb-v">${verdict(res)}</p><p class="expl">${it.q.expl}</p>${res.msg ? `<p class="lvmsg">${res.msg}</p>` : ''}</div>` : ''}
-    <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? '' : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button></div>
+    <div class="acts">${res ? `<button class="primary" data-act="next">${r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button>` : `<button class="primary" data-act="check">Sprawdź</button>${r.hint[r.i] || !(it.q.hint || it.skill.hint) ? '' : '<button class="ghost" data-act="hint">Podpowiedź</button>'}`}<button class="soft sp" data-act="dzial" data-v="${DZ.id}">Przerwij</button>${r.warn && !res ? '<span class="warn">Uzupełnij odpowiedź.</span>' : ''}</div>
   </section>`;
 }
 function memoryText(html:string):string {
@@ -494,39 +500,36 @@ function vProgress(): string {
 }
 
 let MATH_CH = '';
-function vMath(): string { return '<div id="embed-wrap"></div>'; }
+/* V3: moduł matematyki bez iframe – Shadow DOM w tym samym dokumencie (src/mathHost.ts) */
+let MATHMOD: MathModule | null = null;
+function vMath(): string { return '<div id="embed-wrap"><div id="math-host"></div></div>'; }
+const headerBottom = () => Math.max(0, Math.round($('.top')?.getBoundingClientRect().bottom || 0));
 function mountMath() {
-  const w = $('#embed-wrap'); const srcEl = document.getElementById('math-src'); if (!w || !srcEl) return;
+  MATHMOD?.dispose(); MATHMOD = null;
+  const host = document.getElementById('math-host'); const srcEl = document.getElementById('math-src'); if (!host || !srcEl) return;
   const src = srcEl.textContent!.replace(/<%%\/S/g, '</scr' + 'ipt').replace(/<%%S/g, '<scr' + 'ipt');
-  const fr = document.createElement('iframe'); fr.id = 'math-frame'; fr.title = 'Matematyka';
-  fr.srcdoc = src.replace('</head>', `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}\n:root{padding-top:0!important;padding-bottom:0!important}body::before{display:none!important}.top{top:0!important}.top-in{padding-top:6px!important}\n.st.new{background:var(--card)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1.5px var(--line)}\n.set-p,.send-p{display:none!important}.v2-set{display:block!important}\n${looksCSS()}</style></head>`);
-  fr.addEventListener('load', () => {
-    if (fr.contentDocument) applyLook(fr.contentDocument, true);
-    const ch = MATH_CH; MATH_CH = '';
-    if (/^[a-z0-9]+$/.test(ch)) try { (fr.contentWindow as unknown as { eval(c: string): void }).eval(`CHV='${ch}';VIEW='ch';render();scrollTo(0,0)`); } catch { /* zostaje start modułu */ }
-  });
-  w.appendChild(fr); fitMath();
+  const ch = MATH_CH; MATH_CH = '';
+  MATHMOD = mountMathModule(host, src, { looksCSS: looksCSS(), look: lookAttrs(), ch, top: headerBottom() });
 }
-function fitMath() { const fr = document.getElementById('math-frame'); if (fr) fr.style.height = Math.max(320, innerHeight - $('.top').getBoundingClientRect().bottom) + 'px'; }
-addEventListener('resize', fitMath);
+addEventListener('resize', () => { const h = document.getElementById('math-host'); if (h) h.style.setProperty('--m-top', headerBottom() + 'px'); });
 
 /* ---------- zapis rozpoczętych ćwiczeń (zostają po odświeżeniu i aktualizacji) ---------- */
 const DRAFT = 'sprawdziany-draft';
 const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id)!;
 function saveDraft() {
   try {
-    if (RUN && !RUN.done) localStorage.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
-    else if (SCH && !SCH.res) localStorage.setItem(DRAFT, JSON.stringify({ kind: 'school', subj: SUBJ.id, dz: DZ.id, d: Date.now(), sch: { test: SCH.test.id, variant: SCH.variant, tasks: SCH.tasks, vals: SCH.vals } }));
-    else if (VIEW === 'result' || (VIEW === 'school' && SCH?.res)) localStorage.removeItem(DRAFT);
+    if (RUN && !RUN.done) kv.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
+    else if (SCH && !SCH.res) kv.setItem(DRAFT, JSON.stringify({ kind: 'school', subj: SUBJ.id, dz: DZ.id, d: Date.now(), sch: { test: SCH.test.id, variant: SCH.variant, tasks: SCH.tasks, vals: SCH.vals } }));
+    else if (VIEW === 'result' || (VIEW === 'school' && SCH?.res)) kv.removeItem(DRAFT);
   } catch { /* */ }
 }
 let DRAFT_INFO: { label: string; data: any } | null = null;
 function loadDraft() {
-  try { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (!d) return; const s = SUBJECTS.find(x => x.id === d.subj); if (!s) return;
+  try { const d = JSON.parse(kv.getItem(DRAFT) || 'null'); if (!d) return; const s = SUBJECTS.find(x => x.id === d.subj); if (!s) return;
     const label = d.kind === 'run' ? `${s.name}: ${d.run.label} (${d.run.mode === 'test' ? 'sprawdzian' : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian powtórkowy`;
     DRAFT_INFO = { label, data: d }; } catch { DRAFT_INFO = null; }
 }
-function clearDraft() { DRAFT_INFO = null; try { localStorage.removeItem(DRAFT); } catch { /* */ } }
+function clearDraft() { DRAFT_INFO = null; try { kv.removeItem(DRAFT); } catch { /* */ } }
 function resumeDraft() {
   const d = DRAFT_INFO?.data; if (!d) return;
   try {
@@ -586,13 +589,13 @@ function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) 
 }
 
 /* ---------- dane ucznia: wysyłanie wyników do rodzica (wszystkie przedmioty) ---------- */
-let CONTACT: { mail: string; tel: string } = (() => { try { return Object.assign({ mail: '', tel: '' }, JSON.parse(localStorage.getItem('kontakt-v1') || '{}')); } catch { return { mail: '', tel: '' }; } })();
-const saveContact = () => { try { localStorage.setItem('kontakt-v1', JSON.stringify(CONTACT)); } catch { /* */ } };
+let CONTACT: { mail: string; tel: string } = (() => { try { return Object.assign({ mail: '', tel: '' }, JSON.parse(kv.getItem('kontakt-v1') || '{}')); } catch { return { mail: '', tel: '' }; } })();
+const saveContact = () => { try { kv.setItem('kontakt-v1', JSON.stringify(CONTACT)); } catch { /* */ } };
 let SEND = { msg: '', copied: false, show: false }, RCONF = false;
 const ymdL = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /** postępy z modułu matematyki (osobny zapis 'lid4-v1') – bez ocen, same liczby */
 function mathInfo() {
-  try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (!m) return null;
+  try { const m = JSON.parse(kv.getItem('lid4-v1') || 'null'); if (!m) return null;
     const all = Object.values<any>(m.topics || {}).flatMap(t => t.recent || []);
     return { count: m.count || 0, today: (m.daily || {})[ymdL(new Date())] || 0, pct: all.length ? Math.round(all.reduce((a: number, b: number) => a + b, 0) / all.length * 100) : null }; } catch { return null; }
 }
@@ -628,7 +631,7 @@ function sendTo(kind: 'mail' | 'sms') {
 /** imię jest wspólne dla całej aplikacji – zapisujemy je też w module matematyki */
 function setName(v: string) {
   S.name = v.trim() || 'Franek'; save();
-  try { const m = JSON.parse(localStorage.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; localStorage.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
+  try { const m = JSON.parse(kv.getItem('lid4-v1') || 'null'); if (m) { m.name = S.name; kv.setItem('lid4-v1', JSON.stringify(m)); } } catch { /* */ }
 }
 function vStudent(): string {
   return `<details data-fold="student" class="stack set-sec" style="--sc:var(--c-english);--scs:var(--cs-english)"><summary class="set-h"><span class="set-ic" aria-hidden="true">👤</span>Uczeń</summary>
@@ -652,7 +655,7 @@ const MODE_PL: Record<string, string> = { train: 'trening', test: 'sprawdzian', 
 const dt = (d: number | string) => new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' });
 const pctS = (a: number | null) => a == null ? 'jeszcze nie ćwiczone' : Math.round(a * 100) + '%';
 function buildReport() {
-  const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const ls = (k: string) => { try { return kv.getItem(k); } catch { return null; } };
   const look = LOOKS.find(l => l.id === getLook()), mi = mathInfo();
   const math: any = mi ? { 'rozwiązanych zadań': mi.count, 'średnia skuteczność': mi.pct == null ? '—' : mi.pct + '%', 'dziś zadań': mi.today } : 'jeszcze nie ćwiczona';
   try { const m = JSON.parse(ls('lid4-v1') || 'null'); if (m && mi) {
@@ -692,7 +695,7 @@ setReporter(buildReport);
 
 /* ---------- raport w arkuszu kalkulacyjnym (.xlsx) dla opiekuna / nauczyciela ---------- */
 function buildXlsx(): Blob {
-  const ls = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const ls = (k: string) => { try { return kv.getItem(k); } catch { return null; } };
   const subjName = (id: string) => SUBJECTS.find(q => q.id === id)?.name || id;
   const dzName = (sid: string, did: string) => SUBJECTS.find(q => q.id === sid)?.dzialy.find(d => d.id === did)?.name || did;
   const day = (d: number) => new Date(d).toLocaleDateString('pl-PL'), hm = (d: number) => new Date(d).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
@@ -824,6 +827,250 @@ function renderSettings() {
 
 /* ---------- render i nawigacja ---------- */
 const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv' };
+/* ======================= Widoki React (V3, decyzja właściciela) =======================
+   Ten sam DOM i klasy co dawne funkcje v*() (zostają jako wzorzec do testu zgodności __klasaupParity, do usunięcia po akceptacji).
+   Zdarzenia: data-act + delegowany handler (bez onClick). Nieprzepisane fragmenty: <Legacy html={…}/>. */
+const foldIsOpen = (k: string) => homeOpen(k);
+function Fold({ k, title, note = '', extra = '', cls = '', children }: { k: string; title: string; note?: string; extra?: string; cls?: string; children?: any }) {
+  return <details className={'subj-panel fold mm-fold' + (cls ? ' ' + cls : '')} data-home-fold={k} open={foldIsOpen(k)}><summary className="subj-panel-h"><h2>{title}</h2>{extra ? <Legacy html={extra} /> : null}{note ? <span className="note-s">{note}</span> : null}<span className="fold-ar" aria-hidden="true">›</span></summary><div className="stack">{children}</div></details>;
+}
+function NoteEditor({ k, label, val, ph }: { k: string; label: string; val: string; ph: string }) {
+  return <div className="lnote-ed tn-ed"><label className="lnote-l" htmlFor="lnote-in">{label}</label>
+    <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder={ph} defaultValue={val} />
+    <div className="row"><button className="primary" data-act="lnote-save" data-v={k}>Zapisz</button>{val ? <button className="soft" data-act="lnote-del" data-v={k}>Usuń</button> : null}<button className="ghost" data-act="lnote-cancel">Anuluj</button></div></div>;
+}
+function ExRow({ e, withSubj }: { e: Exam; withSubj: boolean }) {
+  const s = sInfo(e.subj), hw = e.kind === 'hw', dz = dzName(e);
+  return <div className={'ex-row' + (hw && e.done ? ' done' : '')}><Legacy html={exIcon(e)} /><span className="ex-t"><b>{withSubj ? <><Legacy html={s.icon} />{` ${s.name} · `}</> : null}{hw ? 'praca domowa · ' : ''}{shortDate(e.date)}</b>{' '}<small>{hw && e.done ? 'zrobione' : whenTxt(e.date)}</small>{dz || e.note ? <small>{dz}{dz && e.note ? ' · ' : ''}{e.note}</small> : null}</span>
+    {hw ? <button className="soft hw-btn" data-act="hw-done" data-v={e.id}>{e.done ? 'Cofnij' : '✓ Zrobione'}</button> : null}<button className="soft" data-act="ex-del" data-v={e.id} aria-label="Usuń">{EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>;
+}
+/** pasek „teraz” na planie lekcji: przesuwa się z godziną (w trakcie lekcji i przerw), tylko dla dzisiejszego dnia */
+function NowLine({ day }: { day: number }) {
+  const [, tick] = useState(0);
+  const ref = useRef<HTMLDivElement | null>(null), txt = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => { const t = () => tick(x => x + 1); const id = setInterval(t, 30_000); addEventListener('resize', t); return () => { clearInterval(id); removeEventListener('resize', t); }; }, []);
+  useLayoutEffect(() => {
+    const el = ref.current, list = el?.parentElement as HTMLElement | null; if (!el || !list || !txt.current) return;
+    const p = nowPos(day, new Date(), list);
+    el.hidden = !p; if (!p) return;
+    el.style.top = p.top + 'px'; txt.current.textContent = p.label; el.setAttribute('aria-label', p.label);
+  });
+  return <div className="now-line" data-v3="" ref={ref} hidden={true} role="note"><span className="now-t" ref={txt} /></div>;
+}
+const hm = (m: number) => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+const minTxt = (m: number) => { const x = Math.max(1, Math.ceil(m)); return `${x} min`; };
+/** położenie paska „teraz” (px od góry listy) i opis; null = nie pokazywać */
+function nowPos(day: number, now: Date, list: HTMLElement): { top: number; label: string } | null {
+  if (isWeekend(now) || todayIdx(now) !== day) return null;
+  const les = PLAN[day]; if (!les.length) return null;
+  const rows = Array.from(list.children).filter(r => r.classList.contains('les-w') && r.querySelector('.les')) as HTMLElement[];
+  if (rows.length !== les.length) return null;
+  const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, t = hm(m);
+  const S = les.map(l => toMin(HOURS[l[0]])), E = S.map(x => x + 45), last = les.length - 1;
+  const top = (i: number) => rows[i].offsetTop, bot = (i: number) => rows[i].offsetTop + rows[i].offsetHeight;
+  if (m < S[0] - 60 || m >= E[last]) return null;
+  if (m < S[0]) return { top: Math.max(0, top(0) - 5), label: `${t} · za ${minTxt(S[0] - m)} lekcja ${les[0][0]}` };
+  for (let i = 0; i <= last; i++) {
+    if (m < E[i]) {
+      if (m >= S[i]) return { top: top(i) + rows[i].offsetHeight * (m - S[i]) / 45, label: `${t} · lekcja ${les[i][0]} · zostało ${minTxt(E[i] - m)}` };
+      const a = bot(i - 1), b = top(i), f = (m - E[i - 1]) / Math.max(1, S[i] - E[i - 1]);
+      return { top: a + (b - a) * f, label: `${t} · przerwa · za ${minTxt(S[i] - m)} lekcja ${les[i][0]}` };
+    }
+  }
+  return null;
+}
+function PlanLessons() {
+  const today = todayIdx(), we = isWeekend();
+  const les: any[] = PLAN[PDAY].map(l => {
+    const [n, k, room, who] = l, p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
+    const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
+    const t = <><span className="les-t"><b>{n}</b><small>{HOURS[n]}</small></span><span className="les-ic" {...raw(ico(p.icon))} /><span className="les-x"><b>{p.name}</b><small>{where}</small></span>
+      <button className={'les-nb' + (note ? ' has' : '')} data-act="lnote" data-v={key} aria-label={`${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}`} aria-expanded={String(editing)} {...raw(ico(NOTE_IC, 20))} /></>;
+    const sid = exSubjId(k), exHere = upcoming(sid).find(e => e.date === planDate(PDAY));
+    const hwHere = loadExams().find(e => e.kind === 'hw' && e.subj === sid && e.date === planDate(PDAY));
+    const marks = <>{exHere ? <b className="ex-i les-ex" title="Sprawdzian">!</b> : null}{hwHere ? (hwHere.done ? <b className="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b> : <b className="ex-i hw les-ex" title="Praca domowa">!</b>) : null}</>;
+    const row = p.subj ? <div className={'les on' + (exHere ? ' has-ex' : '')} style={{ '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` }}>{t}<button className="primary les-go" data-act="subj" data-v={p.subj}>Ćwicz</button>{marks}</div>
+      : <div className={'les' + (exHere ? ' has-ex' : '')}>{t}{marks}</div>;
+    const below = editing ? <div className="lnote-ed"><label className="lnote-l" htmlFor="lnote-in">{`Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}`}</label>
+        <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza" defaultValue={note || ''} />
+        <div className="row"><button className="primary" data-act="lnote-save" data-v={key}>Zapisz</button>{note ? <button className="soft" data-act="lnote-del" data-v={key}>Usuń karteczkę</button> : null}<button className="ghost" data-act="lnote-cancel">Anuluj</button></div></div>
+      : note ? <button className="lnote" data-act="lnote" data-v={key} aria-label={`Karteczka: ${note}. Dotknij, aby zmienić`}>{note}</button> : null;
+    return <div className="les-w" key={key}>{row}{below}</div>;
+  });
+  const lu = LUNCH[PDAY];
+  if (lu) { const at = PLAN[PDAY].filter(l => l[0] <= lu[0]).length;
+    les.splice(at, 0, <div className="les-w" key="lunch"><div className="les-lunch" role="note"><span aria-hidden="true">🍽</span><span>Przerwa obiadowa{lu[1] ? <>{' '}<small>{`· ${lu[1]}`}</small></> : null}</span></div></div>); }
+  const ex = EXTRAS[PDAY];
+  return <section className="plan stack"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
+    <div className="days" role="group" aria-label="Dzień tygodnia">{DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return <button key={i} className={i === PDAY ? 'on' : ''} data-act="pday" data-v={i} aria-pressed={String(i === PDAY)} aria-label={`${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}`}>{d}{nn ? <i className="dot" aria-hidden="true" /> : null}</button>; })}</div>
+    <div className="les-list">{les}{PDAY === today && !we ? <NowLine day={PDAY} /> : null}</div>
+    <p className="plan-key"><span className="pk"><span className="key-on" />kolorowe przedmioty mają ćwiczenia</span><span className="pk"><span className="key-nb" {...raw(ico(NOTE_IC, 16))} />dodaj karteczkę, żeby nie zapomnieć</span></p>
+    {ex.length ? <div className="notes"><span className="eyebrow">Poza szkołą</span><div className="notes-l">{ex.map(([h, w], i) => <div className="note" key={i}><b>{h}</b><span>{w}</span></div>)}</div></div> : null}</section>;
+}
+function PlanView() {
+  const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
+  return <><section className="hello"><h1>Plan</h1><p className="lead">Plan lekcji, karteczki, sprawdziany i prace domowe.</p></section>
+    <PlanLessons />
+    <section className="card stack"><div className="row" style={{ justifyContent: 'space-between' }}><h2>Sprawdziany i prace domowe</h2><button className="primary" data-act="cal">📅 Kalendarz</button></div>
+      {soon.length ? soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note-s">Nic nie jest zapowiedziane. Dodaj sprawdzian albo pracę domową w kalendarzu.</p>}</section></>;
+}
+function TodayNotes({ day }: { day: number }) {
+  const ext = day >= 0 ? EXTRAS[day] : [];
+  const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
+  const info = LNOTES[dayKey()] || '';
+  const edit = NEDIT && (NEDIT === dayKey() || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const editLes = edit && edit !== dayKey() ? les.find(l => lessonKey(day, l) === edit) : null;
+  const sname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
+  return <section className="today-notes" aria-label="Karteczki na dziś"><h2 className="sec-h">Karteczki na dziś</h2><div className="tn-l">
+    {ext.map(([h, w], i) => <div className="tn tn-ext" key={'e' + i}><span className="tn-k">{h}</span>{w}</div>)}
+    {les.map(l => <button key={lessonKey(day, l)} className="tn tn-les" data-act="lnote" data-v={lessonKey(day, l)} aria-label={`Karteczka – ${sname(l)}: ${LNOTES[lessonKey(day, l)]}. Dotknij, aby zmienić`}><span className="tn-k">{sname(l)}</span>{LNOTES[lessonKey(day, l)]}</button>)}
+    {info ? <button className="tn tn-info" data-act="lnote" data-v={dayKey()} aria-label={`Moja informacja na dziś: ${info}. Dotknij, aby zmienić`}><span className="tn-k">Pamiętaj</span>{info}</button>
+      : <button className="tn-add" data-act="lnote" data-v={dayKey()} aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę" {...raw(ico(NOTE_IC, 22) + '<span class="tn-plus" aria-hidden="true">+</span>')} />}</div>
+    {edit ? <NoteEditor k={edit} label={editLes ? `Karteczka – ${PSUBJ[editLes[1]]?.name || ''}` : 'Moja karteczka na dziś'} val={edit === dayKey() ? info : LNOTES[edit] || ''} ph="np. strój na W-F, oddać książkę, trening o 17:10" /> : null}</section>;
+}
+function Homework() {
+  const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
+  if (!list.length) return null;
+  return <section className="card hw-card"><div className="row sec-row"><h2 className="sec-h">Prace domowe</h2><button className="soft" data-act="cal">＋ Dodaj</button></div><div className="hw-l">{list.slice(0, 5).map(e => { const si = sInfo(e.subj), n = daysTo(e.date);
+    return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true">!</span><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
+}
+function Hub() {
+  const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const next = today.find(l => toMin(HOURS[l[0]]) + 45 > nowMin);
+  const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
+  const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
+  const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
+  const tmWord = we || di === 4 ? 'na poniedziałek' : 'na jutro';
+  const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj || (customById(l[1]) ? l[1] : '')).filter(Boolean) as string[])];
+  const cnt = today.length;
+  const rows = appTomorrow.map(id => { const cu = customById(id); const name = cu ? cu.name : SUBJECTS.find(x => x.id === id)!.name; const m = memSubject(id as any); const e = upcoming(id)[0];
+    const asV = cu && !m.due;
+    return <button key={id} className="prep-r" data-act={asV ? 'csubj' : 'mem-start'} {...{ [asV ? 'data-v' : 'data-s']: id }} style={{ '--c': cu ? 'var(--ink)' : `var(--c-${id})` }}><span className="prep-ic" {...raw(ico(cu ? CUSTOM_ICON : ICONS[id], 24))} /><span className="prep-t"><b>{name}</b><small>{`${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}`}</small></span><span className="prep-ch" aria-hidden="true">›</span></button>; });
+  return <>{isViewer() ? <p className="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p> : null}{DRAFT_INFO ? <section className="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>{DRAFT_INFO.label}</b></span><div className="row"><button className="primary" data-act="draft">Wróć do niego</button><button className="soft" data-act="draft-del">Usuń</button></div></section> : null}
+    <button className="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
+      <span className="day-eb">Twój dzień</span>
+      <span className="day-h">{we ? 'Weekend – dziś bez lekcji' : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji'}</span>
+      <span className="day-s">{we ? 'Dobry moment na krótką powtórkę.' : next ? `${toMin(HOURS[next[0]]) <= nowMin ? 'Teraz' : 'Następna'}: ${lname(next)} · ${HOURS[next[0]]}${next[2] ? ' · ' + next[2] : ''}` : cnt ? 'Lekcje na dziś skończone 🎉' : ''}</span>
+      {ex ? <span className="day-sep" /> : null}
+      {ex ? <span className="day-i" {...raw(svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>') + esc(`Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${sInfo(ex.subj).name}`))} /> : null}
+    </button>
+    <TodayNotes day={we ? -1 : di} />
+    <Homework />
+    <section className="card prep"><h2>{`Przygotuj się ${tmWord}`}</h2>{rows.length ? rows : <p className="note-s">{tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>}</section></>;
+}
+function Progress() {
+  const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
+  return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
+      <div><button className="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+    <Legacy html={memoryPanel(undefined, undefined, 'pg-mem')} />
+    {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
+      return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
+    <Fold k="pg-sess" title="Ostatnie sesje">{S.sessions.length ? S.sessions.slice(0, 12).map((x, i) => <div className="pg-row" key={i}><span>{`${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${x.label}`}</span><b>{`${spts(x.pts)}/${x.max} · ${x.pct}%`}</b></div>) : <p className="note">Jeszcze nic.</p>}</Fold></>;
+}
+function GamesGrid({ d, bare = false }: { d: Dzial; bare?: boolean }) {
+  if (!d.games?.length) return null;
+  const grid = <div className="gm-grid">{d.games.map(g => { const st = S.games[gKey(d, g)]; const stars = st ? (st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0) : 0;
+    return <button key={g.id} className="gm" data-act="game" data-v={g.id} data-d={d.id}><span className="gm-ic" aria-hidden="true">{g.icon}</span><span className="gm-b"><b>{g.name}</b><small>{g.desc}</small>{' '}
+      <span className="gm-st">{st ? <><span className="gm-stars" aria-label={`${stars} z 3 gwiazdek`}>{'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>{` najlepiej ${st.best}% · zagrane ${st.plays}×`}</> : 'jeszcze nie grane'}</span>{st ? <Legacy html={bar(st.best)} /> : null}</span></button>; })}</div>;
+  return bare ? grid : <section className="stack"><h2>🎮 Gry</h2>{grid}</section>;
+}
+function AllGames() {
+  const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
+  const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
+  const cur = withGames.find(s => s.id === GSUB);
+  return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
+    <Legacy html={advEntry()} />
+    <div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
+    {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
+}
+function Exams({ subj }: { subj: string }) {
+  const list = upcoming(subj), open = EXF && EXF.where === 'subject' && EXF.kind === 'test';
+  const hw = [...hwPending(subj), ...hwDone(subj)], openH = EXF && EXF.where === 'subject' && EXF.kind === 'hw';
+  return <><section className="card ex-card"><div className="ex-h"><h2><b className="ex-i">!</b> Sprawdziany</h2>{open ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="test">＋ Dodaj</button>}</div>
+      {list.length ? list.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : open ? null : <p className="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>}
+      {open ? <Legacy html={exForm('subject', subj, EXF!.date, 'test')} /> : null}</section>
+    <section className="card ex-card hw"><div className="ex-h"><h2><b className="ex-i hw">!</b> Praca domowa</h2>{openH ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="hw">＋ Dodaj</button>}</div>
+      {hw.length ? hw.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : openH ? null : <p className="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym wykrzyknikiem, a po „Zrobione” – z zielonym plusem.</p>}
+      {openH ? <Legacy html={exForm('subject', subj, EXF!.date, 'hw')} /> : null}</section></>;
+}
+function SubjectView() {
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · kl. 4`}</span><h1>Działy</h1><p className="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
+    <Exams subj={SUBJ.id} />
+    <section className="dz-list">{SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
+      return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><Legacy html={dzExam(d.id)} />{d.legacy ? null : <Legacy html={bar(m.pct)} />}</span></button>; })}</section>
+    <Legacy html={memoryPanel(SUBJ.id)} /></>;
+}
+function DzialView() {
+  const d = DZ, sk = skillsOf(d), can = playable(sk).length > 0;
+  const tests = d.schoolTests || [];
+  const best = (t: SchoolTest, k: string) => S.school[`${t.id}/${k}`];
+  const weak = sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8);
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · dział${d.pages ? ' · ' + d.pages : ''}`}</span><h1>{d.name}</h1>
+      {d.tentative ? <p className="note">{`⚠ ${d.tentative}`}</p> : null}<Legacy html={dzExam(d.id, true)} /></section>
+    {can ? <section className="modes"><button className="mode" data-act="dtrain"><span className="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
+      <button className="mode" data-act="dtest"><span className="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
+      {weak.length ? <button className="mode" data-act="dweak"><span className="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>{weak.slice(0, 3).map(s => s.name).join(' · ')}</small></button> : null}</section> : null}
+    {d.legacy ? <section className="card stack"><div className="row"><button className="primary" data-act="math" data-ch={d.legacy.chapter}>Trening i sprawdzian z działu</button></div></section> : null}
+    {tests.map(t => <section className="card stack sq-card" key={t.id}><div className="sq-head"><span className="sym">📝</span><div><b>{`Sprawdzian powtórkowy: ${t.title}`}</b><small>{`${t.info} · ${new Date(t.date).toLocaleDateString('pl-PL')}`}</small></div></div>
+      {t.result?.notes ? <p className="sq-was">{t.result.notes}</p> : null}
+      <div className="sq-vers">{VARIANTS.map(k => <button key={k} className="mode" data-act="school" data-t={t.id} data-v={k}><span className="eyebrow">{variantName(k) + (k === 'rand' ? ' 🎲' : '')}</span><b>{k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : 'Inne liczby'}</b><small>{best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>)}</div></section>)}
+    {d.lessons.map(l => <section className="stack" key={l.id}><div className="row" style={{ justifyContent: 'space-between' }}><h2>{l.name}</h2>{playable(l.skills).length && d.lessons.length > 1 ? <button className="soft" data-act="quiz" data-v={l.id}>Kartkówka z lekcji</button> : null}</div>
+      <div className="tmap">{l.skills.map(s => <Legacy key={s.id} html={skillChip(s, s.gens.length > 0)} />)}</div></section>)}
+    <Legacy html={memoryPanel(SUBJ.id, d.id)} /></>;
+}
+function RunView() {
+  const r = RUN!;
+  if (r.mode === 'test') {
+    return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · próbny sprawdzian`}</span><h1>{r.label}</h1><p className="lead">Rozwiąż wszystkie zadania, a potem oddaj sprawdzian. Wynik i ocena pojawią się po oddaniu.</p></section>
+      {r.items.map((it, i) => <section className="card task" key={`t${r.label}${i}`}><div className="task-h"><span className="tn">{`Zadanie ${i + 1}.`}</span><span className="pts">{`(..... / ${it.q.fields.length} p.)`}</span><span className="tag">{it.skill.name}</span></div><Legacy html={qBody(it.q, i, r.vals[i], false, false)} /></section>)}
+      <section className="acts">{CONFIRM ? <><span className="warn">Nie wszystkie zadania są rozwiązane. Oddać mimo to?</span><button className="primary" data-act="handok">Oddaj</button><button className="ghost" data-act="handno">Wracam</button></> : <button className="primary" data-act="hand">Oddaj sprawdzian</button>}<button className="soft" data-act="dzial" data-v={DZ.id}>Przerwij</button></section></>;
+  }
+  const it = r.items[r.i], res = r.res[r.i];
+  return <><section className="run-top"><span className="t">{r.label}</span><span className="cnt">{`${r.i + 1} / ${r.n}`}</span></section><div className="bar"><i style={{ width: `${(r.i + (res ? 1 : 0)) / r.n * 100}%` }} /></div>
+    <section className="card task" key={`q${r.i}`}><div className="task-h"><span className="tn">{`Zadanie ${r.i + 1}.`}</span><span className="tag">{`${it.skill.name} · ${LV[it.level]}`}</span></div>
+      <Legacy html={qBody(it.q, r.i, r.vals[r.i], !!res, !!res)} />
+      {r.hint[r.i] && !res ? <p className="hint" {...raw(`<b>Podpowiedź:</b> ${it.q.hint || it.skill.hint || ''}`)} /> : null}
+      {res ? <div className={`fb ${res.pts === res.max ? 'ok' : res.pts ? 'part' : 'bad'}`} role="status"><p className="fb-v" {...raw(verdict(res))} /><p className="expl" {...raw(it.q.expl)} />{res.msg ? <p className="lvmsg" {...raw(res.msg)} /> : null}</div> : null}
+      <div className="acts">{res ? <button className="primary" data-act="next">{r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button> : <><button className="primary" data-act="check">Sprawdź</button>{r.hint[r.i] || !(it.q.hint || it.skill.hint) ? null : <button className="ghost" data-act="hint">Podpowiedź</button>}</>}<button className="soft sp" data-act="dzial" data-v={DZ.id}>Przerwij</button>{r.warn && !res ? <span className="warn">Uzupełnij odpowiedź.</span> : null}</div>
+    </section></>;
+}
+function ResultView() {
+  const r = RUN!; const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
+  const pct = max ? Math.round(pts / max * 100) : 0, [g, gl] = gradeOf(pct);
+  const weak = [...new Set(r.items.filter((_, i) => r.res[i] && r.res[i]!.pts < r.res[i]!.max).map(it => it.skill))];
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · ${r.mode === 'test' ? 'wynik sprawdzianu' : 'koniec treningu'}`}</span><h1>{r.label}</h1></section>
+    <section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${pts} / ${max} p.`}</b><span>{`${pct}%`}{r.mode === 'test' ? <>{' · ocena '}<b>{g}</b>{` (${gl})`}</> : null}</span></div>
+      <p>{weak.length ? `Do poćwiczenia: ${weak.map(s => s.name).join(', ')}.` : 'Wszystko dobrze – brawo!'}</p>
+      <div className="row">{weak.length ? <button className="primary" data-act="fix">Popraw słabe umiejętności</button> : null}<button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div></section>
+    {r.mode === 'test' ? r.items.map((it, i) => { const x = r.res[i]!; return <section className="card task" key={i}><div className="task-h"><span className="tn">{`Zadanie ${i + 1}.`}</span><span className="pts">(<span className="got">{x.pts}</span>{` / ${x.max} p.)`}</span><span className="tag">{it.skill.name}</span></div><Legacy html={qBody(it.q, i, r.vals[i], true, true)} /><div className={`fb ${x.pts === x.max ? 'ok' : x.pts ? 'part' : 'bad'}`}><p className="expl" {...raw(it.q.expl)} /></div></section>; }) : null}</>;
+}
+function SchoolView() {
+  const s = SCH!, t = s.test, res = s.res, orig = s.variant === 'orig';
+  let top: any = null;
+  if (res) { const [g, gl] = gradeOf(res.pct); const bad = s.tasks.filter((q, i) => res.per[i] < q.pts).map(q => q.n);
+    const weakNames = res.weak.map(id => skillsOf(DZ).find(x => x.id === id)?.name || id);
+    top = <section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${spts(res.tot)} / ${t.max} p.`}</b><span>{`${res.pct}% · ocena `}<b>{g}</b>{` (${gl})`}</span></div>
+      <p>{bad.length ? `Popraw zadania: ${bad.join(', ')}. Umiejętności do poćwiczenia: ${weakNames.join(', ')}.` : 'Wszystko dobrze – brawo!'}</p>
+      <div className="row"><button className="primary" data-act="school" data-t={t.id} data-v="rand">Nowy losowy zestaw</button><button className="ghost" data-act="school" data-t={t.id} data-v={s.variant}>{s.variant === 'rand' ? 'Nowe liczby' : 'Jeszcze raz'}</button><button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div></section>; }
+  return <><section className="hello"><span className="eyebrow">{`${t.title} · ${variantName(s.variant)}`}</span><h1>{orig ? 'Sprawdzian powtórkowy' : 'Sprawdzian do ćwiczeń'}</h1>
+      <p className="lead">{res ? 'Zielone – dobrze, czerwone – popraw. Obok jest poprawna odpowiedź, pod zadaniem wyjaśnienie.' : 'Rozwiąż wszystkie zadania jak w szkole (obliczenia na kartce), a na końcu kliknij „Sprawdź sprawdzian”.'}</p></section>
+    {top}{s.tasks.map((q, i) => <Legacy key={`${t.id}${s.variant}${i}`} html={taskHTML(q, i, s.vals, res, orig)} />)}
+    {res ? null : <section className="acts"><button className="primary" data-act="scheck">Sprawdź sprawdzian</button><button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć</button></section>}</>;
+}
+function CustomView() {
+  const c = customById(CSUB); if (!c) return <Hub />;
+  const m = memSubject(c.id as any);
+  return <><section className="hello"><span className="eyebrow">Własny przedmiot</span><h1>{c.name}</h1></section>
+    <section className="card stack"><div className="row sec-row"><h2 className="sec-h">Fiszki</h2><span className="note-s">{`${m.total} ${plural(m.total, 'fiszka', 'fiszki', 'fiszek')}`}</span></div>
+      <div className="row"><button className="primary" data-act="mem-start" data-s={c.id} disabled={!m.due}>{m.due ? `Ucz się (${m.due})` : 'Brak fiszek na dziś'}</button><button className="soft" data-act="mem-tab" data-v="cards" data-s={c.id}>Dodaj / edytuj fiszki</button></div></section>
+    <section className="card stack"><h2 className="sec-h">Materiały</h2>
+      {c.materials.length ? c.materials.map(x => <details className="cm-item" key={x.id} open={CMOPEN === x.id}><summary><b>{x.title}</b></summary>{x.text ? <div className="cm-text" {...raw(esc(x.text).replace(/\n/g, '<br>'))} /> : <p className="note-s">Bez notatki.</p>}<div className="row"><button className="soft" data-act="mem-start" data-s={c.id} data-d={x.id}>Fiszki z tego materiału</button><button className="soft" data-act="cm-del" data-s={c.id} data-v={x.id}>Usuń</button></div></details>) : <p className="note-s">Nie ma jeszcze materiałów – dodaj pierwszy poniżej.</p>}
+      <Legacy html={matForm(c.id)} />{CMSG ? <p className="okmsg">{CMSG}</p> : null}</section></>;
+}
+/** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView /> };
+
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
@@ -836,9 +1083,12 @@ function render() {
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
-  $('#main').innerHTML = V[VIEW]();
+  const RV = REACT_VIEWS[VIEW];
+  if (RV) showReact($('#main'), RV()); else { hideReact($('#main')); $('#main').innerHTML = V[VIEW](); }
+  /* test zgodności: HTML dawnej funkcji widoku (wzorzec) – porównywany z DOM z React w E2E */
+  (window as any).__klasaupParity = () => ({ view: VIEW, react: !!RV, legacy: V[VIEW]() });
   $('#main').classList.toggle('wide', VIEW === 'math');
-  if (VIEW === 'math') mountMath();
+  if (VIEW === 'math') mountMath(); else if (MATHMOD) { MATHMOD.dispose(); MATHMOD = null; }
   memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();
   if (VIEW === 'game' && GAME) startGame(); else stopGames();
   renderCal();
@@ -857,6 +1107,7 @@ function tabGo(v: View) {
 function advScroll() { requestAnimationFrame(() => (document.querySelector('.adv-planet.cur') || document.querySelector('.adv-launch'))?.scrollIntoView({ block: 'center' })); }
 
 function act(a: string, el: HTMLElement) {
+  if (RUN) RUN.warn = false;
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
   if (syncAct(a, el)) return;
@@ -910,7 +1161,7 @@ function act(a: string, el: HTMLElement) {
     case 'hint': RUN!.hint[RUN!.i] = true; render(); break;
     case 'check': {
       const r = RUN!, it = r.items[r.i];
-      if (isEmpty(it.q, r.vals[r.i])) { const w = document.querySelector('.task .acts'); if (w && !w.querySelector('.warn')) w.insertAdjacentHTML('beforeend', '<span class="warn">Uzupełnij odpowiedź.</span>'); return; }
+      if (isEmpty(it.q, r.vals[r.i])) { r.warn = true; render(); return; }
       const g = gradeQ(it.q, r.vals[r.i]); const msg = record(SUBJ.id, it.skill.id, g.pts / g.max, !r.fixedLevel);
       r.res[r.i] = { ...g, msg }; render(); break;
     }
@@ -1000,7 +1251,7 @@ const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookS
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
-try { if (location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
+try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();

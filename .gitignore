@@ -1,0 +1,4 @@
+dist-preview/
+node_modules/
+v2/dev.html
+v2/dist-vite/

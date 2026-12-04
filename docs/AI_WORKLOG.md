@@ -9,6 +9,7 @@ Dopisuj wpisy chronologicznie. Nie umieszczaj sekretów ani danych osobowych.
 | 2026-12-01 | ChatGPT | L4-006 — wspólny protokół AI | VERIFIED (dokumentacja) | AI_HANDOFF.md, docs/AI_COLLABORATION.md, docs/AI_WORKLOG.md. Nie zmienia kodu aplikacji. |
 
 | 2026-12-02 | ChatGPT | Migracja Apple SDK 27 / iOS 15 | REVIEW | fix/apple-sdk27-ios15; oczekuje CI, bez publikacji. |
+| 2026-12-04 | Claude (Claude Code) | V3 – modernizacja wg docs/V3_CLAUDE_HANDOFF_2026-12-04.md (etapy A–I) | REVIEW | Gałąź feature/klasaup-v3, commity A–I; raport docs/V3_RELEASE_REPORT.md; CI „KlasaUp V3 CI”, Ad Hoc z gałęzi V3; bez merge i bez TestFlight. Następny krok: przegląd ChatGPT + akceptacja właściciela, testy na iPhonie. |
 
 ## Szablon wpisu
 

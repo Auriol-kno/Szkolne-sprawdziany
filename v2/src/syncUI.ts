@@ -3,11 +3,13 @@ import { Cloud, SyncError, tracked, type Role, type Prefer } from './core/sync';
 const WEB_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/';
 const REPO_SQL = 'https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql';
 import { esc } from './core/kit';
+import { kv } from './infra/storage';
+import { PREVIEW } from './infra/flags';
 
 interface Ctx { renderSettings: () => void; idle: () => boolean; openSync?: () => void }
 let C: Ctx = { renderSettings: () => {}, idle: () => true };
 const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
-export const cloud = new Cloud(localStorage, fetchFn);
+export const cloud = new Cloud(kv, fetchFn);
 
 let STEP: 'start' | 'sent' | 'confirm' | 'reset' = 'start',
   SETPW = false, EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false;
@@ -22,6 +24,7 @@ export const isViewer = () => syncOn() && cloud.meta.role === 'viewer';
 
 /** synchronizacja; gdy przyszły zmiany z innego urządzenia – przeładowanie (od razu albo po skończonym ćwiczeniu) */
 export async function syncNow(manual = false, prefer?: Prefer): Promise<void> {
+  if (PREVIEW) return;
   if (!syncOn() || BUSY) return;
   BUSY = true; if (manual) { ERR = ''; MSG = 'Synchronizuję…'; C.renderSettings(); }
   APPLYING = true;
@@ -41,6 +44,7 @@ function schedule() { if (!syncOn() || APPLYING || isViewer()) return; if (TIMER
 
 export function initSync(c: Ctx) {
   C = c;
+  if (PREVIEW) return; // podgląd V3: synchronizacja odłączona (tryb testowy)
   const set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
   Storage.prototype.setItem = function (k: string, v: string) { set.call(this, k, v); if (this === localStorage && tracked(k)) schedule(); };
   Storage.prototype.removeItem = function (k: string) { rem.call(this, k); if (this === localStorage && tracked(k)) schedule(); };
@@ -71,6 +75,7 @@ function vServer(): string {
 }
 const when = (t: number) => t ? new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'jeszcze nie';
 export function vSync(): string {
+  if (PREVIEW) return '<p class="set-desc">Podgląd V3 – tryb testowy: synchronizacja z chmurą jest wyłączona, dane zostają tylko w tej przeglądarce.</p>';
   const s = cloud.session, m = cloud.meta, on = !!s && !!m.fam;
   const msg = `${ERR ? `<p class="sy-err" role="alert">${esc(ERR)}</p>` : ''}${MSG && !ERR ? `<p class="okmsg" role="status">${esc(MSG)}</p>` : ''}`;
   let body: string;
@@ -115,6 +120,7 @@ async function run(f: () => Promise<void>) {
 async function first() { MSG = 'Połączono – łączę dane z chmurą…'; C.renderSettings(); BUSY = false; await syncNow(); if (!CHOICE.length) MSG = MSG.startsWith('Pobrano') ? MSG : 'Synchronizacja włączona ✓'; }
 
 export function syncAct(a: string, el: HTMLElement): boolean {
+  if (PREVIEW) return false;
   if (!a.startsWith('sy-')) return false;
   MSG = '';
   switch (a) {

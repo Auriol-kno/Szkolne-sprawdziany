@@ -2,6 +2,7 @@
    Rejestrowane w planie lekcji (PSUBJ) i w Akademii pamięci (fiszki; materiał = dział fiszek).
    localStorage 'sprawdziany-custom' – trafia do pełnej kopii zapasowej. */
 import { PSUBJ, PLAN } from '../../content/plan';
+import { kv } from '../infra/storage';
 
 export interface CMat { id: string; title: string; text: string; d: number }
 export interface CSubj { id: string; name: string; materials: CMat[] }
@@ -12,7 +13,7 @@ const uid = (p: string) => p + Date.now().toString(36) + Math.random().toString(
 
 function load(): CSubj[] {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const d = JSON.parse(kv.getItem(KEY) || 'null');
     if (d && d.v === 1 && Array.isArray(d.subjects)) return d.subjects
       .filter((s: any) => s && /^c-[a-z0-9]+$/.test(s.id) && typeof s.name === 'string')
       .map((s: any) => ({ id: s.id, name: s.name.slice(0, 40), materials: (Array.isArray(s.materials) ? s.materials : []).filter((m: any) => m && typeof m.id === 'string' && typeof m.title === 'string').map((m: any) => ({ id: m.id, title: m.title.slice(0, 80), text: String(m.text || '').slice(0, 5000), d: +m.d || 0 })) }));
@@ -22,7 +23,7 @@ function load(): CSubj[] {
 export let CUSTOM: CSubj[] = load();
 function register() { for (const s of CUSTOM) PSUBJ[s.id] = { name: s.name, icon: CUSTOM_ICON }; }
 register();
-function save(): boolean { register(); try { localStorage.setItem(KEY, JSON.stringify({ v: 1, subjects: CUSTOM })); return true; } catch { return false; } }
+function save(): boolean { register(); try { kv.setItem(KEY, JSON.stringify({ v: 1, subjects: CUSTOM })); return true; } catch { return false; } }
 
 export const isCustom = (id: string) => /^c-/.test(id);
 export const customById = (id: string) => CUSTOM.find(s => s.id === id);

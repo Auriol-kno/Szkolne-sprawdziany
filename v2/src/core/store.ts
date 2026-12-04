@@ -1,5 +1,6 @@
 /* Zapis postępów w przeglądarce (osobno od starej wersji). */
 import { today } from './kit';
+import { kv } from '../infra/storage';
 
 export interface SkillStat { recent: number[]; level: 1 | 2 | 3; streak: number; n: number }
 export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz' | 'game'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
@@ -10,13 +11,13 @@ const KEY = 'sprawdziany-v2';
 const blank = (): Store => ({ v: 2, name: 'Franek', skills: {}, sessions: [], days: [], school: {}, games: {} });
 
 export function load(): Store {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 2) return Object.assign(blank(), s); } catch { /* brak zapisu */ }
+  try { const s = JSON.parse(kv.getItem(KEY) || 'null'); if (s && s.v === 2) return Object.assign(blank(), s); } catch { /* brak zapisu */ }
   return blank();
 }
 export let S: Store = load();
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* tryb prywatny */ } }
+export function save() { try { kv.setItem(KEY, JSON.stringify(S)); } catch { /* tryb prywatny */ } }
 // Krok 1 prywatności: imię ucznia zostaje w telefonie, nawet gdy zniknie z domyślnych ustawień w kodzie.
-try { if (localStorage.getItem(KEY) == null) save(); } catch { /* */ }
+try { if (kv.getItem(KEY) == null) save(); } catch { /* */ }
 export function reset() { S = blank(); save(); }
 
 const sk = (subj: string, id: string) => `${subj}/${id}`;
@@ -54,21 +55,21 @@ export function streakDays(): number {
 export function migrateLegacy() {
   const FLAG = 'sprawdziany-migrated-legacy';
   try {
-    if (localStorage.getItem(FLAG)) return;
+    if (kv.getItem(FLAG)) return;
     const MAP: [string, string][] = [['hist4-v1', 'hist'], ['prz4-v1', 'przyroda'], ['ang4-v1', 'english']];
     let n = 0;
     for (const [key, subj] of MAP) {
-      const old = JSON.parse(localStorage.getItem(key) || 'null'); if (!old || !old.topics) continue;
+      const old = JSON.parse(kv.getItem(key) || 'null'); if (!old || !old.topics) continue;
       for (const [id, t] of Object.entries<any>(old.topics)) {
         const k = `${subj}/${id}`; if (S.skills[k] || !t?.recent?.length) continue;
         const lv = Math.min(3, Math.max(1, +(old.levels?.[id] || 1))) as 1 | 2 | 3;
         S.skills[k] = { recent: t.recent.slice(-10), level: lv, streak: 0, n: t.att || t.recent.length }; n++;
       }
       for (const d of old.days || []) if (!S.days.includes(d)) S.days.push(d);
-      if (!localStorage.getItem('sprawdziany-v2') && old.name) S.name = old.name;
+      if (!kv.getItem('sprawdziany-v2') && old.name) S.name = old.name;
     }
     if (n) save();
-    localStorage.setItem(FLAG, new Date().toISOString());
+    kv.setItem(FLAG, new Date().toISOString());
   } catch { /* uszkodzone stare dane – pomijamy */ }
 }
 

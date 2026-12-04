@@ -18,6 +18,7 @@ jobs:
       - name: Build and test web application
         working-directory: v2
         run: |
+          npm ci --no-audit --no-fund   # React (v2/package-lock.json)
           bun run build.ts
           bun test
           bunx --package typescript tsc --noEmit
@@ -39,6 +40,7 @@ jobs:
       - name: Build and test web application
         working-directory: v2
         run: |
+          npm ci --no-audit --no-fund   # React (v2/package-lock.json)
           bun run build.ts
           bun test
           bunx --package typescript tsc --noEmit

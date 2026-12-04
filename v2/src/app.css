@@ -402,7 +402,7 @@ html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px
 html .top .nav button{padding:6px 10px;min-height:44px}
 html .top .nav .calb{padding:0;width:52px;height:52px;min-height:52px;display:flex;align-items:center;justify-content:center}
 .calb-ic{display:block}
-html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:38px;min-height:38px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
+html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:40px;min-height:40px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
 html .top .back[hidden]{display:none}
 
 /* ---------- ciaśniej: mniej powietrza między sekcjami i w przyciskach ---------- */
@@ -983,3 +983,11 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 .drawer details.set-sub .note::before,.drawer details.set-sub .note::after{display:none}
 .sy-link{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:0}
 .sy-info{background:var(--hl);border-radius:12px;padding:10px 12px;color:var(--fg)}
+/* V3: pasek „teraz” na planie lekcji */
+.les-list{position:relative}
+.now-line{position:absolute;left:-6px;right:-6px;height:0;border-top:2px solid var(--red);z-index:3;pointer-events:none}
+.now-line::before{content:"";position:absolute;left:-1px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.now-t{position:absolute;right:8px;top:-13px;background:var(--card);color:var(--red);border:2px solid var(--red);border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:800;line-height:1.35;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:no-preference){.now-line{transition:top .8s ease}}
+/* V3: ikona przy „Moje przedmioty” (Nauka) */
+.sec-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:10px;vertical-align:-8px;border-radius:10px;background:var(--ink);color:var(--on-ink,#fff);box-shadow:0 3px 8px color-mix(in srgb,var(--ink) 30%,transparent)}

@@ -362,7 +362,7 @@ regiony:[
  Ord(2,'Ułóż stolice Polski w kolejności, w jakiej nimi były.',['Gniezno','Kraków','Warszawa'],'Gniezno, Kraków i Warszawa kolejno pełniły funkcję stolicy.'),
  D(2,()=>{const x=P([['Gniezno','Wielkopolska'],['Kraków','Małopolska'],['Warszawa','Mazowsze'],['Gdańsk','Pomorze'],['Białystok','Podlasie']]);return{q:`W jakim regionie leży <b>${x[0]}</b>?`,ok:x[1],bad:pickN(['Wielkopolska','Małopolska','Mazowsze','Pomorze','Podlasie','Śląsk'].filter(v=>v!==x[1]),3),expl:`${x[0]} leży w regionie: ${x[1]}.`}}),
  O(2,'Którego regionu częścią są Kaszuby?','Pomorza',['Śląska','Mazowsza','Małopolski'],'Kaszuby leżą na Pomorzu (Pomorze Gdańskie).'),
- SQ(3,'Mapa z zadania 6: litery A–D (odpowiedzi ze s. 152).',['Pomorze','Wielkopolska','Małopolska','Mazowsze'],[['A – na północy, nad morzem',0],['B – w środkowo-zachodniej Polsce',1],['C – na południowym wschodzie',2],['D – w środku, z Warszawą',3]],4,listExpl),
+ SQ(3,'Mapa z zadania 6: litery A–D.',['Pomorze','Wielkopolska','Małopolska','Mazowsze'],[['A – na północy, nad morzem',0],['B – w środkowo-zachodniej Polsce',1],['C – na południowym wschodzie',2],['D – w środku, z Warszawą',3]],4,listExpl),
  O(3,'Jaki region przez kilkaset lat był niezależny od Polski?','Mazowsze',['Małopolska','Wielkopolska','Kujawy'],'Pod koniec XVI wieku Warszawa została jego stolicą.'),
  O(3,'Kto budował swoje państwo na Warmii i Mazurach?','zakon krzyżacki',['Rzymianie','Wandalowie','Piastowie'],'Pamiątką po nim są liczne zamki.')
 ],
@@ -418,7 +418,7 @@ sprR2:[
  SQ(2,'Co oznaczamy na mapie ikonami? (zadanie 9)',['bitwy','miejsca zawarcia umów'],[['skrzyżowane miecze ✕',0],['karta papieru',1]],2,listExpl),
  NM(3,()=>({q:'Mapa „Polska Władysława Łokietka w latach 1305–1333” (zadanie 8).',fields:[F('W którym roku Łokietek został koronowany?',1320,'n'),F('Pod jaką miejscowością w 1331 roku doszło do bitwy? (pod …)','Płowcami','t',{alts:['Plowcami','Płowce','pod Płowcami']})],expl:'Koronacja w 1320 roku, bitwa pod Płowcami w 1331. W 1333 roku państwo składało się z Wielkopolski i Małopolski.'})),
  O(3,'Z jakich dwóch części składało się państwo Władysława Łokietka w 1333 roku?','z Wielkopolski i Małopolski',['z Pomorza i Mazowsza','ze Śląska i Kujaw','z Warmii i Podlasia'],'Zadanie 8B – odpowiedź z klucza.'),
- O(3,'Mała ojczyzna to (zadanie 5):','miejsce, w którym żyjemy na co dzień, np. miasto, dzielnica lub wieś',['cały kontynent','kraj sąsiedni','szkoła w innym mieście'],'Odpowiedź z klucza ze s. 152.')
+ O(3,'Mała ojczyzna to (zadanie 5):','miejsce, w którym żyjemy na co dzień, np. miasto, dzielnica lub wieś',['cały kontynent','kraj sąsiedni','szkoła w innym mieście'],'Odpowiedź z klucza.')
 ]
 };
 
@@ -492,7 +492,7 @@ babil:[
  O(2,'Kiedy przypadał szczyt potęgi Babilonii?','w XVIII wieku p.n.e.',['w I wieku n.e.','w X wieku p.n.e.','w V wieku n.e.'],'Wtedy panował Hammurabi.'),
  O(2,'Jaki wynalazek Sumerów udoskonalili Babilończycy?','kalendarz',['koło','żagiel','alfabet'],'Wprowadzili też tydzień siedmiodniowy.'),
  O(3,'Czym była Brama Isztar?','jedną z głównych bram Babilonu z cegieł pokrytych niebieskim szkliwem',['grobowcem faraona','sumeryjskim zikkuratem','rzymskim łukiem triumfalnym'],'Zdobiły ją sylwetki byków i lwów.'),
- O(3,'Na jakiej rzece zbudowano Babilon?','Eufrat',['Nil','Tygrys','Jordan'],'Odpowiedź z mapy na s. 68.')
+ O(3,'Na jakiej rzece zbudowano Babilon?','Eufrat',['Nil','Tygrys','Jordan'],'Odpowiedź z mapy.')
 ],
 egipt:[
  O(1,'Nad jaką rzeką powstało państwo egipskie?','Nil',['Eufrat','Tyber','Wisła'],'Nil to najdłuższa rzeka na świecie.'),
@@ -500,7 +500,7 @@ egipt:[
  O(1,'Kiedy powstało państwo egipskie?','około 3000 roku p.n.e.',['w 753 roku p.n.e.','około 10 tysięcy lat p.n.e.','w 30 roku p.n.e.'],'Upadło w 30 roku p.n.e.'),
  SQ(2,'Dolny czy Górny Egipt?',['Dolny Egipt','Górny Egipt'],[['przy ujściu Nilu do morza',0],['najwięcej terenów rolniczych',0],['rzeka dzieli się na odnogi',0],['południowa część kraju',1],['głównie pustynia',1],['wąski pas ziemi uprawnej wzdłuż Nilu',1]],4,listExpl),
  O(2,'Czym są oazy?','miejscami na pustyni z wodą i roślinnością',['piramidami','kanałami','świątyniami'],'Odpoczywają w nich podróżnicy i kupcy.'),
- O(2,'Jakie krainy były podporządkowane Egiptowi w XV wieku p.n.e.?','Kanaan i Syria',['Grecja i Italia','Mezopotamia i Persja','Kartagina i Hiszpania'],'Odpowiedź z mapy na s. 71.'),
+ O(2,'Jakie krainy były podporządkowane Egiptowi w XV wieku p.n.e.?','Kanaan i Syria',['Grecja i Italia','Mezopotamia i Persja','Kartagina i Hiszpania'],'Odpowiedź z mapy.'),
  O(3,'Jak Herodot oceniał pracę egipskich chłopów?','uważał, że zbierają plony z najmniejszym trudem, bo rzeka sama nawadnia pola',['uważał ją za najcięższą na świecie','twierdził, że chłopi nie pracowali','pisał, że w Egipcie nie było pól'],'Herodot był greckim autorem „Dziejów”.'),
  O(3,'Kiedy odkryto źródła Nilu?','dopiero w XIX wieku',['w starożytności','w średniowieczu','w XXI wieku'],'Starożytni Egipcjanie nie wiedzieli, gdzie Nil się zaczyna.')
 ],
@@ -559,9 +559,9 @@ pismo:[
 sprR3:[
  D(1,()=>{const l=P(LUDY);return{q:`Który lud: <b>${l[1]}</b>?`,ok:l[0],bad:LUDY.filter(x=>x!==l).map(x=>x[0]),expl:`${l[0]} – ${l[1]}.`}}),
  SQ(2,'Kto jest twórcą? (zadanie 2)',['Fenicjanie','Sumerowie','Egipcjanie','Babilończycy'],[['alfabet',0],['pismo klinowe',1],['hieroglify',2],['kodeks Hammurabiego',3]],4,listExpl),
- O(2,'Dlaczego religię Egipcjan nazywamy politeistyczną? (zadanie 4)','bo wierzyli w wielu bogów',['bo czcili jednego Boga','bo nie mieli bogów','bo wierzyli tylko w faraona'],'Odpowiedź z klucza ze s. 152.'),
+ O(2,'Dlaczego religię Egipcjan nazywamy politeistyczną? (zadanie 4)','bo wierzyli w wielu bogów',['bo czcili jednego Boga','bo nie mieli bogów','bo wierzyli tylko w faraona'],'Odpowiedź z klucza.'),
  SQ(3,'Która grupa społeczna Egiptu? (zadanie 8)',['chłopi','kapłani','rzemieślnicy'],[['uprawiali ziemię',0],['sprawowali obrzędy religijne',1],['wytwarzali narzędzia, ubrania i broń',2]],3,listExpl),
- O(3,'Czym była rewolucja neolityczna i jakie miała skutki? (zadanie 6)','przejściem z koczowniczego na osiadły tryb życia; na Żyznym Półksiężycu narodziło się rolnictwo i hodowla',['wynalezieniem pisma i budową piramid','upadkiem Rzymu','powstaniem alfabetu'],'Odpowiedź z klucza ze s. 152.')
+ O(3,'Czym była rewolucja neolityczna i jakie miała skutki? (zadanie 6)','przejściem z koczowniczego na osiadły tryb życia; na Żyznym Półksiężycu narodziło się rolnictwo i hodowla',['wynalezieniem pisma i budową piramid','upadkiem Rzymu','powstaniem alfabetu'],'Odpowiedź z klucza.')
 ]
 };
 
@@ -593,7 +593,7 @@ grGeo:[
  O(2,'Jakie były największe greckie polis?','Ateny i Sparta',['Rzym i Kartagina','Ur i Babilon','Memfis i Teby egipskie'],'Większość polis była niewielka.'),
  O(2,'Co uprawiano w Grecji na równinach i w dolinach?','zboże, oliwki i winorośl',['ryż i herbatę','kawę i kakao','ziemniaki i kukurydzę'],'W Grecji było mało urodzajnej ziemi.'),
  O(2,'Do czego służyły pasma górskie w Grecji?','były naturalnymi granicami między polis i chroniły przed wrogami',['tylko do wspinaczki','do budowy piramid','do uprawy zboża'],'Zatoki dobrze służyły jako porty.'),
- O(2,'Na jakim półwyspie leżą Sparta, Korynt i Olimpia?','Peloponez',['Apeniński','Iberyjski','Synaj'],'Odpowiedź z mapy na s. 91.'),
+ O(2,'Na jakim półwyspie leżą Sparta, Korynt i Olimpia?','Peloponez',['Apeniński','Iberyjski','Synaj'],'Odpowiedź z mapy.'),
  O(3,'Kiedy powstała zjednoczona Grecja?','w XIX wieku',['w VIII wieku p.n.e.','w 476 roku','w 1918 roku'],'W starożytności Grecy nie stworzyli wspólnego państwa. Dziś Grecja należy do UE, stolicą są Ateny.'),
  D(3,()=>{const ok=P(['Kreta','Eubea','Rodos','Lesbos']);return{q:'Która z tych wysp jest grecka?',ok,bad:['Sycylia','Cypr','Sardynia'].slice(0,3),expl:'Największe greckie wyspy to m.in. Kreta i Eubea.'}}),
  O(3,'W jakim dzisiejszym państwie leżą starożytne miasta Efez i Milet?','w Turcji',['w Grecji','we Włoszech','w Egipcie'],'Grecy zamieszkiwali całe wybrzeże Morza Egejskiego.')
@@ -602,7 +602,7 @@ grWsp:[
  SQ(1,'Co łączyło starożytnych Greków?',['łączyło Greków','nie łączyło Greków'],[['wspólny język – greka',0],['ten sam alfabet',0],['wiara w tych samych bogów',0],['sport',0],['wspólne państwo',1],['jeden król dla całej Grecji',1]],4,listExpl),
  O(2,'Dlaczego Grecy czuli się wspólnotą, choć żyli w różnych polis?','łączył ich język, kultura, religia, sport i walka ze wspólnym wrogiem',['bo mieli jednego cesarza','bo mieszkali w jednym mieście','bo płacili podatki Rzymowi'],'Mieli silne poczucie więzi i dumy.'),
  O(2,'Z jakim obcym ludem Grecy wspólnie walczyli?','z Persami',['z Rzymianami','z Germanami','z Egipcjanami'],'Małe polis często wojowały ze sobą, ale przeciw Persom walczyły razem.'),
- O(3,'Czym różni się krajobraz Grecji od krajobrazu Egiptu?','Grecja jest górzysta, z zatokami i wyspami, bez wielkich rzek; Egipt to pustynia z doliną Nilu',['niczym','Grecja to pustynia','w Egipcie są wysokie góry i wyspy'],'Zadanie przy zdjęciu na s. 90.')
+ O(3,'Czym różni się krajobraz Grecji od krajobrazu Egiptu?','Grecja jest górzysta, z zatokami i wyspami, bez wielkich rzek; Egipt to pustynia z doliną Nilu',['niczym','Grecja to pustynia','w Egipcie są wysokie góry i wyspy'],'Zadanie przy zdjęciu.')
 ],
 grBog:[
  D(1,()=>{const g=P(GRGODS);return{q:`Kim był w mitologii <b>${g[0]}</b>?`,ok:g[1],bad:pickN(GRGODS.filter(x=>x!==g).map(x=>x[1]),3),expl:`${g[0]} – ${g[1]}.`}}),
@@ -672,7 +672,7 @@ grTeatr:[
  SQ(2,'„Iliada” czy „Odyseja”?',['„Iliada”','„Odyseja”'],[['wojna trojańska',0],['bohater Achilles',0],['powrót do domu trwał 10 lat',1],['wierna Penelopa czeka na Itace',1]],4,listExpl),
  O(3,'Kto według tradycji był autorem „Iliady” i „Odysei”?','Homer',['Sokrates','Fidiasz','Perykles'],'Według tradycji był niewidomym poetą.'),
  O(3,'Czym był koń trojański?','drewnianą konstrukcją, w której ukryli się greccy wojownicy',['koniem Achillesa','posągiem w Atenach','nagrodą na igrzyskach'],'Trojanie wprowadzili go do miasta, a nocą Grecy otworzyli bramy.'),
- O(3,'Dlaczego tułaczka Odyseusza trwała tak długo?','bo mściwy Posejdon mu nie przebaczał',['bo zgubił mapę','bo nie chciał wracać','bo wygrał igrzyska'],'Fragment „Odysei” na s. 107.'),
+ O(3,'Dlaczego tułaczka Odyseusza trwała tak długo?','bo mściwy Posejdon mu nie przebaczał',['bo zgubił mapę','bo nie chciał wracać','bo wygrał igrzyska'],'Fragment „Odysei”.'),
  NM(3,()=>({q:'Teatr w Epidauros – ile tysięcy widzów mieściła widownia (ponad …)?',fields:[F('Liczba tysięcy',12,'n',{unit:'tys.'})],expl:'Ponad 12 tysięcy osób.'}))
 ],
 grSport:[
@@ -906,7 +906,7 @@ sprR5:[
  D(1,()=>{const p=P(RZDATE);return{q:`Co wydarzyło się w <b>${p[0]}</b>?`,ok:p[1],bad:pickN(RZDATE.filter(x=>x!==p).map(x=>x[1]),3),expl:`${p[0]}: ${p[1]}.`}}),
  D(2,()=>{const p=P(RZDATE);return{q:`Kiedy: <b>${p[1]}</b>?`,ok:p[0],bad:pickN(RZDATE.filter(x=>x!==p).map(x=>x[0]),3),expl:`${p[1][0].toUpperCase()+p[1].slice(1)}: ${p[0]}.`}}),
  OrdD(2,'Ułóż wydarzenia z dziejów Rzymu chronologicznie.',()=>{const e=pickN(RZEV,4).sort((a,b)=>(a.bc?-a.y:a.y)-(b.bc?-b.y:b.y));return{steps:e.map(x=>`${x.t} (${x.y} ${x.bc?'p.n.e.':'n.e.'})`),expl:'Pamiętaj: w p.n.e. większa liczba oznacza wcześniejszy rok.'}}),
- SQ(2,'Kto to mówi? (zadanie 6 ze s. 145)',['Paweł z Tarsu','Juliusz Cezar'],[['W I wieku n.e. nawróciłem się na chrześcijaństwo.',0],['Głosiłem nauki Chrystusa podczas podróży po imperium.',0],['Wprowadziłem w Rzymie nowy kalendarz.',1],['Zginąłem z rąk spiskowców w 44 roku p.n.e.',1]],4,listExpl),
+ SQ(2,'Kto to mówi? (zadanie 6)',['Paweł z Tarsu','Juliusz Cezar'],[['W I wieku n.e. nawróciłem się na chrześcijaństwo.',0],['Głosiłem nauki Chrystusa podczas podróży po imperium.',0],['Wprowadziłem w Rzymie nowy kalendarz.',1],['Zginąłem z rąk spiskowców w 44 roku p.n.e.',1]],4,listExpl),
  SQ(2,'Który zabytek i jaka funkcja? (zadania 5 i 8)',['łuk triumfalny','amfiteatr (Koloseum)','akwedukt'],[['brama, przez którą wjeżdżał zwycięski wódz',0],['Łuk Konstantyna Wielkiego',0],['walki gladiatorów',1],['widownia na 50 tysięcy osób',1],['doprowadzał wodę z gór do miasta',2],['Pont du Gard',2]],5,listExpl),
  SQ(3,'Która grupa społeczna? (zadanie 7)',GRP,[['Zajmowali się rolnictwem, rzemiosłem i handlem. Byli wolni.',1],['Mieli prawo uczestniczyć w zgromadzeniu ludowym.',1],['Należeli do właściciela i nie decydowali o swoim losie.',2],['Byli członkami najbogatszych rodów i sprawowali najważniejsze urzędy.',0]],4,listExpl),
  D(3,()=>{const e=P(RZEV);const c=cent(e.y);return{q:`W którym wieku: <b>${e.t} (${e.y} ${e.bc?'p.n.e.':'n.e.'})</b>?`,ok:toRoman(c)+(e.bc?' p.n.e.':''),bad:wnear(c,!!e.bc),expl:`${e.y} → ${Math.floor(e.y/100)} + 1 = ${c}, czyli ${toRoman(c)} wiek${e.bc?' p.n.e.':''}.`}}),

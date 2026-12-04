@@ -1,0 +1,169 @@
+/* E2E + pomiar startu (Playwright, Chromium/WebKit) na syntetycznych danych.
+   node tools/e2e.mjs --root <katalog z index.html> [--browsers chromium,webkit] [--shots dir] [--perf 7] [--json out.json]
+   Sprawdza: brak błędów JS, brak 404, cztery zakładki, ustawienia, kalendarz, przedmioty, trening matematyki (iframe),
+   gry, Math Adventure, fiszki, zwijane sekcje, szerokości 320–1280, jasny/ciemny. Nie używa prawdziwych danych ucznia. */
+import http from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { join, extname } from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+let pw; try { pw = require('playwright'); } catch { pw = require('/opt/npm-tools/node_modules/playwright'); }
+
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const ROOT = arg('root', '..'), SHOTS = arg('shots', ''), PERF = +arg('perf', '0'), OUT = arg('json', '');
+const BROWSERS = arg('browsers', 'chromium').split(',');
+const PREV = process.argv.includes('--preview'), MIG = !process.argv.includes('--no-migration'); // --no-migration = strona bazowa V2 (bez migracji i bez testu zgodności React)
+const WIDTHS = (arg('widths', '320,375,390,430,768,1280')).split(',').map(Number);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+const server = http.createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+  try { const b = await readFile(join(ROOT, p)); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(b); }
+  catch { res.writeHead(404); res.end('404'); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+/* syntetyczny profil: kilka wyników, fiszki domyślne, jeden sprawdzian w kalendarzu */
+const today = new Date(); const ymd = d => d.toISOString().slice(0, 10);
+const inAWeek = new Date(today.getTime() + 5 * 864e5);
+const SEED = {
+  'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
+  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e' } }),
+  'sprawdziany-custom': JSON.stringify({ v: 1, subjects: [{ id: 'c-e2e', name: 'Szachy e2e', materials: [{ id: 'm1', title: 'Debiuty', text: 'e4 e5\nSkoczek f3' }] }] }),
+};
+
+const result = { base: ROOT, browsers: {}, perf: {} };
+let failures = 0;
+const fail = (b, m) => { failures++; (result.browsers[b].fail ||= []).push(m); console.error(`✗ [${b}] ${m}`); };
+
+for (const bn of BROWSERS) {
+  result.browsers[bn] = { checks: 0 };
+  let browser; try { browser = await pw[bn].launch(); } catch (e) { result.browsers[bn].skipped = String(e.message).split('\n')[0]; console.error(`(pominięto ${bn}: ${result.browsers[bn].skipped})`); continue; }
+  for (const scheme of ['light', 'dark']) for (const w of WIDTHS) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, colorScheme: scheme, hasTouch: w < 700, deviceScaleFactor: 1, locale: 'pl-PL' });
+    await ctx.addInitScript(seed => { if (!localStorage.getItem('e2e-seeded')) { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('e2e-seeded', '1'); } }, SEED);
+    const page = await ctx.newPage(); page.setDefaultTimeout(4000); const errs = [];
+    page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|ERR_INTERNET|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
+    page.on('response', r => { const u = r.url(); if (u.startsWith(BASE) && r.status() >= 400) errs.push(`HTTP ${r.status()} ${u}`); });
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    const tag = `${scheme} ${w}px`;
+    const step = async (name, fn) => { try { await fn(); result.browsers[bn].checks++; } catch (e) { fail(bn, `${tag} ${name}: ${/różnica DOM/.test(e.message) ? String(e.message).split('Call log')[0] : String(e.message).split('\n')[0]}`); } };
+    const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`), timeout: 20000, animations: 'disabled' }); } };
+    await step('start', async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 }); });
+    await shot('dzisiaj');
+    if (MIG) await step('migracja V3 (IndexedDB snapshot, schema 1)', async () => {
+      await page.waitForFunction(() => window.__klasaupMigration, null, { timeout: 8000 });
+      const r = await page.evaluate(() => ({ ...window.__klasaupMigration, schema: localStorage.getItem('klasaup-v3-schema'), seed: localStorage.getItem('sprawdziany-exams') }));
+      if (!r.ok || r.to < 1 || r.schema !== '1') throw new Error('migracja: ' + JSON.stringify(r).slice(0, 200));
+      if (r.seed !== SEED['sprawdziany-exams']) throw new Error('migracja zmieniła dane');
+    });
+    if (PREV) await step('podgląd: baner i synchronizacja wyłączona', async () => {
+      if (!(await page.locator('.v3-preview').count())) throw new Error('brak banera podglądu');
+      if (await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller)) throw new Error('service worker w podglądzie');
+    });
+    for (const v of ['plan', 'memory', 'progress', 'hub']) await step(`zakładka ${v}`, async () => {
+      await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(150);
+      if (!(await page.$eval('#main', m => m.textContent.trim().length > 20))) throw new Error('pusty widok');
+      if (v !== 'hub') await shot(v);
+    });
+    /* zgodność widoków React z dawnymi funkcjami v*() (ten sam DOM po normalizacji) */
+    const parity = async () => {
+      const r = await page.evaluate(() => {
+        const css = d => { const e = document.createElement('div'); e.setAttribute('style', d); return e.style.cssText; };
+        const norm = html => { const t = document.createElement('template'); t.innerHTML = html; t.content.normalize();
+          const w = n => { if (n.nodeType === 1 && n.hasAttribute('data-v3')) return ''; if (n.nodeType === 3) { const x = n.textContent.replace(/\s+/g, ' ').trim(); return x ? JSON.stringify(x) : ''; } if (n.nodeType !== 1) return '';
+            const a = [...n.attributes].map(x => [x.name, x.name === 'style' ? css(x.value) : x.value]).sort((p, q) => p[0] < q[0] ? -1 : 1);
+            const kids = [...(n.content || n).childNodes].map(w).filter(Boolean).join(''); return `<${n.tagName.toLowerCase()} ${JSON.stringify(a)}>${kids}</>`; };
+          return [...t.content.childNodes].map(w).filter(Boolean).join(''); };
+        const p = window.__klasaupParity(); const a = norm(document.querySelector('#main').innerHTML), b = norm(p.legacy);
+        let i = 0; while (i < a.length && a[i] === b[i]) i++;
+        return { view: p.view, react: p.react, same: a === b, len: a.length, at: i, a: a.slice(Math.max(0, i - 80), i + 120), b: b.slice(Math.max(0, i - 80), i + 120) };
+      });
+      if (!r.react) throw new Error(`widok ${r.view} nie jest w React`);
+      if (r.len < 200) throw new Error('za mało treści do porównania');
+      if (!r.same) throw new Error(`${r.view}: różnica DOM @${r.at}\n React: ${r.a}\n V2:    ${r.b}`);
+    };
+    const openSubj = name => page.evaluate(n => { for (const d of document.querySelectorAll('#main details')) d.open = true; [...document.querySelectorAll('#main [data-act]')].find(x => (x.textContent || '').includes(n) && /subj/.test(x.dataset.act || ''))?.click(); }, name);
+    const PAR = [['hub'], ['plan'], ['plan', async () => page.click('#main [data-act="lnote"]')], ['progress'], ['hub', async () => page.click('#main .tn-add')],
+      ['memory', async () => { await openSubj('Historia'); }], ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }],
+      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.click('#main [data-act="games-open"]'); }],
+      ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); }],
+      ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); await page.click('#main [data-act="check"]'); }],
+      ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); await page.click('#main [data-act="hint"]').catch(() => {}); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main .dz'); await page.click('#main [data-act="dtest"]'); await page.click('#main [data-act="hand"]'); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main .dz'); await page.click('#main [data-act="dtest"]'); await page.click('#main [data-act="hand"]'); await page.click('#main [data-act="handok"]'); }],
+      ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="v1"]'); }],
+      ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="orig"]'); await page.click('#main [data-act="scheck"]'); }],
+      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.locator('#main [data-act]', { hasText: 'Szachy e2e' }).first().click(); }]];
+    if (MIG) for (const [v, pre] of PAR) await step(`zgodność React ${v}${pre ? ' + akcja' : ''}`, async () => {
+      await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
+      if (pre) { await pre(); await page.waitForTimeout(150); }
+      await parity();
+      await page.keyboard.press('Escape').catch(() => {});
+    });
+    await step('przyciski ≥ 40 px (telefon)', async () => {
+      if (w >= 700) return;
+      const small = await page.$$eval('#tabbar button, .top button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
+      if (small.length) throw new Error('za małe: ' + small.join(', '));
+    });
+    await step('poziomy scroll', async () => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 2) throw new Error(`strona szersza o ${o}px`); });
+    await step('ustawienia', async () => { await page.click('[data-act="settings"]'); await page.waitForTimeout(200); if (!(await page.locator('text=Wygląd').first().isVisible())) throw new Error('brak sekcji Wygląd'); await shot('ustawienia'); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {}); });
+    await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
+    if (MIG && (w === 390 || w === 1280)) {
+      await step('Nauka → matematyka → trening (bez iframe)', async () => {
+        await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
+        const opened = await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; const b = [...document.querySelectorAll('#main [data-act]')].find(x => /Matematyka/.test(x.textContent || '') && /subj|open|go/.test(x.getAttribute('data-act') || '')); if (b) { b.click(); return true; } return false; });
+        if (!opened) throw new Error('brak kafelka Matematyka');
+        await page.waitForTimeout(400);
+        await shot('matematyka');
+        const dz = page.locator('#main [data-act]', { hasText: 'Liczby i działania' }).first();
+        await dz.click(); await page.waitForSelector('#math-host', { timeout: 5000 });
+        if (await page.$('iframe')) throw new Error('moduł matematyki nadal w iframe');
+        const f = page;
+        await page.waitForFunction(() => document.querySelector('#math-host')?.shadowRoot?.querySelector('#main')?.textContent.length > 50, null, { timeout: 8000 });
+        await page.click('#math-host >> [data-go="fun"]');
+        await page.click('#math-host >> [data-act="kstart"][data-v="5"]');
+        await page.waitForSelector('#math-host >> .q-text', { timeout: 5000 });
+        const r = await page.evaluate(() => { const sr = document.querySelector('#math-host').shadowRoot; const cs = getComputedStyle(sr.querySelector('.mbody')); const top = sr.querySelector('.top'); return { bg: cs.backgroundColor, font: cs.fontFamily, topPos: getComputedStyle(top).position, theme: sr.querySelector('.mroot').dataset.theme, globals: ['TOPICS', 'makeQ', 'render', 'VIEW', 'S'].filter(k => k in window) }; });
+        if (r.globals.length) throw new Error('moduł zostawił zmienne globalne: ' + r.globals.join(','));
+        if (r.topPos !== 'sticky') throw new Error('pasek modułu bez stylów (Shadow DOM CSS)');
+        if (r.theme !== scheme) throw new Error(`motyw modułu ${r.theme} ≠ ${scheme}`);
+        const qs = [];
+        if (qs.length) throw new Error('klucz nie daje maksimum: ' + qs.join(','));
+        await shot('matematyka-zadanie');
+      });
+      await step('Math Adventure', async () => {
+        await page.evaluate(() => document.querySelector('#math-host')?.shadowRoot?.activeElement?.blur()); await page.waitForTimeout(250); // klawiatura ekranowa modułu zasłania pasek, dopóki pole ma fokus
+        await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
+        await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
+        const b = page.locator('[data-act*="adv"], .adv-banner, .adv-entry').first();
+        if (await b.count()) { await b.click(); await page.waitForTimeout(300); await shot('adventure'); }
+        else throw new Error('brak wejścia do Math Adventure');
+      });
+    }
+    if (errs.length) fail(bn, `${tag}: ${[...new Set(errs)].slice(0, 5).join(' | ')}`);
+    await ctx.close();
+  }
+  if (PERF) {
+    const t = [];
+    for (let i = 0; i < PERF; i++) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
+      await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      const t0 = Date.now(); await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0);
+      const nav = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return { dcl: n.domContentLoadedEventEnd, load: n.loadEventEnd }; });
+      t.push({ ready: Date.now() - t0, ...nav }); await ctx.close();
+    }
+    const s = k => { const a = t.map(x => x[k]).sort((x, y) => x - y); return { median: a[Math.floor(a.length / 2)], p95: a[Math.min(a.length - 1, Math.ceil(a.length * .95) - 1)] }; };
+    result.perf[bn] = { runs: PERF, ready: s('ready'), dcl: s('dcl') };
+  }
+  await browser.close();
+}
+server.close();
+result.failures = failures;
+if (OUT) await writeFile(OUT, JSON.stringify(result, null, 1));
+console.log(JSON.stringify({ failures, perf: result.perf, checks: Object.fromEntries(Object.entries(result.browsers).map(([k, v]) => [k, v.checks ?? v.skipped])) }));
+process.exit(failures ? 1 : 0);

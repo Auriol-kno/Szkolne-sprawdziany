@@ -1,6 +1,7 @@
 /* Kopia zapasowa i synchronizacja postępów.
    Wszystko zapisuje się automatycznie w przeglądarce (localStorage) i zostaje po aktualizacji aplikacji.
    Kopia (plik JSON albo tekst) służy do przeniesienia wyników na inne urządzenie/przeglądarkę lub do odtworzenia. */
+import { kv } from '../infra/storage';
 
 export const APP_ID = 'szkolne-sprawdziany';
 export const FORMAT = 2;
@@ -21,12 +22,12 @@ export const setReporter = (f: () => unknown) => { REPORTER = f; };
 
 function ourKeys(): string[] {
   const out: string[] = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if ((k.startsWith(PREFIX) && k !== PREV) || LEGACY_KEYS.includes(k)) out.push(k); } } catch { /* */ }
+  try { for (let i = 0; i < kv.length; i++) { const k = kv.key(i)!; if ((k.startsWith(PREFIX) && k !== PREV) || LEGACY_KEYS.includes(k)) out.push(k); } } catch { /* */ }
   return out.sort();
 }
 export function makeBackup(withReport = false): Backup {
   const data: Record<string, string> = {};
-  for (const k of ourKeys()) { const v = localStorage.getItem(k); if (v != null) data[k] = v; }
+  for (const k of ourKeys()) { const v = kv.getItem(k); if (v != null) data[k] = v; }
   const b: Backup = { app: APP_ID, format: FORMAT, date: new Date().toISOString(), data };
   if (withReport && REPORTER) { try { b.raport = REPORTER(); } catch { /* raport nie blokuje kopii */ } }
   return withReport ? { app: b.app, format: b.format, date: b.date, raport: b.raport, data: b.data } : b;
@@ -41,14 +42,14 @@ export function restore(text: string): { ok: true; keys: number; date: string } 
   if (b.format > FORMAT) return { ok: false, error: 'Kopia pochodzi z nowszej wersji aplikacji – najpierw odśwież aplikację.' };
   const keys = Object.keys(b.data).filter(k => (k.startsWith(PREFIX) && k !== PREV) || LEGACY_KEYS.includes(k));
   try {
-    localStorage.setItem(PREV, backupText());
-    for (const k of keys) localStorage.setItem(k, b.data[k]);
+    kv.setItem(PREV, backupText());
+    for (const k of keys) kv.setItem(k, b.data[k]);
   } catch { return { ok: false, error: 'Nie udało się zapisać (brak miejsca albo tryb prywatny).' }; }
   return { ok: true, keys: keys.length, date: b.date };
 }
-export const hasPrev = () => { try { return !!localStorage.getItem(PREV); } catch { return false; } };
+export const hasPrev = () => { try { return !!kv.getItem(PREV); } catch { return false; } };
 export function undoRestore(): boolean {
-  try { const t = localStorage.getItem(PREV); if (!t) return false; const b = JSON.parse(t) as Backup; for (const k of ourKeys()) localStorage.removeItem(k); for (const [k, v] of Object.entries(b.data)) localStorage.setItem(k, v); localStorage.removeItem(PREV); return true; } catch { return false; }
+  try { const t = kv.getItem(PREV); if (!t) return false; const b = JSON.parse(t) as Backup; for (const k of ourKeys()) kv.removeItem(k); for (const [k, v] of Object.entries(b.data)) kv.setItem(k, v); kv.removeItem(PREV); return true; } catch { return false; }
 }
 const fileName = () => `klasaup4-kopia-${new Date().toISOString().slice(0, 10)}.json`;
 /** pełna kopia profilu: postępy, ustawienia, plan, fiszki (z obrazkami) i – w aplikacji iOS – prywatne archiwum zdjęć */
@@ -68,7 +69,7 @@ export async function restoreArchive(text: string): Promise<string> {
   const n = native(); if (!n) return ` Kopia zawiera ${b.archive.length} zdjęć sprawdzianów – wczytasz je w aplikacji na iPhonie.`;
   try { const r = await n.nativePromise('SchoolTools', 'archiveImport', { papers: b.archive }); return ` Archiwum zdjęć: dodano ${r?.added ?? 0}.`; } catch (e: any) { return ' Nie udało się wczytać zdjęć: ' + (e?.message || 'błąd') + '.'; }
 }
-const mark = () => { try { localStorage.setItem('sprawdziany-last-backup', new Date().toISOString()); } catch { /* */ } };
+const mark = () => { try { kv.setItem('sprawdziany-last-backup', new Date().toISOString()); } catch { /* */ } };
 export async function download(): Promise<string> {
   const f = await fullBackup(); saveBlob(f.blob, f.name); mark();
   return `Zapisano ${f.name}${f.photos ? ` (ze zdjęciami: ${f.photos})` : ''}. ${f.note}`.trim();
@@ -92,4 +93,4 @@ export async function shareBlob(blob: Blob, name: string, title: string, text: s
 export async function shareFile(title: string, text: string): Promise<{ r: 'ok' | 'cancel' | 'fallback'; photos: number; note: string }> {
   const f = await fullBackup(); const r = await shareBlob(f.blob, f.name, title, text); if (r !== 'cancel') mark(); return { r, photos: f.photos, note: f.note };
 }
-export const lastBackup = () => { try { return localStorage.getItem('sprawdziany-last-backup'); } catch { return null; } };
+export const lastBackup = () => { try { return kv.getItem('sprawdziany-last-backup'); } catch { return null; } };

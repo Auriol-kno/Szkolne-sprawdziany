@@ -1,11 +1,12 @@
 /* Zapowiedziane sprawdziany (wpisuje rodzic albo uczeń): przedmiot, data, dział, notatka. localStorage 'sprawdziany-exams' – trafia do kopii zapasowej. */
+import { kv } from '../infra/storage';
 /** kind: 'test' – sprawdzian (czerwony !), 'hw' – praca domowa (niebieski !, po zrobieniu +) */
 export interface Exam { id: string; subj: string; date: string; dz: string; note: string; kind?: 'test' | 'hw'; done?: boolean }
 const KEY = 'sprawdziany-exams';
 export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const todayYmd = () => ymd(new Date());
-export function loadExams(): Exam[] { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
-function saveExams(a: Exam[]) { try { localStorage.setItem(KEY, JSON.stringify(a.sort((x, y) => x.date.localeCompare(y.date)))); } catch { /* */ } }
+export function loadExams(): Exam[] { try { const a = JSON.parse(kv.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveExams(a: Exam[]) { try { kv.setItem(KEY, JSON.stringify(a.sort((x, y) => x.date.localeCompare(y.date)))); } catch { /* */ } }
 export function addExam(e: Omit<Exam, 'id'>) { const a = loadExams(); a.push({ ...e, id: 'e' + Date.now().toString(36) }); saveExams(a); }
 export function delExam(id: string) { saveExams(loadExams().filter(e => e.id !== id)); }
 /** nadchodzące (od dziś) – najbliższe pierwsze */

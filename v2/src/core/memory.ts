@@ -2,6 +2,7 @@
    Notatka (Note) = treść; karta (Card) = jedna strona/luka/zasłona notatki z własnym harmonogramem.
    Stary klucz 'sprawdziany-memory-v1' zostaje nietknięty (jednorazowa migracja). */
 import { review, newState, cardR, dayStart, DEFAULT_PARAMS, type FState, type Rating, type FParams } from './fsrs';
+import { kv } from '../infra/storage';
 export type { Rating } from './fsrs';
 
 /** cztery przedmioty z treścią + własne przedmioty użytkownika (id „c-…”) */
@@ -120,8 +121,8 @@ let STARTER_VER = 0;
 
 export function load(): Mem {
   let m: Mem | null = null;
-  try { const raw = localStorage.getItem(KEY); if (raw) m = sane(JSON.parse(raw)); } catch { /* */ }
-  let old: string | null = null; try { old = localStorage.getItem(OLD_KEY); } catch { /* */ }
+  try { const raw = kv.getItem(KEY); if (raw) m = sane(JSON.parse(raw)); } catch { /* */ }
+  let old: string | null = null; try { old = kv.getItem(OLD_KEY); } catch { /* */ }
   if (!m) { m = migrateV1(old); if (old) m.cnt.v1 = 1; }
   else if (!m.cnt.v1 && old) { const o = migrateV1(old), keys = new Set(m.notes.map(noteKey)); for (const n of o.notes) if (!keys.has(noteKey(n)) && !m.notes.some(x => x.id === n.id)) { m.notes.push(n); m.cards.push(...o.cards.filter(c => c.note === n.id)); } m.cnt.v1 = 1; save(m); }
   for (const n of m.notes) if (!n.deck && n.id.startsWith('v1-') && V1_DECKS[n.id.slice(3)]) n.deck = V1_DECKS[n.id.slice(3)];
@@ -130,7 +131,7 @@ export function load(): Mem {
 }
 export function save(m: Mem): boolean {
   if (m.log.length > LOG_MAX) m.log = m.log.slice(-LOG_MAX);
-  try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch { return false; }
+  try { kv.setItem(KEY, JSON.stringify(m)); return true; } catch { return false; }
 }
 /** dopisuje brakujące notatki startowe (stałe id; usunięte przez użytkownika nie wracają) */
 export function addStarter(m: Mem, list: Omit<Note, 'created' | 'src'>[]): number {
