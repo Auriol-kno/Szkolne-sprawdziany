@@ -1,0 +1,61 @@
+name: KlasaUp V3 CI
+# Tylko gałąź V3: build, testy, typecheck, E2E (Chromium + WebKit), porównanie startu z V2, artefakt podglądu.
+# Niczego nie publikuje (bez Pages, bez TestFlight); bez sekretów.
+on:
+  push:
+    branches: [feature/klasaup-v3]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: klasaup-v3-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build, unit/integration tests, typecheck
+        working-directory: v2
+        run: |
+          bun run build.ts
+          bun test
+          bunx --package typescript tsc --noEmit
+      - name: Build V3 preview (separate output)
+        working-directory: v2
+        run: bun run build.ts --preview
+      - name: V2 baseline page for performance comparison
+        run: |
+          git fetch --depth=1 origin backup/pre-v3-2026-12-04
+          mkdir -p "$RUNNER_TEMP/v2base"
+          git show FETCH_HEAD:index.html > "$RUNNER_TEMP/v2base/index.html"
+          cp icon-512.png apple-touch-icon.png "$RUNNER_TEMP/v2base/"
+      - name: Install Playwright (pinned, CI only)
+        working-directory: v2
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium webkit
+      - name: E2E production build (Chromium + WebKit, 320–1280 px, light/dark) + start time
+        working-directory: v2
+        run: node tools/e2e.mjs --root .. --browsers chromium,webkit --shots ../e2e/shots --perf 9 --json ../e2e/prod.json
+      - name: E2E preview build
+        working-directory: v2
+        run: node tools/e2e.mjs --root dist-preview --browsers chromium,webkit --preview --widths 390 --json ../e2e/preview.json
+      - name: Start time V2 vs V3 (same runner)
+        working-directory: v2
+        run: |
+          node tools/e2e.mjs --root "$RUNNER_TEMP/v2base" --browsers chromium,webkit --no-migration --widths 390 --perf 9 --json ../e2e/v2base.json
+          node tools/perf-compare.mjs ../e2e/v2base.json ../e2e/prod.json | tee ../e2e/perf.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: klasaup-v3-preview-and-reports
+          path: |
+            v2/dist-preview
+            e2e
+          retention-days: 14
