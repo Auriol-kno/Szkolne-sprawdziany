@@ -20,6 +20,7 @@ import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
 import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { showReact, Legacy, raw } from './ui/react';
+import { GameHost } from './ui/GameHost';
 import { SchoolTask, PrintSheet, printTasks } from './ui/school';
 import { Fold } from './ui/Fold';
 import { PREVIEW } from './infra/flags';
@@ -280,11 +281,10 @@ function vAllGames(): string {
   <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map(s => `<button class="subj sq gsub-b${cur?.id === s.id ? ' on' : ''}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
   ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter(d => d.games?.length).map(d => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join('')}</section>` : ''}`;
 }
-function startGame() {
-  const root = document.getElementById('game-root'); if (!root || !GAME) return;
-  const g = GAME, d = DZ, subj = SUBJ;
-  mountGame(root, g, d, (pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }, () => S.games[gKey(d, g)]?.best ?? null,
-    GAME_FROM === 'adv' ? 'Wróć do mapy misji' : GAME_FROM === 'advp' ? 'Wróć na planetę' : 'Wróć do działu');
+function GameView() {
+  const g = GAME!, d = DZ, subj = SUBJ;
+  return <GameHost g={g} dz={d} finish={(pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }} best={() => S.games[gKey(d, g)]?.best ?? null}
+    exitLabel={GAME_FROM === 'adv' ? 'Wróć do mapy misji' : GAME_FROM === 'advp' ? 'Wróć na planetę' : 'Wróć do działu'} onExit={() => { GAME = null; go(GAME_FROM); }} />;
 }
 document.addEventListener('game-exit', () => { GAME = null; go(GAME_FROM); });
 
@@ -1254,7 +1254,7 @@ function Settings() {
 const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact(),
   adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
-  game: () => isAdv() ? <div className="adv adv-game"><div id="game-root" /></div> : <div id="game-root" />, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
+  game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
 let RSEQ = 0;
 function render() {
@@ -1278,7 +1278,7 @@ function render() {
   $('#main').classList.toggle('wide', VIEW === 'math');
   if (VIEW === 'math') mountMath(); else if (MATHMOD) { MATHMOD.dispose(); MATHMOD = null; }
   memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();
-  if (VIEW === 'game' && GAME) startGame(); else stopGames();
+  stopGames(); /* gry: komponent GameHost (React) – dawny mountGame nie jest już używany */
   renderCal();
   renderSettings();
   saveDraft();
