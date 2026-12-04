@@ -166,6 +166,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-03: **Logo K⁴ bez siatki i spirali (zostają okrąg i kwadrat)** – ikona narysowana od nowa wektorowo (`ios-app/AppIcon.svg` → `rsvg-convert AppIcon.svg -o AppIcon-1024.png`, z niej `icon-512.png` i `apple-touch-icon.png`): fioletowy gradient, białe K, limonkowa strzałka, „4” w limonkowym kółku, cienki biały okrąg i kwadrat. Cache `?v=6`, `sw.js` → `level4-offline-v4`.
 
+- 2026-12-04: **Logo K⁴ – wariant A (wykładnik)**: „4” jako limonkowa cyfra-wykładnik przy górnym prawym rogu K (bez kółka), krótsza strzałka wskazująca na „4”, kwadrat obejmuje samo K, okrąg wokół całości. Źródło `ios-app/AppIcon.svg` (viewBox 0–100), z niego AppIcon-1024, icon-512, apple-touch-icon. Cache `?v=7`, `sw.js` → `level4-offline-v5`.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).
