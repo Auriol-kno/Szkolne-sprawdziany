@@ -737,3 +737,270 @@ $('#main').addEventListener('change',e=>{const k=e.target.dataset&&e.target.data
 $('#main').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset||e.target.dataset.sf==null)return;e.preventDefault();const ins=[...document.querySelectorAll('#main [data-sf]:not([disabled])')];const ix=ins.indexOf(e.target);if(ix<ins.length-1)ins[ix+1].focus()});
 
 render();
+
+/* ======================= React (V3): widoki modułu matematyki w JSX ======================= */
+const RH=html=>({dangerouslySetInnerHTML:{__html:html}});
+const Mini=({a,c})=><span className="mini">{a!=null?<i className={`c-${c}`} style={{width:`${Math.max(4,Math.round(a*100))}%`}}/>:null}</span>;
+function TopicChip({t}){const a=acc(t.id),[c,l]=status(a);
+  return <button className="tchip" data-act="topic" data-id={t.id}><span className="nm" {...RH(t.name)}/><span className={`st ${c}`}>{l}</span><Mini a={a} c={c}/></button>}
+function ChButton({c,act,extra}){const a=chAcc(c.id),[st]=status(a);
+  return <button className={'chbtn'+(extra||'')} data-act={act} data-id={c.id}><span className="sym" {...RH(c.sym)}/><b {...RH(c.name)}/><small {...RH([c.pages,a!=null?`${Math.round(a*100)}%`:''].filter(Boolean).join(' · ')||'&nbsp;')}/><Mini a={a} c={st}/></button>}
+function LineSVG({q,ns,vals,locked,show}){
+  const L=q.line,x0=34,g=54,y=52,fa=q.fields.find(fd=>!fd.path&&!fd.mark),k=q.fields.findIndex(fd=>fd.mark);
+  return <svg viewBox="0 0 620 100" role="img" aria-label="Oś liczbowa"><line x1="8" y1={y} x2="604" y2={y} className="ax"/><path d={`M604 ${y-7} L616 ${y} L604 ${y+7} Z`} className="axh"/>
+    {Array.from({length:11},(_,i)=><line key={'t'+i} x1={x0+i*g} y1={y-9} x2={x0+i*g} y2={y+9} className="tk"/>)}
+    {L.labels.map(([i,v],j)=><text key={'l'+j} x={x0+i*g} y={y+34} className="lb">{f(v)}</text>)}
+    {L.point!=null?<><circle cx={x0+L.point*g} cy={y} r="7" className="pt"/><text x={x0+L.point*g} y={y-17} className="pl">A</text>{show&&fa?<text x={x0+L.point*g} y={y+34} className="lb ans">{fa.ans}</text>:null}</>:null}
+    {k>=0?<>{Array.from({length:11},(_,i)=>{const sel=vals[k],ans=q.fields[k].ans,x=x0+i*g;let c='hit';if(sel===i)c+=' sel';if(show&&i===ans)c+=' right';if(show&&sel===i&&sel!==ans)c+=' wrong';
+      const at=locked?{}:{'data-act':'tick','data-ns':ns,'data-k':k,'data-t':i,tabIndex:0,role:'button','aria-label':`Kreska numer ${i}`};
+      return <g key={'h'+i} className={c} {...at}><rect x={x-26} y={y-30} width="52" height="58" fill="transparent"/><circle cx={x} cy={y} r="8" className="mk"/></g>})}
+      {show?<text x={x0+q.fields[k].ans*g} y={y+34} className="lb ans" {...RH(String(q.fields[k].show))}/>:null}</>:null}</svg>;
+}
+function FieldM({fd,k,ns,vals,res}){
+  if(fd.mark)return null;
+  const locked=!!res,okc=locked?(res.ok[k]?'ok':'bad'):undefined,key=`${ns}-${k}#${RSEQ}`;
+  if(fd.kind==='frac'){const v=Array.isArray(vals[k])?vals[k]:['','',''];
+    const inp=(p,lab)=><input key={key+p} id={`${ns}-${k}-${p}`} data-ns={ns} data-k={k} data-p={p} inputMode={KBSYS?'numeric':'none'} autoComplete="off" enterKeyHint="next" aria-label={lab} defaultValue={v[p]??''} disabled={locked} className={okc}/>;
+    return <div className="fld frf"><span {...RH(fd.label||'Wynik')}/><span className="fracin">{fd.nowhole?null:<span className="fw">{inp(0,'całości')}</span>}<span className="fst">{inp(1,'licznik')}<i/>{inp(2,'mianownik')}</span></span></div>}
+  if(fd.kind==='sel')return <label className={'fld'+(fd.path?'':' ')} htmlFor={`${ns}-${k}`}><span {...RH(fd.label||'Wybierz')}/><select key={key} id={`${ns}-${k}`} data-ns={ns} data-k={k} disabled={locked} className={okc} defaultValue={vals[k]!=null&&fd.opts.some(o=>o[0]===vals[k])?vals[k]:undefined}>{fd.opts.map(([v,l])=><option key={v} value={v} {...RH(l)}/>)}</select></label>;
+  return <label className={'fld'+(fd.path&&fd.label&&fd.label.length>34?' wide':'')} htmlFor={`${ns}-${k}`}><span {...RH(fd.label||'Wynik')}/><input key={key} id={`${ns}-${k}`} data-ns={ns} data-k={k} inputMode={KBSYS?'decimal':'none'} enterKeyHint="next" autoComplete="off" autoCorrect="off" spellCheck="false" defaultValue={vals[k]??''} disabled={locked} className={okc}/></label>;
+}
+function QBodyM({q,ns,vals,res}){
+  const locked=!!res,pi=[],fi=[];q.fields.forEach((fd,k)=>(fd.path?pi:fi).push([fd,k]));
+  return <>{q.kang?<Raw html={q.html}/>:<div className="q-text" {...RH(q.html)}/>}
+    {q.line?<div className="axis"><LineSVG q={q} ns={ns} vals={vals} locked={locked} show={locked}/></div>:null}
+    {pi.length?<div className="path"><span className="lbl">Droga do wyniku <small>(zapisz kolejne kroki, są oceniane)</small></span><div className="fields">{pi.map(([fd,k])=><FieldM key={k} fd={fd} k={k} ns={ns} vals={vals} res={res}/>)}</div></div>:null}
+    {fi.some(([fd])=>!fd.mark)?<>{pi.length?<span className="lbl final-l">Odpowiedź</span>:null}<div className="fields">{fi.map(([fd,k])=><FieldM key={k} fd={fd} k={k} ns={ns} vals={vals} res={res}/>)}</div></>:null}</>;
+}
+/** HTML z danych bez opakowania (zadania Kangura mają własny układ) */
+const Raw=({html})=>h(HtmlTree,{html,seq:RSEQ});
+function FbM({q,res}){
+  const all=res.pts===res.max,c=all?'ok':res.pts?'part':'bad',wrong=q.fields.filter((fd,k)=>!res.ok[k]);
+  const pathBad=q.fields.some((fd,k)=>fd.path&&!res.ok[k]),finBad=q.fields.some((fd,k)=>!fd.path&&!res.ok[k]);
+  return <div className={`fb ${c}`} role="status"><p className="fb-v" {...RH(res.verdict)}/>{wrong.length?<p {...RH(`Poprawnie: ${wrong.map(ansText).join('; ')}.`)}/>:null}{pathBad&&!finBad?<p className="pathmsg">Wynik końcowy dobry, ale droga do niego nie. Na sprawdzianie ocenia się też kolejne kroki.</p>:null}<p className="expl" {...RH(q.expl)}/>{res.lvMsg?<p className="lvmsg" {...RH(res.lvMsg)}/>:null}</div>;
+}
+function HomeM(){
+  const td=S.daily[today()]||0,st=streak(),w=weakTopics();
+  if(!WARM)newWarm();
+  const q=WARM.q,r=WARM.res;
+  return <><section className="hello"><span className="eyebrow">Matematyka kl. 4 · działy</span>
+      <h1>{`Cześć, ${S.name}!`}</h1>
+      <p className="lead">{td?<>Dziś rozwiązane zadania: <b>{td}</b>.</>:'Dziś jeszcze nic nie rozwiązane.'}{' '}{st>1?<>Seria nauki: <span className="hl"><b>{st}</b>{` ${plural(st,'dzień','dni','dni')} z rzędu`}</span>.</>:'Zacznij od zadania na rozgrzewkę.'}</p></section>
+    <section className="stack"><div className="row" style={{justifyContent:'space-between'}}><h2>Działy</h2><span className="note">Kliknij dział, żeby go poćwiczyć albo napisać z niego sprawdzian.</span></div>
+      <div className="chgrid">{CH.map(c=><ChButton key={c.id} c={c} act="chopen"/>)}</div></section>
+    <section className="card task">
+      <div className="task-h"><span className="tn">Rozgrzewka</span><span className="pts">({r?<span className="got">{r.pts}</span>:'.....'}{` / ${q.max} p.)`}</span><span className="tag" {...RH(`${T[q.topic].name} · ${LV[q.level]}`)}/></div>
+      <QBodyM q={q} ns="w" vals={WARM.vals} res={r}/>
+      {WARM.hint&&!r?<p className="hint" {...RH(`<b>Podpowiedź:</b> ${q.hint}`)}/>:null}
+      {r?<FbM q={q} res={r}/>:null}
+      <div className="acts">{r?<button className="primary" data-act="wnext">Następne zadanie</button>:<><button className="primary" data-act="wcheck">Sprawdź</button>{WARM.hint?null:<button className="ghost" data-act="whint">Podpowiedź</button>}{WARM.msg?<span className="warn" {...RH(WARM.msg)}/>:null}</>}</div>
+    </section>
+    <section className="modes dim">
+      <button className="mode" data-act="go" data-v="test"><span className="eyebrow">Sprawdziany</span><b>Sprawdzian powtórkowy + 5 wariantów</b><small>Systemy zapisywania liczb – wersja podstawowa i wersje z innymi liczbami.</small></button>
+      <button className="mode" data-act="go" data-v="train"><span className="eyebrow">Trening</span><b>Wybierz dział, tematy i poziom</b><small>Po każdym zadaniu od razu widać, czy dobrze, i jak to policzyć.</small></button>
+      <button className="mode" data-act="go" data-v="test"><span className="eyebrow">Sprawdzian</span><b>Z wybranych działów, ocena 1–6</b><small>Wynik dopiero po oddaniu. Oceniana jest też droga do wyniku.</small></button>
+      <button className="mode" data-act="weak"><span className="eyebrow">Słabe strony</span><b>10 zadań z tego, co sprawia kłopot</b><span className="ex" {...RH(w.map(id=>T[id].name).join(' · '))}/></button>
+    </section></>;
+}
+function ChM(){
+  const c=C[CHV],ts=topicsOf(c.id),a=chAcc(c.id);
+  return <><section className="hello"><span className="eyebrow">Dział</span>
+      <div className="chhead"><span className="sym" {...RH(c.sym)}/><h1 {...RH(c.name)}/></div>
+      <p className="lead">{`${ts.length} ${plural(ts.length,'temat','tematy','tematów')}${a!=null?`, skuteczność działu ${Math.round(a*100)}%`:''}.${c.id==='c1'?' Wyższe poziomy tego działu są dla bardziej zaawansowanego ucznia.':''}`}</p></section>
+    <div className="acts" style={{marginTop:0}}><button className="primary" data-act="chtrain" data-id={c.id}>Trening z całego działu</button><button className="ghost" data-act="chtest" data-id={c.id}>Sprawdzian z działu</button></div>
+    <section className="stack"><h2>Tematy</h2><div className="tmap">{ts.map(t=><TopicChip key={t.id} t={t}/>)}</div></section></>;
+}
+Object.assign(MVIEWS,{home:HomeM,ch:ChM});
+function TrainM(){
+  const n=TRAIN.topics.size;
+  return <><section className="hello"><span className="eyebrow">Trening</span><h1>Ćwicz krok po kroku</h1>
+      <p className="lead">Po każdym zadaniu zobaczysz rozwiązanie. Poziomy: <b>podstawowy</b>, <b>rozszerzony</b> i <b>zaawansowany</b>. Na poziomie automatycznym zadania same stają się trudniejsze po trzech dobrych odpowiedziach z rzędu.</p></section>
+    <section className="card stack">
+      <span className="lbl">Działy (przycisk zaznacza lub odznacza wszystkie tematy działu)</span>
+      <div className="chgrid">{CH.map(c=>{const on=topicsOf(c.id).every(t=>TRAIN.topics.has(t.id));return <ChButton key={c.id} c={c} act="tch" extra={on?' on':''}/>})}</div>
+      {CH.map(c=><div className="grp" key={c.id}><h3><span className="sym" {...RH(c.sym)}/>{c.name}</h3><div className="chips">{topicsOf(c.id).map(t=><button key={t.id} className={'chip'+(TRAIN.topics.has(t.id)?' on':'')} data-act="tchip" data-id={t.id} aria-pressed={String(TRAIN.topics.has(t.id))} {...RH(t.name)}/>)}</div></div>)}
+      <span className="lbl">Poziom</span>
+      <div className="seg" role="group">{[['auto','Automatyczny'],[1,'Podstawowy'],[2,'Rozszerzony'],[3,'Zaawansowany']].map(([v,l])=><button key={v} className={String(TRAIN.level)===String(v)?'on':''} data-act="tlv" data-v={v}>{l}</button>)}</div>
+      <span className="lbl">Liczba zadań</span>
+      <div className="seg" role="group">{[5,10,15,20].map(k=><button key={k} className={TRAIN.n===k?'on':''} data-act="tn" data-v={k}>{k}</button>)}</div>
+      <label className="switch" htmlFor="t-path"><input key={'tp'+RSEQ} type="checkbox" id="t-path" data-act="tpath" defaultChecked={TRAIN.path}/> Zapisuj drogę do wyniku (kroki pośrednie, jak na sprawdzianie)</label>
+      <div className="acts"><button className="primary" data-act="tstart" disabled={!n}>{`Zacznij trening (${n} ${plural(n,'temat','tematy','tematów')})`}</button>{n?null:<span className="warn">Wybierz co najmniej jeden temat.</span>}</div>
+    </section></>;
+}
+function TestM(){
+  const tests=S.sessions.filter(s=>s.mode==='test').slice(-3).reverse(),n=testCount();
+  return <><section className="hello"><span className="eyebrow">Sprawdziany</span><h1>Sprawdziany</h1>
+      <p className="lead">Na górze sprawdziany ze szkoły, niżej próbny sprawdzian z wybranych działów.</p></section>
+    <SchoolSectionM/>
+    <section className="stack"><h2>✏️ Próbny sprawdzian</h2>
+      <p className="lead">Wybierz działy. Z każdego tematu dostaniesz jedno zadanie. Przy każdym zadaniu zapisujesz też <b>drogę do wyniku</b>, czyli kroki, którymi do niego doszedłeś. Punkty są za kroki i za odpowiedź. Odpowiedzi możesz zmieniać do końca, ocenę zobaczysz po oddaniu pracy.</p>
+      <section className="card stack">
+        <span className="lbl">Zakres sprawdzianu</span>
+        <div className="chgrid">{CH.map(c=><ChButton key={c.id} c={c} act="xch" extra={TEST.chs.has(c.id)?' on':''}/>)}</div>
+        <p className="note">Zadań w sprawdzianie: <b>{n}</b>{TEST.chs.has('k')?' (z Kangura 5 zadań)':''}.</p>
+        <span className="lbl">Poziom trudności</span>
+        <div className="seg" role="group">{[[1,'Podstawowy'],[2,'Rozszerzony'],[3,'Zaawansowany']].map(([v,l])=><button key={v} className={TEST.level===v?'on':''} data-act="xlv" data-v={v}>{l}</button>)}</div>
+        <label className="switch" htmlFor="x-timer"><input key={'xt'+RSEQ} type="checkbox" id="x-timer" data-act="xtimer" defaultChecked={TEST.timer}/>{` Odliczaj czas (${testMin(n)} minut)`}</label>
+        <p className="scale">Skala ocen: 98–100% celujący (6), 90–97% bardzo dobry (5), 75–89% dobry (4), 60–74% dostateczny (3), 40–59% dopuszczający (2), 0–39% niedostateczny (1).</p>
+        <div className="acts"><button className="primary" data-act="xstart">Rozpocznij sprawdzian</button></div>
+      </section>
+      {tests.length?<section className="stack"><h3>Ostatnie próbne sprawdziany</h3><div className="card hist">{tests.map((s,i)=><HistRowM key={i} s={s}/>)}</div></section>:null}
+    </section></>;
+}
+function FunM(){
+  return <><section className="hello"><span className="eyebrow">Ciekawe</span><h1>Ciekawostki i Kangur</h1>
+      <p className="lead">Ciekawostki i zadania w stylu Kangura Matematycznego. Przy zadaniach z Kangura wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
+    <section className="card stack"><h2>🦘 Zadania w stylu Kangura (klasy 3–4, kategoria „Maluch”)</h2>
+      <p className="note">To własne warianty zadań wzorowane na typach zadań z konkursu (losowane liczby), z oficjalnych zestawów z lat 2024 i 2025 i z klasycznych zadań konkursowych. Poziomy: podstawowy to zadania łatwiejsze, zaawansowany dodaje najtrudniejsze.</p>
+      <div className="row"><button className="primary" data-act="kstart" data-v="5">5 zadań (z drogą)</button><button className="ghost" data-act="kstart" data-v="10">10 zadań</button><button className="ghost" data-act="ktest">Sprawdzian z Kangura</button></div></section>
+    <section className="stack"><h2>Ciekawostki</h2><div className="fun">{FUN.map((x,i)=><article className="fcard" key={i}><span className="pg" {...RH(x.pg)}/><h3 {...RH(x.t)}/><p {...RH(x.tx)}/>{x.ex?<div className="ex2">{x.ex}</div>:null}</article>)}</div></section></>;
+}
+function ConfirmBarM(){
+  if(!RUN.pending)return null;
+  return <div className="confirm"><p>{RUN.mode==='test'?'Przerwać sprawdzian? Odpowiedzi nie zostaną ocenione ani zapisane.':'Zakończyć trening? Rozwiązane zadania są już zapisane w postępach.'}</p><button className="danger primary" data-act="quitok">Tak, zakończ</button><button className="ghost" data-act="quitno">Wróć do zadań</button></div>;
+}
+function RunM(){
+  const r=RUN,i=r.i,q=r.qs[i],test=r.mode==='test';
+  const title=test?'Sprawdzian':r.mode==='weak'?'Słabe strony':'Trening',lvTxt=r.level==='auto'?'poziom automatyczny':'poziom '+LV[r.level];
+  const done=test?r.vals.filter((v,k)=>!isEmpty(r.qs[k],v)).length:r.res.filter(Boolean).length,res=test?null:r.res[i];
+  const left=test?r.qs.filter((qq,k)=>isEmpty(qq,r.vals[k])).length:0;
+  return <><div className="run-top"><button className="soft" data-act="quit">Zakończ</button><span className="t">{title}</span><span className="note" {...RH(lvTxt)}/>{r.deadline?<span className="timer" id="timer">{mmss(r.deadline-Date.now())}</span>:null}<span className="cnt">{`${i+1} / ${r.n}`}</span></div>
+    <div className="bar" aria-hidden="true"><i style={{width:`${done/r.n*100}%`}}/></div><ConfirmBarM/>
+    {test?<><div className="sheet-h"><b>{`kl. 4 Matematyka · grupa ${r.group}`}</b><span>{`${S.name} · ${new Date().toLocaleDateString('pl-PL')}`}</span></div>
+      <p className="note" {...RH(r.names.join(' · '))}/>
+      <div className="dots" aria-label="Przejdź do zadania">{r.qs.map((qq,k)=><button key={k} className={(k===i?'cur':'')+(!isEmpty(qq,r.vals[k])?' filled':'')} data-act="jump" data-v={k} aria-label={`Zadanie ${k+1}`}>{k+1}</button>)}</div></>:null}
+    <article className="card task" key={'q'+i+(test?'t':'')}><div className="task-h"><span className="tn">{`Zadanie ${i+1}.`}</span><span className="pts">({res?<span className="got">{res.pts}</span>:'.....'}{` / ${q.max} p.)`}</span><span className="tag" {...RH(T[q.topic].name+(test?'':' · '+LV[q.level]))}/></div>
+      <QBodyM q={q} ns="r" vals={r.vals[i]} res={res}/>
+      {!test&&r.hint[i]&&!res?<p className="hint" {...RH(`<b>Podpowiedź:</b> ${q.hint}`)}/>:null}
+      {res?<FbM q={q} res={res}/>:null}
+      {test?<><div className="acts">{i>0?<button className="ghost" data-act="prev">Poprzednie</button>:null}{i+1<r.n?<button className="primary" data-act="tnext">Następne</button>:null}<button className={(i+1<r.n?'ghost':'primary')+' sp'} data-act="hand">Oddaj sprawdzian</button></div>
+        {r.confirmEnd?<div className="confirm" style={{marginTop:'14px'}}><p>{`${left?`Bez pełnych odpowiedzi ${plural(left,'zostało','zostały','zostało')} ${left} ${plural(left,'zadanie','zadania','zadań')}. `:''}Oddać sprawdzian do oceny?`}</p><button className="primary" data-act="handok">Oddaj</button><button className="ghost" data-act="handno">Jeszcze sprawdzę</button></div>:null}</>
+       :<div className="acts">{res?<button className="primary" data-act="next">{i+1<r.n?'Następne zadanie':'Zobacz wynik'}</button>:<><button className="primary" data-act="check">Sprawdź</button>{r.hint[i]?null:<button className="ghost" data-act="hint">Podpowiedź</button>}{r.msg?<span className="warn" {...RH(r.msg)}/>:null}</>}</div>}
+    </article></>;
+}
+Object.assign(MVIEWS,{train:TrainM,fun:FunM,run:RunM});
+function HistRowM({s}){const d=new Date(s.d),m={train:'Trening',test:'Sprawdzian',weak:'Słabe strony'}[s.mode]||s.mode;
+  const sc=s.chs?' · '+s.chs.map(id=>C[id]?C[id].sym:'').join(' '):'';
+  return <div className="hrow"><span className="d">{`${d.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}`}</span><span {...RH(`${m}${sc}${s.level&&s.level!=='auto'?' · '+LV[s.level]:''}`)}/><span className="s">{`${s.pts}/${s.max} · ${s.pct}%`}</span><span className="g">{s.grade||''}</span></div>}
+function ChartM({list}){
+  const W=620,H=210,l=36,rt=10,t=26,b=28,ih=H-t-b,n=list.length,slot=(W-l-rt)/Math.max(n,6),bw=Math.min(34,slot*.6);
+  return <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Wyniki ostatnich sesji w procentach">
+    {[0,50,75,100].map(v=>{const y=t+ih-ih*v/100;return <Frag key={'g'+v}><line x1={l} x2={W-rt} y1={y} y2={y} className="gl"/><text x={l-6} y={y+4} className="gt" textAnchor="end">{`${v}%`}</text></Frag>})}
+    {list.map((x,i)=>{const cx=l+slot*i+slot/2,hgt=Math.max(2,ih*x.pct/100),y=t+ih-hgt,d=new Date(x.d);
+      return <Frag key={'b'+i}><rect x={cx-bw/2} y={y} width={bw} height={hgt} rx="3" className={x.mode==='test'?'bx':'bt'}/>{x.grade?<text x={cx} y={y-6} className="gr">{x.grade}</text>:<text x={cx} y={y-6} className="vl">{x.pct}</text>}<text x={cx} y={H-8} className="gt" textAnchor="middle">{`${d.getDate()}.${d.getMonth()+1}`}</text></Frag>})}</svg>;
+}
+function SendPanelM(){
+  return <section className="card stack send-p"><h2>Wyślij zestawienie wyników</h2>
+    <p className="note">Wpisz, dokąd wysłać zestawienie (zapamiętamy to na tym urządzeniu). Zestawienie uzupełnia się samo z Twoich wyników.</p>
+    <label className="fld wide"><span>Adres e-mail</span><input key={'m'+RSEQ} className="sf txt" data-ct="mail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="np. imie@gmail.com" defaultValue={CONTACT.mail}/></label>
+    <label className="fld wide"><span>Numer telefonu (SMS)</span><input key={'t'+RSEQ} className="sf txt" data-ct="tel" type="tel" inputMode="tel" autoComplete="tel" placeholder="np. 600 100 200" defaultValue={CONTACT.tel}/></label>
+    <div className="row"><button className="primary" data-act="smail">Wyślij e-mailem</button><button className="primary" data-act="ssms">Wyślij SMS-em</button><button className="ghost" data-act="copy">Skopiuj zestawienie</button>{SEND.copied?<span className="okmsg">Skopiowano</span>:null}{SEND.msg?<span className="warn" {...RH(SEND.msg)}/>:null}</div>
+    <p className="note">Przyciski otwierają pocztę albo Wiadomości z gotowym tekstem, który trzeba jeszcze wysłać. Jeśli nic się nie otworzy, skopiuj zestawienie i wklej je do nowej wiadomości.</p>
+    {SEND.show?<textarea key={'s'+RSEQ} className="sum-box" id="sum-box" readOnly={true} aria-label="Zestawienie wyników" defaultValue={summaryText()}/>:null}
+  </section>;
+}
+function ResultM(){
+  const r=RUN,s=r.summary,test=r.mode==='test',[g,gn]=gradeOf(s.pct);
+  const full=r.res.filter(x=>x&&x.pts===x.max).length;
+  const errTopics=[...new Set(r.qs.map((q,k)=>r.res[k]&&r.res[k].pts<q.max?q.topic:null).filter(Boolean))];
+  const pathLost=r.qs.reduce((a,q,k)=>a+(r.res[k]?q.fields.filter((fd,j)=>fd.path&&!r.res[k].ok[j]).length:0),0);
+  const pathAll=r.qs.reduce((a,q)=>a+q.fields.filter(fd=>fd.path).length,0);
+  const names={6:'celujący',5:'bardzo dobry',4:'dobry',3:'dostateczny',2:'dopuszczający',1:'niedostateczny'};
+  return <><section className="hello"><span className="eyebrow">{test?'Wynik sprawdzianu':'Wynik treningu'}</span><h1>{s.pct>=90?'Świetna robota!':s.pct>=60?'Dobra robota!':'Jest nad czym popracować'}</h1></section>
+    <section className="card res-top">
+      {test?<div className="stamp" aria-label={`Ocena ${g}`}><b>{g}</b><span>{gn}</span></div>:null}
+      <div className="stack" style={{gap:'6px',minWidth:0}}>
+        <div className="big">{`${s.pts} `}<small>{`/ ${s.max} p.`}</small></div>
+        <p><b>{`${s.pct}%`}</b>{` ${test?`· ocena ${names[g]}`:`· ${full} ${plural(full,'zadanie','zadania','zadań')} w pełni dobrze`} · czas ${mmss(s.time)}`}</p>
+        {pathAll?<p className="note">{`Droga do wyniku: ${pathAll-pathLost} z ${pathAll} kroków poprawnych.`}</p>:null}
+        {test?<p className="scale">Skala: 98–100% = 6, 90–97% = 5, 75–89% = 4, 60–74% = 3, 40–59% = 2, 0–39% = 1.</p>:null}
+      </div>
+    </section>
+    <div className="acts" style={{marginTop:0}}>{errTopics.length?<button className="primary" data-act="fix" data-v={errTopics.join(',')}>{`Poćwicz tematy z błędami (${errTopics.length})`}</button>:null}
+      <button className={errTopics.length?'ghost':'primary'} data-act="again">{test?'Nowy sprawdzian':'Jeszcze raz'}</button><button className="ghost" data-act="go" data-v="progress">Zobacz postępy</button></div>
+    <section className="stack"><h2>Zadania</h2><p className="note">Kliknij zadanie, żeby zobaczyć rozwiązanie.</p><div className="rlist">
+      {r.qs.map((q,k)=>{const x=r.res[k];if(!x)return null;const m=x.pts===x.max?['y','✓']:x.pts?['p','½']:['n','✗'];
+        return <details key={k} className="ritem" open={x.pts<x.max&&test||undefined}><summary><span className={`mark ${m[0]}`}>{m[1]}</span><span {...RH(`Zadanie ${k+1}. ${T[q.topic].name}`)}/><span className="rp">{`${x.pts}/${x.max}`}</span></summary>
+          <div className="rb">{q.kang?<Raw html={q.html}/>:<div className="q-text" {...RH(q.html)}/>}{q.line?<div className="axis"><LineSVG q={q} ns={'v'+k} vals={r.vals[k]} locked={true} show={true}/></div>:null}
+            <p className="ans-line">Twoje odpowiedzi: <b {...RH(yoursText(q,r.vals[k]))}/></p><p className="ans-line" {...RH(`Poprawnie: ${q.fields.map(ansText).join('; ')}`)}/><p className="expl note" style={{color:'var(--fg)'}} {...RH(q.expl)}/></div></details>})}
+    </div></section><SendPanelM/></>;
+}
+function ProgressM(){
+  const all=TOPICS.flatMap(t=>(S.topics[t.id]||{recent:[]}).recent);
+  const overall=all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length*100):null;
+  const last=S.sessions.slice(-12),tests=S.sessions.filter(s=>s.mode==='test'),sk=streak();
+  return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1>
+      <p className="lead">Skuteczność liczona jest z ostatnich 20 zadań w każdym temacie, więc pokazuje, co umiesz teraz, a nie miesiąc temu.</p></section>
+    <SendPanelM/>
+    <section className="tiles">
+      <div className="tile"><b>{S.count}</b><span>rozwiązanych zadań</span></div>
+      <div className="tile"><b>{overall==null?'—':overall+'%'}</b><span>średnia skuteczność</span></div>
+      <div className="tile"><b>{sk}</b><span>{`${plural(sk,'dzień','dni','dni')} nauki z rzędu`}</span></div>
+      <div className="tile"><b>{tests.length?Math.max(...tests.map(s=>s.pct))+'%':'—'}</b><span>najlepszy wynik sprawdzianu</span></div>
+    </section>
+    <section className="stack"><h2>Ostatnie sesje</h2>
+      {last.length?<div className="card chart"><ChartM list={last}/><div className="legend"><span><i style={{background:'var(--ink)'}}/>trening (% poprawnych)</span><span><i style={{background:'var(--red)'}}/>sprawdzian (ocena)</span></div></div>:<div className="empty">Tu pojawi się wykres po pierwszym treningu lub sprawdzianie.</div>}
+    </section>
+    {CH.map(c=>{const a=chAcc(c.id);return <section className="stack" key={c.id}><div className="row" style={{justifyContent:'space-between'}}><h2><span className="hl" {...RH(c.sym)}/>{' '}{c.name}</h2><span className="note">{a==null?'jeszcze nie ćwiczone':'skuteczność '+Math.round(a*100)+'%'}</span></div><div className="card ttable">
+      {topicsOf(c.id).map(t=>{const a=acc(t.id),[cl]=status(a),L=lvl(t.id),n=(S.topics[t.id]||{att:0}).att;
+        return <div className="trow" key={t.id}><span className="nm">{t.name}<br/><span className="note">{n?`${n} ${plural(n,'zadanie','zadania','zadań')}`:'jeszcze nie ćwiczone'}</span></span>
+          <Mini a={a} c={cl}/>
+          <span className="pc">{a==null?'—':Math.round(a*100)+'%'}</span>
+          <span className="lvdots" title={`Poziom: ${LV[L]}`}>{[1,2,3].map(k=><i key={k} className={k<=L?'on':''}/>)}</span>
+          <button className="soft" data-act="topic" data-id={t.id}>Ćwicz</button></div>})}
+    </div></section>})}
+    <p className="note">Kropki pokazują poziom automatyczny danego tematu: podstawowy, rozszerzony albo zaawansowany.</p>
+    {S.sessions.length?<section className="stack"><h2>Historia</h2><div className="card hist">{S.sessions.slice(-15).reverse().map((s,i)=><HistRowM key={i} s={s}/>)}</div></section>:null}
+    <section className="card stack v2-set"><h2>Ustawienia</h2><p className="note">Imię, wysyłanie wyników rodzicowi i kopia zapasowa są w ustawieniach aplikacji.</p><div><button className="primary" data-act="parent-settings">⚙️ Otwórz Ustawienia</button></div></section>
+    <section className="card stack set-p"><h2>Ustawienia</h2>
+      <label className="row" htmlFor="name-in"><span className="lbl">Imię ucznia</span><input key={'nm'+RSEQ} id="name-in" className="name-in" defaultValue={S.name} maxLength={24}/></label>
+      <p className="note">Wyniki zapisują się w tej przeglądarce na tym urządzeniu.</p>
+      {CONFIRM_RESET?<div className="confirm"><p>Usunąć wszystkie wyniki i poziomy? Tego nie da się cofnąć.</p><button className="primary danger" data-act="resetok">Tak, usuń</button><button className="ghost" data-act="resetno">Anuluj</button></div>:<div><button className="soft" data-act="reset">Wyczyść postępy</button></div>}
+    </section></>;
+}
+function SchFieldM({fd,k}){
+  const res=SCH.res,inp=(key,cls,extra)=>{const st=res?((cls||'')+' '+(res.ok[key.replace(/[ab]$/,'')]?'ok':'bad')):(cls||undefined);return <input key={key+'#'+RSEQ} data-sf={key} defaultValue={SCH.vals[key]??''} autoComplete="off" {...extra} className={st} disabled={!!res}/>};
+  let c=null;
+  if(fd.k==='n')c=<>{inp(k,'',{inputMode:'numeric','aria-label':fd.l})}{fd.u?<span className="u" {...RH(fd.u)}/>:null}</>;
+  else if(fd.k==='pair')c=<>{inp(k+'a','s',{inputMode:'numeric'})}<span className="u" {...RH(fd.u[0])}/>{inp(k+'b','s',{inputMode:'numeric'})}<span className="u" {...RH(fd.u[1])}/></>;
+  else if(fd.k==='w')c=inp(k,'w',{autoCapitalize:'off',spellCheck:'false',placeholder:'wpisz słowami'});
+  else if(fd.k==='r')c=inp(k,'r',{autoCapitalize:'characters',spellCheck:'false',placeholder:'np. XIV'});
+  else if(fd.k==='time')c=inp(k,'',{inputMode:'decimal',placeholder:'gg:mm'});
+  else if(fd.k==='sel')c=<select key={k+'#'+RSEQ} data-sf={k} disabled={!!res} className={res?(res.ok[k]?'ok':'bad'):undefined} defaultValue={SCH.vals[k]||undefined}><option value="">?</option>{fd.o.map(o=><option key={o}>{o}</option>)}</select>;
+  return <div className={'sq-row'+(fd.k==='w'?' wide':'')}><span className="sq-l" {...RH(fd.l+(fd.pre?' '+fd.pre:''))}/>{c}{fd.post?<span className="sq-l" {...RH(fd.post)}/>:null}{res?(res.ok[k]?<b className="sq-ok">✔</b>:<b className="sq-bad">{`✘ ${schAnsTxt(fd)}`}</b>):null}</div>;
+}
+function SchoolSectionM(){
+  const d=schLoad(),B=({k})=>d.best[k]!=null?<small>{`najlepiej: ${d.best[k]}%`}</small>:<small>jeszcze nie</small>;
+  return <section className="stack sch-group"><h2>📝 Sprawdziany ze szkoły</h2>
+    <p className="note">Sprawdziany powtórkowe: wersja podstawowa i warianty z innymi liczbami.</p>
+    <section className="card stack sq-card">
+      <div className="sq-head"><span className="sym">🔢</span><div><b>Systemy zapisywania liczb</b><small>kl. 4 · 12 zadań, 25 p.</small></div></div>
+      <p className="sq-was">Do poprawy: zamiana jednostek (km→m, dag→g), porównywanie dużych liczb, zadania z treścią (kroki, plan lekcji, owoce).</p>
+      <div className="sq-vers">
+        <button className="mode" data-act="sopen" data-v="orig"><span className="eyebrow">Wersja podstawowa</span><b>Zestaw bazowy</b><B k="orig"/></button>
+        {['v1','v2','v3','v4','v5'].map((k,i)=><button key={k} className="mode" data-act="sopen" data-v={k}><span className="eyebrow">{`Wariant ${i+1}`}</span><b>Inne liczby</b><B k={k}/></button>)}
+        <button className="mode" data-act="sopen" data-v="rand"><span className="eyebrow">Losowy 🎲</span><b>Za każdym razem nowy</b><B k="rand"/></button>
+      </div></section>
+    {d.hist.length?<section className="card stack"><h3>Ostatnie podejścia</h3><div className="sq-hist">{d.hist.slice(0,8).map((x,i)=><div key={i}><span>{`${new Date(x.d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})} · ${x.k==='orig'?'Wersja podstawowa':x.k==='rand'?'Losowy':'Wariant '+x.k.slice(1)}`}</span><b>{`${spts(x.p)}/25 p. · ${x.pct}%`}</b></div>)}</div></section>:null}
+  </section>;
+}
+function SchoolM(){
+  if(!(SCH.view==='test'&&SCH.test))return <TestM/>;
+  const t=SCH.test,res=SCH.res;let top=null;
+  if(res){const[g,gl]=gradeOf(res.pct);const bad=t.tasks.filter((q,i)=>res.per[i]<q.pts).map(q=>q.n);
+    top=<section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${spts(res.tot)} / ${t.max} p.`}</b><span>{`${res.pct}% · ocena `}<b>{g}</b>{` (${gl})`}</span></div>
+      <p>{bad.length?`Popraw zadania: ${bad.join(', ')}. Pod każdym jest wyjaśnienie, jak to policzyć.`:'Wszystko dobrze – brawo!'}</p>
+      <div className="row"><button className="primary" data-act="sopen" data-v="rand">Nowy losowy zestaw</button><button className="ghost" data-act="sopen" data-v={t.kind}>{t.kind==='rand'?'Nowe liczby':'Jeszcze raz ten sam'}</button><button className="ghost" data-act="slist">Lista sprawdzianów</button></div></section>}
+  return <><section className="hello"><span className="eyebrow">{`Systemy zapisywania liczb · ${t.title}`}</span><h1>{t.orig?'Sprawdzian powtórkowy':'Sprawdzian do ćwiczeń'}</h1>
+      <p className="lead">{res?'Zielone – dobrze, czerwone – popraw. Obok jest poprawna odpowiedź.':'Rozwiąż wszystkie zadania jak w szkole (obliczenia na kartce), a na końcu kliknij „Sprawdź sprawdzian”.'}</p>
+      <div className="row"><button className="soft" data-act="slist">◀ Wszystkie warianty</button></div></section>
+    {top}
+    {t.tasks.map((q,i)=><section className="card task sq" key={t.kind+i}>
+      <div className="task-h"><span className="tn">{`Zadanie ${q.n}.`}</span><span className="pts">({res?<span className="got">{spts(res.per[i])}</span>:'.....'}{` / ${spts(q.pts)} p.)`}</span></div>
+      <div className="q-text" {...RH(q.q)}/>
+      <div className={q.grid?'sq-grid':''}>{q.f.map((fd,j)=><SchFieldM key={j} fd={fd} k={`${i}-${j}`}/>)}</div>
+      {res?<div className={`fb ${res.per[i]===q.pts?'ok':res.per[i]?'part':'bad'}`}><p className="expl" {...RH(q.ex)}/>{t.orig&&q.err&&q.fr<q.pts?<p className="pathmsg" {...RH(`Na sprawdzianie: ${q.err}`)}/>:null}</div>:null}
+    </section>)}
+    {res?null:<section className="acts"><button className="primary" data-act="scheck">Sprawdź sprawdzian</button><button className="ghost" data-act="slist">Wróć</button></section>}</>;
+}
+Object.assign(MVIEWS,{test:TestM,result:ResultM,progress:ProgressM,school:SchoolM});
