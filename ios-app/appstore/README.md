@@ -4,15 +4,15 @@ Wszystko, co trafia na stronę aplikacji w App Store:
 
 | Co | Gdzie |
 |---|---|
-| Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, adresy (pl + en-US) | `metadata/pl`, `metadata/en-US` |
+| Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, adresy (pl) | `metadata/pl` |
 | Kategoria, prawa autorskie | `metadata/primary_category.txt`, `metadata/copyright.txt` |
 | Dane i notatka dla recenzenta Apple | `metadata/review_information` |
-| Zrzuty ekranu iPhone 6,9" (1320 × 2868, JPEG) | `screenshots/pl`, `screenshots/en-US` |
+| Zrzuty ekranu iPhone 6,9" (1320 × 2868, JPEG) | `screenshots/pl` |
 | Polityka prywatności / pomoc (GitHub Pages) | `/privacy.html`, `/support.html` |
 | Wersja w sklepie (musi zgadzać się z buildem) | `ios-app/VERSION` |
 
 Zrzuty od nowa (przykładowy plan, bez prawdziwych danych): `cd v2 && bun run build.ts && node tools/appstore-shots.mjs .. ../ios-app/appstore/screenshots/pl`
-(potem skopiuj do `screenshots/en-US`).
+Tylko język polski: wersja en-US jest zablokowana przez Apple (nazwa „KlasaUp 4” zajęta w tym języku przez inną aplikację).
 
 ## Wysyłka do App Store Connect
 GitHub → Actions → **LEVEL 4 App Store – opis i zrzuty** → Run workflow (pole: telefon dla recenzenta).

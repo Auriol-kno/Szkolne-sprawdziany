@@ -41,14 +41,17 @@ jobs:
           KEY="$RUNNER_TEMP/asc_key.json"; trap 'rm -f "$KEY"' EXIT
           jq -n --arg id "$ASC_KEY_ID" --arg iss "$ASC_ISSUER_ID" --arg key "$ASC_PRIVATE_KEY" '{key_id:$id, issuer_id:$iss, key:$key, in_house:false}' > "$KEY"
           META="$RUNNER_TEMP/metadata"; cp -R ios-app/appstore/metadata "$META"
+          VER="$(tr -d '[:space:]' < ios-app/VERSION)"; SHOTS="$GITHUB_WORKSPACE/ios-app/appstore/screenshots"
+          # deliver bez Deliverfile pyta interaktywnie o konfigurację – pusty plik w osobnym katalogu
+          WORK="$RUNNER_TEMP/deliver"; mkdir -p "$WORK"; touch "$WORK/Deliverfile"; cd "$WORK"
           if [ -n "$REVIEW_PHONE" ]; then printf '%s\n' "$REVIEW_PHONE" > "$META/review_information/phone_number.txt"; fi
           fastlane deliver \
             --api_key_path "$KEY" \
             --app_identifier com.tomekkno.level4 \
-            --app_version "$(tr -d '[:space:]' < ios-app/VERSION)" \
+            --app_version "$VER" \
             --platform ios \
             --metadata_path "$META" \
-            --screenshots_path ios-app/appstore/screenshots \
+            --screenshots_path "$SHOTS" \
             --skip_binary_upload true \
             --overwrite_screenshots true \
             --submit_for_review false \
