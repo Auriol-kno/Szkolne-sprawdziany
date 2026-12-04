@@ -13,13 +13,14 @@ import { vAdvMap, vAdvPlanet, planets as advPlanets, nextMission, bossDef, final
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy } from './memoryUI';
+import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact } from './memoryUI';
 import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
 import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { showReact, hideReact, Legacy, raw } from './ui/react';
+import { Fold } from './ui/Fold';
 import { PREVIEW } from './infra/flags';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -134,8 +135,9 @@ function vPlan(): string {
 function planDate(day: number): string { const d = new Date(); const wd = (d.getDay() + 6) % 7; const mon = new Date(d); mon.setDate(d.getDate() - wd + (wd > 4 ? 7 : 0)); mon.setDate(mon.getDate() + day); return ymd(mon); }
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
 /** Moje przedmioty – podstawa zakładki Nauka (na górze) */
+const BOOKS_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="8.5" y="6.5" width="4.5" height="13.5" rx="1"/><path d="M14.4 7.6l4.3-1.2 3 13.2-4.3 1.2z"/><path d="M3 8.5h4.5M8.5 10.5h4.5M3 16h4.5"/></svg>';
 function vMySubjects(): string {
-  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h"><span class="sec-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="8.5" y="6.5" width="4.5" height="13.5" rx="1"/><path d="M14.4 7.6l4.3-1.2 3 13.2-4.3 1.2z"/><path d="M3 8.5h4.5M8.5 10.5h4.5M3 16h4.5"/></svg></span>Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
+  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h"><span class="sec-ic" aria-hidden="true">${BOOKS_IC}</span>Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
     <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
       return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
@@ -830,10 +832,6 @@ const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', 
 /* ======================= Widoki React (V3, decyzja właściciela) =======================
    Ten sam DOM i klasy co dawne funkcje v*() (zostają jako wzorzec do testu zgodności __klasaupParity, do usunięcia po akceptacji).
    Zdarzenia: data-act + delegowany handler (bez onClick). Nieprzepisane fragmenty: <Legacy html={…}/>. */
-const foldIsOpen = (k: string) => homeOpen(k);
-function Fold({ k, title, note = '', extra = '', cls = '', children }: { k: string; title: string; note?: string; extra?: string; cls?: string; children?: any }) {
-  return <details className={'subj-panel fold mm-fold' + (cls ? ' ' + cls : '')} data-home-fold={k} open={foldIsOpen(k)}><summary className="subj-panel-h"><h2>{title}</h2>{extra ? <Legacy html={extra} /> : null}{note ? <span className="note-s">{note}</span> : null}<span className="fold-ar" aria-hidden="true">›</span></summary><div className="stack">{children}</div></details>;
-}
 function NoteEditor({ k, label, val, ph }: { k: string; label: string; val: string; ph: string }) {
   return <div className="lnote-ed tn-ed"><label className="lnote-l" htmlFor="lnote-in">{label}</label>
     <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder={ph} defaultValue={val} />
@@ -963,7 +961,7 @@ function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
       <div><button className="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
-    <Legacy html={memoryPanel(undefined, undefined, 'pg-mem')} />
+    <MemoryPanel fold="pg-mem" />
     {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
     <Fold k="pg-sess" title="Ostatnie sesje">{S.sessions.length ? S.sessions.slice(0, 12).map((x, i) => <div className="pg-row" key={i}><span>{`${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${x.label}`}</span><b>{`${spts(x.pts)}/${x.max} · ${x.pct}%`}</b></div>) : <p className="note">Jeszcze nic.</p>}</Fold></>;
@@ -999,7 +997,7 @@ function SubjectView() {
     <Exams subj={SUBJ.id} />
     <section className="dz-list">{SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
       return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><Legacy html={dzExam(d.id)} />{d.legacy ? null : <Legacy html={bar(m.pct)} />}</span></button>; })}</section>
-    <Legacy html={memoryPanel(SUBJ.id)} /></>;
+    <MemoryPanel subject={SUBJ.id as any} /></>;
 }
 function DzialView() {
   const d = DZ, sk = skillsOf(d), can = playable(sk).length > 0;
@@ -1017,7 +1015,7 @@ function DzialView() {
       <div className="sq-vers">{VARIANTS.map(k => <button key={k} className="mode" data-act="school" data-t={t.id} data-v={k}><span className="eyebrow">{variantName(k) + (k === 'rand' ? ' 🎲' : '')}</span><b>{k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : 'Inne liczby'}</b><small>{best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>)}</div></section>)}
     {d.lessons.map(l => <section className="stack" key={l.id}><div className="row" style={{ justifyContent: 'space-between' }}><h2>{l.name}</h2>{playable(l.skills).length && d.lessons.length > 1 ? <button className="soft" data-act="quiz" data-v={l.id}>Kartkówka z lekcji</button> : null}</div>
       <div className="tmap">{l.skills.map(s => <Legacy key={s.id} html={skillChip(s, s.gens.length > 0)} />)}</div></section>)}
-    <Legacy html={memoryPanel(SUBJ.id, d.id)} /></>;
+    <MemoryPanel subject={SUBJ.id as any} deck={d.id} /></>;
 }
 function RunView() {
   const r = RUN!;
@@ -1068,8 +1066,25 @@ function CustomView() {
       {c.materials.length ? c.materials.map(x => <details className="cm-item" key={x.id} open={CMOPEN === x.id}><summary><b>{x.title}</b></summary>{x.text ? <div className="cm-text" {...raw(esc(x.text).replace(/\n/g, '<br>'))} /> : <p className="note-s">Bez notatki.</p>}<div className="row"><button className="soft" data-act="mem-start" data-s={c.id} data-d={x.id}>Fiszki z tego materiału</button><button className="soft" data-act="cm-del" data-s={c.id} data-v={x.id}>Usuń</button></div></details>) : <p className="note-s">Nie ma jeszcze materiałów – dodaj pierwszy poniżej.</p>}
       <Legacy html={matForm(c.id)} />{CMSG ? <p className="okmsg">{CMSG}</p> : null}</section></>;
 }
+function MySubjects() {
+  return <details className="subj-panel fold" data-home-fold="subj" open={homeOpen('subj')}><summary className="subj-panel-h"><h2 id="subj-h"><span className="sec-ic" aria-hidden="true" {...raw(BOOKS_IC)} />Moje przedmioty</h2><span className="note-s">Działy, treningi, sprawdziany i fiszki</span><span className="fold-ar" aria-hidden="true">›</span></summary>
+    <div className="subj-grid my-subj">{SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
+      const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct; const e = upcoming(s.id)[0];
+      return <button key={s.id} className="subj sq ms" data-act="subj" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`${s.name}, opanowanie ${pct}%${e ? `, sprawdzian ${shortDate(e.date)}` : ''}`}>
+        <span className="ms-top"><span className="ms-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon)} /><Legacy html={examBadge(s.id)} /></span><b>{s.name}</b>
+        <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, pct)}%` }} /></span><span className="ms-pct">{`Opanowanie: ${pct}%`}</span></button>; })}
+      {CUSTOM.map(c => { const f = memSubject(c.id as any); return <button key={c.id} className="subj sq ms ms-c" style={{ '--c': 'var(--ink)', '--cs': 'var(--ink-soft)' }} data-act="csubj" data-v={c.id} aria-label={`${c.name}, opanowanie ${f.pct}%`}>
+        <span className="ms-top"><span className="ms-ic" {...raw(ico(CUSTOM_ICON, 26))} /></span><b>{c.name}</b>
+        <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, f.pct)}%` }} /></span><span className="ms-pct">{`${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek`}</span></button>; })}</div></details>;
+}
+function GamesPanel() {
+  const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
+  const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
+  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><Legacy html={advEntry()} />
+    <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div></Fold>;
+}
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
-const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView /> };
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact() };
 
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
@@ -1083,8 +1098,8 @@ function render() {
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
-  const RV = REACT_VIEWS[VIEW];
-  if (RV) showReact($('#main'), RV()); else { hideReact($('#main')); $('#main').innerHTML = V[VIEW](); }
+  const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
+  if (RV) showReact($('#main'), RVn); else { hideReact($('#main')); $('#main').innerHTML = V[VIEW](); }
   /* test zgodności: HTML dawnej funkcji widoku (wzorzec) – porównywany z DOM z React w E2E */
   (window as any).__klasaupParity = () => ({ view: VIEW, react: !!RV, legacy: V[VIEW]() });
   $('#main').classList.toggle('wide', VIEW === 'math');
@@ -1249,7 +1264,7 @@ document.addEventListener('keydown', e => {
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
-initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
+initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, extraR: () => <GamesPanel />, subjectsR: () => <MySubjects />, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
 try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();

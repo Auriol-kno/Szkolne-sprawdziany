@@ -40,7 +40,9 @@ v2/
   tests/content.test.ts bun test – treść i klucze sprawdzianów
   tests/contrast.test.ts bun test – kontrast (WCAG AA 4.5:1) każdego wariantu i trybu; nowy wariant musi przejść
   src/boot.ts           (V3) punkt startu: migracje danych → import main.tsx
-  src/main.tsx          (V3, dawniej main.ts) widoki; zakładki Dzisiaj/Plan/Postępy w React (REACT_VIEWS), reszta v*() → migracja ekran po ekranie
+  src/main.tsx          (V3, dawniej main.ts) widoki; w React (REACT_VIEWS): Dzisiaj, Plan, Postępy, Nauka (strona główna), przedmiot, dział, gry, trening, sprawdziany, wynik, własny przedmiot; reszta v*() → migracja ekran po ekranie
+  src/memoryUI.tsx      (V3) Akademia pamięci; MemoryPanel i strona główna Nauki w React (memoryReact), sesja/fiszki/statystyki – dawne v*()
+  src/ui/Fold.tsx       (V3) zwijana sekcja w React
   src/ui/react.tsx      (V3) showReact/hideReact (korzeń React na #main), Legacy (osadzanie nieprzepisanego HTML), raw()
   src/mathHost.ts       (V3) moduł matematyki bez iframe (Shadow DOM)
   src/infra/storage.ts  (V3) StoragePort `kv` – JEDYNY dostęp do localStorage w kodzie v2 (nie używaj localStorage bezpośrednio)

@@ -11,6 +11,8 @@ import {
   type Mem, type Note, type Card, type NoteType, type SubjId, type ExamInfo, type Mask, type Rating,
 } from './core/memory';
 import { preview, cardR } from './core/fsrs';
+import { Legacy } from './ui/react';
+import { Fold } from './ui/Fold';
 import { CUSTOM, customById, isCustom } from './core/custom';
 
 setStarter(starterNotes, STARTER_VERSION);
@@ -18,7 +20,7 @@ setCustomSubjects(CUSTOM.map(c => c.id));
 /** po zmianie własnych przedmiotów: nowa lista przedmiotów i ponowne wczytanie fiszek */
 export function memRefreshSubjects() { setCustomSubjects(CUSTOM.map(c => c.id)); M = null; }
 
-interface Ctx { render: () => void; open: () => void; settings: () => void; extra?: () => string; subjects?: () => string }
+interface Ctx { render: () => void; open: () => void; settings: () => void; extra?: () => string; subjects?: () => string; /** wersje React (V3) */ extraR?: () => any; subjectsR?: () => any }
 let C: Ctx = { render: () => {}, open: () => {}, settings: () => {} };
 export const initMemory = (c: Ctx) => { C = c; };
 /** trwa sesja fiszek – synchronizacja nie przeładowuje wtedy aplikacji */
@@ -425,4 +427,51 @@ export const memAnswers = clozeAnswers;
 /** skrót dla ekranu „Dzisiaj”: fiszki na dziś i opanowanie przedmiotu */
 export function memSubject(s: SubjId): { due: number; pct: number; total: number } {
   const st = stats(mem(), s); return { due: buildSession(mem(), { subject: s, exams: exams(), lessonSoon: lessonSoon() }).length, pct: st.pct, total: st.total };
+}
+
+/* ======================= React (V3): Nauka – strona główna i panel fiszek ======================= */
+const Bar = ({ pct }: { pct: number }) => <span className="mm-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} /></span>;
+const scopeAttrs = (subject?: SubjId, deck?: string): Record<string, string> => deck != null ? { 'data-s': String(subject), 'data-d': deck } : subject ? { 'data-s': subject } : {};
+/** panel „🧠 Fiszki” (strona Nauka, Postępy, przedmiot, dział) – ten sam DOM co memoryPanel() */
+export function MemoryPanel({ subject, deck, fold, children }: { subject?: SubjId; deck?: string; fold?: string; children?: any }) {
+  const m = mem(), st = stats(m, subject, Date.now(), deck), lv = levelOf(m.xp);
+  const q = buildSession(m, { subject, deck, exams: exams(), lessonSoon: lessonSoon() });
+  const cs = q.map(id => cardById(id)!); const nNew = cs.filter(c => c.f.state === 0).length, nRev = cs.length - nNew;
+  const ex = exams().filter(e => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const soon = !subject ? lessonSoon() : [];
+  const sc = scopeAttrs(subject, deck);
+  const lvl = subject ? null : <span className="mm-lv" title="Poziom">{`Poz. ${lv.level} · ${m.xp} XP`}</span>;
+  const body = <><p className="mm-today">{q.length ? <>Na dziś: <b>{nRev}</b>{` ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i `}<b>{nNew}</b>{` ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}`}</> : 'Cel na dziś zrobiony! 🎉 Chcesz więcej? Weź dodatkową porcję.'}{st.streak > 1 ? ` · 🔥 ${st.streak} dni z rzędu` : ''}</p>
+    <div className="mm-prog"><Bar pct={st.todayN + q.length ? st.todayN / (st.todayN + q.length) * 100 : 0} /><span className="note-s">{`Dziś: ${st.todayN} ${plural(st.todayN, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')}${q.length ? ` · zostało ${q.length}` : ' ✓'} · poznane ${st.total - st.fresh} · utrwalone ${st.mastered}`}</span></div>
+    {ex ? <p className="ex-line"><b className="ex-i">!</b>{` Sprawdzian: ${sName(ex.subj as SubjId)}${ex.dz ? ' – ' + deckName({ subject: ex.subj as SubjId, deck: ex.dz }) : ''} `}<b>{shortDate(ex.date)}</b>{` (${whenTxt(ex.date)}) `}<button className="soft" data-act="mem-exam" data-s={ex.subj} data-d={ex.dz} data-t={ex.date}>Powtórka przed sprawdzianem</button></p> : null}
+    {soon.length ? <p className="note-s">{`Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.`}</p> : null}
+    <div className="row"><button className="primary" data-act="mem-start" {...sc} disabled={!(q.length || st.total)}>{q.length ? `Ucz się (${q.length})` : 'Dodatkowa porcja ＋'}</button>{q.length > 5 ? <button className="soft" data-act="mem-start" data-n="5" {...sc}>Szybka piątka ⚡</button> : null}<button className="soft" data-act="mem-tab" data-v="cards" {...sc}>Przeglądaj fiszki</button><button className="soft" data-act="mem-tab" data-v="stats" {...sc}>Postępy fiszek</button></div>{children}</>;
+  return fold ? <Fold k={fold} title="🧠 Fiszki" extra={lvl} cls="mm-panel"><div className="mm-xp"><b>{`Poziom ${lv.level}`}</b><Bar pct={(m.xp - lv.from) / (lv.to - lv.from) * 100} /><span className="note-s">{`${m.xp} / ${lv.to} XP`}</span></div>{body}</Fold>
+    : <section className="card stack mm-panel"><div className="row mm-h"><h2>🧠 Fiszki</h2>{lvl}</div>{body}</section>;
+}
+function LearnHome() {
+  const m = mem(), done = SES.n > 0;
+  const ex = exams().slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  return <>{done ? <section className="card stack mm-done"><h2>Brawo! Sesja zakończona 🎉</h2><p>{`${SES.label}: ${SES.n} ${plural(SES.n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} · umiesz ${SES.ok} · +${SES.xp} XP${SES.best >= 3 ? ` · najlepsza seria 🔥 ${SES.best}` : ''}`}</p><p className="note-s">Fiszki, których jeszcze nie umiesz, wrócą jutro – tak działa pamięć: każda powtórka utrwala je mocniej.</p>
+      {SES.ach.length ? <div className="mm-achs">{SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return <div className="mm-ach on" key={id}><span>{a.icon}</span><b>{a.name}</b><small>{a.desc}</small></div>; })}</div> : null}</section> : null}
+    {C.subjectsR ? C.subjectsR() : C.subjects ? <Legacy html={C.subjects()} /> : null}
+    <MemoryPanel fold="mem-panel">
+      {ex.length ? <Fold k="mem-exams" title="Przed sprawdzianem">{ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined);
+        return <div className="mm-row" key={e.date + e.subj + e.dz}><span><b>{sName(s)}</b>{e.dz ? ' – ' + deckName({ subject: s, deck: e.dz }) : ''}<br /><small className="note-s">{`${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%`}</small></span><button className="soft" data-act="mem-exam" data-s={s} data-d={e.dz} data-t={e.date} disabled={!st.total}>Powtórz</button></div>; })}</Fold> : null}
+      <Fold k="mem-subj" title="Przedmioty i działy" note="Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś, „+” = dodatkowa porcja ponad dzienny limit.">{SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+        return <div className="mm-subj" key={s} style={{ '--c': cv(s) }}><div className="mm-row"><span className="mm-dot" /><span className="mm-grow"><b>{sName(s)}</b><Bar pct={st.total ? (st.total - st.fresh) / st.total * 100 : 0} /><small className="note-s">{`poznane ${st.total - st.fresh} z ${st.total} · utrwalone ${st.mastered}`}</small></span></div>
+          <div className="mm-decks" role="group" aria-label={`${sName(s)}: wybierz zakres`}><button className="chip mm-all" data-act="mem-start" data-s={s} disabled={!st.total}>Cały przedmiot{q ? <>{' '}<b>{q}</b></> : st.total ? <>{' '}<b className="mm-plus" title="dodatkowa porcja">+</b></> : null}</button>{decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total;
+            return t ? <button key={d.id} className="chip mm-rom" data-act="mem-start" data-s={s} data-d={d.id} title={d.name} aria-label={`Dział ${ROMAN[i]}: ${d.name}, ${k ? `${k} na dziś` : 'dodatkowa porcja'}`}><span>{ROMAN[i] || i + 1}</span>{k ? <b>{k}</b> : <b className="mm-plus">+</b>}</button> : null; })}</div></div>; })}</Fold>
+      <Fold k="mem-set" title="Ustawienia nauki"><p className="note-s">{`Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})`}</p>
+        <div className="seg">{[5, 10, 15, 20].map(k => <button key={k} className={m.set.newPerDay === k ? 'on' : ''} data-act="mem-new" data-v={k}>{k}</button>)}</div>
+        <label className="mm-check"><input type="checkbox" id="mem-hand" defaultChecked={m.set.hand} /> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>
+        <p className="note-s">Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.</p></Fold>
+    </MemoryPanel>
+    {C.extraR ? C.extraR() : C.extra ? <Legacy html={C.extra()} /> : null}</>;
+}
+/** zakładka Nauka w React (strona główna Nauki); sesja, lista fiszek, edytor i statystyki – jeszcze dawne widoki (null) */
+export function memoryReact(): any {
+  if (TAB !== 'learn' || ACTIVE) return null;
+  return <><section className="hello mm-hello"><h1>Nauka</h1><p className="lead">Fiszki, powtórki przed sprawdzianem, przedmioty, gry i ustawienia nauki.</p></section>
+    {MSG ? <p className="mm-msg" role="status">{MSG}</p> : null}<LearnHome /></>;
 }
