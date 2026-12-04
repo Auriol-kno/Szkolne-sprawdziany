@@ -153,3 +153,49 @@ export function syncAct(a: string, el: HTMLElement): boolean {
   }
   return true;
 }
+
+/* ======================= React (V3): Synchronizacja ======================= */
+function Server({ seq }: { seq: number }) {
+  const sv = cloud.server;
+  return <details className="sy-adv" open={sv.custom || undefined}><summary>⚙️ Własna baza danych (opcja dodatkowa)</summary>
+    <p className="note-s">Domyślnie aplikacja łączy się z bazą twórcy aplikacji – każda rodzina widzi tylko swoje dane. Jeśli wolisz własną: załóż darmowy projekt na supabase.com, w SQL Editor uruchom <a href={REPO_SQL} target="_blank" rel="noopener">skrypt schema.sql</a>, włącz Allow anonymous sign-ins, w URL Configuration wpisz adres tej strony, a tu podaj adres projektu i klucz publishable.</p>
+    <p className="note-s">Teraz: <b>{host(sv.url)}</b>{sv.custom ? ' (własna)' : ' (domyślna)'}</p>
+    <label className="sy-l">Adres projektu<input key={'u' + seq} id="sy-url" inputMode="url" autoComplete="off" placeholder="https://twoj-projekt.supabase.co" defaultValue={sv.custom ? sv.url : ''} /></label>
+    <label className="sy-l">Klucz publishable (nie secret!)<input key={'k' + seq} id="sy-key" autoComplete="off" placeholder="sb_publishable_…" defaultValue={sv.custom ? sv.key : ''} /></label>
+    <div className="row"><button className="soft" data-act="sy-srv">Zapisz własną bazę</button>{sv.custom ? <button className="ghost" data-act="sy-srv-reset">Wróć do domyślnej</button> : null}</div></details>;
+}
+export function Sync({ seq }: { seq: number }) {
+  if (PREVIEW) return <p className="set-desc">Podgląd V3 – tryb testowy: synchronizacja z chmurą jest wyłączona, dane zostają tylko w tej przeglądarce.</p>;
+  const s = cloud.session, m = cloud.meta, on = !!s && !!m.fam;
+  const msg = <>{ERR ? <p className="sy-err" role="alert">{ERR}</p> : null}{MSG && !ERR ? <p className="okmsg" role="status">{MSG}</p> : null}</>;
+  let body: any;
+  if (!on) body = <><p className="note">Opcjonalnie: te same postępy, fiszki i plan na iPhonie i w przeglądarce, a rodzina może podglądać wyniki. Dane dalej są w telefonie – chmura to wspólna kopia na serwerze w UE. Zdjęcia sprawdzianów nie trafiają do chmury.</p>
+    <div className="sy-box"><b>Rodzic: konto rodzica</b>
+      <label className="sy-l">E-mail<input key={'e' + seq} id="sy-email" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" defaultValue={EMAIL} placeholder="rodzic@example.com" /></label>
+      <label className="sy-l">Hasło<input key={'p' + seq} id="sy-pass" type="password" autoComplete="current-password" minLength={8} placeholder="co najmniej 8 znaków" /></label>
+      <div className="row"><button className="primary" data-act="sy-login" disabled={BUSY}>Zaloguj</button><button className="soft" data-act="sy-signup" disabled={BUSY}>Załóż konto</button></div>
+      <p className="note-s"><button className="sy-link" data-act="sy-forgot">Nie pamiętam hasła / konto bez hasła</button></p>
+      {STEP === 'reset' ? <p className="note-s sy-info">{'📧 Wysłaliśmy e-mail na '}<b>{EMAIL}</b>{`. Kliknij w nim link – otworzy się strona KlasaUp w przeglądarce, gdzie ustawisz nowe hasło.${NATIVE ? ' Potem wróć do aplikacji i zaloguj się tym hasłem.' : ''}`}</p> : null}
+      {STEP === 'confirm' ? <p className="note-s sy-info">{'📧 Wysłaliśmy e-mail na '}<b>{EMAIL}</b>{'. Kliknij w nim link potwierdzający (może otworzyć się w przeglądarce), a potem wróć tutaj i kliknij „Zaloguj”.'}</p> : null}
+      {!NATIVE ? (STEP === 'sent' ? <p className="note-s sy-info">{'📧 Wysłano link na '}<b>{EMAIL}</b>{'. Otwórz e-mail '}<b>w tej przeglądarce</b>{' i kliknij link – wrócisz tu zalogowany.'}</p>
+        : <p className="note-s">{'Bez hasła? '}<button className="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>) : null}
+    </div>
+    <div className="sy-box"><b>Mam kod rodzinny</b><p className="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
+      <label className="sy-l">Kod rodzinny<input key={'j' + seq} id="sy-join" autoCapitalize="characters" maxLength={12} placeholder="np. K7PQ2MXA" /></label>
+      <button className="soft" data-act="sy-join" disabled={BUSY}>Połącz</button></div>
+    <Server seq={seq} /></>;
+  else body = <><p className="sy-st"><span className="sy-dot" aria-hidden="true" /><b>{ROLE[m.role || 'child']}</b></p>{s!.email ? <p className="note-s sy-acc">{`Konto: ${s!.email}`}</p> : null}<p className="note-s sy-acc">{`Baza: ${host(cloud.server.url)}${cloud.server.custom ? ' (własna)' : ''}`}</p>
+    <p className="note-s">{`Ostatnia synchronizacja: ${when(m.last)}. ${m.role === 'viewer' ? 'Podgląd pobiera dane dziecka – zmiany na tym urządzeniu nie trafiają do chmury.' : 'Zmiany wysyłają się same po chwili, a nowe dane z innych urządzeń pobierają się przy otwarciu aplikacji.'}`}</p>
+    {CHOICE.length ? <div className="sy-box sy-choice" role="alert"><b>Na tym urządzeniu i w chmurze są różne dane</b><p className="note-s">{`Różnią się: ${[...new Set(CHOICE.map(keyName))].join(', ')}. Fiszki i wyniki połączę automatycznie – nic z nich nie zginie. Które z pozostałych danych zostawić?`}</p>
+      <div className="row"><button className="primary" data-act="sy-pick" data-v="remote">☁️ Z chmury (rodziny)</button><button className="soft" data-act="sy-pick" data-v="local">📱 Z tego urządzenia</button></div></div> : null}
+    <div className="row"><button className="primary" data-act="sy-now" disabled={BUSY || !!CHOICE.length}>Synchronizuj teraz</button></div>
+    {m.role === 'owner' ? <div className="sy-box"><b>Dodaj do rodziny</b><p className="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
+      <div className="row"><button className="soft" data-act="sy-inv" data-v="child">📱 Urządzenie dziecka</button><button className="soft" data-act="sy-inv" data-v="viewer">👀 Podgląd dla rodzica</button></div>
+      {INVITE ? <p className="sy-code" aria-live="polite"><span>{INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>{INVITE.code}</b></p> : null}</div> : null}
+    {s!.email && !s!.anon ? <details className="sy-adv" open={SETPW || undefined}><summary>🔑 Hasło do konta rodzica</summary>{SETPW ? <p className="sy-info note-s">Ustaw nowe hasło – potem zaloguj się nim w aplikacji na iPhonie.</p> : null}<p className="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
+      <label className="sy-l">Nowe hasło<input key={'np' + seq} id="sy-newpass" type="password" autoComplete="new-password" minLength={8} placeholder="co najmniej 8 znaków" /></label>
+      <button className="soft" data-act="sy-setpw">Zapisz hasło</button></details> : null}
+    <div className="row"><button className="ghost" data-act="sy-out">Wyloguj to urządzenie</button>{m.role === 'owner' ? <button className="ghost danger-t" data-act="sy-del">Usuń dane z chmury</button> : null}</div>
+    {DEL ? <div className="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button className="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button className="ghost" data-act="sy-del-no">Anuluj</button></div> : null}</>;
+  return <details data-fold="sync" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie){on ? <>{' '}<small className="sy-on">włączona</small></> : null}</summary>{msg}{body}</details>;
+}

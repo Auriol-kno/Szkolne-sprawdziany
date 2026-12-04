@@ -518,7 +518,7 @@ let TIMER: any = null;
 export function stopGames() { clearInterval(TIMER); TIMER = null; }
 /** rysuje grę w root; finish(pct, opis) wołane raz na końcu */
 /** błysk krawędzi ekranu + krótka wibracja (gdzie telefon ją obsługuje) */
-function signal(root: HTMLElement, kind: 'ok' | 'bad' | string) {
+export function signal(root: HTMLElement, kind: 'ok' | 'bad' | string) {
   const host = root.closest('.adv') as HTMLElement || root;
   host.classList.remove('g-sig-ok', 'g-sig-bad'); void host.offsetWidth; host.classList.add('g-sig-' + kind);
   setTimeout(() => host.classList.remove('g-sig-' + kind), 700);

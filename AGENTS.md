@@ -50,6 +50,7 @@ v2/
   src/infra/flags.ts    (V3) PREVIEW (build --preview)
   src/core/mathEngine.ts (V3) ładowanie silnika matematyki bez DOM (testy, przyszły renderer bez iframe)
   content/math/engine.js (V3) GENERATORY MATEMATYKI (wcześniej w src/math_app.html) – wstawiane do modułu przy budowaniu
+  content/math/ui.jsx    (V3) INTERFEJS MODUŁU MATEMATYKI w React/JSX (h = createElement); src/math_app.html = CSS + układ + znaczniki /*@@MATH_ENGINE@@*/ /*@@MATH_UI@@*/
   tools/                (V3) e2e.mjs (Playwright), inventory.ts, golden.ts, perf-compare.mjs, pilot-react.ts
 ```
 Dokumentacja V3: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/V3_PROGRESS.md`, `docs/V3_PARITY_MATRIX.md`, `docs/V3_BASELINE.md`, `docs/V3_RELEASE_REPORT.md`, `docs/CONTENT_RISKS.md`.
@@ -209,7 +210,9 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **V3 – dodatki od rodzica**: na planie lekcji (zakładka Plan, dzisiejszy dzień) czerwony pasek „teraz” przesuwający się z godziną – w trakcie lekcji (np. „lekcja 6 · zostało 5 min”), w przerwie i godzinę przed pierwszą lekcją (`NowLine`/`nowPos` w main.tsx, lekcja = 45 min, odświeżanie co 30 s); w Nauce ikona (książki) przy „Moje przedmioty” (`.sec-ic`); w widoku przedmiotu fiszki na samym dole, pod działami. **Matematyka bez iframe** (Shadow DOM, `mathHost.ts`) i ekrany w **React** (Dzisiaj, Plan, Postępy, przedmiot, dział, gry, trening, sprawdziany, wynik, własny przedmiot). Scalone do main na polecenie rodzica.
 
-- 2026-12-04: **Cały interfejs renderuje React** (R5–R6): Nauka i panel fiszek jako komponenty JSX; pozostałe widoki (sesja i edytor fiszek, ustawienia, kalendarz, wydruk, Math Adventure, gry) przez `HtmlTree` z dotychczasowych szablonów; silniki gier i moduł matematyki w kontenerach React. Wygląd bez zmian (zrzuty identyczne).
+- 2026-12-04: **R7**: komponenty JSX także dla sesji/listy/edytora/statystyk fiszek, kalendarza, Ustawień, Math Adventure i nagłówka; HtmlTree tylko w wydruku. Wcześniej: **Cały interfejs renderuje React** (R5–R6): Nauka i panel fiszek jako komponenty JSX; pozostałe widoki (sesja i edytor fiszek, ustawienia, kalendarz, wydruk, Math Adventure, gry) przez `HtmlTree` z dotychczasowych szablonów; silniki gier i moduł matematyki w kontenerach React. Wygląd bez zmian (zrzuty identyczne).
+
+- 2026-12-04: **R8–R9**: pozostałe fragmenty (pytania, Ustawienia w całości, synchronizacja, wydruk, gry – GameHost) i **cały interfejs modułu matematyki** (content/math/ui.jsx) przepisane na React. Wygląd bez zmian; dawne funkcje zwracające HTML zostają tylko jako wzorzec testów zgodności.
 
 ## Zasady od rodzica (obowiązkowe)
 
