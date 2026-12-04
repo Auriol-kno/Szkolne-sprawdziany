@@ -1,6 +1,7 @@
 /* Wygląd: 5 wariantów kolorystyczne × 3 tryby (jasny, ciemny, jak w systemie).
    Wariant → <html data-look="...">, tryb → <html data-scheme="light|dark"> (dla „systemowego” liczony z prefers-color-scheme). */
 import { kv } from './infra/storage';
+import { setMathLook } from './mathHost';
 
 type Subj = 'math' | 'english' | 'hist' | 'przyroda';
 /** [kolor przedmiotu, tło jasne, (opcjonalnie) kolor paska] */
@@ -194,10 +195,12 @@ export function applyLook(doc: Document, frame = false) {
     h.dataset.look = l;
   h.dataset.scheme = scheme(); h.dataset.theme = scheme();
 }
+/** atrybuty wyglądu dla modułu matematyki (bez iframe) */
+export const lookAttrs = (): Record<string, string> => ({ look: getLook(), scheme: scheme(), theme: scheme() });
 export function applyAll() {
   applyLook(document);
-  const fr = document.getElementById('math-frame') as HTMLIFrameElement | null;
-  if (fr?.contentDocument) applyLook(fr.contentDocument, true);
+  const mh = document.getElementById('math-host')?.shadowRoot;
+  if (mh) setMathLook(mh, lookAttrs());
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bar').trim() || '#2F4F4F');
 }

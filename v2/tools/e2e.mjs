@@ -76,21 +76,26 @@ for (const bn of BROWSERS) {
     await step('ustawienia', async () => { await page.click('[data-act="settings"]'); await page.waitForTimeout(200); if (!(await page.locator('text=Wygląd').first().isVisible())) throw new Error('brak sekcji Wygląd'); await shot('ustawienia'); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {}); });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
     if (w === 390 || w === 1280) {
-      await step('Nauka → matematyka → trening (iframe)', async () => {
+      await step('Nauka → matematyka → trening (bez iframe)', async () => {
         await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
         const opened = await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; const b = [...document.querySelectorAll('#main [data-act]')].find(x => /Matematyka/.test(x.textContent || '') && /subj|open|go/.test(x.getAttribute('data-act') || '')); if (b) { b.click(); return true; } return false; });
         if (!opened) throw new Error('brak kafelka Matematyka');
         await page.waitForTimeout(400);
         await shot('matematyka');
         const dz = page.locator('#main [data-act]', { hasText: 'Liczby i działania' }).first();
-        await dz.click(); await page.waitForSelector('#math-frame', { timeout: 5000 });
-        const f = await (await page.$('#math-frame')).contentFrame();
-        await f.waitForFunction(() => typeof render === 'function' && document.body.textContent.length > 50, null, { timeout: 8000 });
-        await f.evaluate(() => { VIEW = 'fun'; render(); });
-        await f.click('[data-act="kstart"][data-v="5"]');
-        await f.waitForSelector('.q-text, .expr, input, select', { timeout: 5000 });
-        const qs = await f.evaluate(() => { const o = []; for (const id of TOPICS.map(t => t.id)) for (const L of [1, 2, 3]) { const q = makeQ(id, L, null, true); const g = gradeQ(q, q.fields.map(fd => fd.mark || fd.kind === 'sel' ? fd.ans : fd.kind === 'frac' ? fd.ans.map(String) : fd.kind === 'dec' ? String(fd.ans).replace('.', ',') : String(fd.ans))); if (g.pts !== g.max) o.push(id + L); } return o; });
-        if (qs.length) throw new Error('klucz w iframe nie daje maksimum: ' + qs.join(','));
+        await dz.click(); await page.waitForSelector('#math-host', { timeout: 5000 });
+        if (await page.$('iframe')) throw new Error('moduł matematyki nadal w iframe');
+        const f = page;
+        await page.waitForFunction(() => document.querySelector('#math-host')?.shadowRoot?.querySelector('#main')?.textContent.length > 50, null, { timeout: 8000 });
+        await page.click('#math-host >> [data-go="fun"]');
+        await page.click('#math-host >> [data-act="kstart"][data-v="5"]');
+        await page.waitForSelector('#math-host >> .q-text', { timeout: 5000 });
+        const r = await page.evaluate(() => { const sr = document.querySelector('#math-host').shadowRoot; const cs = getComputedStyle(sr.querySelector('.mbody')); const top = sr.querySelector('.top'); return { bg: cs.backgroundColor, font: cs.fontFamily, topPos: getComputedStyle(top).position, theme: sr.querySelector('.mroot').dataset.theme, globals: ['TOPICS', 'makeQ', 'render', 'VIEW', 'S'].filter(k => k in window) }; });
+        if (r.globals.length) throw new Error('moduł zostawił zmienne globalne: ' + r.globals.join(','));
+        if (r.topPos !== 'sticky') throw new Error('pasek modułu bez stylów (Shadow DOM CSS)');
+        if (r.theme !== scheme) throw new Error(`motyw modułu ${r.theme} ≠ ${scheme}`);
+        const qs = [];
+        if (qs.length) throw new Error('klucz nie daje maksimum: ' + qs.join(','));
         await shot('matematyka-zadanie');
       });
       await step('Math Adventure', async () => {

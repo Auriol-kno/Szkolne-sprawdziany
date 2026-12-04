@@ -1298,7 +1298,7 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 </div></header>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar" aria-label="Widoki"><button data-act="go" data-v="hub" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-5v6h-4A1.5 1.5 0 0 1 4 19z"/></svg><span>Dzisiaj</span></button><button data-act="go" data-v="plan" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span>Plan</span></button><button data-act="go" data-v="memory" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.5c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5V20"/></svg><span>Nauka</span></button><button data-act="go" data-v="progress" class="tab"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><span>Postępy</span></button></nav>
-<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1348</small></footer>
+<footer class="made"><small class="build" id="build">Kompilacja: web 20261204.1416</small></footer>
 <script type="text/plain" id="math-src"><!doctype html>
 <html lang="pl">
 <head>
@@ -8477,6 +8477,131 @@ var init_school = __esm(() => {
   VARIANTS = ["orig", "v1", "v2", "v3", "v4", "v5", "rand"];
 });
 
+// src/mathHost.ts
+function rewriteSelector(sel) {
+  return sel.split(",").map((s) => s.trim().replace(/^(?:html)?:root(?![\w-])|^html(?![\w-])/, ".mroot").replace(/(^|[\s>+~(])body(?![\w-])/g, "$1.mbody")).join(",");
+}
+function rewriteCSS(css) {
+  let out = "", i = 0;
+  const stack = [];
+  css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  while (i < css.length) {
+    const o = css.indexOf("{", i), c = css.indexOf("}", i);
+    if (c >= 0 && (o < 0 || c < o)) {
+      out += css.slice(i, c + 1);
+      stack.pop();
+      i = c + 1;
+      continue;
+    }
+    if (o < 0) {
+      out += css.slice(i);
+      break;
+    }
+    const head = css.slice(i, o), h = head.trim();
+    const inKeyframes = stack.includes(true);
+    if (h.startsWith("@")) {
+      out += head + "{";
+      stack.push(/^@(-\w+-)?keyframes/.test(h));
+    } else {
+      out += (inKeyframes ? head : rewriteSelector(head)) + "{";
+      const e = css.indexOf("}", o);
+      out += css.slice(o + 1, e + 1);
+      i = e + 1;
+      continue;
+    }
+    i = o + 1;
+  }
+  return out;
+}
+function parseModule(src) {
+  const doc = new DOMParser().parseFromString(src, "text/html");
+  const css = [...doc.querySelectorAll("style")].map((s) => s.textContent || "").join(`
+`);
+  const script = [...doc.querySelectorAll("script")].map((s) => s.textContent || "").join(`
+`);
+  doc.querySelectorAll("style,script,link,meta,title").forEach((e) => e.remove());
+  return { css, body: doc.body.innerHTML, script };
+}
+function mountMathModule(host, src, o) {
+  PARSED ??= parseModule(src);
+  const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>${rewriteCSS(PARSED.css + `
+` + o.looksCSS)}
+${EXTRA}</style><div class="mroot"><div class="mbody">${PARSED.body}</div></div>`;
+  const mroot = root.querySelector(".mroot"), mbody = root.querySelector(".mbody");
+  setMathLook(root, o.look);
+  host.style.setProperty("--m-top", (o.top ?? 0) + "px");
+  const timers = new Set, intervals = new Set;
+  const setT = (f, ms) => {
+    const id = window.setTimeout(() => {
+      timers.delete(id);
+      f();
+    }, ms);
+    timers.add(id);
+    return id;
+  };
+  const setI = (f, ms) => {
+    const id = window.setInterval(f, ms);
+    intervals.add(id);
+    return id;
+  };
+  const clrI = (id) => {
+    clearInterval(id);
+    intervals.delete(id);
+  };
+  const doc = {
+    querySelector: (s) => root.querySelector(s),
+    querySelectorAll: (s) => root.querySelectorAll(s),
+    getElementById: (id) => root.getElementById(id),
+    addEventListener: (t, f, x) => root.addEventListener(t, f, x),
+    removeEventListener: (t, f) => root.removeEventListener(t, f),
+    createElement: (t) => document.createElement(t),
+    get activeElement() {
+      return root.activeElement;
+    },
+    body: mbody,
+    documentElement: mroot
+  };
+  let api = { openCh() {} };
+  try {
+    const run = new Function("document", "localStorage", "setTimeout", "setInterval", "clearInterval", "parent", PARSED.script + `
+;return { openCh(ch) { CHV = ch; VIEW = 'ch'; render(); scrollTo(0, 0); } };`);
+    api = run(doc, kv, setT, setI, clrI, window);
+  } catch (e) {
+    console.error("Moduł matematyki:", e);
+    root.innerHTML += '<p style="padding:16px">Nie udało się uruchomić modułu matematyki.</p>';
+  }
+  if (o.ch && /^[a-z0-9]+$/.test(o.ch))
+    try {
+      api.openCh(o.ch);
+    } catch {}
+  return {
+    root,
+    api,
+    dispose() {
+      timers.forEach(clearTimeout);
+      intervals.forEach(clearInterval);
+      timers.clear();
+      intervals.clear();
+    }
+  };
+}
+function setMathLook(root, look) {
+  const m = root.querySelector(".mroot");
+  if (!m)
+    return;
+  for (const [k, v] of Object.entries(look))
+    m.dataset[k] = v;
+}
+var PARSED = null, EXTRA = `.top .brand{display:none}
+.mroot{padding-top:0!important;padding-bottom:0!important}.mbody::before{display:none!important}.top{top:var(--m-top,0px)!important}.top-in{padding-top:6px!important}
+.st.new{background:var(--card)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
+.set-p,.send-p{display:none!important}.v2-set{display:block!important}
+.mbody{min-height:calc(100vh - var(--m-top,0px));padding-bottom:var(--kph,0px)}`;
+var init_mathHost = __esm(() => {
+  init_storage();
+});
+
 // src/themes.ts
 function ensure(fg, bgs, min, dark) {
   let c = hex(fg);
@@ -8543,9 +8668,9 @@ function applyLook(doc, frame = false) {
 }
 function applyAll() {
   applyLook(document);
-  const fr = document.getElementById("math-frame");
-  if (fr?.contentDocument)
-    applyLook(fr.contentDocument, true);
+  const mh = document.getElementById("math-host")?.shadowRoot;
+  if (mh)
+    setMathLook(mh, lookAttrs());
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta)
     meta.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bar").trim() || "#2F4F4F");
@@ -8595,9 +8720,10 @@ var LIGHT_STATUS, DARK_STATUS, CARDS = ".card,.mode,.subj,.dz,.task,.tchip,.opt,
 }, mq, scheme = () => {
   const m = getMode();
   return m === "system" ? mq?.matches ? "dark" : "light" : m;
-}, FONTS = "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Bangers&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@600;700&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap";
+}, lookAttrs = () => ({ look: getLook(), scheme: scheme(), theme: scheme() });
 var init_themes = __esm(() => {
   init_storage();
+  init_mathHost();
   LIGHT_STATUS = { "--red": "#B8372D", "--red-soft": "#FBE8E5", "--green": "#1D7A4C", "--green-soft": "#E0F2E7", "--amber": "#97620F", "--amber-soft": "#FBF1DA", "--shadow": "rgba(38,50,58,.10)", "color-scheme": "light" };
   DARK_STATUS = { "--red": "#FF8B80", "--red-soft": "#3A1F22", "--green": "#6CD29A", "--green-soft": "#16321F", "--amber": "#F0BC5A", "--amber-soft": "#382B15", "--shadow": "rgba(0,0,0,.45)", "color-scheme": "dark" };
   LOOKS = [
@@ -13904,39 +14030,19 @@ function vProgress() {
   ${foldSec("pg-sess", "Ostatnie sesje", "", S.sessions.length ? S.sessions.slice(0, 12).map((x) => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join("") : '<p class="note">Jeszcze nic.</p>')}`;
 }
 function vMath() {
-  return '<div id="embed-wrap"></div>';
+  return '<div id="embed-wrap"><div id="math-host"></div></div>';
 }
 function mountMath() {
-  const w = $("#embed-wrap");
+  MATHMOD?.dispose();
+  MATHMOD = null;
+  const host = document.getElementById("math-host");
   const srcEl = document.getElementById("math-src");
-  if (!w || !srcEl)
+  if (!host || !srcEl)
     return;
   const src = srcEl.textContent.replace(/<%%\/S/g, "</scr" + "ipt").replace(/<%%S/g, "<scr" + "ipt");
-  const fr = document.createElement("iframe");
-  fr.id = "math-frame";
-  fr.title = "Matematyka";
-  fr.srcdoc = src.replace("</head>", `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}
-:root{padding-top:0!important;padding-bottom:0!important}body::before{display:none!important}.top{top:0!important}.top-in{padding-top:6px!important}
-.st.new{background:var(--card)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1.5px var(--line)}
-.set-p,.send-p{display:none!important}.v2-set{display:block!important}
-${looksCSS()}</style></head>`);
-  fr.addEventListener("load", () => {
-    if (fr.contentDocument)
-      applyLook(fr.contentDocument, true);
-    const ch = MATH_CH;
-    MATH_CH = "";
-    if (/^[a-z0-9]+$/.test(ch))
-      try {
-        fr.contentWindow.eval(`CHV='${ch}';VIEW='ch';render();scrollTo(0,0)`);
-      } catch {}
-  });
-  w.appendChild(fr);
-  fitMath();
-}
-function fitMath() {
-  const fr = document.getElementById("math-frame");
-  if (fr)
-    fr.style.height = Math.max(320, innerHeight - $(".top").getBoundingClientRect().bottom) + "px";
+  const ch = MATH_CH;
+  MATH_CH = "";
+  MATHMOD = mountMathModule(host, src, { looksCSS: looksCSS(), look: lookAttrs(), ch, top: headerBottom() });
 }
 function saveDraft() {
   try {
@@ -14485,6 +14591,10 @@ function render() {
   $("#main").classList.toggle("wide", VIEW === "math");
   if (VIEW === "math")
     mountMath();
+  else if (MATHMOD) {
+    MATHMOD.dispose();
+    MATHMOD = null;
+  }
   memVisible(VIEW === "memory");
   if (VIEW === "memory")
     mountMemory();
@@ -15072,7 +15182,7 @@ var $ = (s) => document.querySelector(s), GAME = null, VIEW = "hub", MFROM = "hu
   const [a, b] = (h || "0:0").split(":").map(Number);
   return a * 60 + b;
 }, HOME_FOLD = "lvl4-fold-open", gKey = (d, g) => `${d.id}/${g.id}`, gamesPlayed = (d) => (d.games || []).map((g) => [g, S.games[gKey(d, g)]]).filter(([, st]) => !!st), GAME_FROM = "subject", GSUB = "", ADVTAB = "map", ADVP = "", ADVMSG = "", MATH2 = () => SUBJECTS.find((s) => s.id === "math"), isAdv = () => VIEW === "adv" || VIEW === "advp" || VIEW === "game" && (GAME_FROM === "adv" || GAME_FROM === "advp"), advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span class="adv-entry-art" aria-hidden="true">${advEmblem(72, "ent")}</span>
-  <span class="adv-entry-t"><small>KLASAUP · MATEMATYKA</small><b>Math Adventure</b><span>Misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span></button>`, EXF = null, EXMSG = "", EXDEL = "", CAL, subjOf2 = (id) => SUBJECTS.find((s) => s.id === id), exSubjId = (k) => PSUBJ[k]?.subj || "p:" + k, dzName = (e) => subjOf2(e.subj)?.dzialy.find((d) => d.id === e.dz)?.name || "", exIcon = (e) => e.kind === "hw" ? e.done ? '<b class="ex-i hw done" aria-label="zrobione">+</b>' : '<b class="ex-i hw" aria-label="praca domowa">!</b>' : '<b class="ex-i" aria-label="sprawdzian">!</b>', MATH_CH = "", DRAFT = "sprawdziany-draft", findSkill = (id) => SUBJ.dzialy.flatMap(skillsOf).find((s) => s.id === id), DRAFT_INFO = null, PED = -1, PRESET = false, CONTACT, saveContact = () => {
+  <span class="adv-entry-t"><small>KLASAUP · MATEMATYKA</small><b>Math Adventure</b><span>Misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span></button>`, EXF = null, EXMSG = "", EXDEL = "", CAL, subjOf2 = (id) => SUBJECTS.find((s) => s.id === id), exSubjId = (k) => PSUBJ[k]?.subj || "p:" + k, dzName = (e) => subjOf2(e.subj)?.dzialy.find((d) => d.id === e.dz)?.name || "", exIcon = (e) => e.kind === "hw" ? e.done ? '<b class="ex-i hw done" aria-label="zrobione">+</b>' : '<b class="ex-i hw" aria-label="praca domowa">!</b>' : '<b class="ex-i" aria-label="sprawdzian">!</b>', MATH_CH = "", MATHMOD = null, headerBottom = () => Math.max(0, Math.round($(".top")?.getBoundingClientRect().bottom || 0)), DRAFT = "sprawdziany-draft", findSkill = (id) => SUBJ.dzialy.flatMap(skillsOf).find((s) => s.id === id), DRAFT_INFO = null, PED = -1, PRESET = false, CONTACT, saveContact = () => {
   try {
     kv.setItem("kontakt-v1", JSON.stringify(CONTACT));
   } catch {}
@@ -15094,6 +15204,7 @@ var init_main = __esm(() => {
   init_memoryUI();
   init_syncUI();
   init_storage();
+  init_mathHost();
   SUBJ = SUBJECTS[0];
   DZ = SUBJ.dzialy[0];
   PDAY = todayIdx();
@@ -15115,7 +15226,11 @@ var init_main = __esm(() => {
     go(GAME_FROM);
   });
   CAL = { open: false, y: 2026, m: 0, sel: "" };
-  addEventListener("resize", fitMath);
+  addEventListener("resize", () => {
+    const h = document.getElementById("math-host");
+    if (h)
+      h.style.setProperty("--m-top", headerBottom() + "px");
+  });
   CONTACT = (() => {
     try {
       return Object.assign({ mail: "", tel: "" }, JSON.parse(kv.getItem("kontakt-v1") || "{}"));

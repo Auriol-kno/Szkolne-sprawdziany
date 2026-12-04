@@ -5,7 +5,7 @@ import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, today
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
-import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, resolved, scheme, type Mode } from './themes';
+import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, lookAttrs, resolved, scheme, type Mode } from './themes';
 import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
@@ -17,6 +17,7 @@ import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, v
 import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
+import { mountMathModule, type MathModule } from './mathHost';
 import { PREVIEW } from './infra/flags';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -496,21 +497,18 @@ function vProgress(): string {
 }
 
 let MATH_CH = '';
-function vMath(): string { return '<div id="embed-wrap"></div>'; }
+/* V3: moduł matematyki bez iframe – Shadow DOM w tym samym dokumencie (src/mathHost.ts) */
+let MATHMOD: MathModule | null = null;
+function vMath(): string { return '<div id="embed-wrap"><div id="math-host"></div></div>'; }
+const headerBottom = () => Math.max(0, Math.round($('.top')?.getBoundingClientRect().bottom || 0));
 function mountMath() {
-  const w = $('#embed-wrap'); const srcEl = document.getElementById('math-src'); if (!w || !srcEl) return;
+  MATHMOD?.dispose(); MATHMOD = null;
+  const host = document.getElementById('math-host'); const srcEl = document.getElementById('math-src'); if (!host || !srcEl) return;
   const src = srcEl.textContent!.replace(/<%%\/S/g, '</scr' + 'ipt').replace(/<%%S/g, '<scr' + 'ipt');
-  const fr = document.createElement('iframe'); fr.id = 'math-frame'; fr.title = 'Matematyka';
-  fr.srcdoc = src.replace('</head>', `<link rel="stylesheet" href="${FONTS}"><style>.top .brand{display:none}\n:root{padding-top:0!important;padding-bottom:0!important}body::before{display:none!important}.top{top:0!important}.top-in{padding-top:6px!important}\n.st.new{background:var(--card)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1.5px var(--line)}\n.set-p,.send-p{display:none!important}.v2-set{display:block!important}\n${looksCSS()}</style></head>`);
-  fr.addEventListener('load', () => {
-    if (fr.contentDocument) applyLook(fr.contentDocument, true);
-    const ch = MATH_CH; MATH_CH = '';
-    if (/^[a-z0-9]+$/.test(ch)) try { (fr.contentWindow as unknown as { eval(c: string): void }).eval(`CHV='${ch}';VIEW='ch';render();scrollTo(0,0)`); } catch { /* zostaje start modułu */ }
-  });
-  w.appendChild(fr); fitMath();
+  const ch = MATH_CH; MATH_CH = '';
+  MATHMOD = mountMathModule(host, src, { looksCSS: looksCSS(), look: lookAttrs(), ch, top: headerBottom() });
 }
-function fitMath() { const fr = document.getElementById('math-frame'); if (fr) fr.style.height = Math.max(320, innerHeight - $('.top').getBoundingClientRect().bottom) + 'px'; }
-addEventListener('resize', fitMath);
+addEventListener('resize', () => { const h = document.getElementById('math-host'); if (h) h.style.setProperty('--m-top', headerBottom() + 'px'); });
 
 /* ---------- zapis rozpoczętych ćwiczeń (zostają po odświeżeniu i aktualizacji) ---------- */
 const DRAFT = 'sprawdziany-draft';
@@ -840,7 +838,7 @@ function render() {
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   $('#main').innerHTML = V[VIEW]();
   $('#main').classList.toggle('wide', VIEW === 'math');
-  if (VIEW === 'math') mountMath();
+  if (VIEW === 'math') mountMath(); else if (MATHMOD) { MATHMOD.dispose(); MATHMOD = null; }
   memVisible(VIEW === 'memory'); if (VIEW === 'memory') mountMemory();
   if (VIEW === 'game' && GAME) startGame(); else stopGames();
   renderCal();
