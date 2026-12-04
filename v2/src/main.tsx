@@ -498,6 +498,7 @@ function mountMath() {
   const src = srcEl.textContent!.replace(/<%%\/S/g, '</scr' + 'ipt').replace(/<%%S/g, '<scr' + 'ipt');
   const ch = MATH_CH; MATH_CH = '';
   MATHMOD = mountMathModule(host, src, { looksCSS: looksCSS(), look: lookAttrs(), ch, top: headerBottom() });
+  (window as any).__klasaupMathParity = () => MATHMOD?.api.parity?.();
 }
 addEventListener('resize', () => { const h = document.getElementById('math-host'); if (h) h.style.setProperty('--m-top', headerBottom() + 'px'); });
 

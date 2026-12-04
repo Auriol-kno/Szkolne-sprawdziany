@@ -4,8 +4,10 @@
    Skrypt modułu działa w zakresie funkcji z podstawionym `document` (zawężonym do cienia), więc nie tworzy zmiennych globalnych.
    Każde zamontowanie = świeży stan modułu (tak jak przeładowanie iframe); dispose() zatrzymuje liczniki czasu. */
 import { kv } from './infra/storage';
+import { createElement, Fragment } from 'react';
+import { showReact, hideReact, HtmlTree } from './ui/react';
 
-export interface MathModule { dispose(): void; root: ShadowRoot; api: { openCh(ch: string): void } }
+export interface MathModule { dispose(): void; root: ShadowRoot; api: { openCh(ch: string): void; parity?(): { view: string; jsx: boolean; legacy: string } } }
 interface Parsed { css: string; body: string; script: string }
 let PARSED: Parsed | null = null;
 
@@ -69,14 +71,14 @@ export function mountMathModule(host: HTMLElement, src: string, o: { looksCSS: s
   };
   let api: MathModule['api'] = { openCh() { /* */ } };
   try {
-    const run = new Function('document', 'localStorage', 'setTimeout', 'setInterval', 'clearInterval', 'parent',
-      PARSED.script + `\n;return { openCh(ch) { CHV = ch; VIEW = 'ch'; render(); scrollTo(0, 0); } };`);
-    api = run(doc, kv, setT, setI, clrI, window);
+    const run = new Function('document', 'localStorage', 'setTimeout', 'setInterval', 'clearInterval', 'parent', 'h', 'Frag', 'showReact', 'HtmlTree',
+      PARSED.script + `\n;return { openCh(ch) { CHV = ch; VIEW = 'ch'; render(); scrollTo(0, 0); }, parity() { return { view: VIEW, jsx: !!MVIEWS[VIEW], legacy: LEGACY[VIEW]() }; } };`);
+    api = run(doc, kv, setT, setI, clrI, window, createElement, Fragment, showReact, HtmlTree);
   } catch (e) { console.error('Moduł matematyki:', e); root.innerHTML += '<p style="padding:16px">Nie udało się uruchomić modułu matematyki.</p>'; }
   if (o.ch && /^[a-z0-9]+$/.test(o.ch)) try { api.openCh(o.ch); } catch { /* zostaje start modułu */ }
   return {
     root, api,
-    dispose() { timers.forEach(clearTimeout); intervals.forEach(clearInterval); timers.clear(); intervals.clear(); },
+    dispose() { const m = root.querySelector('#main'); if (m) hideReact(m); timers.forEach(clearTimeout); intervals.forEach(clearInterval); timers.clear(); intervals.clear(); },
   };
 }
 /** wygląd (wariant, tryb jasny/ciemny) na korzeniu modułu */
