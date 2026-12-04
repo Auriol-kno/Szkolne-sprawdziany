@@ -19,7 +19,8 @@ import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } f
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
 import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { showReact, Legacy, raw, HtmlTree } from './ui/react';
+import { showReact, Legacy, raw } from './ui/react';
+import { SchoolTask, PrintSheet, printTasks } from './ui/school';
 import { Fold } from './ui/Fold';
 import { PREVIEW } from './infra/flags';
 
@@ -746,15 +747,18 @@ function openNative(screen: string) {
   plugin.nativePromise('SchoolTools', 'open', {screen, subjects, theme: nativeTheme()}).catch(() => alert('Nie udało się otworzyć widoku.'));
 }
 function findTest(id: string) { for (const s of SUBJECTS) for (const d of s.dzialy) for (const t of d.schoolTests || []) if (t.id === id) return t; return null; }
+let PRINTT: { t: SchoolTest; v: string; tasks: STask[] } | null = null;
 function openPrint(id: string, v: string) {
   const t = findTest(id); if (!t) return;
   PRINT = `<div class="pr-bar no-print"><button class="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button class="ghost" data-act="print-close">Zamknij</button></div>${printHTML(t, v, true, '')}`;
+  PRINTT = { t, v, tasks: printTasks(t, v) }; /* zadania losowane raz na otwarcie wydruku */
   renderPrint();
 }
 function renderPrint() {
   let el = document.getElementById('print-root');
   if (!el) { el = document.createElement('div'); el.id = 'print-root'; document.body.appendChild(el); }
-  showReact(el, PRINT ? <HtmlTree html={PRINT} seq={++RSEQ} /> : null); document.body.classList.toggle('printing', !!PRINT);
+  showReact(el, PRINT && PRINTT ? <><div className="pr-bar no-print"><button className="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button className="ghost" data-act="print-close">Zamknij</button></div><PrintSheet t={PRINTT.t} variant={PRINTT.v} tasks={PRINTT.tasks} answers={true} name="" /></> : null);
+  (window as any).__klasaupPrintParity = () => PRINT; document.body.classList.toggle('printing', !!PRINT);
   if (PRINT) el.scrollTop = 0;
 }
 
@@ -1142,7 +1146,7 @@ function SchoolView() {
       <div className="row"><button className="primary" data-act="school" data-t={t.id} data-v="rand">Nowy losowy zestaw</button><button className="ghost" data-act="school" data-t={t.id} data-v={s.variant}>{s.variant === 'rand' ? 'Nowe liczby' : 'Jeszcze raz'}</button><button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div></section>; }
   return <><section className="hello"><span className="eyebrow">{`${t.title} · ${variantName(s.variant)}`}</span><h1>{orig ? 'Sprawdzian powtórkowy' : 'Sprawdzian do ćwiczeń'}</h1>
       <p className="lead">{res ? 'Zielone – dobrze, czerwone – popraw. Obok jest poprawna odpowiedź, pod zadaniem wyjaśnienie.' : 'Rozwiąż wszystkie zadania jak w szkole (obliczenia na kartce), a na końcu kliknij „Sprawdź sprawdzian”.'}</p></section>
-    {top}{s.tasks.map((q, i) => <Legacy key={`${t.id}${s.variant}${i}`} html={taskHTML(q, i, s.vals, res, orig)} />)}
+    {top}{s.tasks.map((q, i) => <SchoolTask key={`${t.id}${s.variant}${i}`} q={q} i={i} vals={s.vals} res={res} orig={orig} seq={RSEQ} />)}
     {res ? null : <section className="acts"><button className="primary" data-act="scheck">Sprawdź sprawdzian</button><button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć</button></section>}</>;
 }
 function CustomView() {
@@ -1265,9 +1269,10 @@ function render() {
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
+  RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
-  /* V3: cały #main renderuje React – komponenty JSX albo (widoki jeszcze nieprzepisane) HtmlTree z dawnego szablonu */
-  showReact($('#main'), RV ? RVn : <HtmlTree html={V[VIEW]()} seq={++RSEQ} />);
+  /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
+  showReact($('#main'), RVn);
   /* test zgodności: HTML dawnej funkcji widoku (wzorzec) – porównywany z DOM z React w E2E */
   (window as any).__klasaupParity = () => ({ view: VIEW, react: true, jsx: RV, legacy: V[VIEW]() });
   $('#main').classList.toggle('wide', VIEW === 'math');
