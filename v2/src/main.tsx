@@ -354,23 +354,8 @@ function renderCal() {
   const n = upcoming().length + hwPending().length, b = document.getElementById('calb-n'); if (b) { b.hidden = !n; b.textContent = String(n); }
   if (!CAL.open) { showReact(el, null); document.body.classList.remove('cal-open'); return; }
   document.body.classList.add('cal-open');
-  const MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
-  const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
-  const cells: string[] = []; for (let i = 0; i < lead; i++) cells.push('<span class="cal-c empty"></span>');
-  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k);
-    const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
-    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : ''].filter(Boolean).join('; ');
-    cells.push(`<button class="cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}" data-act="cal-day" data-v="${k}" aria-label="${d} ${MN[CAL.m]}${desc ? ', ' + desc : ''}"><b>${d}</b>${ex.length ? `<span class="cal-ex">${ex.map(e => `<i>${sInfo(e.subj).icon}</i>`).join('')}</span>` : ''}<span class="cal-marks">${tests.length ? '<span class="cal-bang">!</span>' : ''}${hwP.length ? '<span class="cal-bang hw">!</span>' : ''}${hwD.length && !hwP.length ? '<span class="cal-bang hw done">+</span>' : ''}</span></button>`); }
-  const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
-  const formOpen = EXF && EXF.where === 'cal';
-  const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
-  showReact(el, <HtmlTree seq={++RSEQ} html={`<div class="scrim" data-act="cal-close"></div><div class="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
-    <div class="cal-top"><button class="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>${MN[CAL.m]} ${CAL.y}</b><button class="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button class="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
-    <div class="cal-g">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => `<span class="cal-w">${d}</span>`).join('')}${cells.join('')}</div>
-    <p class="cal-key"><span><b class="ex-i">!</b> sprawdzian</span><span><b class="ex-i hw">!</b> praca domowa</span><span><b class="ex-i hw done">+</b> zrobione</span></p>
-    <div class="cal-day">${CAL.sel ? `<h3>${shortDate(CAL.sel)}</h3>${dayList.length ? dayList.map(e => exRow(e, true)).join('') : '<p class="note">Brak sprawdzianów i prac domowych.</p>'}${calMemory(CAL.sel)}
-      ${formOpen ? exForm('cal', EXF!.subj, EXF!.date || CAL.sel, EXF!.kind) : `<div class="row"><button class="primary" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="test"${CAL.sel >= t ? '' : ' disabled'}>＋ Sprawdzian</button><button class="primary hw" data-act="ex-open" data-s="${SUBJ.id}" data-d="${CAL.sel}" data-w="cal" data-k="hw">＋ Praca domowa</button></div>`}` : ''}</div>
-    ${soon.length ? `<div class="cal-next"><h3>Najbliższe</h3>${soon.map(e => exRow(e, true)).join('')}</div>` : ''}</div>`} />);
+  FSEQ++;
+  showReact(el, <Calendar />);
 }
 
 function vSubject(): string {
@@ -987,10 +972,10 @@ function Exams({ subj }: { subj: string }) {
   const hw = [...hwPending(subj), ...hwDone(subj)], openH = EXF && EXF.where === 'subject' && EXF.kind === 'hw';
   return <><section className="card ex-card"><div className="ex-h"><h2><b className="ex-i">!</b> Sprawdziany</h2>{open ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="test">＋ Dodaj</button>}</div>
       {list.length ? list.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : open ? null : <p className="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>}
-      {open ? <Legacy html={exForm('subject', subj, EXF!.date, 'test')} /> : null}</section>
+      {open ? <ExForm where="subject" subj={subj} date={EXF!.date} kind="test" /> : null}</section>
     <section className="card ex-card hw"><div className="ex-h"><h2><b className="ex-i hw">!</b> Praca domowa</h2>{openH ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="hw">＋ Dodaj</button>}</div>
       {hw.length ? hw.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : openH ? null : <p className="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym wykrzyknikiem, a po „Zrobione” – z zielonym plusem.</p>}
-      {openH ? <Legacy html={exForm('subject', subj, EXF!.date, 'hw')} /> : null}</section></>;
+      {openH ? <ExForm where="subject" subj={subj} date={EXF!.date} kind="hw" /> : null}</section></>;
 }
 function SubjectView() {
   return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · kl. 4`}</span><h1>Działy</h1><p className="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
@@ -1082,6 +1067,35 @@ function GamesPanel() {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><Legacy html={advEntry()} />
     <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div></Fold>;
+}
+let FSEQ = 0;
+function ExForm({ where, subj, date, kind }: { where: string; subj: string; date: string; kind: 'test' | 'hw' }) {
+  const s = subjOf(subj), hw = kind === 'hw', q = FSEQ;
+  return <div className="ex-form">{where === 'cal' ? <><label className="ex-l" htmlFor="ex-kind">Co dodajesz</label><select key={'k' + q} id="ex-kind" defaultValue={hw ? 'hw' : 'test'}><option value="test">Sprawdzian (czerwony !)</option><option value="hw">Praca domowa (pomarańczowy !)</option></select>
+      <label className="ex-l" htmlFor="ex-subj">Przedmiot</label><select key={'s' + q} id="ex-subj" defaultValue={subj}>{planSubjects().map(id => <option key={id} value={id}>{`${subjOf(id) ? subjOf(id)!.icon + ' ' : ''}${sInfo(id).name}`}</option>)}</select></> : null}
+    <label className="ex-l" htmlFor="ex-date">{hw ? 'Na kiedy' : 'Data sprawdzianu'}</label><input key={'d' + q} type="date" id="ex-date" defaultValue={date} min={hw ? undefined : todayYmd()} />
+    {s ? <><label className="ex-l" htmlFor="ex-dz">{hw ? 'Dział (opcjonalnie)' : 'Z czego'}</label><select key={'z' + q} id="ex-dz" defaultValue=""><option value="">{`— ${hw ? 'bez działu' : 'cały przedmiot / inne'} —`}</option>{s.dzialy.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></> : null}
+    <label className="ex-l" htmlFor="ex-note">{hw ? 'Co zadane' : 'Notatka (opcjonalnie)'}</label><input key={'n' + q} id="ex-note" maxLength={120} placeholder={hw ? 'np. ćwiczenia str. 23, zad. 4' : 'np. str. 60–77, kartkówka, grupa A'} />
+    {EXMSG ? <p className="warn" {...raw(EXMSG)} /> : null}<div className="row"><button className="primary" data-act="ex-save">{hw ? 'Zapisz pracę domową' : 'Zapisz sprawdzian'}</button><button className="ghost" data-act="ex-cancel">Anuluj</button></div></div>;
+}
+const CAL_MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+function Calendar() {
+  const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
+  const cells: any[] = []; for (let i = 0; i < lead; i++) cells.push(<span key={'e' + i} className="cal-c empty" />);
+  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k);
+    const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
+    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : ''].filter(Boolean).join('; ');
+    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${CAL_MN[CAL.m]}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span></button>); }
+  const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
+  const formOpen = EXF && EXF.where === 'cal';
+  const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
+  return <><div className="scrim" data-act="cal-close" /><div className="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
+    <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>{`${CAL_MN[CAL.m]} ${CAL.y}`}</b><button className="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
+    <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>
+    <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span></p>
+    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3>{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<Legacy html={calMemory(CAL.sel)} />
+      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <div className="row"><button className="primary" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button></div>}</> : null}</div>
+    {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact() };
