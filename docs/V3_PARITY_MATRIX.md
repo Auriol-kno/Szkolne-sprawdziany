@@ -1,6 +1,6 @@
 # V3 – macierz zgodności funkcji (V2 → V3)
 
-Legenda: **AUTO** – test Bun, **E2E** – `v2/tools/e2e.mjs` (Chromium; WebKit w CI), **KOD** – kod funkcji nie zmieniony w V3 (diff pusty), **RĘCZNIE** – wymaga człowieka/urządzenia, **NIEZWERYFIKOWANE** – brak dowodu w tym środowisku.
+Legenda: **AUTO** – test Bun, **E2E** – `v2/tools/e2e.mjs` (Chromium + WebKit, CI run 47348390284), **KOD** – kod funkcji nie zmieniony w V3 (diff pusty), **RĘCZNIE** – wymaga człowieka/urządzenia, **NIEZWERYFIKOWANE** – brak dowodu w tym środowisku.
 
 | Funkcja | Pliki | Test | V2 | V3 |
 |---|---|---|---|---|

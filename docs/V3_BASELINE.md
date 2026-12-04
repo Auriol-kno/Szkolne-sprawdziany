@@ -11,6 +11,7 @@
 | `bun test` | **410 pass / 0 fail**, 1 030 395 asercji, 8 plików | 2,4 s |
 | `tsc --noEmit` | OK | 0,4 s |
 | E2E (nowy `tools/e2e.mjs`, Chromium, 6 szerokości × jasny/ciemny) | **116 kontroli, 0 błędów** | 31 s |
+| E2E w CI na V2 (backup), 390 px | Chromium i WebKit 22/0; start mediana Chromium 178 ms, WebKit 290 ms | CI |
 | Start (Chromium, 390×844, 9 prób, bez fontów Google) | gotowy widok: mediana **200 ms**, p95 **253 ms**; DOMContentLoaded mediana 168 ms, p95 212 ms | – |
 
 Uwaga: pomiar w emulacji Chromium na serwerze, **nie** na fizycznym iPhonie.
