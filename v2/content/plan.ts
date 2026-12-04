@@ -69,6 +69,9 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 export let HOURS: string[] = clone(DEF_HOURS);
 export let PLAN: Lesson[][] = clone(DEF_PLAN);
 export let EXTRAS: [string, string][][] = clone(DEF_EXTRAS);
+/** przerwa obiadowa na dany dzień: [po lekcji nr, godzina] albo null */
+export type Lunch = [number, string] | null;
+export let LUNCH: Lunch[] = [null, null, null, null, null];
 export function loadPlan() {
   try {
     const d = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
@@ -77,6 +80,7 @@ export function loadPlan() {
       PLAN = d.plan.map((day: any[]) => day.filter(l => Array.isArray(l) && PSUBJ[l[1]]).map(l => [Math.max(0, Math.min(9, +l[0] || 0)), l[1], String(l[2] ?? ''), String(l[3] ?? '')] as Lesson));
       EXTRAS = d.extras.slice(0, 5).map((day: any[]) => (day || []).map(x => [String(x[0] ?? ''), String(x[1] ?? '')] as [string, string]));
       while (EXTRAS.length < 5) EXTRAS.push([]);
+      LUNCH = [0, 1, 2, 3, 4].map(i => { const x = Array.isArray(d.lunch) ? d.lunch[i] : null; return Array.isArray(x) ? [Math.max(0, Math.min(9, +x[0] || 0)), String(x[1] ?? '')] as Lunch : null; });
     }
   } catch { /* zostaje plan domyślny */ }
   // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
@@ -84,10 +88,10 @@ export function loadPlan() {
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));
-  try { localStorage.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS })); } catch { /* */ }
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS, lunch: LUNCH })); } catch { /* */ }
 }
 export function resetPlan() {
-  HOURS = clone(DEF_HOURS); PLAN = clone(DEF_PLAN); EXTRAS = clone(DEF_EXTRAS);
+  HOURS = clone(DEF_HOURS); PLAN = clone(DEF_PLAN); EXTRAS = clone(DEF_EXTRAS); LUNCH = [null, null, null, null, null];
   try { localStorage.removeItem(PLAN_KEY); } catch { /* */ }
 }
 export const planEdited = () => { try { return localStorage.getItem(PLAN_KEY) != null; } catch { return false; } };

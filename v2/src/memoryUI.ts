@@ -95,8 +95,8 @@ export function memoryPanel(subject?: SubjId, deck?: string, fold?: string): str
     ${body}</section>`;
 }
 /** zwijana sekcja (jak „Moje przedmioty” na ekranie Dzisiaj) – stan w 'lvl4-home-fold', zapisuje go nasłuchiwacz w main.ts */
-const FOLD_KEY = 'lvl4-home-fold';
-const foldOpen = (k: string) => { try { return !(JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') as Record<string, boolean>)[k]; } catch { return true; } };
+const FOLD_KEY = 'lvl4-fold-open';
+const foldOpen = (k: string) => { try { return !!(JSON.parse(sessionStorage.getItem(FOLD_KEY) || '{}') as Record<string, boolean>)[k]; } catch { return false; } };
 export const foldSec = (k: string, title: string, note: string, body: string, extra = '', cls = '') =>
   `<details class="subj-panel fold mm-fold${cls ? ' ' + cls : ''}" data-home-fold="${k}"${foldOpen(k) ? ' open' : ''}><summary class="subj-panel-h"><h2>${title}</h2>${extra}${note ? `<span class="note-s">${note}</span>` : ''}<span class="fold-ar" aria-hidden="true">›</span></summary><div class="stack">${body}</div></details>`;
 /** wiersz w kalendarzu: prognoza powtórek na dzień */
@@ -212,20 +212,20 @@ function vStats(): string {
   const lvl = (n: number) => n < 0 ? 'x' : n === 0 ? 0 : n < 10 ? 1 : n < 25 ? 2 : n < 50 ? 3 : 4;
   const hist = Object.entries(m.days).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
   const WD = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
-  return `<section class="card stack"><h2>Dziś</h2><div class="mm-kpis">
+  return `${foldSec('st-today', 'Dziś', '', `<div class="mm-kpis">
     <div><b>${today?.n || 0}</b><small>odpowiedzi</small></div><div><b>${today?.n ? Math.round(today.ok / today.n * 100) : 0}%</b><small>pamiętane</small></div>
     <div><b>${Math.round((today?.ms || 0) / 60000)}</b><small>min nauki</small></div><div><b>${st.streak}</b><small>${plural(st.streak, 'dzień', 'dni', 'dni')} z rzędu</small></div>
-    <div><b>${st.retention ?? '–'}${st.retention != null ? '%' : ''}</b><small>pamiętane w powtórkach (30 dni)</small></div><div><b>${st.reviews}</b><small>odpowiedzi łącznie</small></div></div></section>
-  <section class="card stack"><h2>Mapa aktywności</h2><div class="mm-heat" role="img" aria-label="Mapa aktywności z ostatnich 18 tygodni">
+    <div><b>${st.retention ?? '–'}${st.retention != null ? '%' : ''}</b><small>pamiętane w powtórkach (30 dni)</small></div><div><b>${st.reviews}</b><small>odpowiedzi łącznie</small></div></div>`)}
+  ${foldSec('st-heat', 'Mapa aktywności', '', `<div class="mm-heat" role="img" aria-label="Mapa aktywności z ostatnich 18 tygodni">
     <div class="mm-hw">${WD.map((d, i) => `<span>${i % 2 ? '' : d}</span>`).join('')}</div>${hm.map(w => `<div class="mm-hc">${w.map(d => `<i class="h${lvl(d.n)}" title="${d.ymd}: ${Math.max(0, d.n)}"></i>`).join('')}</div>`).join('')}</div>
-    <p class="mm-hk note-s">mniej <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> więcej</p></section>
-  <section class="card stack"><h2>Prognoza powtórek</h2><div class="mm-fc">${fc.map((n, i) => `<div><span class="mm-fcb" style="height:${Math.round(n / mx * 70) + 2}px"></span><b>${n}</b><small>${i === 0 ? 'dziś' : i === 1 ? 'jutro' : WD[(new Date(now + i * 864e5).getDay() + 6) % 7]}</small></div>`).join('')}</div></section>
-  <section class="card stack"><h2>Opanowanie materiału</h2><p class="note-s mm-leg"><span class="k k1"></span>utrwalone <span class="k k2"></span>w powtórkach <span class="k k3"></span>w nauce <span class="k k4"></span>nowe</p>
+    <p class="mm-hk note-s">mniej <i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> więcej</p>`)}
+  ${foldSec('st-fc', 'Prognoza powtórek', '', `<div class="mm-fc">${fc.map((n, i) => `<div><span class="mm-fcb" style="height:${Math.round(n / mx * 70) + 2}px"></span><b>${n}</b><small>${i === 0 ? 'dziś' : i === 1 ? 'jutro' : WD[(new Date(now + i * 864e5).getDay() + 6) % 7]}</small></div>`).join('')}</div>`)}
+  ${foldSec('st-mast', 'Opanowanie materiału', '', `<p class="note-s mm-leg"><span class="k k1"></span>utrwalone <span class="k k2"></span>w powtórkach <span class="k k3"></span>w nauce <span class="k k4"></span>nowe</p>
     ${SUBJ_IDS.map(s => { const a = stats(m, s, now); const seg = (k: number, c: string) => a.total ? `<i class="${c}" style="width:${k / a.total * 100}%"></i>` : '';
       return `<details class="mm-sub" style="--c:${cv(s)}"><summary><b>${sName(s)}</b><span class="mm-stack">${seg(a.mastered, 'k1')}${seg(a.young, 'k2')}${seg(a.learning, 'k3')}${seg(a.fresh, 'k4')}</span><span class="note-s">${a.pct}% · ${a.total}</span></summary>
-      ${['', ...decksOf(s).map(d => d.id)].map(dk => { const b = stats(m, s, now, dk); return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ''}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : ''; }).join('')}</details>`; }).join('')}</section>
-  <section class="card stack"><h2>Osiągnięcia</h2><div class="mm-achs">${ACHS.map(a => `<div class="mm-ach${m.ach[a.id] ? ' on' : ''}"><span>${m.ach[a.id] ? a.icon : '🔒'}</span><b>${a.name}</b><small>${a.desc}</small></div>`).join('')}</div></section>
-  <section class="card stack"><h2>Historia nauki</h2>${hist.length ? `<table class="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>${hist.map(([d, x]) => `<tr><td>${shortDate(d)}</td><td>${x.n}</td><td>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</td><td>${x.nw}</td><td>${x.xp}</td></tr>`).join('')}</tbody></table>` : '<p class="note-s">Jeszcze nie było nauki.</p>'}</section>`;
+      ${['', ...decksOf(s).map(d => d.id)].map(dk => { const b = stats(m, s, now, dk); return b.total ? `<div class="mm-row"><span class="mm-grow">${esc(deckName({ subject: s, deck: dk }))}<br>${bar(b.pct)}<small class="note-s">${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ''}</small></span><button class="soft" data-act="mem-start" data-s="${s}" data-d="${esc(dk)}">Ucz się</button></div>` : ''; }).join('')}</details>`; }).join('')}`)}
+  ${foldSec('st-ach', 'Osiągnięcia', '', `<div class="mm-achs">${ACHS.map(a => `<div class="mm-ach${m.ach[a.id] ? ' on' : ''}"><span>${m.ach[a.id] ? a.icon : '🔒'}</span><b>${a.name}</b><small>${a.desc}</small></div>`).join('')}</div>`)}
+  ${foldSec('st-hist', 'Historia nauki', '', `${hist.length ? `<table class="mm-tab"><thead><tr><th>Dzień</th><th>Odpowiedzi</th><th>Pamiętane</th><th>Nowe</th><th>XP</th></tr></thead><tbody>${hist.map(([d, x]) => `<tr><td>${shortDate(d)}</td><td>${x.n}</td><td>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</td><td>${x.nw}</td><td>${x.xp}</td></tr>`).join('')}</tbody></table>` : '<p class="note-s">Jeszcze nie było nauki.</p>'}`)}`;
 }
 
 /* ---------- import / eksport ---------- */

@@ -1,7 +1,7 @@
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
-import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited } from '../content/plan';
+import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH } from '../content/plan';
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
@@ -111,11 +111,14 @@ function vPlan(): string {
         <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${note ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń karteczkę</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`
       : note ? `<button class="lnote" data-act="lnote" data-v="${key}" aria-label="Karteczka: ${esc(note)}. Dotknij, aby zmienić">${esc(note)}</button>` : '';
     return `<div class="les-w">${row}${below}</div>`;
-  }).join('');
+  });
+  const lu = LUNCH[PDAY];
+  if (lu) { const at = PLAN[PDAY].filter(l => l[0] <= lu[0]).length;
+    les.splice(at, 0, `<div class="les-w"><div class="les-lunch" role="note"><span aria-hidden="true">🍽</span><span>Przerwa obiadowa${lu[1] ? ` <small>· ${esc(lu[1])}</small>` : ''}</span></div></div>`); }
   const ex = EXTRAS[PDAY];
   return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}">${d}${nn ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div>
-    <div class="les-list">${les}</div>
+    <div class="les-list">${les.join('')}</div>
     <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join('')}</div></div>` : ''}</section>`;
 }
@@ -220,11 +223,12 @@ function vHub(): string {
 `;
 }
 /** zwijane sekcje ekranu „Dzisiaj” – stan zapamiętany w telefonie */
-const HOME_FOLD = 'lvl4-home-fold';
-function homeOpen(k: string): boolean { try { return !(JSON.parse(localStorage.getItem(HOME_FOLD) || '{}') as Record<string, boolean>)[k]; } catch { return true; } }
+/* zwijane sekcje (Dzisiaj, Nauka, Postępy): przy każdym uruchomieniu aplikacji wszystkie zamknięte; otwarte zostają do zamknięcia aplikacji (sessionStorage) */
+const HOME_FOLD = 'lvl4-fold-open';
+function homeOpen(k: string): boolean { try { return !!(JSON.parse(sessionStorage.getItem(HOME_FOLD) || '{}') as Record<string, boolean>)[k]; } catch { return false; } }
 document.addEventListener('toggle', e => {
   const d = e.target as HTMLDetailsElement; const k = d?.dataset?.homeFold; if (!k) return;
-  try { const m = JSON.parse(localStorage.getItem(HOME_FOLD) || '{}'); m[k] = !d.open; localStorage.setItem(HOME_FOLD, JSON.stringify(m)); } catch { /* */ }
+  try { const m = JSON.parse(sessionStorage.getItem(HOME_FOLD) || '{}'); m[k] = d.open; sessionStorage.setItem(HOME_FOLD, JSON.stringify(m)); } catch { /* */ }
 }, true);
 /** zakładka „Plan”: plan lekcji z karteczkami, kalendarz, najbliższe sprawdziany i prace domowe */
 function vPlanView(): string {
@@ -479,10 +483,10 @@ function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
     <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
-  ${memoryPanel()}
-  ${SUBJECTS.map(s => `<section class="card stack"><h2>${s.icon} ${s.name}</h2>${s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
-    return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join('')}</section>`).join('')}
-  <section class="card stack"><h2>Ostatnie sesje</h2>${S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>'}</section>`;
+  ${memoryPanel(undefined, undefined, 'pg-mem')}
+  ${SUBJECTS.map(s => foldSec('pg-' + s.id, `${s.icon} ${s.name}`, '', s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
+    return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join(''))).join('')}
+  ${foldSec('pg-sess', 'Ostatnie sesje', '', S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>')}`;
 }
 
 let MATH_CH = '';
@@ -551,6 +555,9 @@ function vPlanEdit(): string {
       <input data-pe="les" data-i="${i}" data-f="3" value="${esc(l[3])}" placeholder="nauczyciel" aria-label="Nauczyciel">
       <button class="soft pe-del" data-act="pe-les-del" data-v="${i}" aria-label="Usuń lekcję">✕</button></div>`).join('') || '<p class="note">Brak lekcji tego dnia.</p>'}</div>
     <div><button class="soft" data-act="pe-les-add">+ Dodaj lekcję</button></div>
+    <span class="lbl">Przerwa obiadowa – ${DAYS[d].toLowerCase()}</span>
+    <div class="pe-row pe-lunch"><select data-pe="lunch" data-f="0" aria-label="Przerwa obiadowa po lekcji"><option value="-1"${LUNCH[d] ? '' : ' selected'}>brak przerwy obiadowej</option>${(PLAN[d].length ? PLAN[d].map(l => l[0]) : HOURS.map((_, i) => i)).filter((n, i, a) => a.indexOf(n) === i).map(n => `<option value="${n}"${LUNCH[d]?.[0] === n ? ' selected' : ''}>po ${n}. lekcji${PLAN[d].find(l => l[0] === n) ? ' – ' + esc(PSUBJ[PLAN[d].find(l => l[0] === n)![1]].name) : ''}</option>`).join('')}</select>
+      <input data-pe="lunch" data-f="1" value="${esc(LUNCH[d]?.[1] || '')}" placeholder="godzina, np. 12:25" inputmode="numeric" aria-label="Godzina przerwy obiadowej"${LUNCH[d] ? '' : ' disabled'}></div>
     <span class="lbl">Żółte karteczki (poza szkołą) – ${DAYS[d].toLowerCase()}</span>
     <div class="pe-list">${EXTRAS[d].map((x, i) => `<div class="pe-row pe-note">
       <input data-pe="ex" data-i="${i}" data-f="0" value="${esc(x[0])}" placeholder="17:10" inputmode="numeric" aria-label="Godzina">
@@ -569,6 +576,7 @@ function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) 
   if (el.dataset.pe === 'les') { const l = PLAN[PED][i]; if (!l) return; if (f === 0) l[0] = +v; else if (f === 1) l[1] = v; else (l as any)[f] = v; }
   else if (el.dataset.pe === 'ex') { const x = EXTRAS[PED][i]; if (!x) return; x[f] = v; }
   else if (el.dataset.pe === 'hour') HOURS[i] = v.trim();
+  else if (el.dataset.pe === 'lunch') { if (f === 0) LUNCH[PED] = +v < 0 ? null : [+v, LUNCH[PED]?.[1] || '']; else if (LUNCH[PED]) LUNCH[PED]![1] = v.trim(); }
   savePlan();
   if (rerender) render();
 }
@@ -790,6 +798,7 @@ function vSettings(): string {
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
         <div class="row mat-pr"><button class="soft" data-act="print" data-t="${t.id}" data-v="orig">🖨 Czysty arkusz</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v1">🖨 Wariant 1</button><button class="soft" data-act="print" data-t="${t.id}" data-v="v2">🖨 Wariant 2</button><button class="soft" data-act="print" data-t="${t.id}" data-v="rand">🖨 Losowy</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</details>
+    <p class="drawer-build">${esc(document.getElementById('build')?.textContent || '')}</p>
   </aside>`;
 }
 function renderSettings() {

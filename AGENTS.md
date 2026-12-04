@@ -170,6 +170,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **Nowe logo KlasaUP 4 (wybrane przez rodzica)**: napis „Klasa” biały + „UP” limonkowy, limonkowe podkreślenie, słupki (fiolet, 2× limonka) nad otwartą białą książką, duża biała „4”, ciemny fiolet. Plik rastrowy od rodzica przycięty do pełnego kwadratu (rogi dopełnione fioletem, iOS sam zaokrągla) → `ios-app/AppIcon-1024.png`, `icon-512.png`, `apple-touch-icon.png`; usunięty `ios-app/AppIcon.svg` (poprzednie K⁴). Cache `?v=8`, `sw.js` → `level4-offline-v6`.
 
+- 2026-12-04: **Zwijane sekcje zamknięte na starcie**: stan w `sessionStorage` (`lvl4-fold-open`, true = otwarta) – przy każdym uruchomieniu wszystkie zamknięte (Dzisiaj, Nauka, Postępy), otwarte zostają do zamknięcia aplikacji. **Postępy** (zakładka i Nauka → Postępy) też w zwijanych sekcjach (`pg-*`, `st-*`). **Numer kompilacji** tylko na dole Ustawień (`.drawer-build`, tekst z ukrytego `#build`; stopka `.made` ukryta). **π na środku tarczy** (`advEmblem`: x 46, y 72). **Przerwa obiadowa**: `LUNCH[dzień] = [po lekcji nr, godzina] | null` w `content/plan.ts` (zapis w `sprawdziany-plan` → w kopii), edycja w Ustawieniach → Plan lekcji („Przerwa obiadowa – dzień”), w planie zielony wiersz „🍽 Przerwa obiadowa · godzina” po wybranej lekcji. Tylko web (bez TestFlight).
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

@@ -139,7 +139,7 @@ html .plan .les-go{flex:none;min-height:44px;padding:8px 16px;background:var(--c
 .fld-s{display:flex;flex-direction:column;gap:4px}
 .fld-s input{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;width:100%}
 .fld-s input:focus{outline:none;border-color:var(--ink)}
-.made{text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
+.made{display:none!important;text-align:center;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.04em;padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px));margin:0}
 .reset-box{margin-top:6px}
 /* strona główna: przedmioty z materiałami – osobny panel, kwadratowe przyciski */
 .subj-panel{margin-top:22px;padding:16px;border-radius:22px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
@@ -940,3 +940,11 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 @keyframes advHere{50%{transform:rotate(-45deg) translate(4px,-4px)}}
 .adv-final{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.adv-here{animation:none}}
+
+/* numer kompilacji – tylko na dole Ustawień */
+.drawer-build{margin:18px 0 4px;text-align:center;font-size:.74rem;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+/* przerwa obiadowa w planie lekcji */
+.les-lunch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#E3F7E8;color:#11632F;border:1.5px solid #9FD9AE;font-weight:800}
+.les-lunch small{font-weight:700;opacity:.9}
+:root[data-scheme="dark"] .les-lunch{background:#123A22;color:#9BEFB6;border-color:#2C6B43}
+.pe-lunch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

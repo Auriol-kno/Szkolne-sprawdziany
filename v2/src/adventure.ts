@@ -185,5 +185,5 @@ export function advEmblem(size: number, id = 'ae'): string {
   return `<svg class="adv-emblem" width="${size}" height="${h}" viewBox="0 0 96 112" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--adv-mid,#0E1E63)"/><stop offset="1" style="stop-color:var(--adv-deep,#050A24)"/></linearGradient></defs>
 <path d="${SH}" fill="url(#${id}g)" style="stroke:var(--adv-cy,#4FD8FF)" stroke-width="5" stroke-linejoin="round"/>
 <path d="M48 16 L80 26.5 V55 C80 75 67 89 48 96.5 C29 89 16 75 16 55 V26.5 Z" fill="none" style="stroke:var(--adv-cy,#4FD8FF)" stroke-opacity=".45" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="48" y="78" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="54" style="fill:var(--adv-ink,#fff)">π</text></svg>`;
+<text x="46" y="72" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="54" style="fill:var(--adv-ink,#fff)">π</text></svg>`;
 }
