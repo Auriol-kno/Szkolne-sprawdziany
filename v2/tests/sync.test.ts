@@ -153,3 +153,24 @@ test('konto rodzica: e-mail i hasło (aplikacja iOS)', async () => {
   const cd = new Cloud(new Mem(), sb.f); cd.fromHash(sb.magic('babcia@x.pl')); await cd.setPassword('haslo-babci-1');
   const ce = new Cloud(new Mem(), sb.f); await ce.signInPassword('babcia@x.pl', 'haslo-babci-1'); expect(ce.session!.email).toBe('babcia@x.pl');
 });
+
+test('usuwanie konta: dziecko usuwa tylko swoje konto, rodzic – konto i dane rodziny; dane w telefonach zostają', async () => {
+  const sb = fakeSupabase();
+  const A = new Mem(), B = new Mem(); const ca = new Cloud(A, sb.f), cb = new Cloud(B, sb.f);
+  await ca.sendCode('r@x.pl'); await ca.verifyCode('r@x.pl', '123456'); const fam = await ca.createFamily();
+  A.setItem('sprawdziany-plan', 'PLAN'); await ca.sync(1);
+  const code = await ca.makeInvite('child'); await cb.anonymous(); await cb.joinFamily(code); await cb.sync(2);
+  const child = cb.session!.user;
+  await cb.deleteAccount();
+  expect(cb.session).toBe(null); expect(sb.users.has(child)).toBe(false);
+  expect(sb.fams.get(fam)!.members.has(child)).toBe(false); expect(B.getItem('sprawdziany-plan')).toBe('PLAN');
+  const parent = ca.session!.user;
+  await ca.deleteAccount();
+  expect(ca.session).toBe(null); expect(sb.fams.has(fam)).toBe(false); expect(sb.users.has(parent)).toBe(false);
+  expect(A.getItem('sprawdziany-plan')).toBe('PLAN');
+});
+
+test('komunikaty: za dużo danych i baza bez funkcji usuwania konta', () => {
+  expect(plError('KLASAUP_TOO_BIG', 400)).toContain('obrazki');
+  expect(plError('Could not find the function public.delete_my_account without parameters in the schema cache', 404)).toContain('schema.sql');
+});

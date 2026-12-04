@@ -214,6 +214,8 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 - 2026-12-04: **R8–R9**: pozostałe fragmenty (pytania, Ustawienia w całości, synchronizacja, wydruk, gry – GameHost) i **cały interfejs modułu matematyki** (content/math/ui.jsx) przepisane na React. Wygląd bez zmian; dawne funkcje zwracające HTML zostają tylko jako wzorzec testów zgodności.
 
+- 2026-12-04: **Konto i baza pod płatną wersję**: w Ustawieniach → Synchronizacja przycisk **„🗑️ Usuń konto”** (każda rola, z potwierdzeniem; wymóg App Store 5.1.1(v)). Funkcja `delete_my_account()` w `supabase/schema.sql`: rodzic usuwa konto i dane rodziny z chmury, urządzenie dziecka/podgląd – tylko swoje konto; dane w telefonach zostają. **Trzeba ją raz uruchomić w Supabase → SQL Editor (cały schema.sql)** – bez tego aplikacja pokaże komunikat „Ta baza nie umie jeszcze usuwać kont…”. Ochrona bazy: wyzwalacz odrzuca zapis rodziny > 20 MB (`KLASAUP_TOO_BIG` → polski komunikat). Fiszki z obrazkiem: obrazek zmniejszany do ~120 KB (JPEG, maks. 800 px, potem niższa jakość/wymiary), twardy limit 160 tys. znaków, najwyżej 40 fiszek z obrazkiem (stare fiszki dalej można edytować). Przyciski w Synchronizacji i w potwierdzeniach ≥ 40 px. Testy: sync (usuwanie konta w udawanym Supabase), memory (limity), E2E Chromium 476/476.
+
 ## Zasady od rodzica (obowiązkowe)
 
 - **Na ekranach aplikacji nigdy nie pokazujemy oceny, którą uczeń dostał w szkole** (ani punktów/procentu ze szkolnego sprawdzianu). Dane `result` w sprawdzianach szkolnych są tylko do zapisu – nie wyświetlaj ich. Można pokazać „Do poprawy: …” (bez oceny).

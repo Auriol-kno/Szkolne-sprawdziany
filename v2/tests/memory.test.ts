@@ -1,6 +1,6 @@
 import { test, expect, beforeEach } from 'bun:test';
 import { review, newState, retrievability, interval, dayStart, cardR, type FState } from '../src/core/fsrs';
-import { addNote, updateNote, deleteNote, addMistakes, addStarter, buildSession, rate, stats, migrateV1, clozeGroups, clozeRender, parseCSV, importRows, toCSV, toAnki, noteError, heatmap, forecast, levelOf, examFor, load, save, KEY, OLD_KEY, type Mem } from '../src/core/memory';
+import { IMG_MAX_NOTES, IMG_MAX_CHARS, addNote, updateNote, deleteNote, addMistakes, addStarter, buildSession, rate, stats, migrateV1, clozeGroups, clozeRender, parseCSV, importRows, toCSV, toAnki, noteError, heatmap, forecast, levelOf, examFor, load, save, KEY, OLD_KEY, type Mem } from '../src/core/memory';
 import { starterNotes } from '../content/memory';
 
 const mem: Record<string, string> = {};
@@ -116,4 +116,22 @@ test('dodatkowa porcja z działu po wyczerpaniu dziennego limitu', () => {
   const ex = buildSession(m, { subject: 'math', deck, extra: true }, T + 1000);
   expect(ex.length).toBeGreaterThan(0);
   expect(ex.every(id => m.notes.find(n => n.id === m.cards.find(c => c.id === id)!.note)!.deck === deck)).toBe(true);
+});
+
+test('limity obrazków: najwyżej IMG_MAX_NOTES fiszek z obrazkiem, za duży obrazek odrzucony, stare fiszki dalej edytowalne', () => {
+  const m = blank(); const mask = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2 }] as any;
+  const img = (i: number) => 'data:image/jpeg;base64,' + String(i).padStart(6, '0') + 'A'.repeat(1000);
+  for (let i = 0; i < IMG_MAX_NOTES; i++) expect(addNote(m, { subject: 'math', deck: 'mat-c1', type: 'image', front: 'q' + i, back: '', img: img(i), masks: mask, src: 'user' }).ok).toBe(true);
+  const over = addNote(m, { subject: 'math', deck: 'mat-c1', type: 'image', front: 'za dużo', back: '', img: img(999), masks: mask, src: 'user' });
+  expect(over.ok).toBe(false); expect((over as any).error).toContain(String(IMG_MAX_NOTES));
+  // istniejącą fiszkę obrazkową wolno zmienić (np. zasłony) mimo pełnego limitu
+  const first = m.notes.find(n => n.type === 'image')!;
+  expect(updateNote(m, first.id, { masks: [...mask, { x: 0.5, y: 0.5, w: 0.1, h: 0.1 }] }).ok).toBe(true);
+  // zmiana zwykłej fiszki na obrazkową przy pełnym limicie – odrzucona
+  const b = addNote(m, { subject: 'math', deck: 'mat-c1', type: 'basic', front: 'a', back: 'b', src: 'user' }) as any;
+  expect(updateNote(m, b.note.id, { type: 'image', img: img(5000), masks: mask }).ok).toBe(false);
+  // za duży obrazek
+  const m2 = blank();
+  const big = addNote(m2, { subject: 'math', deck: 'mat-c1', type: 'image', front: '', back: '', img: 'data:image/jpeg;base64,' + 'A'.repeat(IMG_MAX_CHARS + 1), masks: mask, src: 'user' });
+  expect(big.ok).toBe(false);
 });

@@ -70,7 +70,11 @@ create policy st_update on public.app_state for update
 -- kto ostatnio zapisał – ustawia baza, nie aplikacja
 create or replace function public.app_state_stamp() returns trigger
 language plpgsql security definer set search_path = public as $$
-begin new.updated_by := auth.uid(); new.updated_at := now(); return new; end $$;
+begin
+  -- ochrona bazy: jedna rodzina to najwyżej ~20 MB danych (głównie obrazki w fiszkach)
+  if octet_length(new.data::text) > 20 * 1024 * 1024 then raise exception 'KLASAUP_TOO_BIG'; end if;
+  new.updated_by := auth.uid(); new.updated_at := now(); return new;
+end $$;
 drop trigger if exists app_state_stamp on public.app_state;
 create trigger app_state_stamp before update on public.app_state for each row execute function public.app_state_stamp();
 
@@ -125,8 +129,19 @@ begin
   delete from public.families where id = p_family;
 end $$;
 
-revoke all on function public.create_family(text), public.make_invite(text), public.join_family(text), public.delete_family(uuid) from public, anon;
-grant execute on function public.create_family(text), public.make_invite(text), public.join_family(text), public.delete_family(uuid), public.my_role(uuid) to authenticated;
+-- każdy zalogowany: usuwa swoje konto (wymóg App Store). Rodzic usuwa przy tym dane całej rodziny z chmury;
+-- urządzenie dziecka / podgląd usuwa tylko swoje konto. Dane w telefonach zostają.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'Nie zalogowano'; end if;
+  delete from public.families f where exists (select 1 from public.family_members m where m.family_id = f.id and m.user_id = uid and m.role = 'owner');
+  delete from auth.users where id = uid;
+end $$;
+
+revoke all on function public.create_family(text), public.make_invite(text), public.join_family(text), public.delete_family(uuid), public.delete_my_account() from public, anon;
+grant execute on function public.create_family(text), public.make_invite(text), public.join_family(text), public.delete_family(uuid), public.delete_my_account(), public.my_role(uuid) to authenticated;
 grant select on public.families, public.family_members, public.app_state to authenticated;
 grant update on public.app_state to authenticated;
 grant delete on public.family_members, public.family_invites to authenticated;

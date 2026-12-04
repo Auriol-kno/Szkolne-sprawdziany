@@ -145,11 +145,22 @@ export function syncCards(m: Mem, n: Note) {
   m.cards = m.cards.filter(c => c.note !== n.id || c.ord < k);
   for (let o = 0; o < k; o++) if (!m.cards.some(c => c.note === n.id && c.ord === o)) m.cards.push({ id: n.id + ':' + o, note: n.id, ord: o, f: newState() });
 }
+/** limity obrazków: każdy obrazek to tekst base64 w danych (i w chmurze) – pilnujemy, żeby baza rodziny nie puchła */
+export const IMG_MAX_NOTES = 40;
+export const IMG_MAX_CHARS = 160_000;
+export const imageCount = (m: Mem) => m.notes.filter(n => n.type === 'image').length;
+/** czy można dodać obrazek: nowa fiszka obrazkowa albo zmiana typu na obrazkową */
+export function imageLimitError(m: Mem, n: Partial<Note>, prev?: Note): string {
+  if (n.type !== 'image') return '';
+  if ((!prev || prev.type !== 'image') && imageCount(m) >= IMG_MAX_NOTES) return `Masz już ${IMG_MAX_NOTES} fiszek z obrazkiem – usuń którąś, żeby dodać nową.`;
+  if (n.img && n.img !== prev?.img && n.img.length > IMG_MAX_CHARS) return 'Obrazek jest za duży – wybierz mniejszy albo przytnij zdjęcie.';
+  return '';
+}
 export type AddResult = { ok: true; note: Note } | { ok: false; error: string; dup?: Note };
 export function addNote(m: Mem, d: Omit<Note, 'id' | 'created'> & { id?: string }): AddResult {
   const n: Note = { ...d, front: d.front.trim().slice(0, 1000), back: d.back.trim().slice(0, 1000), id: d.id || d.src[0] + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now() };
   if (n.pairs) n.pairs = n.pairs.map(p => [p[0].trim().slice(0, 200), p[1].trim().slice(0, 200)] as [string, string]).filter(p => p[0] && p[1]).slice(0, 8);
-  const err = noteError(n); if (err) return { ok: false, error: err };
+  const err = noteError(n) || (n.src === 'starter' ? '' : imageLimitError(m, n)); if (err) return { ok: false, error: err };
   const dup = m.notes.find(x => noteKey(x) === noteKey(n)); if (dup) return { ok: false, error: 'Taka fiszka już jest w zestawie.', dup };
   m.notes.push(n); syncCards(m, n); return { ok: true, note: n };
 }
@@ -157,7 +168,7 @@ export function updateNote(m: Mem, id: string, d: Partial<Note>): AddResult {
   const i = m.notes.findIndex(n => n.id === id); if (i < 0) return { ok: false, error: 'Nie ma takiej fiszki.' };
   const n: Note = { ...m.notes[i], ...d, id };
   if (n.pairs) n.pairs = n.pairs.filter(p => p[0].trim() && p[1].trim()).slice(0, 8);
-  const err = noteError(n); if (err) return { ok: false, error: err };
+  const err = noteError(n) || imageLimitError(m, n, m.notes[i]); if (err) return { ok: false, error: err };
   const dup = m.notes.find(x => x.id !== id && noteKey(x) === noteKey(n)); if (dup) return { ok: false, error: 'Taka fiszka już jest w zestawie.', dup };
   m.notes[i] = n; syncCards(m, n); return { ok: true, note: n };
 }
