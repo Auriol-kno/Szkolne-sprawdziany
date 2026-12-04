@@ -812,7 +812,7 @@ function render() {
   const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
   const now = new Date();
-  $('#brand').innerHTML = isAdv() ? `<span class="ic" aria-hidden="true">${advEmblem(28, 'top')}</span> Misje` : inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=7" alt="" width="32" height="32"></span> KlasaUp 4';
+  $('#brand').innerHTML = isAdv() ? `<span class="ic" aria-hidden="true">${advEmblem(28, 'top')}</span> Misje` : inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=8" alt="" width="32" height="32"></span> KlasaUp 4';
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' ? VIEW : VIEW === 'memory' || isAdv() ? 'memory' : 'hub';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });

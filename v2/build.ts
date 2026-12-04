@@ -16,8 +16,8 @@ const page = (base: string) => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KlasaUp 4</title>
-<link rel="icon" type="image/png" href="${base}icon-512.png?v=7">
-<link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=7">
+<link rel="icon" type="image/png" href="${base}icon-512.png?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KlasaUp 4">
