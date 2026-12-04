@@ -17,6 +17,7 @@ import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, v
 import { vSync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
+import { PREVIEW } from './infra/flags';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
@@ -1001,7 +1002,7 @@ const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookS
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
-try { if (location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
+try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();

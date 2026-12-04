@@ -12,6 +12,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require('/opt/npm-tools
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const ROOT = arg('root', '..'), SHOTS = arg('shots', ''), PERF = +arg('perf', '0'), OUT = arg('json', '');
 const BROWSERS = arg('browsers', 'chromium').split(',');
+const PREV = process.argv.includes('--preview'), MIG = !process.argv.includes('--no-migration');
 const WIDTHS = (arg('widths', '320,375,390,430,768,1280')).split(',').map(Number);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -51,6 +52,16 @@ for (const bn of BROWSERS) {
     const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`) }); } };
     await step('start', async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 }); });
     await shot('dzisiaj');
+    if (MIG) await step('migracja V3 (IndexedDB snapshot, schema 1)', async () => {
+      await page.waitForFunction(() => window.__klasaupMigration, null, { timeout: 8000 });
+      const r = await page.evaluate(() => ({ ...window.__klasaupMigration, schema: localStorage.getItem('klasaup-v3-schema'), seed: localStorage.getItem('sprawdziany-exams') }));
+      if (!r.ok || r.to < 1 || r.schema !== '1') throw new Error('migracja: ' + JSON.stringify(r).slice(0, 200));
+      if (r.seed !== SEED['sprawdziany-exams']) throw new Error('migracja zmieniła dane');
+    });
+    if (PREV) await step('podgląd: baner i synchronizacja wyłączona', async () => {
+      if (!(await page.locator('.v3-preview').count())) throw new Error('brak banera podglądu');
+      if (await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller)) throw new Error('service worker w podglądzie');
+    });
     for (const v of ['plan', 'memory', 'progress', 'hub']) await step(`zakładka ${v}`, async () => {
       await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(150);
       if (!(await page.$eval('#main', m => m.textContent.trim().length > 20))) throw new Error('pusty widok');
