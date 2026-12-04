@@ -107,3 +107,11 @@ test('sesja: kolejność losowa przy kolejnych uruchomieniach, wybór działu', 
 test('migracja v1: fiszki startowe dostają dział', () => {
   const m = migrateV1(JSON.stringify([{ id: 'hist-1', subject: 'hist', front: 'Pismo Egipcjan', back: 'Hieroglify', due: 0, interval: 0, reviews: 0 }])); expect(m.notes[0].deck).toBe('his-r3');
 });
+test('dodatkowa porcja z działu po wyczerpaniu dziennego limitu', () => {
+  const m = blank(); addStarter(m, starterNotes()); m.set.newPerDay = 10;
+  for (const id of buildSession(m, {}, T)) rate(m, id, 3, T);
+  expect(buildSession(m, { subject: 'math', deck: 'mat-c3' }, T + 1000).length).toBe(0);
+  const ex = buildSession(m, { subject: 'math', deck: 'mat-c3', extra: true }, T + 1000);
+  expect(ex.length).toBeGreaterThan(0);
+  expect(ex.every(id => m.notes.find(n => n.id === m.cards.find(c => c.id === id)!.note)!.deck === 'mat-c3')).toBe(true);
+});

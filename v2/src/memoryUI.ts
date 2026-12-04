@@ -64,8 +64,11 @@ const deckOpts = (s: SubjId | '', v: string, any = false) => opts([...(any ? [['
 export function startMemory(o: { subject?: SubjId; deck?: string; exam?: ExamInfo } = {}) {
   M = load();
   Q = buildSession(mem(), { ...o, exams: exams(), lessonSoon: lessonSoon() });
+  const extra = !Q.length && !o.exam && !!o.subject;
+  if (extra) Q = buildSession(mem(), { ...o, exams: exams(), extra: true });
   QI = 0; FLIP = false; HAND = ''; T0 = Date.now(); ACTIVE = Q.length > 0; TAB = 'learn'; MSG = '';
   SES = { n: 0, xp: 0, ach: [], exam: o.exam || null, scope: o.subject || '', label: o.exam ? `Przed sprawdzianem: ${sName(o.exam.subj as SubjId)}${o.exam.dz ? ' – ' + deckName({ subject: o.exam.subj as SubjId, deck: o.exam.dz }) : ''}` : o.deck != null && o.subject ? `${sName(o.subject)} – ${deckName({ subject: o.subject, deck: o.deck })}` : o.subject ? sName(o.subject) : 'Dzienna porcja' };
+  if (extra) SES.label += ' · dodatkowa porcja';
   resetPair();
 }
 export function openMemory(tab: Tab = 'learn', subject?: SubjId) { M = load(); TAB = tab; ACTIVE = false; ED = null; if (subject) FIL.subject = subject; }
@@ -89,9 +92,9 @@ export function memoryPanel(subject?: SubjId, deck?: string, fold?: string): str
     <div class="mm-prog">${bar(st.pct)}<span class="note-s">opanowanie ${st.pct}% · ${st.mastered}/${st.total} fiszek utrwalonych</span></div>
     ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj as SubjId))}${ex.dz ? ' – ' + esc(deckName({ subject: ex.subj as SubjId, deck: ex.dz })) : ''} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ''}
     ${soon.length ? `<p class="note-s">Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.</p>` : ''}
-    <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length ? '' : ' disabled'}>${q.length ? `Ucz się (${q.length})` : 'Gotowe na dziś'}</button><button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy</button></div>`;
-  return fold ? foldSec(fold, '🧠 (Fiszki) Akademia pamięci', '', body, lvl, 'mm-panel')
-    : `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 (Fiszki) Akademia pamięci</h2>${lvl}</div>
+    <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length || (subject && st.total) ? '' : ' disabled'}>${q.length ? `Ucz się (${q.length})` : subject && st.total ? 'Dodatkowa porcja' : 'Gotowe na dziś'}</button><button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Przeglądaj fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy fiszek</button></div>`;
+  return fold ? foldSec(fold, '🧠 Fiszki', '', `<div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((m.xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${m.xp} / ${lv.to} XP</span></div>` + body, lvl, 'mm-panel')
+    : `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 Fiszki</h2>${lvl}</div>
     ${body}</section>`;
 }
 /** zwijana sekcja (jak „Moje przedmioty” na ekranie Dzisiaj) – stan w 'lvl4-home-fold', zapisuje go nasłuchiwacz w main.ts */
@@ -112,10 +115,9 @@ export function memMistakes(subject: string, deck: string, pairs: [string, strin
 
 /* ---------- główny widok ---------- */
 export function vMemory(): string {
-  const lv = levelOf(mem().xp);
-  const tabs: [Tab, string][] = [['learn', 'Nauka'], ['cards', 'Fiszki'], ['stats', 'Postępy']];
-  return `<section class="hello mm-hello"><h1>(Fiszki) Akademia pamięci</h1><div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((mem().xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${mem().xp} / ${lv.to} XP</span></div></section>
-  <div class="seg mm-tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}" data-act="mem-tab" data-v="${k}">${t}</button>`).join('')}</div>
+  const head = TAB === 'learn' ? `<section class="hello mm-hello"><h1>Nauka</h1><p class="lead">Fiszki, powtórki przed sprawdzianem, przedmioty, gry i ustawienia nauki.</p></section>`
+    : `<section class="hello mm-hello"><button class="ghost mm-back" data-act="mem-tab" data-v="learn">← Nauka</button><h1>${TAB === 'cards' ? 'Fiszki' : 'Postępy w fiszkach'}</h1></section>`;
+  return `${head}
   ${MSG ? `<p class="mm-msg" role="status">${esc(MSG)}</p>` : ''}
   ${TAB === 'learn' ? (ACTIVE ? vSession() : vLearnHome()) : TAB === 'cards' ? (ED ? vEditor() : vCards()) : vStats()}`;
 }
@@ -127,9 +129,9 @@ function vLearnHome(): string {
     ${SES.ach.length ? `<div class="mm-achs">${SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return `<div class="mm-ach on"><span>${a.icon}</span><b>${a.name}</b><small>${a.desc}</small></div>`; }).join('')}</div>` : ''}</section>` : ''}
   ${memoryPanel(undefined, undefined, 'mem-panel')}
   ${ex.length ? foldSec('mem-exams', 'Przed sprawdzianem', '', ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined); return `<div class="mm-row"><span><b>${esc(sName(s))}</b>${e.dz ? ' – ' + esc(deckName({ subject: s, deck: e.dz })) : ''}<br><small class="note-s">${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span><button class="soft" data-act="mem-exam" data-s="${s}" data-d="${esc(e.dz)}" data-t="${e.date}"${st.total ? '' : ' disabled'}>Powtórz</button></div>`; }).join('')) : ''}
-  ${foldSec('mem-subj', 'Przedmioty i działy', 'Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś.', SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+  ${foldSec('mem-subj', 'Przedmioty i działy', 'Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś, „+” = dodatkowa porcja ponad dzienny limit.', SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
     return `<div class="mm-subj" style="--c:${cv(s)}"><div class="mm-row"><span class="mm-dot"></span><span class="mm-grow"><b>${sName(s)}</b>${bar(st.pct)}<small class="note-s">${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%</small></span></div>
-    <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${q ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k} na dziś"${k ? '' : ' disabled'}><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : ''}</button>` : ''; }).join('')}</div></div>`; }).join(''))}
+    <div class="mm-decks" role="group" aria-label="${esc(sName(s))}: wybierz zakres"><button class="chip mm-all" data-act="mem-start" data-s="${s}"${st.total ? '' : ' disabled'}>Cały przedmiot${q ? ` <b>${q}</b>` : st.total ? ' <b class="mm-plus" title="dodatkowa porcja">+</b>' : ''}</button>${decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total; return t ? `<button class="chip mm-rom" data-act="mem-start" data-s="${s}" data-d="${d.id}" title="${esc(d.name)}" aria-label="Dział ${ROMAN[i]}: ${esc(d.name)}, ${k ? `${k} na dziś` : 'dodatkowa porcja'}"><span>${ROMAN[i] || i + 1}</span>${k ? `<b>${k}</b>` : '<b class="mm-plus">+</b>'}</button>` : ''; }).join('')}</div></div>`; }).join(''))}
   ${C.extra ? C.extra() : ''}
   ${foldSec('mem-set', 'Ustawienia nauki', '', `<p class="note-s">Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})</p>
     <div class="seg">${[5, 10, 15, 20].map(k => `<button class="${m.set.newPerDay === k ? 'on' : ''}" data-act="mem-new" data-v="${k}">${k}</button>`).join('')}</div>

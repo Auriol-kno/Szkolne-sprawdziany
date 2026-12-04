@@ -944,7 +944,9 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 /* numer kompilacji – tylko na dole Ustawień */
 .drawer-build{margin:18px 0 4px;text-align:center;font-size:.74rem;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 /* przerwa obiadowa w planie lekcji */
-.les-lunch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#E3F7E8;color:#11632F;border:1.5px solid #9FD9AE;font-weight:800}
+.les-lunch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#15803D;color:#FFFFFF;border:0;font-weight:800;box-shadow:0 3px 10px rgba(21,128,61,.35)}
 .les-lunch small{font-weight:700;opacity:.9}
-:root[data-scheme="dark"] .les-lunch{background:#123A22;color:#9BEFB6;border-color:#2C6B43}
+:root[data-scheme="dark"] .les-lunch{background:#15803D;color:#FFFFFF}
 .pe-lunch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mm-plus{font-weight:900}
+.mm-back{align-self:flex-start;margin-bottom:4px;min-height:40px}

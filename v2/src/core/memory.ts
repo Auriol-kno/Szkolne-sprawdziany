@@ -238,7 +238,8 @@ export function checkAch(m: Mem, now = Date.now()): string[] {
 }
 
 /* ---------- sesja ---------- */
-export interface SessionOpts { subject?: SubjId; deck?: string; exam?: ExamInfo; exams?: ExamInfo[]; lessonSoon?: SubjId[]; limit?: number }
+/** extra: dodatkowa porcja z wybranego zakresu po wyczerpaniu dziennego limitu – nowe fiszki bez limitu dziennego, a gdy ich brak, powtórka na zapas (najsłabiej pamiętane) */
+export interface SessionOpts { subject?: SubjId; deck?: string; exam?: ExamInfo; exams?: ExamInfo[]; lessonSoon?: SubjId[]; limit?: number; extra?: boolean }
 const noteOf = (m: Mem) => { const map = new Map(m.notes.map(n => [n.id, n])); return (c: Card) => map.get(c.note)!; };
 export const newToday = (m: Mem, now = Date.now()) => m.days[ymdOf(now)]?.nw || 0;
 /** Kolejka na dziś: karty w nauce → zaległe powtórki → (przed sprawdzianem: słabe karty działu) → nowe (limit dzienny). */
@@ -254,7 +255,7 @@ export function buildSession(m: Mem, o: SessionOpts = {}, now = Date.now()): str
   const due = pool.filter(c => c.f.state === 2 && c.f.due <= now).sort((a, b) => prio(a) - prio(b) || Math.round(cardR(a.f, now) * 5) - Math.round(cardR(b.f, now) * 5) || rnd(a) - rnd(b));
   const out = [...learning, ...due];
   if (o.exam) { const at = examStart(o.exam.date); out.push(...pool.filter(c => c.f.state === 2 && c.f.due > now && cardR(c.f, at) < 0.9).sort((a, b) => cardR(a.f, at) - cardR(b.f, at)).slice(0, 20)); }
-  const left = o.exam ? 15 : Math.max(0, m.set.newPerDay - newToday(m, now));
+  const left = o.exam ? 15 : o.extra ? m.set.newPerDay : Math.max(0, m.set.newPerDay - newToday(m, now));
   const seenNotes = new Set(out.map(c => c.note));
   // wprowadzone dziś notatki – rodzeństwo (druga strona, inne luki) czeka do jutra
   const today = dayStart(now); for (const c of m.cards) if (c.f.last >= today) seenNotes.add(c.note);
@@ -263,6 +264,7 @@ export function buildSession(m: Mem, o: SessionOpts = {}, now = Date.now()): str
   const picked: Card[] = [];
   for (const c of fresh) { if (picked.length >= left) break; if (seenNotes.has(c.note)) continue; seenNotes.add(c.note); picked.push(c); }
   const res = [...out, ...interleave(picked, c => nt(c).subject)];
+  if (o.extra && !res.length) res.push(...pool.filter(c => c.f.state !== 0).sort((a, b) => cardR(a.f, now) - cardR(b.f, now) || rnd(a) - rnd(b)).slice(0, m.set.newPerDay));
   return [...new Set(res.map(c => c.id))].slice(0, o.limit ?? m.set.maxReviews);
 }
 function interleave<T>(a: T[], key: (x: T) => string): T[] {
