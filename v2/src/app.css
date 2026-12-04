@@ -402,7 +402,7 @@ html .top .nav{grid-column:1/-1;grid-row:2;width:100%;grid-template-columns:52px
 html .top .nav button{padding:6px 10px;min-height:44px}
 html .top .nav .calb{padding:0;width:52px;height:52px;min-height:52px;display:flex;align-items:center;justify-content:center}
 .calb-ic{display:block}
-html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:38px;min-height:38px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
+html .top .back{grid-column:1/-1;grid-row:3;justify-self:start;width:auto;height:40px;min-height:40px;padding:0 14px 0 8px;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.95rem}
 html .top .back[hidden]{display:none}
 
 /* ---------- ciaśniej: mniej powietrza między sekcjami i w przyciskach ---------- */

@@ -932,8 +932,59 @@ function Progress() {
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
     <Fold k="pg-sess" title="Ostatnie sesje">{S.sessions.length ? S.sessions.slice(0, 12).map((x, i) => <div className="pg-row" key={i}><span>{`${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${x.label}`}</span><b>{`${spts(x.pts)}/${x.max} · ${x.pct}%`}</b></div>) : <p className="note">Jeszcze nic.</p>}</Fold></>;
 }
+function GamesGrid({ d, bare = false }: { d: Dzial; bare?: boolean }) {
+  if (!d.games?.length) return null;
+  const grid = <div className="gm-grid">{d.games.map(g => { const st = S.games[gKey(d, g)]; const stars = st ? (st.best >= 90 ? 3 : st.best >= 60 ? 2 : st.best >= 30 ? 1 : 0) : 0;
+    return <button key={g.id} className="gm" data-act="game" data-v={g.id} data-d={d.id}><span className="gm-ic" aria-hidden="true">{g.icon}</span><span className="gm-b"><b>{g.name}</b><small>{g.desc}</small>{' '}
+      <span className="gm-st">{st ? <><span className="gm-stars" aria-label={`${stars} z 3 gwiazdek`}>{'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>{` najlepiej ${st.best}% · zagrane ${st.plays}×`}</> : 'jeszcze nie grane'}</span>{st ? <Legacy html={bar(st.best)} /> : null}</span></button>; })}</div>;
+  return bare ? grid : <section className="stack"><h2>🎮 Gry</h2>{grid}</section>;
+}
+function AllGames() {
+  const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
+  const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
+  const cur = withGames.find(s => s.id === GSUB);
+  return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
+    <Legacy html={advEntry()} />
+    <div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
+    {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
+}
+function Exams({ subj }: { subj: string }) {
+  const list = upcoming(subj), open = EXF && EXF.where === 'subject' && EXF.kind === 'test';
+  const hw = [...hwPending(subj), ...hwDone(subj)], openH = EXF && EXF.where === 'subject' && EXF.kind === 'hw';
+  return <><section className="card ex-card"><div className="ex-h"><h2><b className="ex-i">!</b> Sprawdziany</h2>{open ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="test">＋ Dodaj</button>}</div>
+      {list.length ? list.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : open ? null : <p className="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>}
+      {open ? <Legacy html={exForm('subject', subj, EXF!.date, 'test')} /> : null}</section>
+    <section className="card ex-card hw"><div className="ex-h"><h2><b className="ex-i hw">!</b> Praca domowa</h2>{openH ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="hw">＋ Dodaj</button>}</div>
+      {hw.length ? hw.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : openH ? null : <p className="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym wykrzyknikiem, a po „Zrobione” – z zielonym plusem.</p>}
+      {openH ? <Legacy html={exForm('subject', subj, EXF!.date, 'hw')} /> : null}</section></>;
+}
+function SubjectView() {
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · kl. 4`}</span><h1>Działy</h1><p className="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
+    <Exams subj={SUBJ.id} />
+    <Legacy html={memoryPanel(SUBJ.id)} />
+    <section className="dz-list">{SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
+      return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><Legacy html={dzExam(d.id)} />{d.legacy ? null : <Legacy html={bar(m.pct)} />}</span></button>; })}</section></>;
+}
+function DzialView() {
+  const d = DZ, sk = skillsOf(d), can = playable(sk).length > 0;
+  const tests = d.schoolTests || [];
+  const best = (t: SchoolTest, k: string) => S.school[`${t.id}/${k}`];
+  const weak = sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8);
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · dział${d.pages ? ' · ' + d.pages : ''}`}</span><h1>{d.name}</h1>
+      {d.tentative ? <p className="note">{`⚠ ${d.tentative}`}</p> : null}<Legacy html={dzExam(d.id, true)} /></section>
+    {can ? <section className="modes"><button className="mode" data-act="dtrain"><span className="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
+      <button className="mode" data-act="dtest"><span className="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
+      {weak.length ? <button className="mode" data-act="dweak"><span className="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>{weak.slice(0, 3).map(s => s.name).join(' · ')}</small></button> : null}</section> : null}
+    {d.legacy ? <section className="card stack"><div className="row"><button className="primary" data-act="math" data-ch={d.legacy.chapter}>Trening i sprawdzian z działu</button></div></section> : null}
+    {tests.map(t => <section className="card stack sq-card" key={t.id}><div className="sq-head"><span className="sym">📝</span><div><b>{`Sprawdzian powtórkowy: ${t.title}`}</b><small>{`${t.info} · ${new Date(t.date).toLocaleDateString('pl-PL')}`}</small></div></div>
+      {t.result?.notes ? <p className="sq-was">{t.result.notes}</p> : null}
+      <div className="sq-vers">{VARIANTS.map(k => <button key={k} className="mode" data-act="school" data-t={t.id} data-v={k}><span className="eyebrow">{variantName(k) + (k === 'rand' ? ' 🎲' : '')}</span><b>{k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : 'Inne liczby'}</b><small>{best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>)}</div></section>)}
+    {d.lessons.map(l => <section className="stack" key={l.id}><div className="row" style={{ justifyContent: 'space-between' }}><h2>{l.name}</h2>{playable(l.skills).length && d.lessons.length > 1 ? <button className="soft" data-act="quiz" data-v={l.id}>Kartkówka z lekcji</button> : null}</div>
+      <div className="tmap">{l.skills.map(s => <Legacy key={s.id} html={skillChip(s, s.gens.length > 0)} />)}</div></section>)}
+    <Legacy html={memoryPanel(SUBJ.id, d.id)} /></>;
+}
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
-const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress /> };
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames /> };
 
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();

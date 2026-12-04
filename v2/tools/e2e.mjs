@@ -68,9 +68,7 @@ for (const bn of BROWSERS) {
       if (v !== 'hub') await shot(v);
     });
     /* zgodność widoków React z dawnymi funkcjami v*() (ten sam DOM po normalizacji) */
-    if (MIG) for (const [v, pre] of [['hub', null], ['plan', null], ['plan', '[data-act="lnote"]'], ['progress', null], ['hub', '.tn-add']]) await step(`zgodność React ${v}${pre ? ' + ' + pre : ''}`, async () => {
-      await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
-      if (pre) { await page.click('#main ' + pre); await page.waitForTimeout(100); }
+    const parity = async () => {
       const r = await page.evaluate(() => {
         const css = d => { const e = document.createElement('div'); e.setAttribute('style', d); return e.style.cssText; };
         const norm = html => { const t = document.createElement('template'); t.innerHTML = html; t.content.normalize();
@@ -80,11 +78,22 @@ for (const bn of BROWSERS) {
           return [...t.content.childNodes].map(w).filter(Boolean).join(''); };
         const p = window.__klasaupParity(); const a = norm(document.querySelector('#main').innerHTML), b = norm(p.legacy);
         let i = 0; while (i < a.length && a[i] === b[i]) i++;
-        return { react: p.react, same: a === b, at: i, a: a.slice(Math.max(0, i - 80), i + 120), b: b.slice(Math.max(0, i - 80), i + 120) };
+        return { view: p.view, react: p.react, same: a === b, len: a.length, at: i, a: a.slice(Math.max(0, i - 80), i + 120), b: b.slice(Math.max(0, i - 80), i + 120) };
       });
-      if (!r.react) throw new Error('widok nie jest w React');
-      if (!r.same) throw new Error(`różnica DOM @${r.at}\n React: ${r.a}\n V2:    ${r.b}`);
-      if (pre) await page.click('#main [data-act="lnote-cancel"]');
+      if (!r.react) throw new Error(`widok ${r.view} nie jest w React`);
+      if (r.len < 200) throw new Error('za mało treści do porównania');
+      if (!r.same) throw new Error(`${r.view}: różnica DOM @${r.at}\n React: ${r.a}\n V2:    ${r.b}`);
+    };
+    const openSubj = name => page.evaluate(n => { for (const d of document.querySelectorAll('#main details')) d.open = true; [...document.querySelectorAll('#main [data-act]')].find(x => (x.textContent || '').includes(n) && /subj/.test(x.dataset.act || ''))?.click(); }, name);
+    const PAR = [['hub'], ['plan'], ['plan', async () => page.click('#main [data-act="lnote"]')], ['progress'], ['hub', async () => page.click('#main .tn-add')],
+      ['memory', async () => { await openSubj('Historia'); }], ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }],
+      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.click('#main [data-act="games-open"]'); }]];
+    if (MIG) for (const [v, pre] of PAR) await step(`zgodność React ${v}${pre ? ' + akcja' : ''}`, async () => {
+      await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
+      if (pre) { await pre(); await page.waitForTimeout(150); }
+      await parity();
+      await page.keyboard.press('Escape').catch(() => {});
     });
     await step('przyciski ≥ 40 px (telefon)', async () => {
       if (w >= 700) return;
