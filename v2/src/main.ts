@@ -125,6 +125,17 @@ function vPlan(): string {
 /** data dnia PDAY w bieżącym tygodniu (w weekend – w następnym) */
 function planDate(day: number): string { const d = new Date(); const wd = (d.getDay() + 6) % 7; const mon = new Date(d); mon.setDate(d.getDate() - wd + (wd > 4 ? 7 : 0)); mon.setDate(mon.getDate() + day); return ymd(mon); }
 const noteCount = (day: number) => notesInPlan().filter(x => x[0] === day).length;
+/** Moje przedmioty – podstawa zakładki Nauka (na górze) */
+function vMySubjects(): string {
+  return `<details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
+    <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
+      const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
+      return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
+      <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}${CUSTOM.map(c => { const f = memSubject(c.id as any); return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
+      <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div></details>`;
+}
 /* ---------- własne przedmioty (Ustawienia → Plan lekcji, Materiały; widok przedmiotu) ---------- */
 let CMSG = '', CDEL = '', CMOPEN = '';
 function vCustomSubjects(): string {
@@ -212,14 +223,6 @@ function vHub(): string {
   ${vTodayNotes(we ? -1 : di)}
   ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join('') : `<p class="note-s">${tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>`}</section>
-  <details class="subj-panel fold" data-home-fold="subj"${homeOpen('subj') ? ' open' : ''}><summary class="subj-panel-h"><h2 id="subj-h">Moje przedmioty</h2><span class="note-s">Działy, treningi, sprawdziany i fiszki</span><span class="fold-ar" aria-hidden="true">›</span></summary>
-    <div class="subj-grid my-subj">${SUBJECTS.map(s => { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
-      const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct;
-      return `<button class="subj sq ms" data-act="subj" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="${esc(s.name)}, opanowanie ${pct}%${upcoming(s.id)[0] ? `, sprawdzian ${shortDate(upcoming(s.id)[0].date)}` : ''}">
-      <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
-      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}${CUSTOM.map(c => { const f = memSubject(c.id as any); return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
-      <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
-      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div></details>
 `;
 }
 /** zwijane sekcje ekranu „Dzisiaj” – stan zapamiętany w telefonie */
@@ -813,7 +816,7 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { custom: 'hub', plan: 'hub', hub: 'hub', subject: 'hub', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'hub', adv: 'games', advp: 'adv' };
+const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv' };
 function render() {
   const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
@@ -823,7 +826,7 @@ function render() {
   const now = new Date();
   $('#brand').innerHTML = isAdv() ? `<span class="ic" aria-hidden="true">${advEmblem(28, 'top')}</span> Misje` : inSubj ? `<span class="ic">${SUBJ.icon}</span> ${SUBJ.name} <small>kl. 4</small>` : '<span class="ic" aria-hidden="true"><img class="brand-logo" src="icon-512.png?v=8" alt="" width="32" height="32"></span> KlasaUp 4';
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
-  const tabOf: View = VIEW === 'plan' || VIEW === 'progress' ? VIEW : VIEW === 'memory' || isAdv() ? 'memory' : 'hub';
+  const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   $('#main').innerHTML = V[VIEW]();
@@ -986,7 +989,7 @@ document.addEventListener('keydown', e => {
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
-initMemory({ render, settings: renderSettings, extra: vGamesPanel, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
+initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
 try { if (location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();

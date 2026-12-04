@@ -950,3 +950,9 @@ details.subj-panel .subj-panel-h .note-s{order:4;flex-basis:100%}
 .pe-lunch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mm-plus{font-weight:900}
 .mm-back{align-self:flex-start;margin-bottom:4px;min-height:40px}
+.mm-intro-h{margin:0;font-weight:800;color:var(--ink)}
+.mm-intro .mm-face{border:2px dashed var(--line);border-radius:16px;padding:8px}
+.mm-rate-q{margin:4px 0 0;font-weight:800;text-align:center}
+.mm-rate3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.mm-combo{background:#FFE8C2!important;color:#7A3B00!important}
+.mm-fold .mm-fold{margin:0;box-shadow:none;border-width:1.5px;padding:12px 14px;border-radius:16px}
