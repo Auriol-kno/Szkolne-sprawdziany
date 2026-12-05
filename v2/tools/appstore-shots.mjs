@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'; const require = createRequire(impor
 const pw = (() => { try { return require('playwright'); } catch { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const sharp = (() => { try { return require('sharp'); } catch { return require('/opt/npm-tools/node_modules/sharp'); } })();
 const [ROOT = '..', OUT = '/tmp/appstore-shots'] = process.argv.slice(2);
+const IPAD = process.argv.includes('--ipad'); // iPad 13": 1032×1376 @2x = 2064 × 2752
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript' };
 const srv = http.createServer(async (q, w) => { let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html';
@@ -42,7 +43,7 @@ await mkdir(OUT, { recursive: true });
 const browser = await pw.chromium.launch();
 for (const [name, tab, acts] of SCENES) {
   if (ONLY && !name.includes(ONLY)) continue;
-  const ctx = await browser.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, colorScheme: 'light', locale: 'pl-PL', timezoneId: 'Europe/Warsaw' });
+  const ctx = await browser.newContext({ viewport: IPAD ? { width: 1032, height: 1376 } : { width: 440, height: 956 }, deviceScaleFactor: IPAD ? 2 : 3, colorScheme: 'light', locale: 'pl-PL', timezoneId: 'Europe/Warsaw' });
   await ctx.addInitScript(s => { if (sessionStorage.getItem('seed')) return; sessionStorage.setItem('seed', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
   const page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2026-12-07T09:30:00+01:00'));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
@@ -51,7 +52,7 @@ for (const [name, tab, acts] of SCENES) {
   for (const a of acts) { await a(page); await page.waitForTimeout(400); }
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
   const png = await page.screenshot({ animations: 'disabled' });
-  await sharp(png).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toFile(join(OUT, name + '.jpg'));
-  console.log('✓', name); await ctx.close();
+  await sharp(png).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toFile(join(OUT, (IPAD ? 'ipad-' : '') + name + '.jpg'));
+  console.log('✓', (IPAD ? 'ipad-' : '') + name); await ctx.close();
 }
 await browser.close(); srv.close();
