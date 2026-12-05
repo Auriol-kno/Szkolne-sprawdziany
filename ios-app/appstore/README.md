@@ -7,11 +7,11 @@ Wszystko, co trafia na stronę aplikacji w App Store:
 | Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, adresy (pl) | `metadata/pl` |
 | Kategoria, prawa autorskie | `metadata/primary_category.txt`, `metadata/copyright.txt` |
 | Dane i notatka dla recenzenta Apple | `metadata/review_information` |
-| Zrzuty ekranu iPhone 6,9" (1320 × 2868, JPEG) | `screenshots/pl` |
+| Zrzuty ekranu iPhone 6,9" (1320 × 2868) i iPad 13" (2064 × 2752, `ipad-*`), JPEG | `screenshots/pl` |
 | Polityka prywatności / pomoc (GitHub Pages) | `/privacy.html`, `/support.html` |
 | Wersja w sklepie (musi zgadzać się z buildem) | `ios-app/VERSION` |
 
-Zrzuty od nowa (przykładowy plan, bez prawdziwych danych): `cd v2 && bun run build.ts && node tools/appstore-shots.mjs .. ../ios-app/appstore/screenshots/pl`
+Zrzuty od nowa (przykładowy plan, bez prawdziwych danych): `cd v2 && bun run build.ts && node tools/appstore-shots.mjs .. ../ios-app/appstore/screenshots/pl` (iPad: dodaj `--ipad`)
 Tylko język polski: wersja en-US jest zablokowana przez Apple (nazwa „KlasaUp 4” zajęta w tym języku przez inną aplikację).
 
 ## Wysyłka do App Store Connect
