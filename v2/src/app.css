@@ -997,3 +997,5 @@ details[data-fold="sync"] button.primary,details[data-fold="sync"] button.ghost,
 .plan-empty{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:14px 16px;border:2px dashed var(--line);border-radius:16px;background:var(--card)}
 .plan-empty p{margin:0;font-weight:700}
 .plan-empty .primary{min-height:40px}
+/* aplikacja na Androidzie: bez funkcji natywnych iPhone’a (budzik, prywatne archiwum zdjęć) */
+html[data-platform="android"] .alb,html[data-platform="android"] details[data-fold="archive"]{display:none}

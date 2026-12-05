@@ -1463,6 +1463,8 @@ migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();
 loadNotes();
+/** platforma aplikacji natywnej (ios / android) – CSS ukrywa na Androidzie funkcje dostępne tylko na iPhonie (budzik, archiwum zdjęć) */
+try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.(); if (pl && pl !== 'web') document.documentElement.dataset.platform = pl; } catch { /* */ }
 applyAll();
 loadDraft();
 render();
