@@ -18,7 +18,8 @@ export function planEmpty(v: string | null): boolean { if (v == null) return fal
 export interface ArchivePaper { id: string; name: string; subject: string; chapter: string; pages: string[] }
 export interface Backup { app: string; format: number; date: string; data: Record<string, string>; /** czytelny raport dla rodzica (przy wczytywaniu pomijany) */ raport?: unknown; /** prywatne archiwum zdjęć (tylko z aplikacji iOS) */ archive?: ArchivePaper[] }
 type Native = { nativePromise(plugin: string, method: string, options: Record<string, unknown>): Promise<any> };
-const native = (): Native | null => { const c = (globalThis as any).Capacitor; return c?.nativePromise && c?.isNativePlatform?.() !== false && c?.getPlatform?.() !== 'web' ? c : null; };
+/** natywne archiwum zdjęć jest tylko w aplikacji na iPhone (na Androidzie i w przeglądarce – brak) */
+const native = (): Native | null => { const c = (globalThis as any).Capacitor; return c?.nativePromise && c?.isNativePlatform?.() !== false && c?.getPlatform?.() === 'ios' ? c : null; };
 export const hasNativeArchive = () => !!native();
 let REPORTER: (() => unknown) | null = null;
 /** aplikacja podaje funkcję budującą czytelny raport – trafia do pliku kopii */
@@ -82,17 +83,31 @@ export async function download(): Promise<string> {
   const f = await fullBackup(); saveBlob(f.blob, f.name); mark();
   return `Zapisano ${f.name}${f.photos ? ` (ze zdjęciami: ${f.photos})` : ''}. ${f.note}`.trim();
 }
+/** aplikacja na Androidzie: WebView nie pobiera plików i nie ma navigator.share – robi to natywny mostek AndroidFiles */
+type AndroidNative = { nativePromise(plugin: string, method: string, options: Record<string, unknown>): Promise<unknown> };
+export const androidNative = (): AndroidNative | null => { const c = (globalThis as any).Capacitor; return c?.nativePromise && c?.getPlatform?.() === 'android' ? c : null; };
+async function base64(blob: Blob): Promise<string> {
+  const b = new Uint8Array(await blob.arrayBuffer()); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function androidShare(n: AndroidNative, blob: Blob, name: string, title?: string, text?: string) {
+  await n.nativePromise('AndroidFiles', 'share', { name, mime: blob.type || 'application/octet-stream', data: await base64(blob), title, text });
+}
 /** czy telefon umie wysłać plik (np. e-mailem jako załącznik) */
 export function canShareFile(): boolean {
+  if (androidNative()) return true;
   try { return typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; }
 }
 /** zapisuje dowolny plik na urządzeniu */
 export function saveBlob(blob: Blob, name: string) {
+  const n = androidNative(); if (n) { androidShare(n, blob, name, name).catch(() => alert('Nie udało się zapisać pliku.')); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 /** otwiera systemowe „Udostępnij” z plikiem (np. e-mail z załącznikiem); gdy się nie da – pobiera plik */
 export async function shareBlob(blob: Blob, name: string, title: string, text: string): Promise<'ok' | 'cancel' | 'fallback'> {
+  const n = androidNative(); if (n) { try { await androidShare(n, blob, name, title, text); return 'ok'; } catch { return 'cancel'; } }
   const f = new File([blob], name, { type: blob.type });
   try { if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title, text }); return 'ok'; } }
   catch (e: any) { if (e && e.name === 'AbortError') return 'cancel'; }

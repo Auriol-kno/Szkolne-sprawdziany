@@ -197,12 +197,27 @@ export function applyLook(doc: Document, frame = false) {
 }
 /** atrybuty wyglądu dla modułu matematyki (bez iframe) */
 export const lookAttrs = (): Record<string, string> => ({ look: getLook(), scheme: scheme(), theme: scheme() });
+/** aplikacja na Androidzie: kolor ikon paska stanu i nawigacji dopasowany do tła pod nimi.
+    Nowszy WebView (Chromium 140+) rysuje pod paskami (viewport-fit=cover) – tło to nagłówek i strona;
+    starszy odsuwa stronę od pasków – wtedy pasek ma tło okna systemu, więc styl „DEFAULT”. */
+function syncSystemBars() {
+  const c = (globalThis as { Capacitor?: { nativePromise?: (p: string, m: string, o: object) => Promise<unknown>; getPlatform?: () => string } }).Capacitor;
+  if (!c?.nativePromise || c.getPlatform?.() !== 'android' || typeof document === 'undefined' || !document.body) return;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe); const edge = probe.getBoundingClientRect().height > 0; probe.remove();
+  const css = getComputedStyle(document.documentElement);
+  const style = (bg: string) => { bg = bg.trim(); if (!edge || !hex(bg)) return 'DEFAULT'; return ratio(bg, '#FFFFFF') >= ratio(bg, '#000000') ? 'DARK' : 'LIGHT'; };
+  c.nativePromise('SystemBars', 'setStyle', { style: style(css.getPropertyValue('--bar')), bar: 'StatusBar' }).catch(() => { /* starszy Capacitor */ });
+  c.nativePromise('SystemBars', 'setStyle', { style: style(css.getPropertyValue('--paper')), bar: 'NavigationBar' }).catch(() => { /* */ });
+}
 export function applyAll() {
   applyLook(document);
   const mh = document.getElementById('math-host')?.shadowRoot;
   if (mh) setMathLook(mh, lookAttrs());
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bar').trim() || '#2F4F4F');
+  syncSystemBars();
 }
 export function setLook(id: string) { try { kv.setItem(KEY, id); } catch { /* */ } applyAll(); }
 export function setMode(m: Mode) { try { kv.setItem(MKEY, m); } catch { /* */ } applyAll(); }

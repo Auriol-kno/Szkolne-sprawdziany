@@ -13,7 +13,7 @@ const math = mathHtml().replace(/<\/script/g, '<%%/S').replace(/<script/g, '<%%S
 
 /** numer kompilacji (czas budowania, UTC); w aplikacji iOS prepare-web.mjs dopisuje numer buildu TestFlight */
 const STAMP = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '.');
-const PREVIEW_BAR = `<div class="v3-preview" role="note" style="background:#5B12D6;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-align:center;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top))">PODGLĄD V3 · tryb testowy · bez synchronizacji · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</div>
+const PREVIEW_BAR = `<div class="v3-preview" role="note" style="background:#5B12D6;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-align:center;padding:4px 8px;padding-top:max(4px,var(--safe-area-inset-top, env(safe-area-inset-top)))">PODGLĄD V3 · tryb testowy · bez synchronizacji · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</div>
 <script>if(/(^|\\.)auriol-kno\\.github\\.io$/.test(location.hostname)){document.write('<p style="font:16px system-ui;padding:24px">Podgląd V3 nie może działać pod adresem produkcyjnym (wspólne dane ucznia). Otwórz go z pliku lub osobnego adresu.</p>');throw new Error('preview on production origin')}</script>`;
 /** --dev-html: dev.html dla Vite (skrypt z src/boot.ts zamiast wklejonego bundla) */
 const DEV = process.argv.includes('--dev-html');

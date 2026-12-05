@@ -6,7 +6,7 @@ import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
 import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, lookAttrs, resolved, scheme, type Mode } from './themes';
-import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob } from './core/backup';
+import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob, androidNative } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
@@ -749,7 +749,8 @@ function nativeTheme(): Record<string, string | boolean> {
 }
 function openNative(screen: string) {
   const plugin = (window as Window & {Capacitor?: NativeTools}).Capacitor;
-  if (!plugin?.nativePromise) { alert('Ta funkcja jest dostępna w aplikacji KlasaUp 4 na iPhonie.'); return; }
+  const ios = (plugin as unknown as { getPlatform?: () => string } | undefined)?.getPlatform?.() === 'ios';
+  if (!plugin?.nativePromise || !ios) { alert('Ta funkcja jest na razie dostępna tylko w aplikacji KlasaUp 4 na iPhonie.'); return; }
   const subjects = Object.fromEntries(SUBJECTS.map(s => [s.name, s.dzialy.map(d => d.name)]));
   plugin.nativePromise('SchoolTools', 'open', {screen, subjects, theme: nativeTheme()}).catch(() => alert('Nie udało się otworzyć widoku.'));
 }
@@ -1410,7 +1411,7 @@ function act(a: string, el: HTMLElement) {
     case 'alarms': case 'archive': openNative(a); break;
     case 'my-del': if (pendingTestDeletion === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); pendingTestDeletion = '';  } else { pendingTestDeletion = el.dataset.t!; alert('Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.'); } renderSettings(); break;
     case 'print': openPrint(el.dataset.t!, v); break;
-    case 'print-go': print(); break;
+    case 'print-go': { const n = androidNative(); if (n) n.nativePromise('AndroidFiles', 'print', { title: 'KlasaUp 4' }).catch(() => alert('Nie udało się otworzyć drukowania.')); else print(); break; }
     case 'print-close': PRINT = null; renderPrint(); break;
   }
 }
@@ -1436,6 +1437,17 @@ document.addEventListener('change', e => {
   if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }
 });
+/** systemowy przycisk Wstecz (aplikacja na Androidzie): zamyka okno albo cofa o jeden ekran.
+    true = obsłużone w aplikacji, false = jesteśmy na ekranie startowym (system może zamknąć aplikację). */
+(window as Window & { __klasaupBack?: () => boolean }).__klasaupBack = () => {
+  if (CAL.open) { CAL.open = false; EXF = null; renderCal(); return true; }
+  if (PRINT) { PRINT = null; renderPrint(); return true; }
+  if (SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return true; }
+  const back = document.getElementById('back') as HTMLButtonElement | null;
+  if (back && !back.hidden) { back.click(); return true; }
+  if (VIEW !== 'hub') { go('hub'); return true; }
+  return false;
+};
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && CAL.open) { CAL.open = false; EXF = null; renderCal(); return; }
   if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
@@ -1457,6 +1469,8 @@ migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();
 loadNotes();
+/** platforma aplikacji natywnej (ios / android) – CSS ukrywa na Androidzie funkcje dostępne tylko na iPhonie (budzik, archiwum zdjęć) */
+try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.(); if (pl && pl !== 'web') document.documentElement.dataset.platform = pl; } catch { /* */ }
 applyAll();
 loadDraft();
 render();
