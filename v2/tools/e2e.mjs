@@ -165,8 +165,9 @@ for (const bn of BROWSERS) {
     try {
       await page.goto(BASE); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 });
       await page.click('#tabbar [data-v="plan"]'); await page.waitForSelector('[data-act="plan-setup"]');
-      const r = await page.evaluate(() => ({ inst: localStorage.getItem('klasaup-install-v1'), name: JSON.parse(localStorage.getItem('sprawdziany-v2') || '{}').name, plan: JSON.parse(localStorage.getItem('sprawdziany-plan') || '{}').plan }));
-      if (r.inst !== 'new' || r.name !== 'Uczeń' || !Array.isArray(r.plan) || r.plan.some(d => d.length)) throw new Error(JSON.stringify(r).slice(0, 200));
+      // nowe urządzenie nie zapisuje domyślnego planu ani imienia (synchronizacja rodziny nie dostanie pustego planu)
+      const r = await page.evaluate(() => ({ inst: localStorage.getItem('klasaup-install-v1'), store: localStorage.getItem('sprawdziany-v2'), plan: localStorage.getItem('sprawdziany-plan') }));
+      if (r.inst !== 'new' || r.store !== null || r.plan !== null) throw new Error(JSON.stringify(r).slice(0, 200));
       await page.click('[data-act="plan-setup"]'); await page.waitForTimeout(400);
       if (!(await page.locator('#settings-root details[data-fold="plan"][open]').count())) throw new Error('nie otworzył edycji planu');
       if (errs.length) throw new Error(errs.join(' | '));

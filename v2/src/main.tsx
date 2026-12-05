@@ -391,6 +391,7 @@ function vDzial(): string {
 }
 
 function startRun(mode: 'train' | 'test', label: string, skills: Skill[], n: number, fixedLevel?: Level) {
+  syncSubj();
   skills = playable(skills); if (!skills.length) return;
   let order: Skill[] = [];
   while (order.length < n) { const s = shuffle(skills); if (order.length && s.length > 1 && s[0] === order[order.length - 1]) s.push(s.shift()!); order = order.concat(s); }
@@ -516,7 +517,10 @@ function saveDraft() {
 }
 let DRAFT_INFO: { label: string; data: any } | null = null;
 function loadDraft() {
-  try { const d = JSON.parse(kv.getItem(DRAFT) || 'null'); if (!d) return; const s = SUBJECTS.find(x => x.id === d.subj); if (!s) return;
+  try { const d = JSON.parse(kv.getItem(DRAFT) || 'null'); if (!d) return;
+    // starsze zapisy mogły mieć zły przedmiot (dział z innego przedmiotu) – wybieramy przedmiot, który ma ten dział i umiejętności
+    const has = (x: Subject) => x.dzialy.some(z => z.id === d.dz && (d.kind !== 'run' || (d.run?.skills || []).every((id: string) => skillsOf(z).some(k => k.id === id))));
+    const s = SUBJECTS.find(x => x.id === d.subj && has(x)) || SUBJECTS.find(has); if (!s) return; d.subj = s.id;
     const label = d.kind === 'run' ? `${s.name}: ${d.run.label} (${d.run.mode === 'test' ? 'sprawdzian' : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian powtórkowy`;
     DRAFT_INFO = { label, data: d }; } catch { DRAFT_INFO = null; }
 }
@@ -1288,7 +1292,9 @@ function render() {
   saveDraft();
   syncIdleCheck();
 }
-function go(v: View) { CONFIRM = false; VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
+/** przedmiot, do którego należy bieżący dział – SUBJ mógł zostać z innego ekranu (Math Adventure, przełączanie gier) */
+function syncSubj() { if (DZ && !SUBJ.dzialy.includes(DZ)) { const o = SUBJECTS.find(s => s.dzialy.includes(DZ)); if (o) SUBJ = o; } }
+function go(v: View) { CONFIRM = false; if (v === 'dzial' || v === 'run' || v === 'result' || v === 'school' || v === 'math') syncSubj(); VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
 /** zakładka w dolnym pasku: zawsze strona startowa zakładki – także z gry, treningu, sprawdzianu, misji czy sesji fiszek (rozpoczęte ćwiczenie zostaje w szkicu) */
 function tabGo(v: View) {
   SETTINGS = false; CAL.open = false; EXF = null; CONFIRM = false; ADVTAB = 'map';

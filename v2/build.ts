@@ -21,7 +21,7 @@ const page = (base: string, dev = false) => `<!doctype html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>KlasaUp 4</title>
 <link rel="icon" type="image/png" href="${base}icon-512.png?v=8">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=8">
