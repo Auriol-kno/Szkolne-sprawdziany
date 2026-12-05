@@ -5,7 +5,7 @@ Projekt `android/` generuje się od nowa w CI (`npm run android:init`), tak jak 
 
 | Plik | Co robi |
 |---|---|
-| `capacitor.config.json` | id `com.tomekkno.level4`, nazwa, SystemBars (bezpieczne marginesy jako `--safe-area-inset-*`) |
+| `capacitor.config.json` | id `com.tomekkno.level4`, nazwa, SystemBars (`native` + `viewport-fit=cover`; kolor ikon pasków ustawia `syncSystemBars()` w `themes.ts`) |
 | `prepare-web.mjs` | kopiuje zbudowany `index.html` do `www/`, dopisuje „Android 1.0 (N)” w stopce |
 | `configure-android.mjs` | SDK 36, versionCode = numer przebiegu, podpis z sekretów, ikony, nazwa, kod natywny |
 | `native/MainActivity.java` | systemowy Wstecz → `window.__klasaupBack()` (cofa w aplikacji, na starcie zamyka) |
