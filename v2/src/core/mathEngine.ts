@@ -1,4 +1,4 @@
-/* Silnik matematyki (generatory, Kangur, ciekawostki, ocenianie) jako czysty moduł – bez iframe i DOM.
+/* Silnik matematyki (generatory, zadania z gwiazdką, ciekawostki, ocenianie) jako czysty moduł – bez iframe i DOM.
    Źródło: część skryptu modułu matematyki od początku do „storage” oraz sekcja „questions” do selLabel.
    Używane przez testy (golden + 150 losowań na generator) i przyszły renderer bez iframe.
    Losowość i data są wstrzykiwane, więc ten sam seed daje te same zadania. */

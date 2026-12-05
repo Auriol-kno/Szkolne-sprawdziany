@@ -205,7 +205,7 @@ function vTest(){
   <section class="card stack">
     <span class="lbl">Zakres sprawdzianu</span>
     <div class="chgrid">${CH.map(c=>chButton(c,'xch',TEST.chs.has(c.id)?' on':'')).join('')}</div>
-    <p class="note">Zadań w sprawdzianie: <b>${n}</b>${TEST.chs.has('k')?' (z Kangura 5 zadań)':''}.</p>
+    <p class="note">Zadań w sprawdzianie: <b>${n}</b>${TEST.chs.has('k')?' (w tym 5 zadań z gwiazdką)':''}.</p>
     <span class="lbl">Poziom trudności</span>
     <div class="seg" role="group">${[[1,'Podstawowy'],[2,'Rozszerzony'],[3,'Zaawansowany']].map(([v,l])=>`<button class="${TEST.level===v?'on':''}" data-act="xlv" data-v="${v}">${l}</button>`).join('')}</div>
     <label class="switch" for="x-timer"><input type="checkbox" id="x-timer" data-act="xtimer"${TEST.timer?' checked':''}> Odliczaj czas (${testMin(n)} minut)</label>
@@ -217,11 +217,11 @@ function vTest(){
 }
 
 function vFun(){
-  return`<section class="hello"><span class="eyebrow">Ciekawe</span><h1>Ciekawostki i Kangur</h1>
-    <p class="lead">Ciekawostki i zadania w stylu Kangura Matematycznego. Przy zadaniach z Kangura wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
-  <section class="card stack"><h2>🦘 Zadania w stylu Kangura (klasy 3–4, kategoria „Maluch”)</h2>
-    <p class="note">To własne warianty zadań wzorowane na typach zadań z konkursu (losowane liczby), z oficjalnych zestawów z lat 2024 i 2025 i z klasycznych zadań konkursowych. Poziomy: podstawowy to zadania łatwiejsze, zaawansowany dodaje najtrudniejsze.</p>
-    <div class="row"><button class="primary" data-act="kstart" data-v="5">5 zadań (z drogą)</button><button class="ghost" data-act="kstart" data-v="10">10 zadań</button><button class="ghost" data-act="ktest">Sprawdzian z Kangura</button></div></section>
+  return`<section class="hello"><span class="eyebrow">Ciekawe</span><h1>Ciekawostki i zadania z gwiazdką</h1>
+    <p class="lead">Ciekawostki i łamigłówki matematyczne. Przy zadaniach z gwiazdką wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
+  <section class="card stack"><h2>⭐ Zadania z gwiazdką</h2>
+    <p class="note">Łamigłówki tekstowe i logiczne z losowanymi liczbami – za każdym razem trochę inne. Poziomy: podstawowy to zadania łatwiejsze, zaawansowany dodaje najtrudniejsze.</p>
+    <div class="row"><button class="primary" data-act="kstart" data-v="5">5 zadań (z drogą)</button><button class="ghost" data-act="kstart" data-v="10">10 zadań</button><button class="ghost" data-act="ktest">Sprawdzian z gwiazdką</button></div></section>
   <section class="stack"><h2>Ciekawostki</h2><div class="fun">${FUN.map(x=>`<article class="fcard"><span class="pg">${x.pg}</span><h3>${x.t}</h3><p>${x.tx}</p>${x.ex?`<div class="ex2">${esc(x.ex)}</div>`:''}</article>`).join('')}</div></section>`;
 }
 
@@ -773,7 +773,7 @@ function QBodyM({q,ns,vals,res}){
     {pi.length?<div className="path"><span className="lbl">Droga do wyniku <small>(zapisz kolejne kroki, są oceniane)</small></span><div className="fields">{pi.map(([fd,k])=><FieldM key={k} fd={fd} k={k} ns={ns} vals={vals} res={res}/>)}</div></div>:null}
     {fi.some(([fd])=>!fd.mark)?<>{pi.length?<span className="lbl final-l">Odpowiedź</span>:null}<div className="fields">{fi.map(([fd,k])=><FieldM key={k} fd={fd} k={k} ns={ns} vals={vals} res={res}/>)}</div></>:null}</>;
 }
-/** HTML z danych bez opakowania (zadania Kangura mają własny układ) */
+/** HTML z danych bez opakowania (zadania z gwiazdką mają własny układ) */
 const Raw=({html})=>h(HtmlTree,{html,seq:RSEQ});
 function FbM({q,res}){
   const all=res.pts===res.max,c=all?'ok':res.pts?'part':'bad',wrong=q.fields.filter((fd,k)=>!res.ok[k]);
@@ -838,7 +838,7 @@ function TestM(){
       <section className="card stack">
         <span className="lbl">Zakres sprawdzianu</span>
         <div className="chgrid">{CH.map(c=><ChButton key={c.id} c={c} act="xch" extra={TEST.chs.has(c.id)?' on':''}/>)}</div>
-        <p className="note">Zadań w sprawdzianie: <b>{n}</b>{TEST.chs.has('k')?' (z Kangura 5 zadań)':''}.</p>
+        <p className="note">Zadań w sprawdzianie: <b>{n}</b>{TEST.chs.has('k')?' (w tym 5 zadań z gwiazdką)':''}.</p>
         <span className="lbl">Poziom trudności</span>
         <div className="seg" role="group">{[[1,'Podstawowy'],[2,'Rozszerzony'],[3,'Zaawansowany']].map(([v,l])=><button key={v} className={TEST.level===v?'on':''} data-act="xlv" data-v={v}>{l}</button>)}</div>
         <label className="switch" htmlFor="x-timer"><input key={'xt'+RSEQ} type="checkbox" id="x-timer" data-act="xtimer" defaultChecked={TEST.timer}/>{` Odliczaj czas (${testMin(n)} minut)`}</label>
@@ -849,11 +849,11 @@ function TestM(){
     </section></>;
 }
 function FunM(){
-  return <><section className="hello"><span className="eyebrow">Ciekawe</span><h1>Ciekawostki i Kangur</h1>
-      <p className="lead">Ciekawostki i zadania w stylu Kangura Matematycznego. Przy zadaniach z Kangura wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
-    <section className="card stack"><h2>🦘 Zadania w stylu Kangura (klasy 3–4, kategoria „Maluch”)</h2>
-      <p className="note">To własne warianty zadań wzorowane na typach zadań z konkursu (losowane liczby), z oficjalnych zestawów z lat 2024 i 2025 i z klasycznych zadań konkursowych. Poziomy: podstawowy to zadania łatwiejsze, zaawansowany dodaje najtrudniejsze.</p>
-      <div className="row"><button className="primary" data-act="kstart" data-v="5">5 zadań (z drogą)</button><button className="ghost" data-act="kstart" data-v="10">10 zadań</button><button className="ghost" data-act="ktest">Sprawdzian z Kangura</button></div></section>
+  return <><section className="hello"><span className="eyebrow">Ciekawe</span><h1>Ciekawostki i zadania z gwiazdką</h1>
+      <p className="lead">Ciekawostki i łamigłówki matematyczne. Przy zadaniach z gwiazdką wpisujesz kroki rozwiązania, a potem wybierasz literę odpowiedzi A–E.</p></section>
+    <section className="card stack"><h2>⭐ Zadania z gwiazdką</h2>
+      <p className="note">Łamigłówki tekstowe i logiczne z losowanymi liczbami – za każdym razem trochę inne. Poziomy: podstawowy to zadania łatwiejsze, zaawansowany dodaje najtrudniejsze.</p>
+      <div className="row"><button className="primary" data-act="kstart" data-v="5">5 zadań (z drogą)</button><button className="ghost" data-act="kstart" data-v="10">10 zadań</button><button className="ghost" data-act="ktest">Sprawdzian z gwiazdką</button></div></section>
     <section className="stack"><h2>Ciekawostki</h2><div className="fun">{FUN.map((x,i)=><article className="fcard" key={i}><span className="pg" {...RH(x.pg)}/><h3 {...RH(x.t)}/><p {...RH(x.tx)}/>{x.ex?<div className="ex2">{x.ex}</div>:null}</article>)}</div></section></>;
 }
 function ConfirmBarM(){

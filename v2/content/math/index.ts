@@ -72,7 +72,7 @@ const T: [string, string, string][] = [
   ['cbliter', 'c8', 'Litry i mililitry'],
   ['cbword', 'c8', 'Zadania tekstowe – bryły'],
   ['mix', 'u', 'Zadania z całego roku'],
-  ['kang', 'k', 'Zadania z Kangura']
+  ['kang', 'k', 'Zadania z gwiazdką']
 ];
 const CH: [string, string, string][] = [
   ['c1', 'Liczby i działania', ''],
@@ -84,7 +84,7 @@ const CH: [string, string, string][] = [
   ['c7', 'Pola figur', ''],
   ['c8', 'Prostopadłościany i sześciany', ''],
   ['u', 'Powtórka – zadania uzupełniające', ''],
-  ['k', 'Kangur matematyczny', 'konkurs']
+  ['k', 'Zadania z gwiazdką', '']
 ];
 
 export const mathDzialy: Dzial[] = CH.map(([id, name, pages]) => ({

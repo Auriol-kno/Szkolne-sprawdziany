@@ -28,7 +28,7 @@ out.przedmioty = SUBJECTS.length;
 out.dzialy = dz; out.lekcje = lessons; out.umiejetnosci = skills; out.generatoryV2 = gens; out.gry = games; out.sprawdzianyPowtorkowe = tests;
 out.perSubject = per;
 out.fiszkiStartowe = notes.length; out.fiszkiPerPrzedmiot = bySubj;
-out.matematykaModul = { dzialy: eng.CH.length, tematy: eng.TOPICS.length, generatory: mathGens, kangur: eng.KANG.length, ciekawostki: eng.FUN.length };
+out.matematykaModul = { dzialy: eng.CH.length, tematy: eng.TOPICS.length, generatory: mathGens, gwiazdka: eng.KANG.length, ciekawostki: eng.FUN.length };
 out.motywy = LOOKS.map(l => l.id);
 const size = (p: string) => { try { return statSync(p).size; } catch { return null; } };
 out.rozmiary = { 'index.html': size('../index.html'), 'src/math_app.html': size('../src/math_app.html') };
