@@ -2,6 +2,7 @@
    Wszystko zapisuje się automatycznie w przeglądarce (localStorage) i zostaje po aktualizacji aplikacji.
    Kopia (plik JSON albo tekst) służy do przeniesienia wyników na inne urządzenie/przeglądarkę lub do odtworzenia. */
 import { kv } from '../infra/storage';
+import { INSTALL_KEY } from '../infra/install';
 
 export const APP_ID = 'szkolne-sprawdziany';
 export const FORMAT = 2;
@@ -9,6 +10,9 @@ export const FORMAT = 2;
 const LEGACY_KEYS = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2', 'kontakt-v1'];
 const PREFIX = 'sprawdziany-';
 const PREV = 'sprawdziany-backup-prev';
+const PLAN_KEY = 'sprawdziany-plan';
+/** czy zapisany plan nie ma żadnej lekcji */
+export function planEmpty(v: string | null): boolean { if (v == null) return false; try { const d = JSON.parse(v); return Array.isArray(d?.plan) && d.plan.every((x: unknown[]) => !Array.isArray(x) || !x.length); } catch { return false; } }
 
 /** zdjęcie sprawdzianu z prywatnego archiwum (aplikacja iOS): strony jako JPEG base64 */
 export interface ArchivePaper { id: string; name: string; subject: string; chapter: string; pages: string[] }
@@ -45,6 +49,10 @@ export function restore(text: string): { ok: true; keys: number; date: string } 
   try {
     kv.setItem(PREV, backupText());
     for (const k of keys) kv.setItem(k, b.data[k]);
+    // kopia = istniejące urządzenie rodziny: wracają domyślne ustawienia rodziny (plan, imię), a nie neutralne „nowe urządzenie”;
+    // pusty plan (np. z nowego urządzenia przez synchronizację) ustępuje planowi domyślnemu, gdy kopia nie ma własnego planu
+    kv.setItem(INSTALL_KEY, 'old');
+    if (!keys.includes(PLAN_KEY) && planEmpty(kv.getItem(PLAN_KEY))) kv.removeItem(PLAN_KEY);
   } catch { return { ok: false, error: 'Nie udało się zapisać (brak miejsca albo tryb prywatny).' }; }
   return { ok: true, keys: keys.length, date: b.date };
 }

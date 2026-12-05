@@ -139,3 +139,25 @@ describe('migracje V2 → V3', () => {
     expect((await snaps.list()).length).toBe(3); expect(store.getItem(SCHEMA_KEY)).toBe('5');
   });
 });
+
+describe('nowe urządzenie i kopia zapasowa (plan lekcji)', () => {
+  const empty = JSON.stringify({ v: 1, hours: [], plan: [[], [], [], [], []], extras: [[], [], [], [], []], lunch: [null, null, null, null, null] });
+  const full = JSON.stringify({ v: 1, hours: [], plan: [[[1, 'mat', 's1', '']], [], [], [], []], extras: [[], [], [], [], []], lunch: [null, null, null, null, null] });
+  const backup = (data: Record<string, string>) => JSON.stringify({ app: APP_ID, format: FORMAT, date: '2026-12-01T10:00:00Z', data });
+  test('kopia bez planu: pusty plan (np. z synchronizacji z nowego urządzenia) znika, urządzenie = rodzina („old”)', () => {
+    const s = new MemoryKV(); setKV(s); s.setItem('klasaup-install-v1', 'new'); s.setItem('sprawdziany-plan', empty);
+    expect(restore(backup({ 'sprawdziany-v2': '{"name":"Franek"}' })).ok).toBe(true);
+    expect(s.getItem('klasaup-install-v1')).toBe('old');
+    expect(s.getItem('sprawdziany-plan')).toBe(null); // po przeładowaniu wraca plan domyślny i zapisuje się (i synchronizuje)
+  });
+  test('kopia bez planu nie rusza planu wpisanego na urządzeniu', () => {
+    const s = new MemoryKV(); setKV(s); s.setItem('sprawdziany-plan', full);
+    expect(restore(backup({ 'sprawdziany-v2': '{}' })).ok).toBe(true);
+    expect(s.getItem('sprawdziany-plan')).toBe(full);
+  });
+  test('kopia z planem – plan z kopii', () => {
+    const s = new MemoryKV(); setKV(s); s.setItem('sprawdziany-plan', empty);
+    expect(restore(backup({ 'sprawdziany-plan': full })).ok).toBe(true);
+    expect(s.getItem('sprawdziany-plan')).toBe(full);
+  });
+});

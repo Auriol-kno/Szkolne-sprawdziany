@@ -89,7 +89,8 @@ export function loadPlan() {
     }
   } catch { /* zostaje plan domyślny */ }
   // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
-  try { if (kv.getItem(PLAN_KEY) == null) savePlan(); } catch { /* */ }
+  // Nowe urządzenie nie zapisuje pustego planu: przy połączeniu z rodziną pobierze plan z chmury, zamiast go nadpisać.
+  try { if (kv.getItem(PLAN_KEY) == null && !isNewInstall()) savePlan(); } catch { /* */ }
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));
