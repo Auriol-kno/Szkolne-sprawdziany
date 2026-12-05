@@ -169,6 +169,15 @@ for (const bn of BROWSERS) {
       if (r.inst !== 'new' || r.name !== 'Uczeń' || !Array.isArray(r.plan) || r.plan.some(d => d.length)) throw new Error(JSON.stringify(r).slice(0, 200));
       await page.click('[data-act="plan-setup"]'); await page.waitForTimeout(400);
       if (!(await page.locator('#settings-root details[data-fold="plan"][open]').count())) throw new Error('nie otworzył edycji planu');
+      // systemowy przycisk Wstecz (Android): zamyka ustawienia, cofa ekran, na ekranie startowym oddaje sterowanie systemowi
+      const b1 = await page.evaluate(() => window.__klasaupBack());
+      const setOpen = await page.evaluate(() => !!document.querySelector('#settings-root .drawer'));
+      await page.click('#tabbar [data-v="memory"]'); await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
+      await page.locator('#main [data-act]', { hasText: 'Matematyka' }).first().click(); await page.waitForTimeout(200);
+      const b2 = await page.evaluate(() => window.__klasaupBack()); await page.waitForTimeout(200);
+      const b3 = await page.evaluate(() => { let n = 0; while (window.__klasaupBack() && n < 10) n++; return n; });
+      const atHub = await page.locator('#tabbar [data-v="hub"].on, #tabbar [data-v="hub"][aria-current]').count();
+      if (!b1 || setOpen || !b2 || b3 < 1 || !atHub) throw new Error(`Wstecz: ${JSON.stringify({ b1, setOpen, b2, b3, atHub })}`);
       if (errs.length) throw new Error(errs.join(' | '));
       result.browsers[bn].checks++;
     } catch (e) { fail(bn, 'nowa instalacja: ' + String(e.message).split('\n')[0]); }
