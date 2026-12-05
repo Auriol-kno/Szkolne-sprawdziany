@@ -83,15 +83,19 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: pixel_7
           script: |
             adb install -r "$(ls out/*.apk | head -1)"
             adb shell am start -n com.tomekkno.level4/.MainActivity
             sleep 25
             mkdir -p shots
             adb exec-out screencap -p > shots/1-start.png
-            adb shell input keyevent KEYCODE_BACK; sleep 3; adb exec-out screencap -p > shots/2-po-wstecz.png
+            adb shell input tap 540 2190; sleep 3; adb exec-out screencap -p > shots/2-plan.png
+            adb shell input keyevent KEYCODE_BACK; sleep 3; adb exec-out screencap -p > shots/3-po-wstecz.png
+            adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -3
             adb shell pidof com.tomekkno.level4 && echo "APLIKACJA DZIAŁA" || (echo "::error::Aplikacja się zamknęła"; adb logcat -d | grep -iE 'AndroidRuntime|Capacitor|chromium' | tail -80; exit 1)
-            adb logcat -d | grep -iE 'Capacitor/Console|AndroidRuntime|FATAL' | tail -60 > shots/logcat.txt || true
+            adb logcat -d | grep -iE 'Capacitor/Console|AndroidRuntime|FATAL|Uncaught' | tail -60 | tee shots/logcat.txt || true
+            for f in shots/*.png; do echo "=====SHOT $f"; (convert "$f" -resize 360x -quality 70 jpg:- 2>/dev/null || cat "$f") | base64 -w0; echo; echo "=====END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
