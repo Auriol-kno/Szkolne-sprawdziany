@@ -1,10 +1,13 @@
 name: KlasaUp Android
 # Buduje aplikację na Androida (Capacitor 8, targetSdk 36): APK do instalacji na telefonie i AAB dla Google Play,
 # a potem uruchamia ją na emulatorze (start, zrzuty ekranu, przycisk Wstecz).
+# Na gałęzi main podpisany APK trafia do wydania GitHub „android” – stały link dla rodziny:
+#   https://github.com/Auriol-kno/Szkolne-sprawdziany/releases/latest/download/KlasaUp4.apk
 # Podpis wydania: sekrety ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS (bez nich – build testowy podpisany kluczem debug).
 on:
   push:
-    branches: [feature/android]
+    branches: [main, feature/android]
+    paths: ['v2/**', 'android-app/**', '.github/workflows/klasaup-android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -102,3 +105,30 @@ jobs:
           name: klasaup-android-emulator
           path: shots/
           retention-days: 14
+  publish:
+    # tylko z main i tylko podpisany kluczem wydania (aktualizacja instaluje się na starą wersję bez utraty danych)
+    needs: emulator
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: klasaup-android
+          path: out
+      - name: Opublikuj APK pod stałym linkiem
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          APK="$(ls out/*.apk | head -1)"
+          case "$APK" in *-test.apk) echo "::warning::APK testowy (bez klucza wydania) – nie publikuję."; exit 0;; esac
+          cp "$APK" KlasaUp4.apk
+          NOTES="KlasaUp 4 na Androida – $(basename "$APK" .apk). Instalacja: pobierz KlasaUp4.apk na telefonie i otwórz (zezwól na instalację z tego źródła). Aktualizacja: pobierz i zainstaluj ponownie – dane zostają."
+          if gh release view android >/dev/null 2>&1; then
+            gh release upload android KlasaUp4.apk --clobber
+            gh release edit android --notes "$NOTES" --latest
+          else
+            gh release create android KlasaUp4.apk --title "KlasaUp 4 – Android" --notes "$NOTES" --latest
+          fi

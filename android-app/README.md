@@ -14,6 +14,11 @@ Projekt `android/` generuje się od nowa w CI (`npm run android:init`), tak jak 
 | `VERSION` | wersja (versionName) |
 
 Build: GitHub Actions → **KlasaUp Android** (APK + AAB w artefaktach, potem test na emulatorze API 36).
+Dystrybucja **tylko dla rodziny** (bez Google Play): po każdej zmianie na `main` podpisany APK trafia do wydania GitHub `android` –
+stały link: https://github.com/Auriol-kno/Szkolne-sprawdziany/releases/latest/download/KlasaUp4.apk (instrukcja w `support.html`).
+Aktualizacja = ten sam link, instalacja na starą wersję (ten sam klucz) – dane zostają.
+Uwaga 2027: Google rozszerza weryfikację twórców na aplikacje spoza Sklepu Play (w Polsce od 2027) – wtedy trzeba założyć darmowe konto
+„limited distribution” w Android Developer Console i zarejestrować aplikację (odcisk certyfikatu klucza podpisu).
 Podpis wydania: sekrety `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (bez nich – APK testowy z kluczem debug).
 
 Na razie tylko na iPhonie: budzik i prywatne archiwum zdjęć z Face ID (na Androidzie pokazują komunikat).
