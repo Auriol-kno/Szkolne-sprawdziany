@@ -27,7 +27,7 @@ function dzialy(prefix: string, data: LegacyData, defs: DzialDef[]): Dzial[] {
 }
 
 export const SUBJECTS: Subject[] = [
-  { id: 'math', name: 'Matematyka', icon: '🔢', desc: 'Działy, sprawdziany, gry i Kangur', book: 'Matematyka kl. 4 – cały rok', dzialy: mathDzialy },
+  { id: 'math', name: 'Matematyka', icon: '🔢', desc: 'Działy, sprawdziany, gry i łamigłówki', book: 'Matematyka kl. 4 – cały rok', dzialy: mathDzialy },
   { id: 'english', name: 'Angielski', icon: '💬', desc: 'Unit 0–8: słówka, gramatyka, godziny, dialogi', book: 'Angielski kl. 4 – Unit 0–8', dzialy: dzialy('ang', english, [
     { id: 'ang-u0', name: english.CHAPTERS[1], chapters: [1] },
     { id: 'ang-u1', name: english.CHAPTERS[2], chapters: [2] },

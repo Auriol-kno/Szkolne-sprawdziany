@@ -1,4 +1,4 @@
-/* Silnik matematyki KlasaUp 4: pomocnicze, działy, tematy, generatory, Kangur, ciekawostki, budowa i ocenianie zadań.
+/* Silnik matematyki KlasaUp 4: pomocnicze, działy, tematy, generatory, łamigłówki konkursowe, ciekawostki, budowa i ocenianie zadań.
    Zwykły skrypt bez DOM i bez zapisu – wstawiany do src/math_app.html w miejsce znacznika (build) i ładowany w testach (mathEngine.ts).
    Nie może zawierać zamykającego znacznika skryptu. */
 /* ---------- helpers ---------- */
@@ -39,7 +39,7 @@ const CH=[
  {id:'c7',sym:'cm²',name:'Pola figur',pages:''},
  {id:'c8',sym:'▣',name:'Prostopadłościany i sześciany',pages:''},
  {id:'u',sym:'∑',name:'Powtórka – zadania uzupełniające',pages:''},
- {id:'k',sym:'🦘',name:'Kangur matematyczny',pages:'konkurs'}
+ {id:'k',sym:'🧩',name:'Łamigłówki konkursowe',pages:'łamigłówki'}
 ];
 const C=Object.fromEntries(CH.map(c=>[c.id,c]));
 const TOPICS=[
@@ -111,7 +111,7 @@ const TOPICS=[
  {id:'cbliter',ch:'c8',name:'Litry i mililitry'},
  {id:'cbword',ch:'c8',name:'Zadania tekstowe – bryły'},
  {id:'mix',ch:'u',name:'Zadania z całego roku'},
- {id:'kang',ch:'k',name:'Zadania z Kangura'}
+ {id:'kang',ch:'k',name:'Łamigłówki z wyborem A–E'}
 ];
 const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 const topicsOf=ch=>TOPICS.filter(t=>t.ch===ch);
@@ -748,7 +748,7 @@ scale(L){
     path:[{label:'Ile centymetrów to w rzeczywistości?',ans:s*cm},{label:'Ile to metrów?',ans:s*cm/100}],hint:'1 km = 1 000 m = 100 000 cm.',expl:`${cm} · ${f(s)} = ${f(s*cm)} cm = ${f(s*cm/100)} m = ${km} km.`};
 }
 });
-/* ====== KANGUR: własne warianty zadań wzorowane na Kangurze (Maluch / Écolier) ====== */
+/* ====== ŁAMIGŁÓWKI KONKURSOWE: własne zadania z wyborem A–E i losowanymi liczbami (id 'kang' bez zmian – postępy) ====== */
 const LET=['A','B','C','D','E'];
 function kOpts(correct,wrongs,unit){
   const set=[correct];
@@ -759,71 +759,70 @@ function kOpts(correct,wrongs,unit){
   return{html:`<div class="kopts">${set.map((v,i)=>`<span><b>${LET[i]}</b>${f(v)}${u}</span>`).join('')}</div>`,ans:LET[set.indexOf(correct)],show:`${LET[set.indexOf(correct)]}) ${f(correct)}${u}`};
 }
 const kSel=o=>SEL('Wybierz odpowiedź',o.ans,[['','— wybierz —'],...LET.map(l=>[l,l])]);
-const KS=(t)=>`<span class="src">🦘 Wzorowane na: ${t}</span>`;
-function kq(html,o,path,hint,expl,src){
+function kq(html,o,path,hint,expl){
   const fd=kSel(o);fd.show=o.show;
-  return{html:`<div class="q-text">${html}</div>${o.html}${KS(src)}`,fields:[fd],path,hint,expl,kang:true};
+  return{html:`<div class="q-text">${html}</div>${o.html}`,fields:[fd],path,hint,expl,kang:true};
 }
 const KANG=[
  {l:1,g:()=>{const k=R(3,6),x=R(2,9)*5,tot=(k+2)*x,o=kOpts(2*x,[x,3*x,4*x,x+10,x*2+5]);
    return kq(`${k} dużych owiec dostaje po tyle samo karmy, a mała owca dwa razy więcej niż jedna duża. Razem jest ${tot} g karmy. Ile gramów dostaje mała owca?`,o,
    [{label:'Na ile równych „porcji dużej owcy” dzielimy karmę?',ans:k+2},{label:'Ile gramów to jedna porcja (jedna duża owca)?',ans:x}],
-   'Zaznacz porcje: każda duża owca to 1 porcja, mała to 2 porcje.',`Porcji jest ${k} + 2 = ${k+2}. Jedna porcja: ${tot} : ${k+2} = ${x} g. Mała owca dostaje 2 porcje: 2 · ${x} = ${2*x} g. Odpowiedź ${o.show}.`,'Kangur 2025, zad. 14 (Écolier)')}},
+   'Zaznacz porcje: każda duża owca to 1 porcja, mała to 2 porcje.',`Porcji jest ${k} + 2 = ${k+2}. Jedna porcja: ${tot} : ${k+2} = ${x} g. Mała owca dostaje 2 porcje: 2 · ${x} = ${2*x} g. Odpowiedź ${o.show}.`)}},
  {l:2,g:()=>{let a,b,c,d,e,S;do{S=R(60,95);a=R(20,S-20);b=S-a;c=R(12,S/2-3);d=R(12,S/2-3);e=S-c-d}while(new Set([a,b,c,d,e]).size<5||e<10||a<20||b<20);
    const tot=a+b+c+d+e,o=kOpts(S,[S-5,S+5,S+10,S-10,tot/2+5]);
    return kq(`Pięć zabawek waży ${shuffle([a,b,c,d,e]).join(' g, ')} g. Chcemy je rozdzielić do dwóch pudełek tak, żeby oba pudełka ważyły tyle samo. Ile gramów waży jedno pudełko?`,o,
-   [{label:'Ile gramów ważą wszystkie zabawki razem?',ans:tot}],'Zsumuj wszystkie zabawki i podziel na dwie równe części.',`Razem ${tot} g. Dwa równe pudełka: ${tot} : 2 = ${S} g.`,'Kangur 2025, zad. 20 (Écolier)')}},
+   [{label:'Ile gramów ważą wszystkie zabawki razem?',ans:tot}],'Zsumuj wszystkie zabawki i podziel na dwie równe części.',`Razem ${tot} g. Dwa równe pudełka: ${tot} : 2 = ${S} g.`)}},
  {l:2,g:()=>{const x=R(1,6),y=R(1,6),z=R(1,6),T=x+2*y+z,o=kOpts(y,[y+1,y+2,T-x-z,x,z]);
    return kq(`W ściance z liczb w dolnym rzędzie stoją trzy liczby: ${x}, ?, ${z}. Każda liczba wyżej to suma dwóch liczb pod nią. Na samej górze stoi ${T}. Jaka liczba stoi w miejscu pytajnika?`,o,
-   [{label:`Ile wynosi ${T} − ${x} − ${z}?`,ans:T-x-z}],'Górna liczba to: lewa + 2 · środkowa + prawa.',`Środkowa liczba jest liczona dwa razy. ${T} − ${x} − ${z} = ${T-x-z} to dwie środkowe, więc środkowa to ${T-x-z} : 2 = ${y}.`,'Kangur 2025, zad. 18 (Écolier)')}},
+   [{label:`Ile wynosi ${T} − ${x} − ${z}?`,ans:T-x-z}],'Górna liczba to: lewa + 2 · środkowa + prawa.',`Środkowa liczba jest liczona dwa razy. ${T} − ${x} − ${z} = ${T-x-z} to dwie środkowe, więc środkowa to ${T-x-z} : 2 = ${y}.`)}},
  {l:1,g:()=>{const m=R(10,16),a=R(2,5),b=a+R(2,4),c=b+R(2,4),E=3*m-a-b-c,o=kOpts(m-a,[m-b,m-c,m,E,m-a+1]);
    return kq(`Ania ma ${a} ciastek, Bartek ${b}, a Czarek ${c}. Do ich talerzy dokładamy jeszcze ${E} ciastek tak, żeby każde dziecko miało tyle samo. Ile ciastek dostanie Ania?`,o,
-   [{label:'Ile ciastek jest razem po dołożeniu?',ans:3*m},{label:'Ile ciastek będzie miało każde dziecko?',ans:m}],'Najpierw policz, ile ciastek będzie razem, i podziel na troje.',`Razem ${a} + ${b} + ${c} + ${E} = ${3*m}. Każdy ma ${m}. Ania dostaje ${m} − ${a} = ${m-a}.`,'Kangur 2025, zad. 11 (Écolier)')}},
+   [{label:'Ile ciastek jest razem po dołożeniu?',ans:3*m},{label:'Ile ciastek będzie miało każde dziecko?',ans:m}],'Najpierw policz, ile ciastek będzie razem, i podziel na troje.',`Razem ${a} + ${b} + ${c} + ${E} = ${3*m}. Każdy ma ${m}. Ania dostaje ${m} − ${a} = ${m-a}.`)}},
  {l:2,g:()=>{const n=P([4,6,8]),o=kOpts(n-1,[n,n-2,n+1,1,2*n]);
    return kq(`Lisa i Max biegną po okręgu w przeciwne strony i spotykają się kolejno w ${n} punktach, które dzielą okrąg na ${n} równych części. W ostatnim spotkaniu wracają razem do startu. Lisa przebiegła w tym czasie dokładnie 1 okrążenie. Ile okrążeń przebiegł Max?`,o,
-   [{label:'Ile okrążeń przebiegli łącznie Lisa i Max (przy każdym spotkaniu razem 1 okrążenie)?',ans:n}],'Przy każdym spotkaniu razem pokonali jedno pełne okrążenie.',`Razem ${n} okrążeń. Lisa 1, więc Max ${n} − 1 = ${n-1}.`,'Kangur 2025, zad. 10 (Écolier)')}},
+   [{label:'Ile okrążeń przebiegli łącznie Lisa i Max (przy każdym spotkaniu razem 1 okrążenie)?',ans:n}],'Przy każdym spotkaniu razem pokonali jedno pełne okrążenie.',`Razem ${n} okrążeń. Lisa 1, więc Max ${n} − 1 = ${n-1}.`)}},
  {l:2,g:()=>{let ds,best,tries=0;do{ds=shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,4);best=-1;
      for(const p of permute(ds)){if(p[0]!==0&&p[3]%2===0){const v=p[0]*1000+p[1]*100+p[2]*10+p[3];if(v>best)best=v}}}while(best<0||++tries>500);
    const o=kOpts(best,[Number(ds.slice().sort((a,b)=>b-a).join('')),best-10,best+10,best-90,best-1]);
    return kq(`Z czterech różnych cyfr ${ds.slice().sort((a,b)=>a-b).join(', ')} układamy największą możliwą liczbę parzystą (każdej cyfry używamy raz). Jaka to liczba?`,o,
-   [{label:'Jaką cyfrą musi kończyć się ta liczba?',ans:best%10}],'Liczba parzysta kończy się cyfrą parzystą. Wybierz ją tak, by zostały jak największe cyfry na początku.',`Wybieramy cyfrę parzystą na koniec, a resztę cyfr ustawiamy od największej. Najlepsza liczba: ${f(best)}.`,'Kangur (zadania o układaniu cyfr)')}},
+   [{label:'Jaką cyfrą musi kończyć się ta liczba?',ans:best%10}],'Liczba parzysta kończy się cyfrą parzystą. Wybierz ją tak, by zostały jak największe cyfry na początku.',`Wybieramy cyfrę parzystą na koniec, a resztę cyfr ustawiamy od największej. Najlepsza liczba: ${f(best)}.`)}},
  {l:1,g:()=>{const len=P([28,30,31]),w=R(0,6),x=R(0,6),cnt=Math.floor(len/7)+(((x-w+7)%7)<(len%7)?1:0),o=kOpts(cnt,[4,5,cnt+1,cnt-1,6]);
    return kq(`Pewien miesiąc ma ${len} dni, a jego pierwszy dzień to ${DAYS[w]}. Ile razy w tym miesiącu wypada ${DAYS[x]==='środa'?'środa':DAYS[x]==='sobota'?'sobota':DAYS[x]==='niedziela'?'niedziela':DAYS[x]}?`.replace(/Ile razy w tym miesiącu wypada (.*)\?/,'Ile razy w tym miesiącu wypada dzień: $1?'),o,
    [{label:'Ile pełnych tygodni mieści się w miesiącu?',ans:Math.floor(len/7)},{label:'Ile dni zostaje na końcu miesiąca?',ans:len%7}],'Każdy dzień tygodnia wypada tyle razy, ile jest pełnych tygodni. Sprawdź jeszcze, czy wypada też w dniach z końca.',
-   `${len} : 7 = ${Math.floor(len/7)} r. ${len%7}. Dni „nadmiarowe” to pierwsze ${len%7} ${plural(len%7,'dzień','dni','dni')} miesiąca, czyli od ${DAYS[w]}. ${DAYS[x]} wypada ${cnt} ${plural(cnt,'raz','razy','razy')}.`,'Kangur 2025, zad. 22 (kalendarz)')}},
+   `${len} : 7 = ${Math.floor(len/7)} r. ${len%7}. Dni „nadmiarowe” to pierwsze ${len%7} ${plural(len%7,'dzień','dni','dni')} miesiąca, czyli od ${DAYS[w]}. ${DAYS[x]} wypada ${cnt} ${plural(cnt,'raz','razy','razy')}.`)}},
  {l:1,g:()=>{const a=R(1,6),b=R(1,6),c=R(1,6),h=21-a-b-c,o=kOpts(h,[h+1,h-1,h+2,h-2,21-a-b]);
    return kq(`Na zwykłej kostce suma oczek na ściankach przeciwległych zawsze wynosi 7. Na trzech widocznych ściankach jest ${a}, ${b} i ${c} oczek. Ile oczek jest razem na trzech ściankach, których nie widać?`,o,
-   [{label:'Ile oczek jest razem na całej kostce?',ans:21}],'Zsumuj wszystkie ścianki kostki: 1 + 2 + 3 + 4 + 5 + 6.',`Razem na kostce 21 oczek. Widać ${a} + ${b} + ${c} = ${a+b+c}. Nie widać ${21-a-b-c}.`,'Kangur 2025, zad. 8 (kostka)')}},
+   [{label:'Ile oczek jest razem na całej kostce?',ans:21}],'Zsumuj wszystkie ścianki kostki: 1 + 2 + 3 + 4 + 5 + 6.',`Razem na kostce 21 oczek. Widać ${a} + ${b} + ${c} = ${a+b+c}. Nie widać ${21-a-b-c}.`)}},
  {l:2,g:()=>{const x=R(2,4),y=R(2,3),k=R(2,3),ans=x*y*k,o=kOpts(ans,[x*y,x*k,x+y+k,ans+x,ans-x]);
    return kq(`Jedna gruszka waży tyle, co ${x} śliwki. Jedno jabłko waży tyle, co ${y} gruszki. Ile śliwek zrównoważy ${k} jabłka?`,o,
-   [{label:'Ile śliwek waży jedno jabłko?',ans:x*y}],'Zamień najpierw jabłko na gruszki, a gruszki na śliwki.',`1 jabłko = ${y} gruszki = ${y} · ${x} = ${x*y} śliwek. ${k} jabłka = ${k} · ${x*y} = ${ans} śliwek.`,'Kangur (zadania z wagą)')}},
+   [{label:'Ile śliwek waży jedno jabłko?',ans:x*y}],'Zamień najpierw jabłko na gruszki, a gruszki na śliwki.',`1 jabłko = ${y} gruszki = ${y} · ${x} = ${x*y} śliwek. ${k} jabłka = ${k} · ${x*y} = ${ans} śliwek.`)}},
  {l:1,g:()=>{const j=[R(2,6),R(1,5),R(3,7),R(1,4)],r=j[0]+j[2],l=j[1]+j[3],pos=r-l;let o,dir;
    const fin=pos,oo=kOpts(Math.abs(pos),[r,l,r+l,Math.abs(pos)+2,Math.abs(pos)+1]);
    return kq(`Kangur skacze po osi liczbowej, zaczynając w punkcie 0. Skacze: ${j[0]} w prawo, ${j[1]} w lewo, ${j[2]} w prawo i ${j[3]} w lewo. W jakiej odległości od zera zakończy skoki?`,oo,
-   [{label:'Ile razem skoczył w prawo?',ans:r},{label:'Ile razem skoczył w lewo?',ans:l}],'Dodaj osobno skoki w prawo i w lewo.',`W prawo ${j[0]} + ${j[2]} = ${r}, w lewo ${j[1]} + ${j[3]} = ${l}. Odległość od zera: ${Math.abs(r-l)}.`,'Kangur 2025, zad. 2 (skoki kangura)')}},
+   [{label:'Ile razem skoczył w prawo?',ans:r},{label:'Ile razem skoczył w lewo?',ans:l}],'Dodaj osobno skoki w prawo i w lewo.',`W prawo ${j[0]} + ${j[2]} = ${r}, w lewo ${j[1]} + ${j[3]} = ${l}. Odległość od zera: ${Math.abs(r-l)}.`)}},
  {l:2,g:()=>{const v=P([5,6,7,8]),T=R(v*3+2,v*7+v-1),q=Math.floor(T/v),r=T%v,o=kOpts(q+r,[q,r,T-v,q+r+1,q+r-1]);
    return kq(`Muszla ma wartość ${v}, a kulka wartość 1. Chcemy uzyskać wartość ${T}, używając jak najmniej przedmiotów. Ile przedmiotów potrzeba?`,o,
-   [{label:`Ile muszli (po ${v}) mieści się w ${T}?`,ans:q},{label:'Ile kulek trzeba dołożyć?',ans:r}],'Użyj jak najwięcej „drogich” muszli, resztę uzupełnij kulkami.',`${T} : ${v} = ${q} r. ${r}. Muszli ${q}, kulek ${r}, razem ${q+r}.`,'Kangur 2025, zad. 1 (muszle i kulki)')}},
+   [{label:`Ile muszli (po ${v}) mieści się w ${T}?`,ans:q},{label:'Ile kulek trzeba dołożyć?',ans:r}],'Użyj jak najwięcej „drogich” muszli, resztę uzupełnij kulkami.',`${T} : ${v} = ${q} r. ${r}. Muszli ${q}, kulek ${r}, razem ${q+r}.`)}},
  {l:2,g:()=>{const S=R(4,15),mx=S>9?99:Math.min(90,S*10),a=[];for(let t=1;t<=9;t++){const u=S-t;if(u>=0&&u<=9)a.push(t*10+u)}
    const o=kOpts(a.length,[a.length+1,a.length-1,a.length+2,S,S-1]);
    return kq(`Ile jest liczb dwucyfrowych, w których suma cyfr jest równa ${S}?`,o,
-   [{label:'Jaka jest najmniejsza taka liczba?',ans:Math.min(...a)},{label:'Jaka jest największa taka liczba?',ans:Math.max(...a)}],'Wypisz po kolei: cyfra dziesiątek rośnie o 1, a cyfra jedności maleje o 1.',`Takie liczby to: ${a.join(', ')}. Jest ich ${a.length}.`,'Kangur (suma cyfr liczby)')}},
+   [{label:'Jaka jest najmniejsza taka liczba?',ans:Math.min(...a)},{label:'Jaka jest największa taka liczba?',ans:Math.max(...a)}],'Wypisz po kolei: cyfra dziesiątek rośnie o 1, a cyfra jedności maleje o 1.',`Takie liczby to: ${a.join(', ')}. Jest ich ${a.length}.`)}},
  {l:1,g:()=>{const a=R(8,14),k=R(3,6),T=a+k,o=kOpts(a-3,[a,a-2,a-4,T-3,a+3]);
    return kq(`Za ${k} ${lat(k)} Ania będzie miała ${T} ${lat(T)}. Ile lat miała Ania 3 lata temu?`,o,
-   [{label:'Ile lat ma Ania teraz?',ans:a}],'Najpierw ustal, ile lat ma teraz.',`Teraz ${T} − ${k} = ${a}. Trzy lata temu: ${a} − 3 = ${a-3}.`,'Kangur (zadania o wieku)')}},
+   [{label:'Ile lat ma Ania teraz?',ans:a}],'Najpierw ustal, ile lat ma teraz.',`Teraz ${T} − ${k} = ${a}. Trzy lata temu: ${a} − 3 = ${a-3}.`)}},
  {l:1,g:()=>{const k=R(4,8),d=P([2,3,4,5]),L=k*d,o=kOpts(k+1,[k,k+2,k-1,L,L+1]);
    return kq(`Płot o długości ${L} m ma słupki co ${d} m. Pierwszy słupek stoi na samym początku, a ostatni na samym końcu płotu. Ile jest słupków?`,o,
-   [{label:'Ile jest odstępów między słupkami?',ans:k}],'Narysuj kilka słupków. Czy słupków jest tyle samo co odstępów?',`Odstępów jest ${L} : ${d} = ${k}. Słupków jest o 1 więcej: ${k+1}.`,'Kangur (zadania o płocie i słupkach)')}},
+   [{label:'Ile jest odstępów między słupkami?',ans:k}],'Narysuj kilka słupków. Czy słupków jest tyle samo co odstępów?',`Odstępów jest ${L} : ${d} = ${k}. Słupków jest o 1 więcej: ${k+1}.`)}},
  {l:2,g:()=>{const n=R(4,8),o=kOpts(n*(n-1)/2,[n*(n-1),n*n,n,n*(n-1)/2+1,n*(n-1)/2-1]);
    return kq(`${n} osób wita się przez podanie ręki. Każde dwie osoby podają sobie ręce dokładnie raz. Ile było uścisków dłoni?`,o,
-   [{label:'Ile uścisków wykona jedna osoba?',ans:n-1}],'Każdy uścisk dotyczy dwóch osób. Nie licz go dwa razy.',`Każda osoba wita się z ${n-1} osobami. ${n} · ${n-1} = ${n*(n-1)}, ale każdy uścisk policzyliśmy dwa razy: ${n*(n-1)} : 2 = ${n*(n-1)/2}.`,'Kangur (zadania kombinatoryczne)')}},
+   [{label:'Ile uścisków wykona jedna osoba?',ans:n-1}],'Każdy uścisk dotyczy dwóch osób. Nie licz go dwa razy.',`Każda osoba wita się z ${n-1} osobami. ${n} · ${n-1} = ${n*(n-1)}, ale każdy uścisk policzyliśmy dwa razy: ${n*(n-1)} : 2 = ${n*(n-1)/2}.`)}},
  {l:3,g:()=>{const H=R(8,14),up=R(3,5),dn=R(1,2);let day=0,h=0;while(true){day++;h+=up;if(h>=H)break;h-=dn}
    const o=kOpts(day,[day+1,day-1,Math.ceil(H/up),H-up,day+2]);
    return kq(`Ślimak wspina się po ścianie. W ciągu dnia wchodzi o ${up} m w górę, a w nocy zsuwa się o ${dn} m w dół. Ściana ma ${H} m. Po ilu dniach ślimak dotrze na samą górę?`,o,
-   [{label:'O ile metrów w górę przesuwa się ślimak w ciągu całej doby (dzień i noc)?',ans:up-dn}],'Ostatniego dnia ślimak nie zdąży się zsunąć, bo już będzie na górze.',`Doba daje ${up} − ${dn} = ${up-dn} m. Liczymy dni po kolei, pamiętając, że ostatniego dnia nie ma zsuwania. Wychodzi ${day} ${plural(day,'dzień','dni','dni')}.`,'Kangur (klasyczne zadanie o ślimaku)')}},
+   [{label:'O ile metrów w górę przesuwa się ślimak w ciągu całej doby (dzień i noc)?',ans:up-dn}],'Ostatniego dnia ślimak nie zdąży się zsunąć, bo już będzie na górze.',`Doba daje ${up} − ${dn} = ${up-dn} m. Liczymy dni po kolei, pamiętając, że ostatniego dnia nie ma zsuwania. Wychodzi ${day} ${plural(day,'dzień','dni','dni')}.`)}},
  {l:3,g:()=>{const a=R(3,8),b=R(2,6),c=R(2,5),tot=a*10+b*5+c*2,o=kOpts(a+b+c,[a+b,b+c,a+c,a+b+c+1,a+b+c-1]);
    return kq(`W skarbonce są tylko monety 10 zł, 5 zł i 2 zł. Razem jest ${tot} zł, a monet 10-złotowych jest ${a}, pięciozłotowych ${b}, dwuzłotowych ${c}. Ile jest wszystkich monet?`,o,
-   [{label:'Ile złotych dają monety 10-złotowe?',ans:a*10}],'Dodaj liczby monet każdego rodzaju.',`Monet: ${a} + ${b} + ${c} = ${a+b+c}. Sprawdzenie: ${a}·10 + ${b}·5 + ${c}·2 = ${tot}.`,'Kangur (zadania o monetach)')}}
+   [{label:'Ile złotych dają monety 10-złotowe?',ans:a*10}],'Dodaj liczby monet każdego rodzaju.',`Monet: ${a} + ${b} + ${c} = ${a+b+c}. Sprawdzenie: ${a}·10 + ${b}·5 + ${c}·2 = ${tot}.`)}}
 ];
 function permute(a){if(a.length<=1)return[a];const r=[];a.forEach((x,i)=>{permute(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>r.push([x].concat(p)))});return r}
 G.kang=function(L){return P(KANG.filter(k=>k.l<=L)).g()};
@@ -1328,7 +1327,7 @@ cbword(L){
     path:[{label:'Objętość w litrach',ans:V}],hint:'Zamień wymiary na decymetry, oblicz objętość w dm³ (litrach).',expl:`${a/10} · ${b/10} · ${c/10} = ${V} dm³ = ${V} l, czyli ${V} kg.`};
 }
 });
-/* Kangur: gra w skreślanie kółek */
+/* Łamigłówka: gra w skreślanie kółek */
 KANG.push({l:2,g:()=>{let n;do{n=R(4,14)}while(n%3===0);const o=kOpts(n%3,[1,2,3,4,5]);
   return kq(`Gra dla dwóch osób: gracze na zmianę skreślają 1 lub 2 kółka. Wygrywa ten, kto skreśli ostatnie kółko. Zostało ${n} kółek i ruch należy do ciebie. Ile kółek musisz skreślić, żeby na pewno wygrać?`,o,
   [{label:`Jaką resztę daje ${n} przy dzieleniu przez 3?`,ans:n%3}],'Zostaw przeciwnikowi liczbę kółek podzielną przez 3. Wtedy zawsze możesz odpowiedzieć tak, by w parze ruchów ubyły 3 kółka.',
