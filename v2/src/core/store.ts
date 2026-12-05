@@ -1,7 +1,7 @@
 /* Zapis postępów w przeglądarce (osobno od starej wersji). */
 import { today } from './kit';
 import { kv } from '../infra/storage';
-import { defaultName } from '../infra/install';
+import { defaultName, isNewInstall } from '../infra/install';
 
 export interface SkillStat { recent: number[]; level: 1 | 2 | 3; streak: number; n: number }
 export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz' | 'game'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
@@ -18,7 +18,8 @@ export function load(): Store {
 export let S: Store = load();
 export function save() { try { kv.setItem(KEY, JSON.stringify(S)); } catch { /* tryb prywatny */ } }
 // Krok 1 prywatności: imię ucznia zostaje w telefonie, nawet gdy zniknie z domyślnych ustawień w kodzie.
-try { if (kv.getItem(KEY) == null) save(); } catch { /* */ }
+// Nowe urządzenie nie zapisuje domyślnego imienia „Uczeń” od razu (synchronizacja nie nadpisze nim danych rodziny).
+try { if (kv.getItem(KEY) == null && !isNewInstall()) save(); } catch { /* */ }
 export function reset() { S = blank(); save(); }
 
 const sk = (subj: string, id: string) => `${subj}/${id}`;
