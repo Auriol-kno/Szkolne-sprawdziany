@@ -6,7 +6,7 @@ import { defaultName, isNewInstall } from '../infra/install';
 export interface SkillStat { recent: number[]; level: 1 | 2 | 3; streak: number; n: number }
 export interface Session { d: number; subj: string; dzial: string; mode: 'train' | 'test' | 'school' | 'quiz' | 'game'; label: string; pts: number; max: number; pct: number; /** zadania: umiejętność, punkty, maks. */ tasks?: { s: string; p: number; m: number }[]; /** czas w sekundach */ sec?: number }
 export interface Store { v: 2; name: string; skills: Record<string, SkillStat>; sessions: Session[]; days: string[]; school: Record<string, number>; games: Record<string, GameStat> }
-export interface GameStat { plays: number; best: number; last: number; d: number }
+export interface GameStat { plays: number; best: number; last: number; d: number; /** suma punktów (%) ze wszystkich gier; starsze zapisy bez sumy liczą się od najlepszego wyniku */ sum?: number }
 
 const KEY = 'sprawdziany-v2';
 const blank = (): Store => ({ v: 2, name: defaultName(), skills: {}, sessions: [], days: [], school: {}, games: {} });
@@ -78,6 +78,6 @@ export function migrateLegacy() {
 /** wynik gry (procent); klucz `${dział}/${gra}` */
 export function recordGame(key: string, pct: number) {
   const g = S.games[key] || { plays: 0, best: 0, last: 0, d: 0 };
-  S.games[key] = { plays: g.plays + 1, best: Math.max(g.best, pct), last: pct, d: Date.now() };
+  S.games[key] = { plays: g.plays + 1, best: Math.max(g.best, pct), last: pct, d: Date.now(), sum: (g.sum ?? g.best) + Math.max(0, Math.round(pct)) };
   const t = today(); if (!S.days.includes(t)) S.days.push(t); save();
 }

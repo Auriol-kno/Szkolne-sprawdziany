@@ -57,7 +57,7 @@ export function mergeStore(a: any, b: any): any {
   const skills: Record<string, any> = { ...(b.skills || {}) }; for (const [k, s] of Object.entries<any>(a.skills || {})) if (!skills[k] || (s.n || 0) >= (skills[k].n || 0)) skills[k] = s;
   const school: Record<string, number> = { ...(b.school || {}) }; for (const [k, v] of Object.entries<number>(a.school || {})) school[k] = Math.max(school[k] ?? -1, v);
   const games: Record<string, any> = { ...(b.games || {}) };
-  for (const [k, g] of Object.entries<any>(a.games || {})) { const o = games[k]; games[k] = !o ? g : { plays: Math.max(g.plays, o.plays), best: Math.max(g.best, o.best), last: (g.d || 0) >= (o.d || 0) ? g.last : o.last, d: Math.max(g.d || 0, o.d || 0) }; }
+  for (const [k, g] of Object.entries<any>(a.games || {})) { const o = games[k]; games[k] = !o ? g : { plays: Math.max(g.plays, o.plays), best: Math.max(g.best, o.best), last: (g.d || 0) >= (o.d || 0) ? g.last : o.last, d: Math.max(g.d || 0, o.d || 0), ...(g.sum != null || o.sum != null ? { sum: Math.max(g.sum ?? g.best, o.sum ?? o.best) } : {}) }; }
   return { ...b, ...a, sessions, skills, school, games, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
 }
 export const mergeable = (k: string) => k === MEM_KEY || k === STORE_KEY;

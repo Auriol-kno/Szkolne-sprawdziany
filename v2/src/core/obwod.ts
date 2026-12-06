@@ -150,12 +150,16 @@ export const starsOf = (l: Lvl, ok: number) => ok >= l.stars[2] ? 3 : ok >= l.st
 
 /* ---------- zapis ---------- */
 export interface Rec { n: string; p: number; d: string }
-export interface ObwSave extends Stat { v: 1; stars: Record<string, number>; best: Record<string, number>; lb: Record<Circ, Rec[]>; nick: string }
+export interface ObwSave extends Stat { v: 1; stars: Record<string, number>; best: Record<string, number>; lb: Record<Circ, Rec[]>; nick: string; /** rozegrane: obwód lub gra Warsztatu → [razy, suma punktów, kiedy ostatnio (ms)] */ pl?: Record<string, [number, number, number]> }
 export const KEY = 'sprawdziany-obwod';
 const blank = (): ObwSave => ({ v: 1, stars: {}, best: {}, lb: { mul: [], pow: [], gate: [], bin: [] }, pairs: {}, gates: {}, bin: {}, pw: {}, nick: '' });
 export function load(store = kv): ObwSave {
   try { const d = JSON.parse(store.getItem(KEY) || 'null'); if (d && d.v === 1) { const b = blank(); return { ...b, ...d, lb: { ...b.lb, ...(d.lb || {}) } }; } } catch { /* */ }
   return blank();
+}
+/** zapis rozgrywki do zestawienia „najwięcej punktów / ostatnio grane” */
+export function logPlay(s: ObwSave, key: string, pts: number, now = Date.now()) {
+  const o = s.pl?.[key] || [0, 0, 0]; s.pl = { ...(s.pl || {}), [key]: [o[0] + 1, o[1] + Math.max(0, Math.round(pts)), now] };
 }
 export function save(s: ObwSave, store = kv) { try { store.setItem(KEY, JSON.stringify(s)); } catch { /* */ } }
 const bump = (m: Record<string, [number, number]>, k: string, ok: boolean) => { const v = m[k] || [0, 0]; m[k] = [v[0] + (ok ? 1 : 0), v[1] + 1]; };

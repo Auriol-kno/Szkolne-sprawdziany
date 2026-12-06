@@ -164,9 +164,9 @@ for (const bn of BROWSERS) {
       await page.click('.obw-circ.ws-robot'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.ws-grid');
       await page.click('[aria-label="Zmień liczbę powtórzeń"]'); await page.click('[aria-label="Zmień liczbę powtórzeń"]');
       await page.click('.ws-pal button >> nth=3'); await page.click('.ws-pal button >> nth=0');
-      const st = await page.evaluate(() => { const g = document.querySelector('.ws-robot .ws-go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0 && g.height >= 56; });
+      const st = await page.evaluate(() => { const g = document.querySelector('.ws-rgame .ws-go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0 && g.height >= 56; });
       if (!st) throw new Error('robot: Start poza ekranem albo za mały');
-      await page.click('.ws-robot .ws-go');
+      await page.click('.ws-rgame .ws-go');
       await page.waitForSelector('.ws-info', { timeout: 6000 });
       if (await page.locator('.obw-stars .on').count() !== 3) throw new Error('robot: oczekiwane 3 gwiazdki');
       await page.click('.obw-back'); await page.click('.obw-back'); await page.click('.obw-circ.ws-gear'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.ws-task svg');
@@ -175,6 +175,12 @@ for (const bn of BROWSERS) {
       if (!wk) throw new Error('przekładnia: ZASIL poza ekranem');
       await page.click('.obw-back'); await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
       await shot('obwod-serwis');
+      // pod grami: robot (przed chwilą) w „Ostatnio grane”; przycisk otwiera od razu poziomy tej gry
+      await page.click('#tabbar [data-v="memory"]'); await page.waitForSelector('.games-panel'); await openAll();
+      if (!(await page.locator('.gtop .recent .gtop-i', { hasText: 'Robot na kratce' }).count())) throw new Error('brak robota w „Ostatnio grane”');
+      await page.click('.gtop .recent .gtop-i >> nth=0'); await page.waitForSelector('.obw-lvls');
+      if (!/ROBOT/.test(await page.locator('.obw-head > b').textContent())) throw new Error('„Graj” nie otworzył robota');
+      await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
       await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(150);
     });
     if (w === 390) await step('kalendarz: tydzień i karteczka na dzień', async () => {
@@ -184,6 +190,11 @@ for (const bn of BROWSERS) {
       await page.locator('.cal-wl').first().click(); await page.click('[data-act="cnote"]');
       await page.fill('#cal-note-in', 'karteczka e2e na dzień'); await page.click('[data-act="cnote-save"]'); await page.waitForTimeout(150);
       if (!(await page.locator('.cal-wn', { hasText: 'karteczka e2e na dzień' }).count())) throw new Error('brak karteczki w tygodniu');
+      await page.click('.cal-nb'); await page.fill('#cal-note-in', 'druga e2e'); await page.click('.nsw.nc-r');
+      const subj = await page.$eval('#cnote-s', el => el.options[1]?.value || ''); if (subj) await page.selectOption('#cnote-s', subj);
+      await page.click('[data-act="cnote-save"]'); await page.waitForTimeout(150);
+      if (await page.locator('.cal-day .cal-note').count() !== 2) throw new Error('dzień: oczekiwane 2 karteczki');
+      if (!(await page.locator('.cal-wn.nc-r', { hasText: 'druga e2e' }).count())) throw new Error('druga karteczka bez koloru w tygodniu');
       await shot('kalendarz-tydzien');
       await page.click('[data-act="cal-mode"][data-v="m"]'); await page.waitForTimeout(100);
       if (!(await page.locator('.cal-c .cal-nt').count())) throw new Error('brak znacznika karteczki w miesiącu');

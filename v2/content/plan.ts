@@ -126,13 +126,37 @@ const NOTES_KEY = 'sprawdziany-lnotes';
 /** klucz lekcji: dzień-numer-przedmiot (gdy w planie zmieni się przedmiot, karteczka nie przechodzi na inny) */
 export const lessonKey = (day: number, l: Lesson) => `${day}-${l[0]}-${l[1]}`;
 export let LNOTES: Record<string, string> = {};
+export interface NoteMeta { s?: string; c?: string }
+/** dodatki karteczek dnia: przedmiot i kolor (klucz jak w LNOTES) */
+export let NMETA: Record<string, NoteMeta> = {};
+/** kolory karteczek: [kod, nazwa] – pierwszy to domyślny żółty */
+export const NOTE_COLORS: [string, string][] = [['y', 'żółta'], ['r', 'różowa'], ['b', 'niebieska'], ['g', 'zielona'], ['o', 'pomarańczowa'], ['v', 'fioletowa']];
+const NC = new Set(NOTE_COLORS.map(c => c[0]));
+const cleanMeta = (m: any): NoteMeta | null => { if (!m || typeof m !== 'object') return null; const o: NoteMeta = {};
+  if (typeof m.s === 'string' && /^[\w-]{1,24}$/.test(m.s)) o.s = m.s; if (typeof m.c === 'string' && NC.has(m.c) && m.c !== 'y') o.c = m.c; return o.s || o.c ? o : null; };
 export function loadNotes() {
-  try { const d = JSON.parse(kv.getItem(NOTES_KEY) || 'null'); if (d && d.v === 1 && d.notes && typeof d.notes === 'object') LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === 'string' && (t as string).trim()) as [string, string][]); } catch { /* */ }
+  try { const d = JSON.parse(kv.getItem(NOTES_KEY) || 'null'); if (d && d.v === 1 && d.notes && typeof d.notes === 'object') {
+    LNOTES = Object.fromEntries(Object.entries(d.notes).filter(([, t]) => typeof t === 'string' && (t as string).trim()) as [string, string][]);
+    NMETA = {}; for (const [k, m] of Object.entries(d.meta && typeof d.meta === 'object' ? d.meta : {})) { const c = cleanMeta(m); if (c && LNOTES[k]) NMETA[k] = c; } } } catch { /* */ }
 }
-export function setNote(key: string, text: string) {
+const saveNotes = () => { try { kv.setItem(NOTES_KEY, JSON.stringify(Object.keys(NMETA).length ? { v: 1, notes: LNOTES, meta: NMETA } : { v: 1, notes: LNOTES })); } catch { /* */ } };
+export function setNote(key: string, text: string, meta?: NoteMeta) {
   const t = text.trim().slice(0, 300);
   if (t) LNOTES[key] = t; else delete LNOTES[key];
-  try { kv.setItem(NOTES_KEY, JSON.stringify({ v: 1, notes: LNOTES })); } catch { /* */ }
+  if (!t) delete NMETA[key]; else if (meta) { const c = cleanMeta(meta); if (c) NMETA[key] = c; else delete NMETA[key]; }
+  saveNotes();
 }
+/** karteczki dnia (`info-RRRR-MM-DD` i dodatkowe `info-RRRR-MM-DD~id`), w kolejności dodania */
+export function dayNoteKeys(ymd: string): string[] {
+  const k0 = 'info-' + ymd;
+  return Object.keys(LNOTES).filter(k => k === k0 || k.startsWith(k0 + '~')).sort((a, b) => a === k0 ? -1 : b === k0 ? 1 : a.length - b.length || (a < b ? -1 : 1));
+}
+/** klucz nowej karteczki na dzień: pierwsza ma klucz dnia (zgodność ze starszymi wersjami), kolejne – z dopiskiem */
+export function newDayNoteKey(ymd: string, now = Date.now()): string {
+  const k0 = 'info-' + ymd; if (!LNOTES[k0]) return k0;
+  let n = now; while (LNOTES[k0 + '~' + n.toString(36)]) n++; return k0 + '~' + n.toString(36);
+}
+export const isDayNote = (k: string) => /^info-\d{4}-\d{2}-\d{2}(~[a-z0-9]+)?$/.test(k);
+export const noteColor = (k: string) => NMETA[k]?.c || 'y';
 /** karteczki, które pasują do obecnego planu: [dzień, lekcja, tekst] */
 export const notesInPlan = (): [number, Lesson, string][] => PLAN.flatMap((day, di) => day.filter(l => LNOTES[lessonKey(di, l)]).map(l => [di, l, LNOTES[lessonKey(di, l)]] as [number, Lesson, string]));

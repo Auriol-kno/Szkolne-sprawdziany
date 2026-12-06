@@ -1,7 +1,7 @@
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
-import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH, ENDS, endMin, setBells } from '../content/plan';
+import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, NMETA, NOTE_COLORS, dayNoteKeys, newDayNoteKey, isDayNote, noteColor, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH, ENDS, endMin, setBells } from '../content/plan';
 import { parseShot, mergeShots, buildBells, toMin as tMin, hm as hmm } from './core/planOcr';
 import { SHOTS, loadShots, addFiles, setPick, delShot, ocrAvailable, readShots } from './planShots';
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
@@ -11,7 +11,10 @@ import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, 
 import { factoryReset, download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob, androidNative } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
-import { Obwod, obwBack } from './obwod';
+import { Obwod, obwBack, obwOpen } from './obwod';
+import { load as obwLoad, type Circ } from './core/obwod';
+import type { Ws } from './core/warsztat';
+import { gameItems, gameBoard, agoTxt, ptsTxt, type GItem } from './core/topGames';
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
@@ -184,25 +187,25 @@ function vCustomView(): string {
 }
 /** żółte karteczki na dziś: zajęcia poza szkołą, karteczki przy dzisiejszych lekcjach, informacja ucznia na dziś */
 const dayKey = () => 'info-' + todayYmd();
-function noteEditor(key: string, label: string, val: string, ph: string): string {
+function noteEditor(key: string, label: string, val: string, ph: string, meta = false): string {
   return `<div class="lnote-ed tn-ed"><label class="lnote-l" for="lnote-in">${label}</label>
-    <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="${ph}">${esc(val)}</textarea>
+    <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="${ph}">${esc(val)}</textarea>${meta ? `<div class="nmeta">${noteMetaHtml(key, 'lnote')}</div>` : ''}
     <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${val ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`;
 }
 function vTodayNotes(day: number): string {
   const ext = day >= 0 ? EXTRAS[day] : [];
   const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
-  const info = LNOTES[dayKey()] || '';
-  const edit = NEDIT && (NEDIT === dayKey() || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
-  const editLes = edit && edit !== dayKey() ? les.find(l => lessonKey(day, l) === edit) : null;
+  const dn = dayNoteKeys(todayYmd());
+  const edit = NEDIT && (isDayNote(NEDIT) && NEDIT.startsWith(dayKey()) || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const editLes = edit && !isDayNote(edit) ? les.find(l => lessonKey(day, l) === edit) : null;
   const notes = [
     ...ext.map(([h, w]) => `<div class="tn tn-ext"><span class="tn-k">${esc(h)}</span>${esc(w)}</div>`),
     ...les.map(l => `<button class="tn tn-les" data-act="lnote" data-v="${lessonKey(day, l)}" aria-label="Karteczka – ${esc(PSUBJ[l[1]]?.name || l[1])}: ${esc(LNOTES[lessonKey(day, l)])}. Dotknij, aby zmienić"><span class="tn-k">${esc(PSUBJ[l[1]]?.name || l[1])}</span>${esc(LNOTES[lessonKey(day, l)])}</button>`),
-    info ? `<button class="tn tn-info" data-act="lnote" data-v="${dayKey()}" aria-label="Moja informacja na dziś: ${esc(info)}. Dotknij, aby zmienić"><span class="tn-k">Pamiętaj</span>${esc(info)}</button>` : '',
-    !info ? `<button class="tn-add" data-act="lnote" data-v="${dayKey()}" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę">${ico(NOTE_IC, 22)}<span class="tn-plus" aria-hidden="true">+</span></button>` : '',
+    ...dn.map(k => `<button class="tn tn-info nc-${noteColor(k)}" data-act="lnote" data-v="${k}" aria-label="Moja karteczka na dziś${noteSubj(k) ? ' – ' + esc(noteSubj(k)) : ''}: ${esc(LNOTES[k])}. Dotknij, aby zmienić"><span class="tn-k">${esc(noteSubj(k) || 'Pamiętaj')}</span>${esc(LNOTES[k])}</button>`),
+    `<button class="tn-add" data-act="lnote" data-v="new" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę">${ico(NOTE_IC, 22)}<span class="tn-plus" aria-hidden="true">+</span></button>`,
   ].filter(Boolean);
   return `<section class="today-notes" aria-label="Karteczki na dziś"><h2 class="sec-h">Karteczki na dziś</h2><div class="tn-l">${notes.join('')}</div>
-    ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || '')}` : 'Moja karteczka na dziś', edit === dayKey() ? info : LNOTES[edit] || '', 'np. strój na W-F, oddać książkę, trening o 17:10') : ''}</section>`;
+    ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || '')}` : 'Moja karteczka na dziś', LNOTES[edit] || '', 'np. strój na W-F, oddać książkę, trening o 17:10', !editLes) : ''}</section>`;
 }
 /** prace domowe do zrobienia (z kalendarza) */
 function vHomework(): string {
@@ -286,12 +289,23 @@ function vGames(d: Dzial, bare = false): string {
 let GAME_FROM: View = 'subject';
 /** Gry z głównego menu: najpierw lista przedmiotów, potem gry wybranego przedmiotu według działów */
 let GSUB = '';
+/** pod grami: z których gier najwięcej punktów i które były ostatnio grane (przycisk od razu otwiera grę) */
+function gamesTopHtml(): string {
+  const sg = SUBJECTS.flatMap(s => s.dzialy.flatMap(d => (d.games || []).map(g => ({ key: gKey(d, g), subj: s.id, subjName: s.name, dz: d.id, id: g.id, name: g.name, icon: g.icon }))));
+  const [top, recent] = gameBoard(gameItems(sg, S.games, obwLoad()));
+  if (!top.length && !recent.length) return '<p class="note-s gtop-empty">Zagraj w dowolną grę – tutaj pojawią się gry, w których masz najwięcej punktów, i te ostatnio grane.</p>';
+  const row = (it: GItem, meta: string, n?: number) => `<li><button class="gtop-i" data-act="game-go" data-v="${esc(it.go)}" aria-label="${esc(it.name)} (${esc(it.sub)}): ${meta}. Zagraj">${n ? `<span class="gtop-n" aria-hidden="true">${n}</span>` : ''}<span class="gtop-ic" aria-hidden="true">${esc(it.icon)}</span><span class="gtop-t"><b>${esc(it.name)}</b><small>${esc(it.sub)} · ${meta}</small></span><span class="gtop-go" aria-hidden="true">Graj ›</span></button></li>`;
+  const col = (h: string, cls: string, items: string[]) => items.length ? `<div class="gtop-col ${cls}"><h3 class="gtop-h">${h}</h3><ol class="gtop-l">${items.join('')}</ol></div>` : '';
+  return col('🏆 Najwięcej punktów', 'best', top.map((it, i) => row(it, `${ptsTxt(it.pts)} · ${it.plays}× ${it.plays === 1 ? 'gra' : 'gry'}`, i + 1)))
+    + col('🕒 Ostatnio grane', 'recent', recent.map(it => row(it, `${agoTxt(it.d)} · ${ptsTxt(it.pts)}`)));
+}
 /** panel „Gry” na stronie głównej, pod „Przedmioty i materiały” */
 function vGamesPanel(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `<div class="ent-row">${advEntry()}${obwEntry()}</div>
-    <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>`, '', 'games-panel');
+    <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
+    <div class="gtop">${gamesTopHtml()}</div>`, '', 'games-panel');
 }
 function vAllGames(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
@@ -305,7 +319,7 @@ function vAllGames(): string {
 function GameView() {
   const g = GAME!, d = DZ, subj = SUBJ;
   return <GameHost g={g} dz={d} finish={(pct, label) => { recordGame(gKey(d, g), pct); addSession({ subj: subj.id, dzial: d.id, mode: 'game', label: `${g.name} – ${label}`, pts: pct, max: 100, pct }); }} best={() => S.games[gKey(d, g)]?.best ?? null}
-    exitLabel={GAME_FROM === 'adv' ? 'Wróć do mapy misji' : GAME_FROM === 'advp' ? 'Wróć na planetę' : 'Wróć do działu'} onExit={() => { GAME = null; go(GAME_FROM); }} />;
+    exitLabel={GAME_FROM === 'adv' ? 'Wróć do mapy misji' : GAME_FROM === 'advp' ? 'Wróć na planetę' : GAME_FROM === 'memory' ? 'Wróć do gier' : 'Wróć do działu'} onExit={() => { GAME = null; go(GAME_FROM); }} />;
 }
 document.addEventListener('game-exit', () => { GAME = null; go(GAME_FROM); });
 
@@ -328,7 +342,7 @@ const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Mat
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
 let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
-const CAL = { open: false, y: 2026, m: 0, sel: '', mode: 'm' as 'm' | 'w', subj: '', note: false };
+const CAL = { open: false, y: 2026, m: 0, sel: '', mode: 'm' as 'm' | 'w', subj: '', note: '' };
 const subjOf = (id: string) => SUBJECTS.find(s => s.id === id);
 /** przedmiot z planu → id w kalendarzu: przedmiot aplikacji albo 'p:<kod z planu>' */
 const exSubjId = (k: string) => PSUBJ[k]?.subj || 'p:' + k;
@@ -337,6 +351,13 @@ function sInfo(id: string): { name: string; icon: string } {
   const p = PSUBJ[id.replace(/^p:/, '')]; return p ? { name: p.name, icon: `<span class="ex-pic">${ico(p.icon, 14)}</span>` } : { name: id, icon: '' };
 }
 /** wszystkie przedmioty z planu lekcji (najpierw te z ćwiczeniami) */
+/** przedmiot i kolor karteczki dnia – wspólne pola edytora (Dzisiaj i kalendarz) */
+const noteSubj = (k: string) => { const id = NMETA[k]?.s; return id ? sInfo(id).name : ''; };
+function noteMetaHtml(k: string, p: string): string {
+  const m = NMETA[k] || {}, c = m.c || 'y';
+  return `<label class="lnote-l" for="${p}-s">Przedmiot</label><select id="${p}-s" class="nmeta-s"><option value="">— bez przedmiotu —</option>${planSubjects().map(id => `<option value="${id}"${m.s === id ? ' selected' : ''}>${esc(sInfo(id).name)}</option>`).join('')}</select><fieldset class="nmeta-c"><legend class="lnote-l">Kolor</legend>${NOTE_COLORS.map(([v, n]) => `<label class="nsw nc-${v}" title="${n}"><input type="radio" name="${p}-c" value="${v}"${v === c ? ' checked' : ''} aria-label="${n}"></label>`).join('')}</fieldset>`;
+}
+const readNoteMeta = (p: string) => ({ s: (document.getElementById(p + '-s') as HTMLSelectElement | null)?.value || '', c: (document.querySelector(`input[name="${p}-c"]:checked`) as HTMLInputElement | null)?.value || 'y' });
 function planSubjects(): string[] {
   const ids: string[] = SUBJECTS.map(s => s.id);
   for (const day of PLAN) for (const l of day) { const id = exSubjId(l[1]); if (PSUBJ[l[1]] && !ids.includes(id)) ids.push(id); }
@@ -1043,9 +1064,9 @@ function SendBody() {
 /* ======================= Widoki React (V3, decyzja właściciela) =======================
    Ten sam DOM i klasy co dawne funkcje v*() (zostają jako wzorzec do testu zgodności __klasaupParity, do usunięcia po akceptacji).
    Zdarzenia: data-act + delegowany handler (bez onClick). Nieprzepisane fragmenty: <Legacy html={…}/>. */
-function NoteEditor({ k, label, val, ph }: { k: string; label: string; val: string; ph: string }) {
+function NoteEditor({ k, label, val, ph, meta }: { k: string; label: string; val: string; ph: string; meta?: boolean }) {
   return <div className="lnote-ed tn-ed"><label className="lnote-l" htmlFor="lnote-in">{label}</label>
-    <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder={ph} defaultValue={val} />
+    <textarea id="lnote-in" className="lnote-in" rows={2} maxLength={300} placeholder={ph} defaultValue={val} />{meta ? <div className="nmeta" {...raw(noteMetaHtml(k, 'lnote'))} /> : null}
     <div className="row"><button className="primary" data-act="lnote-save" data-v={k}>Zapisz</button>{val ? <button className="soft" data-act="lnote-del" data-v={k}>Usuń</button> : null}<button className="ghost" data-act="lnote-cancel">Anuluj</button></div></div>;
 }
 function ExRow({ e, withSubj }: { e: Exam; withSubj: boolean }) {
@@ -1127,16 +1148,16 @@ function PlanView() {
 function TodayNotes({ day }: { day: number }) {
   const ext = day >= 0 ? EXTRAS[day] : [];
   const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
-  const info = LNOTES[dayKey()] || '';
-  const edit = NEDIT && (NEDIT === dayKey() || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
-  const editLes = edit && edit !== dayKey() ? les.find(l => lessonKey(day, l) === edit) : null;
+  const dn = dayNoteKeys(todayYmd());
+  const edit = NEDIT && (isDayNote(NEDIT) && NEDIT.startsWith(dayKey()) || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const editLes = edit && !isDayNote(edit) ? les.find(l => lessonKey(day, l) === edit) : null;
   const sname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
   return <section className="today-notes" aria-label="Karteczki na dziś"><h2 className="sec-h">Karteczki na dziś</h2><div className="tn-l">
     {ext.map(([h, w], i) => <div className="tn tn-ext" key={'e' + i}><span className="tn-k">{h}</span>{w}</div>)}
     {les.map(l => <button key={lessonKey(day, l)} className="tn tn-les" data-act="lnote" data-v={lessonKey(day, l)} aria-label={`Karteczka – ${sname(l)}: ${LNOTES[lessonKey(day, l)]}. Dotknij, aby zmienić`}><span className="tn-k">{sname(l)}</span>{LNOTES[lessonKey(day, l)]}</button>)}
-    {info ? <button className="tn tn-info" data-act="lnote" data-v={dayKey()} aria-label={`Moja informacja na dziś: ${info}. Dotknij, aby zmienić`}><span className="tn-k">Pamiętaj</span>{info}</button>
-      : <button className="tn-add" data-act="lnote" data-v={dayKey()} aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę" {...raw(ico(NOTE_IC, 22) + '<span class="tn-plus" aria-hidden="true">+</span>')} />}</div>
-    {edit ? <NoteEditor k={edit} label={editLes ? `Karteczka – ${PSUBJ[editLes[1]]?.name || ''}` : 'Moja karteczka na dziś'} val={edit === dayKey() ? info : LNOTES[edit] || ''} ph="np. strój na W-F, oddać książkę, trening o 17:10" /> : null}</section>;
+    {dn.map(k => <button key={k} className={'tn tn-info nc-' + noteColor(k)} data-act="lnote" data-v={k} aria-label={`Moja karteczka na dziś${noteSubj(k) ? ' – ' + noteSubj(k) : ''}: ${LNOTES[k]}. Dotknij, aby zmienić`}><span className="tn-k">{noteSubj(k) || 'Pamiętaj'}</span>{LNOTES[k]}</button>)}
+    <button className="tn-add" data-act="lnote" data-v="new" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę" {...raw(ico(NOTE_IC, 22) + '<span class="tn-plus" aria-hidden="true">+</span>')} /></div>
+    {edit ? <NoteEditor k={edit} label={editLes ? `Karteczka – ${PSUBJ[editLes[1]]?.name || ''}` : 'Moja karteczka na dziś'} val={LNOTES[edit] || ''} ph="np. strój na W-F, oddać książkę, trening o 17:10" meta={!editLes} /> : null}</section>;
 }
 function Homework() {
   const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
@@ -1294,7 +1315,8 @@ function GamesPanel() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><AdvEntry /><ObwEntry /></div>
-    <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div></Fold>;
+    <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
+    <div className="gtop" {...raw(gamesTopHtml())} /></Fold>;
 }
 let FSEQ = 0;
 function ExForm({ where, subj, date, kind }: { where: string; subj: string; date: string; kind: 'test' | 'hw' }) {
@@ -1311,15 +1333,19 @@ const parseYmd = (k: string) => { const [y, m, d] = k.split('-').map(Number); re
 const addDays = (k: string, n: number) => { const d = parseYmd(k); d.setDate(d.getDate() + n); return ymd(d); };
 /** poniedziałek tygodnia, w którym jest data */
 const monOf = (k: string) => addDays(k, -((parseYmd(k).getDay() + 6) % 7));
-const noteKey = (k: string) => 'info-' + k;
 const GEN_MN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
-/** karteczka na wybrany dzień (ta sama, co „Moja karteczka na dziś” na stronie Dzisiaj, gdy nadejdzie ten dzień) */
-function CalNote({ k }: { k: string }) {
-  const v = LNOTES[noteKey(k)] || '';
-  if (CAL.note) return <div className="lnote-ed tn-ed cal-note-ed"><label className="lnote-l" htmlFor="cal-note-in">{`Karteczka na ${shortDate(k)}`}</label>
+/** karteczki wybranego dnia (te same, co „Karteczki na dziś” na stronie Dzisiaj, gdy nadejdzie ten dzień): kilka na dzień, z przedmiotem i kolorem */
+function CalNoteEd({ k, day }: { k: string; day: string }) {
+  const v = LNOTES[k] || '';
+  return <div className={'lnote-ed tn-ed cal-note-ed nc-' + noteColor(k)}><label className="lnote-l" htmlFor="cal-note-in">{`${v ? 'Karteczka' : 'Nowa karteczka'} na ${shortDate(day)}`}</label>
     <textarea id="cal-note-in" className="lnote-in" rows={3} maxLength={300} placeholder="np. strój na wycieczkę, 20 zł na teatr, oddać książkę do biblioteki" defaultValue={v} />
+    <div className="nmeta" {...raw(noteMetaHtml(k, 'cnote'))} />
     <div className="row"><button className="primary" data-act="cnote-save" data-v={k}>Zapisz</button>{v ? <button className="soft" data-act="cnote-del" data-v={k}>Usuń</button> : null}<button className="ghost" data-act="cnote-cancel">Anuluj</button></div></div>;
-  return v ? <button className="lnote cal-note" data-act="cnote" aria-label={`Karteczka: ${v}. Dotknij, aby zmienić`}>{v}</button> : null;
+}
+function CalNotes({ k }: { k: string }) {
+  const keys = dayNoteKeys(k), ed = CAL.note && CAL.note.startsWith('info-' + k) ? CAL.note : '';
+  return <>{keys.map(key => key === ed ? <CalNoteEd key={key} k={key} day={k} /> : <button key={key} className={'lnote cal-note nc-' + noteColor(key)} data-act="cnote" data-v={key} aria-label={`Karteczka${noteSubj(key) ? ' – ' + noteSubj(key) : ''}: ${LNOTES[key]}. Dotknij, aby zmienić`}>{noteSubj(key) ? <small className="nsub">{noteSubj(key)}</small> : null}{LNOTES[key]}</button>)}
+    {ed && !LNOTES[ed] ? <CalNoteEd k={ed} day={k} /> : null}</>;
 }
 const SHORT: Record<string, string> = { mat: 'Mat.', his: 'Hist.', prz: 'Przyr.', ang: 'Ang.', pol: 'Pol.', wf: 'W-F', muz: 'Muz.', pla: 'Plast.', inf: 'Inf.', rel: 'Rel.', zpt: 'ZPT', zdr: 'Zdr.', wyc: 'Wych.', jud: 'Judo' };
 const shortName = (k: string) => SHORT[k] || (PSUBJ[k]?.name.length > 6 ? PSUBJ[k].name.slice(0, 5) + '.' : PSUBJ[k]?.name || k);
@@ -1327,11 +1353,11 @@ const shortName = (k: string) => SHORT[k] || (PSUBJ[k]?.name.length > 6 ? PSUBJ[
 function CalWeek({ all, t }: { all: Exam[]; t: string }) {
   const mon = monOf(CAL.sel || t);
   return <div className="cal-wk">{DAYS_SHORT.map((dn, di) => {
-    const k = addDays(mon, di), ex = all.filter(e => e.date === k), d = parseYmd(k), note = LNOTES[noteKey(k)];
+    const k = addDays(mon, di), ex = all.filter(e => e.date === k), d = parseYmd(k), notes = dayNoteKeys(k);
     return <div key={k} className={'cal-wc' + (k === t ? ' today' : '') + (k === CAL.sel ? ' sel' : '')}>
       <button className="cal-wh" data-act="cal-day" data-v={k} aria-label={`${DAYS[di]} ${d.getDate()} ${GEN_MN[d.getMonth()]}`}><small>{dn}</small><b>{d.getDate()}</b>
-        <span className="cal-marks">{ex.some(e => e.kind !== 'hw') ? <span className="cal-bang">!</span> : null}{ex.some(e => e.kind === 'hw' && !e.done) ? <span className="cal-bang hw">!</span> : null}{note ? <span className="cal-nt" aria-hidden="true" /> : null}</span></button>
-      {note ? <button className="cal-wn" data-act="cal-day" data-v={k} aria-label={`Karteczka: ${note}`}>{note}</button> : null}
+        <span className="cal-marks">{ex.some(e => e.kind !== 'hw') ? <span className="cal-bang">!</span> : null}{ex.some(e => e.kind === 'hw' && !e.done) ? <span className="cal-bang hw">!</span> : null}{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</span></button>
+      {notes.map(n => <button key={n} className={'cal-wn nc-' + noteColor(n)} data-act="cal-day" data-v={k} aria-label={`Karteczka${noteSubj(n) ? ' – ' + noteSubj(n) : ''}: ${LNOTES[n]}`}>{noteSubj(n) ? <b>{shortName(NMETA[n]!.s!) + ' '}</b> : null}{LNOTES[n]}</button>)}
       {PLAN[di].map(l => { const p = PSUBJ[l[1]]; if (!p) return null; const sid = exSubjId(l[1]), mine = ex.filter(e => e.subj === sid);
         const test = mine.some(e => e.kind !== 'hw'), hw = mine.find(e => e.kind === 'hw');
         return <button key={l[0] + l[1]} className={'cal-wl' + (p.subj ? ' on' : '') + (test ? ' ex' : '')} style={p.subj ? { '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` } : undefined}
@@ -1343,23 +1369,23 @@ function CalWeek({ all, t }: { all: Exam[]; t: string }) {
 function Calendar() {
   const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
   const cells: any[] = []; for (let i = 0; i < lead; i++) cells.push(<span key={'e' + i} className="cal-c empty" />);
-  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k), note = LNOTES[noteKey(k)];
+  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k), notes = dayNoteKeys(k);
     const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
-    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : '', note ? 'karteczka: ' + note : ''].filter(Boolean).join('; ');
-    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span>{note ? <span className="cal-nt" aria-hidden="true" /> : null}</button>); }
+    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : '', notes.length ? (notes.length > 1 ? 'karteczki: ' : 'karteczka: ') + notes.map(n => LNOTES[n]).join(', ') : ''].filter(Boolean).join('; ');
+    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span>{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</button>); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
   const wk = CAL.mode === 'w', mon = monOf(CAL.sel || t), fri = parseYmd(addDays(mon, 4)), mo = parseYmd(mon);
   const title = wk ? `${mo.getDate()}${mo.getMonth() !== fri.getMonth() ? ' ' + GEN_MN[mo.getMonth()].slice(0, 3) : ''}–${fri.getDate()} ${GEN_MN[fri.getMonth()].slice(0, 3)}${fri.getFullYear() !== new Date().getFullYear() ? ' ' + fri.getFullYear() : ''}` : `${CAL_MN[CAL.m]} ${CAL.y}`;
-  const sj = CAL.subj || SUBJ.id, sjName = CAL.subj ? sInfo(CAL.subj).name : '', hasNote = !!LNOTES[noteKey(CAL.sel)];
+  const sj = CAL.subj || SUBJ.id, sjName = CAL.subj ? sInfo(CAL.subj).name : '';
   return <><div className="scrim" data-act="cal-close" /><div className="cal" role="dialog" aria-label="Kalendarz: sprawdziany, prace domowe i karteczki">
     <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label={wk ? 'Poprzedni tydzień' : 'Poprzedni miesiąc'}>‹</button><b>{title}</b><button className="soft" data-act="cal-m" data-v="1" aria-label={wk ? 'Następny tydzień' : 'Następny miesiąc'}>›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div className="seg cal-mode" role="group" aria-label="Widok kalendarza"><button className={wk ? 'on' : ''} data-act="cal-mode" data-v="w" aria-pressed={String(wk)}>Tydzień</button><button className={wk ? '' : 'on'} data-act="cal-mode" data-v="m" aria-pressed={String(!wk)}>Miesiąc</button>{CAL.sel !== t ? <button data-act="cal-today">Dziś</button> : null}</div>
     {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>}
     <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
-    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalNote k={CAL.sel} />{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
-      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote">{hasNote ? '✎ Karteczka' : '＋ Karteczka'}</button>}</div></>}</> : null}</div>
+    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalNotes k={CAL.sel} />{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
+      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote">＋ Karteczka</button>}</div></>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
 }
 function SetSec({ fold, ic, title, c, children }: { fold: string; ic: string; title: string; c?: string; children?: any }) {
@@ -1424,7 +1450,7 @@ const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan
 
 let RSEQ = 0, OBWK = 0;
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
+  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
@@ -1472,8 +1498,8 @@ function act(a: string, el: HTMLElement) {
   switch (a) {
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; render(); break;
-    case 'lnote': NEDIT = NEDIT === v ? null : v; render(); if (NEDIT) { const t = document.getElementById('lnote-in') as HTMLTextAreaElement | null; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
-    case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || ''); NEDIT = null; render(); break;
+    case 'lnote': NEDIT = v === 'new' ? newDayNoteKey(todayYmd()) : NEDIT === v ? null : v; render(); if (NEDIT) { const t = document.getElementById('lnote-in') as HTMLTextAreaElement | null; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
+    case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || '', isDayNote(v) ? readNoteMeta('lnote') : undefined); NEDIT = null; render(); break;
     case 'lnote-del': setNote(v, ''); NEDIT = null; render(); break;
     case 'lnote-cancel': NEDIT = null; render(); break;
     case 'welcome-hide': try { kv.setItem(WELCOME_KEY, 'hide'); } catch { /* */ } render(); break;
@@ -1564,21 +1590,25 @@ function act(a: string, el: HTMLElement) {
     case 'cm-add': { const sid = el.dataset.s!; CMSG = addMaterial(sid, (document.getElementById('cm-title-' + sid) as HTMLInputElement | null)?.value || '', (document.getElementById('cm-text-' + sid) as HTMLTextAreaElement | null)?.value || '') || 'Dodano materiał.'; memRefreshSubjects(); render(); break; }
     case 'cm-del': deleteMaterial(el.dataset.s!, v); CMSG = 'Usunięto materiał.'; memRefreshSubjects(); render(); break;
     case 'csubj': CSUB = v; CMSG = ''; go('custom'); break;
+    case 'game-go': { const [k, a, b, c] = v.split('|');
+      if (k === 'ml' || k === 'ws') { obwOpen(k === 'ml' ? { c: a as Circ } : { w: a as Ws }); OBWK++; go('obw'); break; }
+      const s = SUBJECTS.find(x => x.id === a), d = s?.dzialy.find(x => x.id === b), g = d?.games?.find(x => x.id === c);
+      if (s && d && g) { SUBJ = s; DZ = d; GAME = g; GAME_FROM = 'memory'; go('game'); } break; }
     case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); break;
     case 'gsub': GSUB = GSUB === v ? '' : v; if (GSUB) SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; render(); if (GSUB) document.querySelector('.sg-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
-    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); CAL.subj = ''; CAL.note = false; EXF = null; } renderCal(); break;
+    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); CAL.subj = ''; CAL.note = ''; EXF = null; } renderCal(); break;
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
-    case 'cal-m': if (CAL.mode === 'w') { CAL.sel = addDays(monOf(CAL.sel || todayYmd()), 7 * +v); const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = false; EXF = null; renderCal(); break; }
+    case 'cal-m': if (CAL.mode === 'w') { CAL.sel = addDays(monOf(CAL.sel || todayYmd()), 7 * +v); const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = ''; EXF = null; renderCal(); break; }
       CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;
-    case 'cal-day': CAL.sel = v; CAL.subj = ''; CAL.note = false; EXF = null; renderCal(); break;
-    case 'cal-les': CAL.sel = v; CAL.subj = el.dataset.s || ''; CAL.note = false; EXF = null; renderCal(); break;
+    case 'cal-day': CAL.sel = v; CAL.subj = ''; CAL.note = ''; EXF = null; renderCal(); break;
+    case 'cal-les': CAL.sel = v; CAL.subj = el.dataset.s || ''; CAL.note = ''; EXF = null; renderCal(); break;
     case 'cal-mode': CAL.mode = v === 'w' ? 'w' : 'm'; if (CAL.mode === 'm' && CAL.sel) { const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); } EXF = null; renderCal(); break;
-    case 'cal-today': { CAL.sel = todayYmd(); const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = false; EXF = null; renderCal(); break; }
-    case 'cnote': CAL.note = true; EXF = null; renderCal(); { const x = document.getElementById('cal-note-in') as HTMLTextAreaElement | null; if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } } break;
-    case 'cnote-save': setNote(noteKey(v), (document.getElementById('cal-note-in') as HTMLTextAreaElement | null)?.value || ''); CAL.note = false; renderCal(); render(); break;
-    case 'cnote-del': setNote(noteKey(v), ''); CAL.note = false; renderCal(); render(); break;
-    case 'cnote-cancel': CAL.note = false; renderCal(); break;
-    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') { CAL.note = false; renderCal(); } else render(); break;
+    case 'cal-today': { CAL.sel = todayYmd(); const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = ''; EXF = null; renderCal(); break; }
+    case 'cnote': CAL.note = v || newDayNoteKey(CAL.sel); EXF = null; renderCal(); { const x = document.getElementById('cal-note-in') as HTMLTextAreaElement | null; if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } } break;
+    case 'cnote-save': setNote(v, (document.getElementById('cal-note-in') as HTMLTextAreaElement | null)?.value || '', readNoteMeta('cnote')); CAL.note = ''; renderCal(); render(); break;
+    case 'cnote-del': setNote(v, ''); CAL.note = ''; renderCal(); render(); break;
+    case 'cnote-cancel': CAL.note = ''; renderCal(); break;
+    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') { CAL.note = ''; renderCal(); } else render(); break;
     case 'ex-cancel': { const w = EXF?.where; EXF = null; if (w === 'cal') renderCal(); else render(); break; }
     case 'ex-save': { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value || '';
       const date = q('ex-date'), subj = q('ex-subj') || EXF?.subj || SUBJ.id; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { EXMSG = 'Wybierz datę.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
@@ -1630,7 +1660,7 @@ document.addEventListener('change', e => {
   return false;
 };
 document.addEventListener('keydown', e => {
-  if ((e.target as HTMLElement).id === 'cal-note-in') { if (e.key === 'Escape') { e.stopPropagation(); CAL.note = false; renderCal(); } return; }
+  if ((e.target as HTMLElement).id === 'cal-note-in') { if (e.key === 'Escape') { e.stopPropagation(); CAL.note = ''; renderCal(); } return; }
   if (e.key === 'Escape' && CAL.open) { CAL.open = false; EXF = null; renderCal(); return; }
   if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }

@@ -78,8 +78,24 @@ function VisView({ v, lit }: { v?: Vis; lit: 0 | 1 | 2 }) {
 }
 
 /* ---------- robot ---------- */
-const CMD_TXT: Record<string, string> = { F: '⬆ Naprzód', L: '↶ W lewo', R: '↷ W prawo', E: '] koniec' };
-const cmdLabel = (c: Cmd) => c[0] === 'P' ? `🔁 ${c.slice(1)}× [` : CMD_TXT[c];
+/* ikony poleceń robota (obrys, kolor z CSS) */
+const IC: Record<string, string> = {
+  F: 'M12 20V5M5 11.5 12 4.5l7 7',
+  L: 'M17 21v-7.5a5 5 0 0 0-5-5H5.5M9.5 4 5 8.5 9.5 13',
+  R: 'M7 21v-7.5a5 5 0 0 1 5-5h6.5M14.5 4l4.5 4.5-4.5 4.5',
+  P: 'M17 2.5 20.5 6 17 9.5M3.5 11V10a4 4 0 0 1 4-4h13M7 21.5 3.5 18 7 14.5M20.5 13v1a4 4 0 0 1-4 4h-13',
+  E: 'M8 4h7v16H8M18.5 9v6',
+  N: 'M8 9.5 12 5.5l4 4M8 14.5l4 4 4-4',
+  B: 'M21 5H9.5L3 12l6.5 7H21zM17.5 9.5l-5 5M12.5 9.5l5 5',
+  X: 'M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5',
+};
+export const CmdIc = ({ c, size = 26 }: { c: string; size?: number }) => <svg className="ws-ci" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[c]} /></svg>;
+const CMD_TXT: Record<string, string> = { F: 'Naprzód', L: 'W lewo', R: 'W prawo', E: 'Koniec' };
+const cmdLabel = (c: Cmd) => c[0] === 'P' ? `${c.slice(1)}×` : CMD_TXT[c];
+const cmdCls = (c: Cmd) => c[0] === 'P' || c === 'E' ? 'loop' : c === 'F' ? 'mv' : 'turn';
+/** robot (patrzy w górę, obracany przez CSS) i bateria */
+const BotSvg = () => <svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><path d="M16 2.5 21 8H11z" fill="#FFE500" stroke="#1A0F00" strokeWidth="1.5" strokeLinejoin="round" /><rect x="6.5" y="9" width="19" height="16" rx="5" fill="#00F0FF" stroke="#05010D" strokeWidth="2" /><circle cx="12.5" cy="16" r="2.6" fill="#05010D" /><circle cx="19.5" cy="16" r="2.6" fill="#05010D" /><path d="M12 21.5h8" stroke="#05010D" strokeWidth="2" strokeLinecap="round" /><rect x="8.5" y="25" width="5" height="4" rx="1.5" fill="#05010D" /><rect x="18.5" y="25" width="5" height="4" rx="1.5" fill="#05010D" /></svg>;
+const BatSvg = () => <svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect x="12" y="3" width="8" height="4" rx="1.5" fill="#05010D" /><rect x="7.5" y="6" width="17" height="23" rx="4" fill="#7CFF4F" stroke="#05010D" strokeWidth="2" /><path d="M17.5 9.5 12 18h4.5l-2 7.5 6-9.5h-4.5z" fill="#05010D" /></svg>;
 function Robot({ map, par, hint, onDone }: { map: RMap; par: number; hint: string; onDone: (stars: number, info: string) => void }) {
   const [prog, setProg] = useState<Cmd[]>([]);
   const [st, setSt] = useState<RState>(() => rStart(map));
@@ -106,23 +122,26 @@ function Robot({ map, par, hint, onDone }: { map: RMap; par: number; hint: strin
   const cells = [];
   for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
     const wall = map.wall.some(([a, b]) => a === x && b === y), bat = map.bat.some(([a, b]) => a === x && b === y) && !st.got.includes(`${x},${y}`), bot = st.x === x && st.y === y;
-    cells.push(<span key={`${x}-${y}`} className={'ws-cell' + (wall ? ' wall' : '') + (bot && st.crash ? ' crash' : '')}>{bot ? <i className="ws-bot" style={{ transform: `rotate(${st.d * 90}deg)` }}>▲</i> : bat ? <i className="ws-batt">⚡</i> : null}</span>);
+    cells.push(<span key={`${x}-${y}`} className={'ws-cell' + (wall ? ' wall' : '') + (bot && st.crash ? ' crash' : '')}>{bot ? <i className="ws-bot" style={{ transform: `rotate(${st.d * 90}deg)` }}><BotSvg /></i> : bat ? <i className="ws-batt"><BatSvg /></i> : null}</span>);
   }
-  return <div className="ws-robot">
+  return <div className="ws-rgame">
     <p className="ws-q">{`Zbierz wszystkie baterie (${map.bat.length}). Ułóż program i naciśnij Start. Najlepszy wynik: ${par} ${par < 5 ? 'bloki' : 'bloków'}.`}</p>
     <div className="ws-grid" style={{ gridTemplateColumns: `repeat(${map.w}, minmax(0,1fr))` }} role="img" aria-label={`Plansza ${map.w}×${map.h}, robot na polu ${st.x + 1}, ${st.y + 1}, baterii do zebrania: ${map.bat.length - st.got.length}`}>{cells}</div>
-    <div className="ws-prog" aria-label="Program">{prog.length ? prog.map((c, i) => <span key={i} className={c[0] === 'P' || c === 'E' ? 'loop' : ''}>{cmdLabel(c)}</span>) : <small>Program jest pusty – dodaj polecenia poniżej.</small>}</div>
+    <div className="ws-prog" aria-label="Program">{prog.length ? prog.map((c, i) => <span key={i} className={cmdCls(c)}><CmdIc c={c[0]} size={16} />{cmdLabel(c)}</span>) : <small>Program jest pusty – dodaj polecenia poniżej.</small>}</div>
     {msg ? <p className="ws-msg" role="status">{msg}</p> : null}
     {showHint ? <p className="ws-hint">{hint}</p> : null}
-    <div className="ws-pal">
-      <button onClick={() => add('F')}>⬆ Naprzód</button><button onClick={() => add('L')}>↶ W lewo</button><button onClick={() => add('R')}>↷ W prawo</button>
-      <button onClick={() => add(`P${loopN}` as Cmd)}>{`🔁 Powtórz ${loopN}×`}</button>
-      <button onClick={() => setLoopN(loopN >= 5 ? 2 : loopN + 1)} aria-label="Zmień liczbę powtórzeń">{`${loopN}× ↕`}</button>
-      <button onClick={() => add('E')} disabled={open <= 0}>] Koniec pętli</button>
-      <button onClick={() => { if (!busy) { setProg(prog.slice(0, -1)); setSt(rStart(map)); setMsg(''); } }} aria-label="Usuń ostatnie polecenie">⌫</button>
-      <button onClick={() => { if (!busy) { setProg([]); setSt(rStart(map)); setMsg(''); } }}>Wyczyść</button>
-    </div>
-    <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#1A0F00" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div>;
+    <div className="ws-dock">
+      <div className="ws-pal">
+        <button className="mv" onClick={() => add('F')}><CmdIc c="F" /><span>Naprzód</span></button>
+        <button className="turn" onClick={() => add('L')}><CmdIc c="L" /><span>W lewo</span></button>
+        <button className="turn" onClick={() => add('R')}><CmdIc c="R" /><span>W prawo</span></button>
+        <button className="loop" onClick={() => add(`P${loopN}` as Cmd)} aria-label={`Powtórz ${loopN} razy – początek pętli`}><CmdIc c="P" /><span>{`Powtórz ${loopN}×`}</span></button>
+        <button className="loop" onClick={() => setLoopN(loopN >= 5 ? 2 : loopN + 1)} aria-label="Zmień liczbę powtórzeń"><CmdIc c="N" /><span>{`${loopN}× zmień`}</span></button>
+        <button className="loop" onClick={() => add('E')} disabled={open <= 0}><CmdIc c="E" /><span>Koniec pętli</span></button>
+        <button className="ed" onClick={() => { if (!busy) { setProg(prog.slice(0, -1)); setSt(rStart(map)); setMsg(''); } }} aria-label="Usuń ostatnie polecenie"><CmdIc c="B" /><span>Cofnij</span></button>
+        <button className="ed" onClick={() => { if (!busy) { setProg([]); setSt(rStart(map)); setMsg(''); } }}><CmdIc c="X" /><span>Wyczyść</span></button>
+      </div>
+      <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#1A0F00" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div></div>;
 }
 
 /* ---------- poziom: 8 zadań ---------- */

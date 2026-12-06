@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { WS, WLEVELS, type Ws, type WLvl } from './core/warsztat';
 import { Bolt, WsPlay } from './warsztat';
 import { sup, CIRCS, LEVELS, REACTOR, ROUND_MS, addRecord, answer, cleanNick, fromBits, gateOut, hintOf, load, lvlById, mastery, newRun, nextTask, rankOf, recordTask, save, starsOf, takeHint, toBits, turboOn, unlocked, volt, weakPairs,
-  type Circ, type Gate, type Lvl, type ObwSave, type Run, type Task } from './core/obwod';
+  logPlay, type Circ, type Gate, type Lvl, type ObwSave, type Run, type Task } from './core/obwod';
 
 const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fmt = (n: number) => n.toLocaleString('pl-PL');
@@ -53,10 +53,14 @@ let BACK: (() => boolean) | null = null;
 export const obwBack = () => BACK ? BACK() : false;
 const ICON: Record<Circ, string> = { mul: '×', pow: 'x²', gate: '&', bin: '01' };
 
+/** otwarcie od razu konkretnej gry (z zestawienia „najwięcej punktów / ostatnio grane”) */
+let OPEN: { c?: Circ; w?: Ws } | null = null;
+export const obwOpen = (x: { c?: Circ; w?: Ws } | null) => { OPEN = x; };
 export function Obwod() {
+  const [open0] = useState(() => { const o = OPEN; OPEN = null; return o; });
   const [s, setS] = useState<ObwSave>(() => load());
-  const [scr, setScr] = useState<Scr>('home');
-  const [circ, setCirc] = useState<Circ>('mul');
+  const [scr, setScr] = useState<Scr>(open0?.c ? 'levels' : open0?.w ? 'wlv' : 'home');
+  const [circ, setCirc] = useState<Circ>(open0?.c || 'mul');
   const [lvl, setLvl] = useState<Lvl | 'fix'>(LEVELS[0]);
   const [task, setTask] = useState<Task | null>(null);
   const [inp, setInp] = useState('');
@@ -66,7 +70,7 @@ export function Obwod() {
   const [now, setNow] = useState(Date.now());
   const [nick, setNick] = useState('');
   const [saved, setSaved] = useState(-1);
-  const [ws, setWs] = useState<Ws>('gear');
+  const [ws, setWs] = useState<Ws>(open0?.w || 'gear');
   const [wl, setWl] = useState<WLvl>(WLEVELS[0]);
   const [wres, setWres] = useState<{ st: number; info: string; best: boolean }>({ st: 0, info: '', best: false });
   const run = useRef<Run | null>(null);
@@ -84,7 +88,7 @@ export function Obwod() {
   const finish = () => {
     const r = run.current; if (!r || done.current) return; done.current = true; const n = { ...s, stars: { ...s.stars }, best: { ...s.best } };
     if (lvl !== 'fix') { const st = starsOf(lvl, r.ok); n.stars[lvl.id] = Math.max(n.stars[lvl.id] || 0, st); n.best[lvl.id] = Math.max(n.best[lvl.id] || 0, r.score); }
-    persist(n); setScr('end'); scrollTo(0, 0);
+    logPlay(n, lvl === 'fix' ? 'mul' : lvl.c, r.score); persist(n); setScr('end'); scrollTo(0, 0);
   };
   useEffect(() => {
     if (scr !== 'play') return;
@@ -158,7 +162,7 @@ export function Obwod() {
   const W = WS.find(w => w.id === ws)!;
   const wOpen = (l: WLvl) => l.n === 1 || (s.stars[WLEVELS.find(x => x.w === l.w && x.n === l.n - 1)!.id] || 0) >= 1;
   if (scr === 'wplay') return <div className="obw ws obw-play ws-full" role="dialog" aria-label={W.name}>{head(`${W.name.toUpperCase()} · ${wl.n}`, ['Poziomy', 'wlv'])}<p className="obw-sub">{`${wl.name} – ${wl.sub}`}</p>
-    <WsPlay key={wl.id + now} l={wl} onDone={(st, info) => { const n = { ...s, stars: { ...s.stars } }; const best = st > (n.stars[wl.id] || 0); n.stars[wl.id] = Math.max(n.stars[wl.id] || 0, st); persist(n); setWres({ st, info, best }); setScr('wend'); scrollTo(0, 0); }} /></div>;
+    <WsPlay key={wl.id + now} l={wl} onDone={(st, info) => { const n = { ...s, stars: { ...s.stars } }; const best = st > (n.stars[wl.id] || 0); n.stars[wl.id] = Math.max(n.stars[wl.id] || 0, st); logPlay(n, wl.w, Math.round(st / 3 * 100)); persist(n); setWres({ st, info, best }); setScr('wend'); scrollTo(0, 0); }} /></div>;
   if (scr === 'wend') { const nx = WLEVELS.find(x => x.w === wl.w && x.n === wl.n + 1);
     return <div className="obw ws">{head('POZIOM ZALICZONY!', ['Poziomy', 'wlv'])}
       <div className="obw-score"><small>{`${W.name} · ${wl.name}`}</small>
