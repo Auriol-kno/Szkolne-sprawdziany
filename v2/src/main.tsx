@@ -320,9 +320,9 @@ function advCtx(): AdvCtx {
 function advLaunch(d: Dzial, g: GameDef, from: View) { SUBJ = MATH(); DZ = d; GAME = g; GAME_FROM = from; go('game'); }
 const isAdv = () => VIEW === 'adv' || VIEW === 'advp' || (VIEW === 'game' && (GAME_FROM === 'adv' || GAME_FROM === 'advp'));
 /** baner wejścia do Math Adventure w sekcji gier */
-const OBW_CHIP = '<svg width="56" height="56" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#1B1B2F" stroke="#1E88FF" stroke-width="3"/><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="#1E88FF" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="17" font-weight="700" fill="#7CFF4F" font-family="ui-monospace, monospace">×</text></svg>';
-const OBW_T = ['KLASAUP · GRA NA CZAS', 'Obwód ×', 'Tabliczka mnożenia, bramki logiczne i systemy 0/1'];
-const obwEntry = () => `<button class="obw-entry" data-act="obw" aria-label="Obwód × – tabliczka mnożenia, bramki logiczne i systemy 0/1 na czas"><span class="obw-entry-art" aria-hidden="true">${OBW_CHIP}</span><span class="adv-entry-t"><small>${OBW_T[0]}</small><b>${OBW_T[1]}</b><span>${OBW_T[2]}</span></span><span class="obw-new">NOWOŚĆ</span></button>`;
+const OBW_CHIP = '<svg width="56" height="56" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#05010D" stroke="#00F0FF" stroke-width="3"/><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="#00F0FF" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="17" font-weight="700" fill="#FFE500" font-family="ui-monospace, monospace">×</text></svg>';
+const OBW_T = ['KLASAUP · MATEMATYKA + LOGIKA', 'Math Lab', 'Tabliczka, potęgi, bramki logiczne, systemy 0/1 i Warsztat'];
+const obwEntry = () => `<button class="obw-entry" data-act="obw" aria-label="Math Lab – tabliczka mnożenia, potęgi, bramki logiczne, systemy 0/1 i gry Warsztatu"><span class="obw-entry-art" aria-hidden="true">${OBW_CHIP}</span><span class="adv-entry-t"><small>${OBW_T[0]}</small><b>${OBW_T[1]}</b><span>${OBW_T[2]}</span></span><span class="obw-new">NOWOŚĆ</span></button>`;
 const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span class="adv-entry-art" aria-hidden="true">${advEmblem(72, 'ent')}</span>
   <span class="adv-entry-t"><small>KLASAUP · MATEMATYKA</small><b>Math Adventure</b><span>Misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span></button>`;
 
@@ -888,7 +888,7 @@ function DzExam({ dz, long = false }: { dz: string; long?: boolean }) {
   return long ? <p className="ex-line"><b className="ex-i">!</b>{' Sprawdzian z tego działu: '}<b>{shortDate(e.date)}</b>{` (${whenTxt(e.date)})${e.note ? ' · ' + e.note : ''}`}</p> : <span className="ex-tag"><b>!</b>{` ${shortDate(e.date)}`}</span>;
 }
 function ObwEntry() {
-  return <button className="obw-entry" data-act="obw" aria-label="Obwód × – tabliczka mnożenia, bramki logiczne i systemy 0/1 na czas"><span className="obw-entry-art" aria-hidden="true" {...raw(OBW_CHIP)} /><span className="adv-entry-t"><small>{OBW_T[0]}</small><b>{OBW_T[1]}</b><span>{OBW_T[2]}</span></span><span className="obw-new">NOWOŚĆ</span></button>;
+  return <button className="obw-entry" data-act="obw" aria-label="Math Lab – tabliczka mnożenia, potęgi, bramki logiczne, systemy 0/1 i gry Warsztatu"><span className="obw-entry-art" aria-hidden="true" {...raw(OBW_CHIP)} /><span className="adv-entry-t"><small>{OBW_T[0]}</small><b>{OBW_T[1]}</b><span>{OBW_T[2]}</span></span><span className="obw-new">NOWOŚĆ</span></button>;
 }
 function AdvEntry() {
   return <button className="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span className="adv-entry-art" aria-hidden="true" {...raw(advEmblem(72, 'ent'))} />

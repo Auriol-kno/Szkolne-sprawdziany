@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TASKS_PER_LEVEL, expand, progLen, rStart, rStep, robotStars, wStars, wTask, type Cmd, type RMap, type RState, type Vis, type WLvl, type WTask } from './core/warsztat';
 
 /** błyskawica na przycisku ZASIL */
-export const Bolt = () => <svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9 22l10-12h-6.6z" fill="#FFC400" stroke="#1B1B2F" strokeWidth="2" strokeLinejoin="round" /></svg>;
+export const Bolt = () => <svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9 22l10-12h-6.6z" fill="#1A0F00" /></svg>;
 
 /* ---------- dźwięk (Web Audio; działa po stuknięciu) ---------- */
 let AC: AudioContext | null = null;
@@ -122,7 +122,7 @@ function Robot({ map, par, hint, onDone }: { map: RMap; par: number; hint: strin
       <button onClick={() => { if (!busy) { setProg(prog.slice(0, -1)); setSt(rStart(map)); setMsg(''); } }} aria-label="Usuń ostatnie polecenie">⌫</button>
       <button onClick={() => { if (!busy) { setProg([]); setSt(rStart(map)); setMsg(''); } }}>Wyczyść</button>
     </div>
-    <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#FFC400" stroke="#1B1B2F" strokeWidth="2" strokeLinejoin="round" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div>;
+    <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#1A0F00" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div>;
 }
 
 /* ---------- poziom: 8 zadań ---------- */

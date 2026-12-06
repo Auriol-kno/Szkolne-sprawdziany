@@ -1060,16 +1060,15 @@ html[data-platform="android"] .top .nav .alb,html[data-platform="android"] .top 
 .ent-row .adv-entry-t small{white-space:normal;overflow-wrap:anywhere;font-size:.66rem}
 .ent-row .adv-entry-t b,.ent-row .adv-entry-t>span{overflow-wrap:anywhere}
 .ent-row .adv-entry-t>span{font-size:.82rem;line-height:1.25}
-.obw-entry{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:22px;color:#1B1B2F;text-align:left;border:3px solid #1B1B2F;background:radial-gradient(#E9DCC2 1.5px,transparent 1.7px) 0 0/14px 14px,#FFF7E8;box-shadow:0 5px 0 #1B1B2F;font:inherit;font-family:ui-rounded,system-ui,sans-serif;cursor:pointer}
-.obw-entry .adv-entry-t small{color:#4E4E66}.obw-entry .adv-entry-t b{color:#C7004F}.obw-entry .adv-entry-t span{color:#1B1B2F}
-:root[data-scheme="dark"] .obw-entry{color:#fff;border-color:#08081A;background:radial-gradient(#33335C 1.5px,transparent 1.7px) 0 0/14px 14px,#25254A;box-shadow:0 5px 0 #08081A}:root[data-scheme="dark"] .obw-entry .adv-entry-t small{color:#C8C8E6}:root[data-scheme="dark"] .obw-entry .adv-entry-t b{color:#FF7AA8}:root[data-scheme="dark"] .obw-entry .adv-entry-t span{color:#fff}
+.obw-entry{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:22px;color:#FFFFFF;text-align:left;border:3px solid #00F0FF;background:radial-gradient(circle at 10% 0,#3B0A5E 0,transparent 60%),radial-gradient(circle at 100% 100%,#062F4F 0,transparent 60%),#0A0418;box-shadow:0 0 18px rgba(0,240,255,.4);font:inherit;cursor:pointer}
+.obw-entry .adv-entry-t small{color:#C9B8FF}.obw-entry .adv-entry-t b{color:#FF2BD6;text-shadow:0 0 10px rgba(255,43,214,.6)}.obw-entry .adv-entry-t span{color:#FFFFFF}
 .obw-entry-art{flex:none;display:flex}
-.obw-new{position:absolute;top:-9px;right:10px;padding:2px 8px;border-radius:6px;background:#FFC400;color:#1B1B2F;border:2px solid #1B1B2F;font-size:.7rem;font-weight:900;letter-spacing:.04em}
-.obw-entry:focus-visible{outline:3px solid #1E88FF;outline-offset:3px}
+.obw-new{position:absolute;top:-9px;right:10px;padding:2px 8px;border-radius:6px;background:#FFE500;color:#1A0F00;border:0;font-size:.7rem;font-weight:900;letter-spacing:.04em}
+.obw-entry:focus-visible{outline:3px solid #FFE500;outline-offset:3px}
 @media (max-width:360px){.ent-row{grid-template-columns:1fr}}
 /* paleta: ciemna (domyślnie) i jasna – wg trybu aplikacji (data-scheme) */
-.obw{--o-bg:#16162E;--o-dot:#26264A;--o-pan:#25254A;--o-line:#08081A;--o-sh:#08081A;--o-ink:#FFFFFF;--o-mut:#C8C8E6;--o-cy:#6FB8FF;--o-cyf:#1E88FF;--o-on-cyf:#0B1530;--o-mg:#FF7AA8;--o-mgf:#3A1830;--o-li:#5CE6A0;--o-lif:#00C27A;--o-on-lif:#0B2416;--o-task:#1C1C3C;--o-disp:#0B0B1C;--o-off:#33335C;--o-go:#00C27A;--o-on-go:#0B2416;--o-glow:0}
-:root[data-scheme="light"] .obw{--o-bg:#FFF7E8;--o-dot:#E9DCC2;--o-pan:#FFFFFF;--o-line:#1B1B2F;--o-sh:#1B1B2F;--o-ink:#1B1B2F;--o-mut:#4E4E66;--o-cy:#0059C9;--o-cyf:#1E88FF;--o-on-cyf:#0B1530;--o-mg:#C7004F;--o-mgf:#FFE3EC;--o-li:#00804F;--o-lif:#00C27A;--o-on-lif:#0B2416;--o-task:#EEF5FF;--o-disp:#1B1B2F;--o-off:#E8E0CF;--o-go:#00C27A;--o-on-go:#0B2416;--o-glow:0}
+.obw{--o-bg:#0A0418;--o-g1:#3B0A5E;--o-g2:#062F4F;--o-pan:#150A2B;--o-key:#1E0F3D;--o-line:#3D2470;--o-sh:#05010D;--o-ink:#FFFFFF;--o-mut:#C9B8FF;--o-cy:#00F0FF;--o-cyf:#00F0FF;--o-on-cyf:#001A1F;--o-mg:#FF2BD6;--o-mgf:#2A0A2E;--o-li:#7CFF4F;--o-lif:#7CFF4F;--o-on-lif:#0B1F00;--o-task:#1E0F3D;--o-disp:#05010D;--o-off:#24123F;--o-go:#FFE500;--o-on-go:#1A0F00;--o-kg:rgba(0,240,255,.22);--o-glow:.6}
+:root[data-scheme="light"] .obw{--o-bg:#F5F0FF;--o-g1:#E6D4FF;--o-g2:#D2F3FF;--o-pan:#FFFFFF;--o-key:#FFFFFF;--o-line:#6B4FD8;--o-sh:#3D2470;--o-ink:#1A0B33;--o-mut:#4A3A70;--o-cy:#00708A;--o-cyf:#00F0FF;--o-on-cyf:#001A1F;--o-mg:#B5008F;--o-mgf:#FFE6F9;--o-li:#2E7D00;--o-lif:#7CFF4F;--o-on-lif:#0B1F00;--o-task:#EFE8FF;--o-disp:#0A0418;--o-off:#E3DAF7;--o-go:#FFE500;--o-on-go:#1A0F00;--o-kg:transparent;--o-glow:.25}
 .obw{display:flex;flex-direction:column;gap:10px;padding:14px;margin-bottom:12px;border-radius:20px;background:var(--o-bg);color:var(--o-ink);font-family:var(--body,system-ui);border:2px solid var(--o-line)}
 .obw button{font:inherit;cursor:pointer}
 .obw b,.obw small{color:inherit}
@@ -1244,18 +1243,21 @@ body.obw-lock{overflow:hidden}
 @media (max-height:700px){.ws-keys button{min-height:42px}.ws-opts button{min-height:48px}}
 .ws-keys .ws-go{background:var(--o-cyf);color:var(--o-on-cyf)}
 
-/* ===== Obwód × – styl „Breadboard Pop” (wariant D): grube obrysy, twarde cienie, kolorowe kabelki ===== */
-.obw{font-family:ui-rounded,'SF Pro Rounded',system-ui,sans-serif;background-image:radial-gradient(var(--o-dot) 1.5px,transparent 1.7px);background-size:14px 14px;border:3px solid var(--o-line)}
-.obw-head>b{font-family:inherit;font-weight:900;color:var(--o-ink);text-shadow:none;letter-spacing:.03em}
-.obw-back,.obw-chip{border:3px solid var(--o-line);box-shadow:0 3px 0 var(--o-sh)}
-.obw-chip{color:#1E88FF}
-.obw-sec{font-family:inherit;font-weight:900;color:var(--o-mg)}
-/* przyciski: twardy cień, wciśnięcie = zjazd w dół */
-.obw .go,.ws-go,.obw-keys button,.ws-keys button,.obw-bin2 button,.ws-opts button,.ws-pal button,.obw-lvl,.obw-circ,.obw-scan,.ws-soft,.ws-play,.obw-back,.obw-chip{transition:transform .06s,box-shadow .06s}
-.obw-keys button,.ws-keys button,.ws-pal button{border:3px solid var(--o-line);border-radius:14px;box-shadow:0 4px 0 var(--o-sh)}
-.obw-bin2 button,.ws-opts button{border:3px solid var(--o-line);box-shadow:0 5px 0 var(--o-sh)}
-.obw-bin2 button:first-child{background:#FF3D7F;color:#1B1B2F}.obw-bin2 button:last-child{background:#7CFF4F;color:#1B1B2F;border-color:var(--o-line)}
-.obw .go,.ws-go{border:3px solid var(--o-line);background:var(--o-go);color:var(--o-on-go);font-family:inherit;font-weight:900;letter-spacing:.06em;box-shadow:0 5px 0 var(--o-sh)}
+/* ===== Math Lab – styl „Neon Arcade” (wariant A): fiolet + neon róż/cyjan/żółty, świecące wyświetlacze ===== */
+.obw{background:radial-gradient(circle at 15% 0,var(--o-g1) 0,transparent 50%),radial-gradient(circle at 100% 100%,var(--o-g2) 0,transparent 50%),var(--o-bg);border:2px solid var(--o-line)}
+.obw.obw-play{background-attachment:fixed}
+.obw-head>b{color:var(--o-cy);text-shadow:0 0 12px rgba(0,240,255,var(--o-glow));letter-spacing:.06em}
+.obw-back,.obw-chip{border:2px solid var(--o-line);background:var(--o-pan);box-shadow:0 3px 0 var(--o-sh)}
+.obw-chip{color:#00F0FF}
+.obw-sec{color:var(--o-mg);text-shadow:0 0 10px rgba(255,43,214,var(--o-glow))}
+/* przyciski: wciśnięcie = zjazd w dół, świecenie w trybie ciemnym */
+.obw .go,.ws-go,.obw-keys button,.ws-keys button,.obw-bin2 button,.ws-opts button,.ws-pal button,.obw-lvl,.obw-circ,.obw-back,.obw-chip{transition:transform .06s,box-shadow .06s}
+.obw-keys button,.ws-keys button,.ws-pal button{background:var(--o-key);border:2px solid var(--o-line);border-radius:14px;box-shadow:0 4px 0 var(--o-sh),0 0 12px var(--o-kg)}
+.obw-bin2 button,.ws-opts button{background:var(--o-key);border:3px solid var(--o-cy);box-shadow:0 5px 0 var(--o-sh),0 0 14px var(--o-kg)}
+.obw-bin2 button:first-child{border-color:#FF2BD6;color:#FF2BD6;text-shadow:0 0 12px rgba(255,43,214,var(--o-glow))}
+.obw-bin2 button:last-child{border-color:#7CFF4F;color:var(--o-li);text-shadow:0 0 12px rgba(124,255,79,var(--o-glow))}
+:root[data-scheme="light"] .obw-bin2 button:first-child{border-color:#B5008F;color:#B5008F}:root[data-scheme="light"] .obw-bin2 button:last-child{border-color:#2E7D00}
+.obw .go,.ws-go,.ws-keys .ws-go{border:0;background:var(--o-go);color:var(--o-on-go);font-weight:900;letter-spacing:.06em;box-shadow:0 5px 0 #8A6F00,0 0 20px rgba(255,229,0,var(--o-glow))}
 .obw-keys button:active,.ws-keys button:active,.ws-pal button:active,.obw-bin2 button:active,.ws-opts button:active,.obw .go:active,.ws-go:active,.obw-lvl:active,.obw-circ:active,.obw-back:active,.obw-chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--o-sh)}
 @media (prefers-reduced-motion:reduce){.obw button{transition:none}}
 /* duży ZASIL – zawsze w tym samym miejscu pod kciukiem: prawa kolumna na całą wysokość klawiatury */
@@ -1265,32 +1267,30 @@ body.obw-lock{overflow:hidden}
 .obw-keys button,.ws-keys button{min-height:56px}
 .obw-keys.one .go{min-height:80px;font-size:1.6rem;display:flex;align-items:center;justify-content:center;gap:10px}
 .ws-row .ws-go{min-height:68px;font-size:1.4rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.ws-go:disabled{opacity:.45;box-shadow:none}
 .obw-bolt{width:30px;height:30px;flex:none}
 @media (max-height:700px){.obw-keys button,.ws-keys button{min-height:46px}.obw-keys.one .go{min-height:64px}.ws-row .ws-go{min-height:58px}}
 /* Warsztat: pasek akcji przyklejony do dołu ekranu – nie ucieka przy przewijaniu */
 .ws-full .ws-task,.ws-full .ws-robot{flex:1 0 auto}
 .ws-full .ws-keys,.ws-full .ws-row,.ws-full .ws-opts{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:8px 0 6px;background:var(--o-bg)}
-/* wybór obwodu: karty w kolorach kabelków */
-.obw-circ{--c:#1E88FF;background:var(--c);border:3px solid var(--o-line);box-shadow:0 5px 0 var(--o-sh);color:#1B1B2F}
-.obw-circ.c-pow{--c:#00C27A}.obw-circ.c-gate{--c:#FF3D7F}.obw-circ.c-bin{--c:#FFC400}
-.obw-circ.ws-gear{--c:#FF9F1C}.obw-circ.ws-ohm{--c:#7CFF4F}.obw-circ.ws-robot{--c:#5CB8FF}.obw-circ.ws-beat{--c:#B98CFF}
-.obw-circ,.obw-circ.c-pow,.obw-circ.c-gate,.obw-circ.ws-gear,.obw-circ.ws-ohm,.obw-circ.ws-robot,.obw-circ.ws-beat,:root[data-scheme="light"] .obw-circ.ws-gear{border-color:var(--o-line)}
-.obw-circ .obw-ci,.obw-circ.c-pow .obw-ci,.obw-circ.c-gate .obw-ci,.obw-circ.ws-gear .obw-ci,.obw-circ.ws-ohm .obw-ci,.obw-circ.ws-beat .obw-ci,:root[data-scheme="light"] .obw-circ.ws-gear .obw-ci{background:#1B1B2F;border:2px solid #1B1B2F;color:var(--c)}
-.obw-circ .obw-ct b{color:#1B1B2F}.obw-circ .obw-ct span{color:#2A2A40}.obw-circ .obw-ct small{color:#1B1B2F}
+/* wybór gry: karty z neonową ramką w kolorze gry, ikona na czarnym ekranie */
+.obw-circ{--c:#00F0FF;--ct:var(--o-cy);background:var(--o-pan);border:3px solid var(--c);box-shadow:0 4px 0 var(--o-sh),0 0 16px color-mix(in srgb,var(--c) calc(var(--o-glow) * 60%),transparent);color:var(--o-ink)}
+.obw-circ.c-pow,.obw-circ.ws-ohm{--c:#7CFF4F;--ct:var(--o-li)}.obw-circ.c-gate,.obw-circ.ws-beat{--c:#FF2BD6;--ct:var(--o-mg)}.obw-circ.c-bin{--c:#FFE500;--ct:#A88A00}.obw-circ.ws-gear{--c:#FF9F1C;--ct:#C25E00}
+:root:not([data-scheme="light"]) .obw-circ.c-bin{--ct:#FFE500}:root:not([data-scheme="light"]) .obw-circ.ws-gear{--ct:#FF9F1C}
+.obw-circ,.obw-circ.c-pow,.obw-circ.c-gate,.obw-circ.ws-gear,.obw-circ.ws-ohm,.obw-circ.ws-robot,.obw-circ.ws-beat,:root[data-scheme="light"] .obw-circ.ws-gear{border-color:var(--c)}
+.obw-circ .obw-ci,.obw-circ.c-pow .obw-ci,.obw-circ.c-gate .obw-ci,.obw-circ.ws-gear .obw-ci,.obw-circ.ws-ohm .obw-ci,.obw-circ.ws-beat .obw-ci,:root[data-scheme="light"] .obw-circ.ws-gear .obw-ci{background:var(--o-disp);border:2px solid var(--c);color:var(--c);text-shadow:0 0 10px var(--c)}
+.obw-circ .obw-ct small{color:var(--ct)}
 /* poziomy */
-.obw-lvl{border:3px solid var(--o-line);box-shadow:0 4px 0 var(--o-sh)}
-.obw-lvl.ch{border-color:var(--o-line);background:#FF3D7F;color:#1B1B2F;box-shadow:0 4px 0 var(--o-sh)}.obw-lvl.ch small,.obw-lvl.ch span{color:#1B1B2F}
-.obw-lvl:disabled{box-shadow:none;border-style:dashed;opacity:.75}
-/* wyświetlacze: HUD, zadanie, karta Warsztatu = ciemny ekran z jasnymi cyframi w obu trybach */
-.obw-hud>div,.obw-hud .volt{background:var(--o-disp);border:3px solid var(--o-line);box-shadow:0 3px 0 var(--o-sh)}
-.obw-hud small{color:#C8C8E6}.obw-hud b{color:#FFC400}.obw-hud b.lime{color:#7CFF4F}.obw-hud .volt b,.obw-hud b.low{color:#FF7AA8}
-.obw-leds span{height:14px;border-radius:7px;border:2px solid var(--o-line)}
-.obw-leds span.on{background:#00C27A;box-shadow:none}.obw-leds span.t{background:#FF3D7F}
-.obw-task,.ws-card{--o-ink:#FFFFFF;--o-mut:#C8C8E6;--o-pan:#2B2B52;--o-line:#4A4A78;--o-cy:#6FB8FF;--o-li:#7CFF4F;--o-lif:#7CFF4F;--o-mg:#FF7AA8;--o-mgf:#3A1830;--o-off:#33335C;--o-task:var(--o-disp);color:#FFFFFF;border:3px solid #1B1B2F;box-shadow:0 5px 0 var(--o-sh)}
-.obw-play.turbo .obw-task{border-color:#FF3D7F;box-shadow:0 5px 0 #FF3D7F}
-@keyframes obwOk{0%{box-shadow:0 0 0 6px #7CFF4F}}
-.ws-prog-bar i{height:10px;border-radius:5px;border:2px solid var(--o-line)}.ws-prog-bar i.done{background:#00C27A}.ws-prog-bar i.cur{background:#FFC400}
-.obw-msg{color:var(--o-li)}
-.obw-score{border:3px solid var(--o-line);background:#FFC400;color:#1B1B2F;box-shadow:0 5px 0 var(--o-sh)}.obw-score>small{color:#1B1B2F}.obw-score>b{color:#1B1B2F}
-.obw-lb,.obw-grid,.ws-grid,.ws-prog{border:3px solid var(--o-line)}
-.ws-keys .ws-go{background:var(--o-go);color:var(--o-on-go)}
+.obw-lvl{border:2px solid var(--o-cy);box-shadow:0 4px 0 var(--o-sh)}
+.obw-lvl.ch{border-color:var(--o-mg);box-shadow:0 4px 0 var(--o-sh),0 0 14px rgba(255,43,214,calc(var(--o-glow) * .7))}
+.obw-lvl:disabled{box-shadow:none;border-style:dashed;border-color:var(--o-line)}
+/* wyświetlacze: HUD, zadanie, karta Warsztatu = czarny ekran z neonowymi cyframi w obu trybach */
+.obw-hud>div,.obw-hud .volt{background:var(--o-disp);border:2px solid var(--o-line);box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.obw-hud small{color:#C9B8FF}.obw-hud b{color:#FFE500;text-shadow:0 0 10px rgba(255,229,0,.6)}.obw-hud b.lime{color:#7CFF4F;text-shadow:0 0 10px rgba(124,255,79,.6)}.obw-hud .volt b,.obw-hud b.low{color:#FF2BD6;text-shadow:0 0 10px rgba(255,43,214,.6)}
+.obw-leds span{height:14px;border-radius:7px}
+.obw-leds span.on{background:#7CFF4F;box-shadow:0 0 10px rgba(124,255,79,var(--o-glow))}.obw-leds span.t{background:#FF2BD6;box-shadow:0 0 10px rgba(255,43,214,var(--o-glow))}
+.obw-task,.ws-card{--o-ink:#FFFFFF;--o-mut:#C9B8FF;--o-pan:#1E0F3D;--o-line:#3D2470;--o-cy:#00F0FF;--o-li:#7CFF4F;--o-lif:#7CFF4F;--o-mg:#FF2BD6;--o-mgf:#2A0A2E;--o-off:#24123F;--o-task:var(--o-disp);color:#FFFFFF;border:3px solid #00F0FF;box-shadow:0 0 24px rgba(0,240,255,.35),inset 0 0 20px rgba(0,240,255,.12)}
+.obw-eq b,.ws-ans b{text-shadow:0 0 14px rgba(124,255,79,.7)}
+.obw-play.turbo .obw-task{border-color:#FF2BD6;box-shadow:0 0 28px rgba(255,43,214,.5)}
+.ws-prog-bar i{height:10px;border-radius:5px}.ws-prog-bar i.done{background:#7CFF4F}.ws-prog-bar i.cur{background:#FFE500;box-shadow:0 0 8px rgba(255,229,0,var(--o-glow))}
+.obw-score{border:3px solid #FF2BD6;background:var(--o-disp);color:#FFFFFF;box-shadow:0 0 24px rgba(255,43,214,.4)}.obw-score>small{color:#FF2BD6}.obw-score>b{color:#FFE500;text-shadow:0 0 16px rgba(255,229,0,.7)}

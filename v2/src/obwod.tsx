@@ -1,4 +1,4 @@
-/* „Obwód ×” – widok gry (React). Logika: src/core/obwod.ts. Style: .obw* w app.css.
+/* „Math Lab” (dawniej „Obwód ×”) – widok gry (React). Logika: src/core/obwod.ts. Style: .obw* w app.css.
    Ekrany: menu (obwody i poziomy) → gra (60 s) → wynik (gwiazdki, ksywka na tablicy rekordów); ukryte menu
    „Tryb serwisowy” (5 stuknięć w chip w nagłówku): cała tabliczka 10 × 10 – co opanowane, co jeszcze nie. */
 import { useEffect, useRef, useState } from 'react';
@@ -14,22 +14,22 @@ const clock = (ms: number) => { const t = Math.ceil(ms / 1000); return `${String
 const binLabel = (k: string) => { const m = /^(b2d|d2b)-(\d+)$/.exec(k); if (!m) return k; const n = +m[2]; return `${m[1] === 'b2d' ? '0/1 → liczba' : 'liczba → 0/1'}, ${n} ${pl(n, 'bit', 'bity', 'bitów')}`; };
 
 /** chip – logo gry; 5 szybkich stuknięć otwiera tryb serwisowy */
-const Chip = ({ size = 34 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="16" width="32" height="32" rx="4" fill="#1B1B2F" stroke="currentColor" strokeWidth="3" /><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="currentColor" strokeWidth="3" /><text x="32" y="39" textAnchor="middle" fontSize="17" fontWeight="700" fill="#7CFF4F" fontFamily="ui-monospace, monospace">×</text></svg>;
+const Chip = ({ size = 34 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="16" width="32" height="32" rx="4" fill="#05010D" stroke="currentColor" strokeWidth="3" /><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="currentColor" strokeWidth="3" /><text x="32" y="39" textAnchor="middle" fontSize="17" fontWeight="700" fill="#FFE500" fontFamily="ui-monospace, monospace">×</text></svg>;
 
 /* ---------- bramki: symbole (ANSI) ---------- */
 function GateShape({ g, x, y }: { g: Gate; x: number; y: number }) {
-  const bubble = (cx: number) => <circle cx={x + cx} cy={y + 30} r="5" fill="#1B1B2F" stroke="#FFC400" strokeWidth="3" />;
+  const bubble = (cx: number) => <circle cx={x + cx} cy={y + 30} r="5" fill="#05010D" stroke="#FF2BD6" strokeWidth="3" />;
   const body = g === 'AND' || g === 'NAND' ? <path d={`M${x} ${y} H${x + 30} A30 30 0 0 1 ${x + 30} ${y + 60} H${x} Z`} />
     : g === 'NOT' ? <path d={`M${x} ${y + 4} L${x + 50} ${y + 30} L${x} ${y + 56} Z`} />
     : <path d={`M${x} ${y} Q${x + 18} ${y + 30} ${x} ${y + 60} Q${x + 45} ${y + 60} ${x + 64} ${y + 30} Q${x + 45} ${y} ${x} ${y} Z`} />;
-  return <g fill="#2B2B52" stroke="#FFC400" strokeWidth="3">{body}
+  return <g fill="#1E0F3D" stroke="#FF2BD6" strokeWidth="3">{body}
     {g === 'XOR' ? <path d={`M${x - 8} ${y} Q${x + 10} ${y + 30} ${x - 8} ${y + 60}`} fill="none" /> : null}
     {g === 'NAND' ? bubble(66) : g === 'NOR' ? bubble(70) : g === 'NOT' ? bubble(55) : null}
     <text x={x + (g === 'NOT' ? 18 : 26)} y={y + 35} fill="#FFFFFF" stroke="none" fontSize="12" fontWeight="700" textAnchor="middle" fontFamily="ui-monospace, monospace">{g}</text></g>;
 }
 const Led = ({ x, y, v, label }: { x: number; y: number; v: number | null; label?: string }) => <g>
-  <circle cx={x} cy={y} r="12" fill={v == null ? '#2B2B52' : v ? '#7CFF4F' : '#14142B'} stroke={v == null ? '#FF7AA8' : v ? '#7CFF4F' : '#4A4A78'} strokeWidth="3" />
-  <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={v ? '#0B2416' : v == null ? '#FF7AA8' : '#C8C8E6'} fontFamily="ui-monospace, monospace">{v == null ? '?' : v}</text>
+  <circle cx={x} cy={y} r="12" fill={v == null ? '#1E0F3D' : v ? '#7CFF4F' : '#05010D'} stroke={v == null ? '#FFE500' : v ? '#7CFF4F' : '#3D2470'} strokeWidth="3" />
+  <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={v ? '#0B1F00' : v == null ? '#FFE500' : '#C9B8FF'} fontFamily="ui-monospace, monospace">{v == null ? '?' : v}</text>
   {label ? <text x={x} y={y - 18} textAnchor="middle" fontSize="13" fontWeight="800" style={{ fill: 'var(--o-mut)' }} fontFamily="ui-monospace, monospace">{label}</text> : null}</g>;
 function GateSvg({ t }: { t: Extract<Task, { k: 'gate' }> }) {
   const two = t.g !== 'NOT';
@@ -115,13 +115,13 @@ export function Obwod() {
   const C = CIRCS.find(c => c.id === circ)!;
   const head = (title: string, back?: [string, Scr]) => <div className="obw-head">
     {back ? <button className="obw-back" onClick={() => to(back[1])}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>{back[0]}</button> : null}
-    <b>{title}</b><button className="obw-chip" onClick={chipTap} aria-label="Obwód ×"><Chip size={30} /></button></div>;
+    <b>{title}</b><button className="obw-chip" onClick={chipTap} aria-label="Math Lab"><Chip size={30} /></button></div>;
 
-  if (scr === 'serwis') return <div className="obw">{head('TRYB SERWISOWY', ['Obwody', 'home'])}<Serwis s={s} onFix={() => start('fix')} /></div>;
+  if (scr === 'serwis') return <div className="obw">{head('TRYB SERWISOWY', ['Math Lab', 'home'])}<Serwis s={s} onFix={() => start('fix')} /></div>;
 
   if (scr === 'play' && r && task) {
     const L = lvl === 'fix' ? null : lvl;
-    return <div className={'obw obw-play' + (turbo ? ' turbo' : '')} role="dialog" aria-label="Gra Obwód ×">
+    return <div className={'obw obw-play' + (turbo ? ' turbo' : '')} role="dialog" aria-label="Gra Math Lab">
       {head(L ? (L.challenge ? `CHALLENGE · ${CIRCS.find(c => c.id === L.c)!.short}` : `LVL ${L.n} · ${L.name}`) : 'NAPRAWA DIOD', [L ? 'Poziomy' : 'Serwis', L ? 'levels' : 'serwis'])}
       <div className="obw-hud">
         <div><small>CZAS</small><b className={left < 10000 ? 'low' : ''}>{clock(left)}</b></div>
@@ -167,14 +167,14 @@ export function Obwod() {
       <div className="obw-row"><button className="obw-back c" onClick={() => { setNow(Date.now()); setScr('wplay'); }}>Jeszcze raz</button>{nx ? <button className="go" onClick={() => { setWl(nx); setNow(Date.now()); setScr('wplay'); }}>{`Dalej: ${nx.name} →`}</button> : null}</div></div>; }
   if (scr === 'wlv') {
     const lv = WLEVELS.filter(l => l.w === ws);
-    return <div className="obw ws">{head(W.name.toUpperCase(), ['Obwody', 'home'])}<p className="obw-sub">{`${W.desc}. Bez limitu czasu – gwiazdki za dokładność${ws === 'robot' ? ' i krótki program' : ''}.`}</p>
+    return <div className="obw ws">{head(W.name.toUpperCase(), ['Math Lab', 'home'])}<p className="obw-sub">{`${W.desc}. Bez limitu czasu – gwiazdki za dokładność${ws === 'robot' ? ' i krótki program' : ''}.`}</p>
       <div className="obw-lvls">{lv.map(l => { const open = wOpen(l), st = s.stars[l.id] || 0;
         return <button key={l.id} className="obw-lvl" disabled={!open} onClick={() => { setWl(l); setNow(Date.now()); setScr('wplay'); scrollTo(0, 0); }} aria-label={`Poziom ${l.n}: ${l.name}, ${l.sub}${open ? `, ${st} z 3 gwiazdek` : ', zablokowany'}`}>
           <small>{`LVL ${l.n} · ${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}`}</small><b>{l.name}</b><span>{l.sub}</span></button>; })}</div></div>;
   }
   if (scr === 'levels') {
     const lv = LEVELS.filter(l => l.c === circ);
-    return <div className="obw">{head(C.name.toUpperCase(), ['Obwody', 'home'])}
+    return <div className="obw">{head(C.name.toUpperCase(), ['Math Lab', 'home'])}
       <p className="obw-sub">{circ === 'mul' ? 'Dobre odpowiedzi ładują reaktor. Pełny reaktor = 10 s TURBO z podwójnymi punktami. Co 3 trafienia z rzędu rośnie napięcie (mnożnik punktów).'
         : circ === 'pow' ? 'Potęga to mnożenie tej samej liczby: 5² = 5 × 5. Pierwiastek działa odwrotnie: √25 = 5, bo 5 × 5 = 25.'
         : circ === 'gate' ? 'Bramki logiczne liczą na zerach i jedynkach – tak działa każdy procesor. Sprawdź, co pojawi się na wyjściu: 0 czy 1.'
@@ -186,8 +186,8 @@ export function Obwod() {
       <p className="obw-foot">Każdy poziom trwa 60 sekund. Następny otwiera się po pierwszej gwiazdce.</p></div>;
   }
 
-  return <div className="obw">{head('OBWÓD ×')}
-    <p className="obw-sub">Wybierz obwód. Każdy ma poziomy z gwiazdkami i CHALLENGE z tablicą rekordów.</p>
+  return <div className="obw">{head('MATH LAB')}
+    <p className="obw-sub">Wybierz grę. Każda ma poziomy z gwiazdkami, a gry na czas także CHALLENGE z tablicą rekordów.</p>
     <div className="obw-circs">{CIRCS.map(c => { const lv = LEVELS.filter(l => l.c === c.id && !l.challenge), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
       return <button key={c.id} className={'obw-circ c-' + c.id} onClick={() => { setCirc(c.id); to('levels'); }} aria-label={`${c.name}: ${c.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>
         <span className="obw-ci" aria-hidden="true">{ICON[c.id]}</span><span className="obw-ct"><b>{c.name}</b><span>{c.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div>
