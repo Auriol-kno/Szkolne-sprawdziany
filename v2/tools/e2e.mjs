@@ -123,6 +123,24 @@ for (const bn of BROWSERS) {
     });
     await step('poziomy scroll', async () => { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 2) throw new Error(`strona szersza o ${o}px`); });
     await step('ustawienia', async () => { await page.click('[data-act="settings"]'); await page.waitForTimeout(200); if (!(await page.locator('text=Wygląd').first().isVisible())) throw new Error('brak sekcji Wygląd'); await shot('ustawienia'); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {}); });
+    if (w === 390) await step('plan ze zrzutów (rozpoznawanie podstawione)', async () => {
+      await page.evaluate(() => { const ax = (t, y) => ({ text: t, x: 0.038, y, w: 0.06, h: 0.012 }), t = (text, x, y, w = 0.3) => ({ text, x, y, w, h: 0.012 });
+        window.__klasaupOcr = async imgs => imgs.map(() => [t('Czwartek, 10 grudnia 2026', 0.09, 0.139, 0.7), ax('08:00', 0.3), ax('08:30', 0.35), ax('09:00', 0.4), ax('09:30', 0.45), ax('10:00', 0.5),
+          t('Muzyka', 0.137, 0.39), t('08:40 - 09:25', 0.138, 0.406, 0.18), t('Geografia', 0.137, 0.48), t('09:35 - 10:20', 0.138, 0.496, 0.18)]); });
+      await page.click('[data-act="settings"]'); await page.waitForTimeout(200);
+      await page.evaluate(() => { document.querySelector('#settings-root details[data-fold="plan"]').open = true; document.querySelector('.pe-shots').open = true; });
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      await page.setInputFiles('#shot-file', { name: 'plan.png', mimeType: 'image/png', buffer: png });
+      await page.waitForSelector('[data-act="shot-read"]:not([disabled])', { timeout: 5000 }); await page.click('[data-act="shot-read"]');
+      await page.waitForSelector('.imp', { timeout: 5000 });
+      const rows = await page.$$eval('.imp-row', r => r.map(x => x.querySelector('select').value));
+      if (rows.join() !== 'muz,new:Geografia') throw new Error('odczyt: ' + rows.join());
+      await shot('plan-ze-zrzutow');
+      await page.click('[data-act="imp-apply"]'); await page.waitForTimeout(200);
+      const plan = await page.evaluate(() => JSON.parse(localStorage.getItem('sprawdziany-plan')).plan[3].map(l => l[0] + ':' + l[1]));
+      if (plan[0] !== '2:muz' || !/^3:c-/.test(plan[1] || '')) throw new Error('zapis: ' + plan.join());
+      await page.evaluate(() => { delete window.__klasaupOcr; }); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {});
+    });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
     if (MIG && (w === 390 || w === 1280)) {
       await step('Nauka → matematyka → trening (bez iframe)', async () => {

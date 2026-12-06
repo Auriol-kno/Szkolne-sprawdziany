@@ -3,6 +3,7 @@ import SwiftUI
 import UserNotifications
 import LocalAuthentication
 import PhotosUI
+import Vision
 
 class SchoolController: CAPBridgeViewController, UNUserNotificationCenterDelegate {
     private var privacyCover: UIView?
@@ -42,8 +43,41 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archiveExport", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise)
     ]
+    /** plan lekcji ze zrzutów ekranu: rozpoznawanie tekstu na urządzeniu (Apple Vision) – zdjęcia nie opuszczają telefonu.
+        Wynik: dla każdego obrazu lista linii {text, x, y, w, h} we współrzędnych 0..1, y liczone od góry. */
+    @objc func readText(_ call: CAPPluginCall) {
+        let images = call.getArray("images", String.self) ?? []
+        DispatchQueue.global(qos: .userInitiated).async {
+            var pages: [[[String: Any]]] = []
+            for item in images {
+                autoreleasepool {
+                    let b64 = item.components(separatedBy: ",").last ?? item
+                    guard let data = Data(base64Encoded: b64, options: .ignoreUnknownCharacters),
+                          let image = UIImage(data: data)?.cgImage else { pages.append([]); return }
+                    let request = VNRecognizeTextRequest()
+                    request.recognitionLevel = .accurate
+                    request.usesLanguageCorrection = true
+                    let supported = (try? request.supportedRecognitionLanguages()) ?? []
+                    let wanted = ["pl-PL", "en-US"].filter { supported.contains($0) }
+                    if !wanted.isEmpty { request.recognitionLanguages = wanted }
+                    let handler = VNImageRequestHandler(cgImage: image, orientation: .up, options: [:])
+                    do { try handler.perform([request]) } catch { pages.append([]); return }
+                    let found: [VNRecognizedTextObservation] = request.results ?? []
+                    var lines: [[String: Any]] = []
+                    for obs in found {
+                        guard let text = obs.topCandidates(1).first?.string else { continue }
+                        let b = obs.boundingBox
+                        lines.append(["text": text, "x": Double(b.minX), "y": Double(1 - b.maxY), "w": Double(b.width), "h": Double(b.height)])
+                    }
+                    pages.append(lines)
+                }
+            }
+            call.resolve(["pages": pages])
+        }
+    }
     /** pełna kopia: zdjęcia z prywatnego archiwum (Face ID, gdy archiwum jest zablokowane) */
     @objc func archiveExport(_ call: CAPPluginCall) {
         let read = {

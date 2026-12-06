@@ -1,7 +1,9 @@
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
-import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH } from '../content/plan';
+import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH, ENDS, endMin, setBells } from '../content/plan';
+import { parseShot, mergeShots, buildBells, toMin as tMin, hm as hmm } from './core/planOcr';
+import { SHOTS, loadShots, addFiles, setPick, delShot, ocrAvailable, readShots } from './planShots';
 import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
@@ -214,7 +216,7 @@ const toMin = (h: string) => { const [a, b] = (h || '0:0').split(':').map(Number
 function vHub(): string {
   const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const next = today.find(l => toMin(HOURS[l[0]]) + 45 > nowMin);
+  const next = today.find(l => endMin(l[0]) > nowMin);
   const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
@@ -578,6 +580,7 @@ function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) 
   if (el.dataset.pe === 'les') { const l = PLAN[PED][i]; if (!l) return; if (f === 0) l[0] = +v; else if (f === 1) l[1] = v; else (l as any)[f] = v; }
   else if (el.dataset.pe === 'ex') { const x = EXTRAS[PED][i]; if (!x) return; x[f] = v; }
   else if (el.dataset.pe === 'hour') HOURS[i] = v.trim();
+  else if (el.dataset.pe === 'hend') ENDS[i] = v.trim();
   else if (el.dataset.pe === 'lunch') { if (f === 0) LUNCH[PED] = +v < 0 ? null : [+v, LUNCH[PED]?.[1] || '']; else if (LUNCH[PED]) LUNCH[PED]![1] = v.trim(); }
   savePlan();
   if (rerender) render();
@@ -884,12 +887,95 @@ function CustomSubjects() {
     <div className="cs-add"><input key={'n' + RSEQ} id="cs-name" maxLength={40} placeholder="Nazwa przedmiotu" aria-label="Nazwa nowego przedmiotu" /><button className="primary" data-act="cs-add">＋ Dodaj</button></div>
     {CMSG ? <p className="okmsg">{CMSG}</p> : null}</div>;
 }
+/* ---------- plan lekcji ze zrzutów ekranu (src/core/planOcr.ts, src/planShots.ts) ---------- */
+interface ImpRow { start: string; end: string; num: number; subj: string; raw: string; sure: boolean }
+interface Imp { days: (ImpRow[] | null)[]; hours: string[]; ends: string[]; changed: boolean; unassigned: number }
+let IMP: Imp | null = null, SHOT_BUSY = false, SHOT_MSG = '';
+const NEW_SUBJ = 'new:';
+async function readPlanShots() {
+  if (SHOT_BUSY || !SHOTS.length) return;
+  SHOT_BUSY = true; SHOT_MSG = ''; IMP = null; renderSettings();
+  try {
+    const pages = await readShots();
+    const parsed = pages.map((lines, i) => ({ shot: parseShot(lines, PSUBJ), pick: SHOTS[i]?.pick ?? null }));
+    const m = mergeShots(parsed);
+    const found = m.days.filter(Boolean).length;
+    if (!found) { SHOT_MSG = m.unassigned ? 'Nie rozpoznano dnia tygodnia na zrzutach – wybierz dzień przy każdym zrzucie i odczytaj jeszcze raz.' : 'Na zrzutach nie znaleziono lekcji. Użyj widoku „Dzień” w dzienniku, tak żeby było widać nazwy i godziny lekcji.'; return; }
+    const b = buildBells(m.days.map(d => d || []), HOURS, ENDS);
+    IMP = { hours: b.hours, ends: b.ends, changed: b.changed, unassigned: m.unassigned,
+      days: m.days.map(d => d && d.map(r => { const num = b.num(r.start);
+        return { start: num >= 0 ? b.hours[num] : r.start, end: num >= 0 ? b.ends[num] || hmm(tMin(b.hours[num]) + 45) : r.end, num, raw: r.raw,
+          subj: r.subj || (r.fromRange && /\p{L}{3}/u.test(r.raw) ? NEW_SUBJ + r.raw.slice(0, 40) : ''), sure: !!r.subj && r.score >= 0.85 && num >= 0 }; })) };
+  } catch (e) {
+    SHOT_MSG = /not implemented|unimplemented|readText/i.test(String((e as Error)?.message || e)) ? 'Zaktualizuj aplikację KlasaUp 4 (App Store / TestFlight), żeby odczytywać zrzuty.' : 'Nie udało się odczytać zrzutów. Spróbuj jeszcze raz.';
+  } finally { SHOT_BUSY = false; renderSettings(); }
+}
+function applyImport() {
+  const I = IMP; if (!I) return;
+  setBells(I.hours, I.ends);
+  let n = 0;
+  I.days.forEach((rows, d) => {
+    if (!rows) return;
+    const out: Lesson[] = [];
+    for (const r of rows) {
+      if (!r.subj || r.num < 0 || out.some(l => l[0] === r.num)) continue;
+      let id = r.subj;
+      if (id.startsWith(NEW_SUBJ)) {
+        const name = id.slice(NEW_SUBJ.length).trim(), have = Object.entries(PSUBJ).find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
+        if (have) id = have[0]; else { const a = addSubject(name); if (!a.ok) continue; id = a.id; }
+      }
+      if (!PSUBJ[id]) continue;
+      const old = PLAN[d].find(l => l[0] === r.num && l[1] === id) || PLAN[d].find(l => l[1] === id);
+      out.push([r.num, id, old?.[2] || '', old?.[3] || '']); n++;
+    }
+    PLAN[d].splice(0, PLAN[d].length, ...out);
+  });
+  savePlan(); memRefreshSubjects?.();
+  IMP = null; SHOT_MSG = `Zapisano plan: ${n} ${plural(n, 'lekcja', 'lekcje', 'lekcji')}. Sprawdź go w zakładce Plan.`;
+  render();
+}
+function ImportReview() {
+  const I = IMP!, q = RSEQ;
+  const opts = (r: ImpRow) => <>{r.subj.startsWith(NEW_SUBJ) ? <option value={r.subj}>{`＋ nowy przedmiot: ${r.subj.slice(NEW_SUBJ.length)}`}</option> : null}
+    <option value="">— pomiń —</option>{Object.entries(PSUBJ).map(([k, p]) => <option key={k} value={k}>{p.name}</option>)}</>;
+  return <div className="imp">
+    <span className="lbl">Odczytany plan – sprawdź i popraw</span>
+    <p className="note">Zaznaczone na żółto warto sprawdzić. Dni bez zrzutu zostają bez zmian. Sale i nauczyciele z obecnego planu zostają przy tych samych przedmiotach.</p>
+    {I.unassigned ? <p className="note imp-warn">{`${I.unassigned} ${plural(I.unassigned, 'zrzut', 'zrzuty', 'zrzutów')} bez rozpoznanego dnia – wybierz dzień przy zrzucie i odczytaj jeszcze raz.`}</p> : null}
+    {DAYS.map((dn, d) => { const rows = I.days[d]; return <div className="imp-day" key={`${q}-${d}`}><b>{dn}</b>
+      {!rows ? <p className="note">Brak zrzutu – bez zmian.</p> : !rows.length ? <p className="note">Brak lekcji na zrzucie.</p> : rows.map((r, i) =>
+        <div className={'imp-row' + (r.sure ? '' : ' unsure')} key={`${q}-${d}-${i}`}>
+          <span className="imp-t"><b>{r.num >= 0 ? `${r.num}.` : '?'}</b>{` ${r.start}${r.end ? '–' + r.end : ''}`}</span>
+          <select data-imp={`${d}:${i}`} defaultValue={r.subj} aria-label={`${dn}, ${r.start} – przedmiot`}>{opts(r)}</select>
+          {r.raw && !r.sure ? <small className="imp-raw">{`na zrzucie: „${r.raw}”`}</small> : null}
+        </div>)}</div>; })}
+    <details className="pe-hours" open={I.changed}><summary className="lbl">{I.changed ? 'Dzwonki ze zrzutów (nowe godziny lekcji)' : 'Dzwonki ze zrzutów'}</summary>
+      <div className="imp-bells">{I.hours.map((h, i) => h ? <span key={i}><b>{`${i}.`}</b>{` ${h}–${I.ends[i] || hmm(tMin(h) + 45)}`}</span> : null)}</div></details>
+    <div className="row"><button className="primary" data-act="imp-apply">✓ Zapisz ten plan</button><button className="ghost" data-act="imp-cancel">Anuluj</button></div>
+  </div>;
+}
+function PlanShots() {
+  const ocr = ocrAvailable(), q = RSEQ, empty = !PLAN.some(d => d.length);
+  return <details className="pe-shots" open={empty || SHOTS.length > 0 || !!IMP || SHOT_BUSY || !!SHOT_MSG}><summary className="lbl">📷 Plan ze zrzutów ekranu (np. z Librusa)</summary>
+    <p className="note">Zrób zrzut ekranu planu w dzienniku w widoku „Dzień” – po jednym na każdy dzień od poniedziałku do piątku. Dzień rozpoznamy z nagłówka zrzutu („auto”) – możesz go też wybrać pod zrzutem. Zrzuty zostają tylko na tym urządzeniu.</p>
+    {SHOTS.length ? <div className="shots">{SHOTS.map(s => <div className="shot" key={`${q}-${s.id}`}>
+      <img src={s.img} alt="Zrzut planu" loading="lazy" />
+      <select data-shot={s.id} defaultValue={s.pick == null ? 'a' : String(s.pick)} aria-label="Dzień na zrzucie"><option value="a">auto</option>{DAYS_SHORT.map((x, i) => <option key={i} value={i}>{x}</option>)}<option value="5">tydzień</option></select>
+      <button className="soft pe-del" data-act="shot-del" data-v={s.id} aria-label="Usuń zrzut">✕</button></div>)}</div> : null}
+    <div className="row"><label className={(SHOTS.length ? 'soft' : 'primary') + ' mm-file'}>{SHOTS.length ? '＋ Dodaj zrzuty' : '📷 Wybierz zrzuty'}<input key={'sf' + q} type="file" id="shot-file" accept="image/*" multiple hidden={true} /></label>
+      {SHOTS.length ? <button className="primary" data-act="shot-read" disabled={!ocr || SHOT_BUSY}>{SHOT_BUSY ? 'Czytam zrzuty…' : 'Odczytaj plan'}</button> : null}</div>
+    {SHOTS.length && !ocr ? <p className="note">Odczytywanie zrzutów działa w aplikacji KlasaUp 4 na iPhonie.</p> : null}
+    {SHOT_MSG ? <p className="okmsg" role="status">{SHOT_MSG}</p> : null}
+    {IMP ? <ImportReview /> : null}
+  </details>;
+}
 function PlanEdit() {
   if (PED < 0) PED = PDAY;
   const d = PED, q = RSEQ, dl = DAYS[d].toLowerCase();
   const lunchOpts = (PLAN[d].length ? PLAN[d].map(l => l[0]) : HOURS.map((_, i) => i)).filter((n, i, a) => a.indexOf(n) === i);
   return <details data-fold="plan" className="stack pe set-sec" style={{ '--sc': 'var(--c-hist)', '--scs': 'var(--cs-hist)' }}><summary className="set-h"><span className="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</summary>
     <p className="note">{`Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}`}</p>
+    <PlanShots />
     <div className="seg" role="group" aria-label="Dzień do edycji">{DAYS_SHORT.map((x, i) => <button key={i} className={i === d ? 'on' : ''} data-act="ped" data-v={i} aria-pressed={String(i === d)} aria-label={DAYS[i]}>{x}</button>)}</div>
     <span className="lbl">{`Lekcje – ${dl}`}</span>
     <div className="pe-list">{PLAN[d].length ? PLAN[d].map((l, i) => <div className="pe-row" key={`${q}-${i}`}>
@@ -909,7 +995,8 @@ function PlanEdit() {
       <button className="soft pe-del" data-act="pe-ex-del" data-v={i} aria-label="Usuń karteczkę">✕</button></div>) : <p className="note">Brak karteczek tego dnia.</p>}</div>
     <div><button className="soft" data-act="pe-ex-add">+ Dodaj karteczkę</button></div>
     <details className="pe-hours"><summary className="lbl">Godziny lekcji (dzwonki)</summary>
-      <div className="pe-h">{HOURS.map((h, i) => <label key={`${q}-${i}`}><span>{`${i}.`}</span><input data-pe="hour" data-i={i} defaultValue={h} inputMode="numeric" aria-label={`Początek lekcji ${i}`} /></label>)}</div></details>
+      <p className="note">Początek i koniec każdej lekcji – z nich liczą się przerwy i pasek „teraz” w planie. Pusty koniec = 45 minut lekcji.</p>
+      <div className="pe-h pe-h2">{HOURS.map((h, i) => <label key={`${q}-${i}`}><span>{`${i}.`}</span><input data-pe="hour" data-i={i} defaultValue={h} inputMode="numeric" aria-label={`Początek lekcji ${i}`} /><i aria-hidden="true">–</i><input data-pe="hend" data-i={i} defaultValue={ENDS[i]} placeholder={hmm(endMin(i))} inputMode="numeric" aria-label={`Koniec lekcji ${i}`} /></label>)}</div></details>
     {PRESET ? <div className="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button className="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button className="ghost" data-act="pe-reset-no">Anuluj</button></div> : planEdited() && !isNewInstall() ? <div><button className="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div> : null}
     <CustomSubjects />
   </details>;
@@ -965,13 +1052,13 @@ function nowPos(day: number, now: Date, list: HTMLElement): { top: number; label
   const rows = Array.from(list.children).filter(r => r.classList.contains('les-w') && r.querySelector('.les')) as HTMLElement[];
   if (rows.length !== les.length) return null;
   const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, t = hm(m);
-  const S = les.map(l => toMin(HOURS[l[0]])), E = S.map(x => x + 45), last = les.length - 1;
+  const S = les.map(l => toMin(HOURS[l[0]])), E = les.map(l => endMin(l[0])), last = les.length - 1;
   const top = (i: number) => rows[i].offsetTop, bot = (i: number) => rows[i].offsetTop + rows[i].offsetHeight;
   if (m < S[0] - 60 || m >= E[last]) return null;
   if (m < S[0]) return { top: Math.max(0, top(0) - 5), label: `${t} · za ${minTxt(S[0] - m)} lekcja ${les[0][0]}` };
   for (let i = 0; i <= last; i++) {
     if (m < E[i]) {
-      if (m >= S[i]) return { top: top(i) + rows[i].offsetHeight * (m - S[i]) / 45, label: `${t} · lekcja ${les[i][0]} · zostało ${minTxt(E[i] - m)}` };
+      if (m >= S[i]) return { top: top(i) + rows[i].offsetHeight * (m - S[i]) / Math.max(1, E[i] - S[i]), label: `${t} · lekcja ${les[i][0]} · zostało ${minTxt(E[i] - m)}` };
       const a = bot(i - 1), b = top(i), f = (m - E[i - 1]) / Math.max(1, S[i] - E[i - 1]);
       return { top: a + (b - a) * f, label: `${t} · przerwa · za ${minTxt(S[i] - m)} lekcja ${les[i][0]}` };
     }
@@ -1037,7 +1124,7 @@ function Homework() {
 function Hub() {
   const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const next = today.find(l => toMin(HOURS[l[0]]) + 45 > nowMin);
+  const next = today.find(l => endMin(l[0]) > nowMin);
   const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
@@ -1329,6 +1416,10 @@ function act(a: string, el: HTMLElement) {
     case 'pe-les-del': PLAN[PED].splice(+v, 1); savePlan(); render(); break;
     case 'pe-ex-add': EXTRAS[PED].push(['', '']); savePlan(); render(); (document.querySelector(`[data-pe="ex"][data-i="${EXTRAS[PED].length - 1}"][data-f="0"]`) as HTMLInputElement)?.focus(); break;
     case 'pe-ex-del': EXTRAS[PED].splice(+v, 1); savePlan(); render(); break;
+    case 'shot-del': delShot(v); renderSettings(); break;
+    case 'shot-read': readPlanShots(); break;
+    case 'imp-apply': applyImport(); break;
+    case 'imp-cancel': IMP = null; renderSettings(); break;
     case 'pe-reset': PRESET = true; renderSettings(); break;
     case 'pe-reset-no': PRESET = false; renderSettings(); break;
     case 'pe-reset-ok': PRESET = false; resetPlan(); render(); break;
@@ -1435,6 +1526,9 @@ document.addEventListener('change', e => {
   if (el.dataset.pe) { if (el.tagName === 'SELECT') planField(el, true); return; }
   if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
   if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
+  if (el.dataset.shot) { setPick(el.dataset.shot, el.value); return; }
+  if (el.dataset.imp && IMP) { const [d, i] = el.dataset.imp.split(':').map(Number); const r = IMP.days[d]?.[i]; if (r) { r.subj = el.value; r.sure = true; renderSettings(); } return; }
+  if (el.id === 'shot-file' && el.files?.length) { const fs = Array.from(el.files); el.value = ''; SHOT_MSG = 'Dodaję zrzuty…'; renderSettings(); addFiles(fs).then(n => { SHOT_MSG = n ? '' : 'Nie udało się otworzyć zdjęć.'; IMP = null; renderSettings(); }); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }
 });
 /** systemowy przycisk Wstecz (aplikacja na Androidzie): zamyka okno albo cofa o jeden ekran.
@@ -1468,6 +1562,7 @@ try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navig
 migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();
+loadShots().then(() => { if (SHOTS.length && SETTINGS) renderSettings(); });
 loadNotes();
 /** platforma aplikacji natywnej (ios / android) – CSS ukrywa na Androidzie funkcje dostępne tylko na iPhonie (budzik, archiwum zdjęć) */
 try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.(); if (pl && pl !== 'web') document.documentElement.dataset.platform = pl; } catch { /* */ }

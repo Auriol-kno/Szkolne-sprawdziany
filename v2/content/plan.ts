@@ -72,6 +72,13 @@ const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const defPlan = (): Lesson[][] => isNewInstall() ? [[], [], [], [], []] : clone(DEF_PLAN);
 const defExtras = (): [string, string][][] => isNewInstall() ? [[], [], [], [], []] : clone(DEF_EXTRAS);
 export let HOURS: string[] = clone(DEF_HOURS);
+/** koniec lekcji 0–9 ('' = początek + 45 min) */
+export let ENDS: string[] = DEF_HOURS.map(() => '');
+const tmin = (s: string) => { const m = /^(\d{1,2})[:.](\d{2})$/.exec((s || '').trim()); return m ? +m[1] * 60 + +m[2] : NaN; };
+/** minuta końca lekcji nr n (z dzwonków; domyślnie 45 min) */
+export const endMin = (n: number) => { const e = tmin(ENDS[n]), s = tmin(HOURS[n]); return e > s ? e : s + 45; };
+/** nowe dzwonki (np. z planu odczytanego ze zrzutów) */
+export function setBells(h: string[], e: string[]) { HOURS = DEF_HOURS.map((x, i) => h[i] ?? x); ENDS = DEF_HOURS.map((_, i) => e[i] ?? ''); }
 export let PLAN: Lesson[][] = defPlan();
 export let EXTRAS: [string, string][][] = defExtras();
 /** przerwa obiadowa na dany dzień: [po lekcji nr, godzina] albo null */
@@ -82,6 +89,7 @@ export function loadPlan() {
     const d = JSON.parse(kv.getItem(PLAN_KEY) || 'null');
     if (d && d.v === 1 && Array.isArray(d.plan) && d.plan.length === 5 && Array.isArray(d.extras) && Array.isArray(d.hours)) {
       HOURS = DEF_HOURS.map((h, i) => typeof d.hours[i] === 'string' ? d.hours[i] : h);
+      ENDS = DEF_HOURS.map((_, i) => Array.isArray(d.ends) && typeof d.ends[i] === 'string' ? d.ends[i] : '');
       PLAN = d.plan.map((day: any[]) => day.filter(l => Array.isArray(l) && PSUBJ[l[1]]).map(l => [Math.max(0, Math.min(9, +l[0] || 0)), l[1], String(l[2] ?? ''), String(l[3] ?? '')] as Lesson));
       EXTRAS = d.extras.slice(0, 5).map((day: any[]) => (day || []).map(x => [String(x[0] ?? ''), String(x[1] ?? '')] as [string, string]));
       while (EXTRAS.length < 5) EXTRAS.push([]);
@@ -94,10 +102,10 @@ export function loadPlan() {
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));
-  try { kv.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: EXTRAS, lunch: LUNCH })); } catch { /* */ }
+  try { kv.setItem(PLAN_KEY, JSON.stringify({ v: 1, hours: HOURS, ends: ENDS, plan: PLAN, extras: EXTRAS, lunch: LUNCH })); } catch { /* */ }
 }
 export function resetPlan() {
-  HOURS = clone(DEF_HOURS); PLAN = defPlan(); EXTRAS = defExtras(); LUNCH = [null, null, null, null, null];
+  HOURS = clone(DEF_HOURS); ENDS = DEF_HOURS.map(() => ''); PLAN = defPlan(); EXTRAS = defExtras(); LUNCH = [null, null, null, null, null];
   try { kv.removeItem(PLAN_KEY); } catch { /* */ }
 }
 export const planEdited = () => { try { return kv.getItem(PLAN_KEY) != null; } catch { return false; } };

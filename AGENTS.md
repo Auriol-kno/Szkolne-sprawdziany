@@ -19,7 +19,9 @@ v2/
   index.html            przekierowanie na / (generuje build.ts)
   build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
   src/main.ts           widoki i logika v2 (hub → przedmiot → dział → trening/sprawdzian/sprawdzian szkolny, ustawienia)
-  content/plan.ts       plan lekcji (ekran startowy), ikony przedmiotów
+  content/plan.ts       plan lekcji (ekran startowy), ikony przedmiotów, dzwonki HOURS (początek) + ENDS (koniec, '' = 45 min), endMin()
+  src/core/planOcr.ts   PLAN ZE ZRZUTÓW: linie tekstu z rozpoznawania → lekcje (widok Dzień/Tydzień z dziennika), dopasowanie nazw (ALIASES), dzwonki i numery lekcji (buildBells); testy tests/planocr.test.ts
+  src/planShots.ts      zrzuty planu w IndexedDB 'klasaup-plan-shots' (tylko to urządzenie, poza kopią i synchronizacją), wywołanie rozpoznawania (iOS: SchoolTools.readText = Apple Vision; E2E: window.__klasaupOcr)
   src/themes.ts         warianty (domyślny: KlasaUp – kolory logo; Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę, Czysty) wyglądu × tryb jasny/ciemny/systemowy; resolved() poprawia kontrast automatycznie
   src/core/types.ts     SCHEMAT TREŚCI (czytaj najpierw)
   src/core/kit.ts       narzędzia do generatorów zadań (R, P, D, O, SQ, Ord, NM, F, chk, gradeOf, seeded…)
@@ -91,6 +93,8 @@ Zależności: `react`, `react-dom` (v2/package-lock.json) – `cd v2 && npm ci` 
 - `sprawdziany-backup-prev` – stan sprzed ostatniego wczytania kopii (przycisk „Cofnij”)
 - `sprawdziany-migrated-legacy` – znacznik jednorazowego przeniesienia postępów ze starej wersji (`migrateLegacy()` w store.ts)
 - `sprawdziany-mytests` – sprawdziany dodane ze zdjęć (przez AI)
+- `sprawdziany-plan` – plan: `hours` (początki lekcji 0–9), `ends` (końce, opcjonalne), `plan`, `extras`, `lunch`
+- IndexedDB `klasaup-plan-shots` – zrzuty planu z dziennika (nie trafiają do kopii ani synchronizacji)
 - `sprawdziany-memory-v2` – fiszki, harmonogram FSRS, historia, XP (`sprawdziany-memory-v1` – stara wersja, tylko do migracji)
 - dawne klucze: `lid4-v1` (matematyka – nadal używany przez moduł), `hist4-v1`, `prz4-v1`, `ang4-v1`, `school-tests-v1`, `subj-order-v2`
 - (V3) `klasaup-v3-schema` (wersja schematu), `klasaup-v3-migration` (dziennik migracji) – poza kopią i synchronizacją; snapshoty w IndexedDB `klasaup-v3-snapshots` (ostatnie 3)
@@ -269,3 +273,5 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - 2026-12-02 — migracja Apple: runner xcode-27, Xcode 27.2, kontrola SDK >=27, minimalny iOS 15 w generowanym projekcie i Podfile; weryfikacja CI i podpisanego IPA nadal wymagana. Bez zmiany Bundle ID, danych i certyfikatów.
 
 - 2026-12-05: **„Zadania z gwiazdką ⭐” zamiast „Kangura”** (po akceptacji wersji 1.0 w App Store). Dział `k` i temat `kang` (id bez zmian – postępy zostają) mają nową nazwę i ikonę ⭐; 9 zadań wzorowanych na zestawach konkursu napisanych od nowa (naklejki, makulatura, piramida z cegiełek, słoiki z guzikami, czytanie książki, treningi w miesiącu, kostka, żabka na osi, arkusze naklejek), pozostałe z nowymi sytuacjami lub bez zmian; usunięte podpisy „Wzorowane na: …”, ciekawostka o konkursie zastąpiona „Łamigłówki i zadania z gwiazdką”, teksty w module (Ciekawe, sprawdzian). Nowe narzędzie `tools/golden-update.ts <id>` – przelicza odcisk tylko wskazanych tematów przy świadomej zmianie treści (tu `kang/1–3`). Wersja iOS **1.0.1** (`ios-app/VERSION`). Zaktualizowane `docs/CONTENT_RISKS.md`.
+
+- 2026-12-06: **Plan lekcji ze zrzutów ekranu** (gałąź feature/plan-ze-zrzutow). Ustawienia → Plan lekcji → „📷 Plan ze zrzutów ekranu”: wybór zrzutów (widok „Dzień” z dziennika, np. Librus; jeden na dzień Pn–Pt, opcjonalnie „Tydzień”), dzień z nagłówka (nazwa dnia albo data) lub ręcznie pod zrzutem, „Odczytaj plan” → ekran sprawdzenia (przedmiot do poprawy w liście, niepewne na żółto, nieznana nazwa → „＋ nowy przedmiot” = własny przedmiot), „Zapisz ten plan” (dni bez zrzutu bez zmian, sale i nauczyciele zostają przy tych samych przedmiotach). Rozpoznawanie tekstu na iPhonie przez Apple Vision (`SchoolTools.readText` w `ios-app/native/SchoolTools.swift`, bez wysyłania zdjęć); w przeglądarce i na Androidzie komunikat, że działa w aplikacji na iPhonie. Zastępstwa „X → Y” → w planie X, ikonki przesunięć pomijane, wydarzenia (sprawdzian, kartkówka, poprawa…) pomijane, kafelek bez odczytanej godziny → godzina z osi czasu. **Dzwonki mają koniec lekcji** (`ENDS`, edycja w „Godziny lekcji (dzwonki)”): z nich liczy się pasek „teraz” i „Następna lekcja”. Nowe dzwonki ze zrzutów: gdy wszystkie godziny są już w dzwonkach – numeracja bez zmian (uzupełniane końce), inaczej numeracja od 1. Testy: `tests/planocr.test.ts` (dane syntetyczne), krok E2E „plan ze zrzutów”.
