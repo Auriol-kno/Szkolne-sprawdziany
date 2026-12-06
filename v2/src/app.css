@@ -1444,3 +1444,18 @@ body.obw-lock{overflow:hidden}
 .les-x{min-width:0}.les-x b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .les-btns{flex:none;display:flex;gap:4px;align-items:center}
 @media (max-width:420px){.les-btns{flex-direction:column}.les-nb,.les-ln{width:42px;height:40px;border-radius:10px}.les-ln{margin-left:0}}
+/* ===== komunikacja rodzinna: nowe wiadomości z dużym „!”, przeczytane bez ===== */
+.np-cnt{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#E8710A;color:#FFFFFF;font-size:.75rem;font-weight:900;vertical-align:middle}
+.np-i{opacity:.92}
+.np-i.new{opacity:1;border-width:3px;box-shadow:0 4px 12px rgba(232,113,10,.3)}
+.np-i.new .np-bang{width:40px;height:40px;font-size:1.5rem;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #E8710A}
+.np-new{font-size:.72rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#9A3F00}
+.np-acts{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.np-read{align-self:flex-start;margin-top:4px;min-height:40px;padding:0 10px;border-radius:999px;border:2px solid #1D7A4C;background:#FFFFFF;color:#0E4A2A;font:inherit;font-size:.8rem;font-weight:900;white-space:nowrap;cursor:pointer}
+.np-add-ic{background:#1E88FF}
+/* kalendarz: weekend i „Zobacz cały dzień” przy dacie */
+.cal-c.off.weekend{background:#F1F0F6;border-color:#C9C6D8;color:#4A4760}
+.cal-offi.weekend{background:#F1F0F6;color:#3A3850}
+.cal-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cal-dh h3{margin:0}
+.cal-hub{min-height:44px;padding:0 14px;font-weight:900}

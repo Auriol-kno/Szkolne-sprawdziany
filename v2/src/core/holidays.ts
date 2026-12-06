@@ -4,7 +4,7 @@
    wakacje od dnia po zakończeniu roku (piątek po 20 czerwca) do 31 VIII. Ferie zimowe zależą od województwa – dodaje się je samemu. */
 import { kv } from '../infra/storage';
 
-export interface DayOff { name: string; kind: 'holiday' | 'break' | 'own' }
+export interface DayOff { name: string; kind: 'holiday' | 'break' | 'own' | 'weekend' }
 const p2 = (n: number) => String(n).padStart(2, '0');
 const ymdOf = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 const add = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -97,12 +97,13 @@ function base(ymd: string): DayOff | null {
   if (OFFCFG.voiv && FERIE.some(f => f[2].includes(OFFCFG.voiv) && ymd >= f[0] && ymd <= f[1])) return { name: 'Ferie zimowe', kind: 'break' };
   return OFFCFG.men && o ? o : null;
 }
-/** dzień wolny od szkoły: święto zawsze; potem dzień nauki ustawiony przez rodzica, własny dzień wolny, ferie, przerwy MEN */
+/** dzień wolny od szkoły: święto zawsze; sobota i niedziela – weekend; potem dzień nauki ustawiony przez rodzica, własny dzień wolny, ferie, przerwy MEN */
 export function dayOff(ymd: string): DayOff | null {
   const b = base(ymd); if (b?.kind === 'holiday') return b;
+  const wd = new Date(ymd + 'T12:00').getDay(); if (wd === 0 || wd === 6) return { name: 'Weekend', kind: 'weekend' };
   if (SCHOOL[ymd]) return null;
   if (OWN[ymd]) return { name: OWN[ymd], kind: 'own' };
   return b;
 }
 /** czy dzień byłby wolny bez wyjątku „dzień nauki” (do przycisku w kalendarzu) */
-export const offWithoutSchool = (ymd: string) => !!(OWN[ymd] || base(ymd));
+export const offWithoutSchool = (ymd: string) => { const wd = new Date(ymd + 'T12:00').getDay(); return wd !== 0 && wd !== 6 && !!(OWN[ymd] || base(ymd)); };

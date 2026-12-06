@@ -212,6 +212,9 @@ for (const bn of BROWSERS) {
       if (MIG) await parity();
       await page.click('.np-del >> nth=1'); await page.click('.np-del.sure'); await page.waitForTimeout(80);
       if (await txt() !== 'Zebranie e2e') throw new Error('notatnik: usuwanie');
+      if (!(await page.locator('.np-i.new .np-bang').count())) throw new Error('komunikacja: nowa wiadomość bez wykrzyknika');
+      await page.click('[data-act="np-read"]'); await page.waitForTimeout(80);
+      if (await page.locator('.np-i.new').count() || await page.locator('.np-bang').count()) throw new Error('komunikacja: przeczytana nadal z wykrzyknikiem');
       await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await page.click('[data-act="cal-mode"][data-v="m"]');
       const d = await page.evaluate(() => { const t = new Date(); t.setDate(t.getDate() + 2); while (t.getDay() === 0 || t.getDay() === 6) t.setDate(t.getDate() + 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; });
       await page.evaluate(v => document.querySelector(`[data-act="cal-day"][data-v="${v}"]`)?.click(), d); await page.waitForTimeout(80);

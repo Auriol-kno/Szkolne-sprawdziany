@@ -42,4 +42,8 @@ describe('święta i dni wolne', () => {
     setOwnOff('2027-02-02', '', 'Wycieczka'); expect(dayOff('2027-02-02')?.name).toBe('Wycieczka'); expect(SCHOOL['2027-02-02']).toBeUndefined();
     expect(ranges({ '2027-01-04': 'A', '2027-01-05': 'A', '2027-01-07': 'A', '2027-01-08': 'B' })).toEqual([['2027-01-04', '2027-01-05', 'A'], ['2027-01-07', '2027-01-07', 'A'], ['2027-01-08', '2027-01-08', 'B']]);
   });
+  test('weekend: sobota i niedziela wolne, święto w weekend zostaje świętem', () => {
+    loadOwn(); expect(dayOff('2027-01-09')).toEqual({ name: 'Weekend', kind: 'weekend' }); expect(dayOff('2027-01-10')?.kind).toBe('weekend');
+    expect(dayOff('2027-05-01')?.name).toBe('Święto Pracy'); expect(offWithoutSchool('2027-01-09')).toBe(false);
+  });
 });
