@@ -39,23 +39,70 @@ export function officialDaysOff(y: number): Map<string, DayOff> {
   cache.set(y, m); return m;
 }
 
-/* własne dni wolne */
+/* ferie zimowe wg województw – terminy ogłoszone przez MEN (gov.pl/web/edukacja):
+   2026/2027 (ogł. 16.05.2025) i 2027/2028 (ogł. 02.04.2026). Kolejne lata: dopisać, gdy MEN je ogłosi. */
+export const VOIVS = ['dolnośląskie', 'kujawsko-pomorskie', 'lubelskie', 'lubuskie', 'łódzkie', 'małopolskie', 'mazowieckie', 'opolskie',
+  'podkarpackie', 'podlaskie', 'pomorskie', 'śląskie', 'świętokrzyskie', 'warmińsko-mazurskie', 'wielkopolskie', 'zachodniopomorskie'];
+export const FERIE: [string, string, string[]][] = [
+  ['2027-01-18', '2027-01-31', ['podkarpackie', 'podlaskie', 'dolnośląskie', 'łódzkie', 'śląskie', 'opolskie']],
+  ['2027-02-01', '2027-02-14', ['mazowieckie', 'pomorskie', 'świętokrzyskie', 'lubelskie']],
+  ['2027-02-15', '2027-02-28', ['lubuskie', 'kujawsko-pomorskie', 'warmińsko-mazurskie', 'wielkopolskie', 'zachodniopomorskie', 'małopolskie']],
+  ['2028-01-17', '2028-01-30', ['podlaskie', 'kujawsko-pomorskie', 'świętokrzyskie', 'wielkopolskie', 'zachodniopomorskie', 'lubuskie', 'pomorskie']],
+  ['2028-01-31', '2028-02-13', ['mazowieckie', 'warmińsko-mazurskie', 'łódzkie', 'podkarpackie']],
+  ['2028-02-14', '2028-02-27', ['opolskie', 'lubelskie', 'małopolskie', 'śląskie', 'dolnośląskie']]];
+/** ferie dla województwa: [od, do] */
+export const ferieOf = (w: string) => FERIE.filter(f => f[2].includes(w)).map(f => [f[0], f[1]] as [string, string]);
+
+/* ustawienia rodzica: województwo (ferie), kalendarz MEN (przerwy, wakacje) wł./wył., własne dni wolne i dni nauki mimo przerwy */
 export const OFF_KEY = 'sprawdziany-daysoff';
 export let OWN: Record<string, string> = {};
+/** dni nauki mimo przerwy/ferii (szkoły prywatne, specjalne) */
+export let SCHOOL: Record<string, 1> = {};
+export const OFFCFG = { voiv: '', men: true };
+const isYmd = (k: string) => /^\d{4}-\d{2}-\d{2}$/.test(k);
 export function loadOwn(store = kv) {
-  try { const d = JSON.parse(store.getItem(OFF_KEY) || 'null'); OWN = {}; if (d && d.v === 1 && d.d && typeof d.d === 'object') for (const [k, v] of Object.entries(d.d)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'string') OWN[k] = v.slice(0, 40); } catch { OWN = {}; }
+  OWN = {}; SCHOOL = {}; OFFCFG.voiv = ''; OFFCFG.men = true;
+  try { const d = JSON.parse(store.getItem(OFF_KEY) || 'null'); if (!d || d.v !== 1) return;
+    if (d.d && typeof d.d === 'object') for (const [k, v] of Object.entries(d.d)) if (isYmd(k) && typeof v === 'string' && v.trim()) OWN[k] = v.slice(0, 40);
+    if (d.on && typeof d.on === 'object') for (const k of Object.keys(d.on)) if (isYmd(k)) SCHOOL[k] = 1;
+    if (typeof d.w === 'string' && VOIVS.includes(d.w)) OFFCFG.voiv = d.w; if (d.men === false) OFFCFG.men = false; } catch { /* */ }
 }
-const saveOwn = (store = kv) => { try { store.setItem(OFF_KEY, JSON.stringify({ v: 1, d: OWN })); } catch { /* */ } };
-/** dni wolne od–do (włącznie, najwyżej 60 dni); pusty opis = usunięcie */
-export function setOwnOff(from: string, to: string, name: string, store = kv): number {
+const saveOwn = (store = kv) => { try { store.setItem(OFF_KEY, JSON.stringify({ v: 1, d: OWN, on: SCHOOL, w: OFFCFG.voiv, men: OFFCFG.men })); } catch { /* */ } };
+export function setOffCfg(c: { voiv?: string; men?: boolean }, store = kv) {
+  if (c.voiv != null) OFFCFG.voiv = VOIVS.includes(c.voiv) ? c.voiv : ''; if (c.men != null) OFFCFG.men = c.men; saveOwn(store);
+}
+const range = (from: string, to: string, f: (k: string) => void): number => {
   const a = new Date(from + 'T12:00'), b = new Date((to || from) + 'T12:00'); if (isNaN(+a) || isNaN(+b)) return 0;
-  const [s, e] = a <= b ? [a, b] : [b, a]; let n = 0;
-  for (let d = s; d <= e && n < 60; d = add(d, 1), n++) { const k = ymdOf(d); if (name.trim()) OWN[k] = name.trim().slice(0, 40); else delete OWN[k]; }
-  saveOwn(store); return n;
+  const [s, e] = a <= b ? [a, b] : [b, a]; let n = 0; for (let d = s; d <= e && n < 120; d = add(d, 1), n++) f(ymdOf(d)); return n;
+};
+/** własne dni wolne od–do (włącznie); pusty opis = usunięcie */
+export function setOwnOff(from: string, to: string, name: string, store = kv): number {
+  const n = range(from, to, k => { if (name.trim()) { OWN[k] = name.trim().slice(0, 40); delete SCHOOL[k]; } else delete OWN[k]; }); saveOwn(store); return n;
 }
-/** dzień wolny od szkoły (własny ma pierwszeństwo przed przerwą; święto zawsze widać) */
+/** dni nauki od–do (mimo przerwy, ferii lub własnego wolnego); on=false – przywraca */
+export function setSchoolDays(from: string, to: string, on: boolean, store = kv): number {
+  const n = range(from, to, k => { if (on) { SCHOOL[k] = 1; delete OWN[k]; } else delete SCHOOL[k]; }); saveOwn(store); return n;
+}
+/** zwarte zakresy dni (do listy w Ustawieniach): [od, do, opis] */
+export function ranges(days: Record<string, string | 1>): [string, string, string][] {
+  const out: [string, string, string][] = [];
+  for (const k of Object.keys(days).sort()) { const v = String(days[k]), last = out[out.length - 1];
+    if (last && last[2] === v && ymdOf(add(new Date(last[1] + 'T12:00'), 1)) === k) last[1] = k; else out.push([k, k, v]); }
+  return out;
+}
+/** wolne z kalendarza (bez własnych ustawień): święto, ferie województwa, przerwa MEN */
+function base(ymd: string): DayOff | null {
+  const o = officialDaysOff(+ymd.slice(0, 4)).get(ymd);
+  if (o?.kind === 'holiday') return o;
+  if (OFFCFG.voiv && FERIE.some(f => f[2].includes(OFFCFG.voiv) && ymd >= f[0] && ymd <= f[1])) return { name: 'Ferie zimowe', kind: 'break' };
+  return OFFCFG.men && o ? o : null;
+}
+/** dzień wolny od szkoły: święto zawsze; potem dzień nauki ustawiony przez rodzica, własny dzień wolny, ferie, przerwy MEN */
 export function dayOff(ymd: string): DayOff | null {
-  const y = +ymd.slice(0, 4); const o = officialDaysOff(y).get(ymd);
-  if (OWN[ymd] && (!o || o.kind !== 'holiday')) return { name: OWN[ymd], kind: 'own' };
-  return o || null;
+  const b = base(ymd); if (b?.kind === 'holiday') return b;
+  if (SCHOOL[ymd]) return null;
+  if (OWN[ymd]) return { name: OWN[ymd], kind: 'own' };
+  return b;
 }
+/** czy dzień byłby wolny bez wyjątku „dzień nauki” (do przycisku w kalendarzu) */
+export const offWithoutSchool = (ymd: string) => !!(OWN[ymd] || base(ymd));

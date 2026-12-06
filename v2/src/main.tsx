@@ -14,7 +14,7 @@ import { mountGame, stopGames, type GameDef } from './core/games';
 import { Obwod, obwBack, obwOpen } from './obwod';
 import { load as obwLoad, type Circ } from './core/obwod';
 import type { Ws } from './core/warsztat';
-import { dayOff, loadOwn, setOwnOff, OWN } from './core/holidays';
+import { dayOff, loadOwn, setOwnOff, OWN, SCHOOL, OFFCFG, VOIVS, ferieOf, ranges, setOffCfg, setSchoolDays, offWithoutSchool } from './core/holidays';
 import { addNp, delNp, loadNp, moveNp, WHO, whoTxt, type Who } from './core/notepad';
 import { logHist, histWeek, histText, hDay, hTime, H_LABEL } from './core/history';
 import { gameItems, gameBoard, agoTxt, ptsTxt, type GItem } from './core/topGames';
@@ -1375,7 +1375,9 @@ function CalOff({ k }: { k: string }) {
     <label className="ex-l" htmlFor="off-to">Do dnia (włącznie)</label><input type="date" id="off-to" defaultValue={k} min={k} />
     <div className="row"><button className="primary" data-act="off-save" data-v={k}>Zapisz dzień wolny</button><button className="ghost" data-act="off-cancel">Anuluj</button></div></div>;
   return <div className="row cal-off">{off ? <p className={'cal-offi ' + off.kind}><b>{off.kind === 'holiday' ? '🎉 Święto' : off.kind === 'break' ? '🏖 Wolne od szkoły' : '🏖 Dzień wolny'}</b>{': ' + off.name}</p> : null}
-    {OWN[k] ? <button className="ghost" data-act="off-del" data-v={k}>Usuń dzień wolny</button> : <button className="ghost" data-act="off-open">{off ? '＋ Własny opis' : '🏖 Oznacz jako wolny'}</button>}</div>;
+    {SCHOOL[k] ? <p className="cal-offi school"><b>📚 Dzień nauki</b>: rodzic zmienił ten dzień na dzień z lekcjami</p> : null}
+    {OWN[k] ? <button className="ghost" data-act="off-del" data-v={k}>Usuń dzień wolny</button> : <button className="ghost" data-act="off-open">{off ? '＋ Własny opis' : '🏖 Oznacz jako wolny'}</button>}
+    {SCHOOL[k] ? <button className="ghost" data-act="off-school-del" data-v={k}>Przywróć wolne</button> : off && off.kind !== 'holiday' && offWithoutSchool(k) ? <button className="ghost" data-act="off-school" data-v={k}>📚 U nas są lekcje</button> : null}</div>;
 }
 /** karteczki wybranego dnia (te same, co „Karteczki na dziś” na stronie Dzisiaj, gdy nadejdzie ten dzień): kilka na dzień, z przedmiotem i kolorem */
 function CalNoteEd({ k, day }: { k: string; day: string }) {
@@ -1434,6 +1436,27 @@ function Calendar() {
       {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote"><span className="cal-nb-ic" aria-hidden="true" />＋ Karteczka</button>}<button className="soft cal-hub" data-act="hub-day" data-v={CAL.sel}>{CAL.sel === t ? '🏠 Pokaż dziś na stronie Dzisiaj' : '🏠 Pokaż ten dzień na stronie Dzisiaj'}</button></div></>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
 }
+/** dni wolne od szkoły – ustawienia rodzica: województwo (ferie), kalendarz MEN, własne dni wolne i dni nauki mimo przerwy */
+const fmtD = (k: string) => { const [y, m, d] = k.split('-'); return `${+d}.${m}.${y}`; };
+const fmtR = (a: string, b: string) => a === b ? fmtD(a) : `${fmtD(a)} – ${fmtD(b)}`;
+function OffSettings() {
+  const own = ranges(OWN), sch = ranges(SCHOOL), fer = OFFCFG.voiv ? ferieOf(OFFCFG.voiv) : [];
+  return <><p className="note">Dla rodzica. Kalendarz sam zaznacza święta państwowe, przerwy świąteczne i wakacje według MEN, a po wybraniu województwa także ferie zimowe. Szkoły prywatne i specjalne często mają inne terminy – tutaj wszystko zmienisz. Święta państwowe zostają zawsze.</p>
+    <label className="ex-l" htmlFor="off-voiv">Województwo – ferie zimowe</label>
+    <select id="off-voiv" className="off-sel" defaultValue={OFFCFG.voiv}><option value="">— bez ferii z kalendarza MEN —</option>{VOIVS.map(v => <option key={v} value={v}>{v}</option>)}</select>
+    {fer.length ? <p className="note-s">{`Ferie zimowe: ${fer.map(([a, b]) => fmtR(a, b)).join(' · ')}`}</p> : null}
+    <label className="off-chk"><input type="checkbox" id="off-men" defaultChecked={OFFCFG.men} /><span>Przerwy świąteczne (zimowa i wiosenna) oraz wakacje według kalendarza MEN</span></label>
+    <h4 className="off-h">Własne dni wolne</h4>
+    {own.length ? <div className="off-list">{own.map(([a, b, n]) => <div className="off-r" key={a}><span><b>{n}</b><small>{fmtR(a, b)}</small></span><button className="ghost" data-act="off-rdel" data-v={a} data-to={b} aria-label={`Usuń: ${n}, ${fmtR(a, b)}`}>Usuń</button></div>)}</div> : <p className="note-s">Brak – np. ferie w szkole prywatnej, dni dyrektorskie, wycieczki.</p>}
+    <div className="off-form"><label className="ex-l" htmlFor="offs-n">Nazwa</label><input id="offs-n" maxLength={40} placeholder="np. Dzień dyrektorski" />
+      <div className="off-dates"><span><label className="ex-l" htmlFor="offs-a">Od</label><input type="date" id="offs-a" /></span><span><label className="ex-l" htmlFor="offs-b">Do (włącznie)</label><input type="date" id="offs-b" /></span></div>
+      <button className="primary" data-act="off-add">＋ Dodaj dni wolne</button></div>
+    <h4 className="off-h">Dni z lekcjami mimo przerwy lub ferii</h4>
+    {sch.length ? <div className="off-list">{sch.map(([a, b]) => <div className="off-r" key={a}><span><b>Dni nauki</b><small>{fmtR(a, b)}</small></span><button className="ghost" data-act="sch-rdel" data-v={a} data-to={b} aria-label={`Przywróć wolne: ${fmtR(a, b)}`}>Przywróć wolne</button></div>)}</div> : <p className="note-s">Brak. Gdy szkoła ma lekcje w czasie przerwy lub ferii z kalendarza, dodaj te dni tutaj.</p>}
+    <div className="off-form"><div className="off-dates"><span><label className="ex-l" htmlFor="sch-a">Od</label><input type="date" id="sch-a" /></span><span><label className="ex-l" htmlFor="sch-b">Do (włącznie)</label><input type="date" id="sch-b" /></span></div>
+      <button className="soft" data-act="sch-add">📚 Dodaj dni z lekcjami</button></div>{OFFMSG ? <p className="okmsg">{OFFMSG}</p> : null}</>;
+}
+let OFFMSG = '';
 /** historia z ostatnich 7 dni: co dodane i co zrobione; plik tekstowy do zapisania lub wysłania */
 function HistView() {
   const ev = histWeek(); const days: [string, typeof ev][] = [];
@@ -1467,6 +1490,7 @@ function Settings() {
       <p className="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       {tests.length ? tests.map(({ s, d, t }) => <div className="mat-tw" key={t.id}><button className="mat-t" data-act="settings-test" data-s={s.id} data-d={d.id}><span>{`${s.icon} `}<b>{t.title}</b><small>{`${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}`}</small></span></button>
         <div className="row mat-pr">{([['orig', '🖨 Czysty arkusz'], ['v1', '🖨 Wariant 1'], ['v2', '🖨 Wariant 2'], ['rand', '🖨 Losowy']] as const).map(([v, n]) => <button key={v} className="soft" data-act="print" data-t={t.id} data-v={v}>{n}</button>)}{t.id.startsWith('my-') ? <button className="soft" data-act="my-del" data-t={t.id}>🗑</button> : null}</div></div>) : <p className="note">Jeszcze żadnego.</p>}</SetSec>
+    <SetSec fold="daysoff" ic="🏖" title="Dni wolne od szkoły" c="przyroda"><OffSettings key={"off" + RSEQ} /></SetSec>
     <SetSec fold="hist" ic="🕘" title="Historia aplikacji (7 dni)" c="english"><HistView /></SetSec>
     <SetSec fold="syncbk" ic="🔄" title="Synchronizacja i kopia zapasowa" c="math">
       <details data-fold="send" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary><SendBody /></details>
@@ -1671,6 +1695,16 @@ function act(a: string, el: HTMLElement) {
     case 'off-save': { const name = (document.getElementById('off-name') as HTMLInputElement | null)?.value || ''; const to = (document.getElementById('off-to') as HTMLInputElement | null)?.value || v;
       if (name.trim()) { const n = setOwnOff(v, to, name); logHist('off', `Dzień wolny: ${name.trim()} (${n} ${plural(n, 'dzień', 'dni', 'dni')} od ${shortDate(v)})`); } CAL.off = false; renderCal(); render(); break; }
     case 'off-del': setOwnOff(v, v, ''); CAL.off = false; renderCal(); render(); break;
+    case 'off-school': setSchoolDays(v, v, true); renderCal(); render(); break;
+    case 'off-school-del': setSchoolDays(v, v, false); renderCal(); render(); break;
+    case 'off-rdel': setOwnOff(v, el.dataset.to || v, ''); OFFMSG = ''; renderSettings(); render(); break;
+    case 'sch-rdel': setSchoolDays(v, el.dataset.to || v, false); OFFMSG = ''; renderSettings(); render(); break;
+    case 'off-add': case 'sch-add': { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value || '';
+      const sch = a === 'sch-add', from = q(sch ? 'sch-a' : 'offs-a'), to = q(sch ? 'sch-b' : 'offs-b') || from, name = q('offs-n').trim();
+      if (!from) { OFFMSG = 'Wybierz datę „Od”.'; renderSettings(); break; } if (!sch && !name) { OFFMSG = 'Wpisz nazwę, np. „Ferie zimowe”.'; renderSettings(); break; }
+      const n = sch ? setSchoolDays(from, to, true) : setOwnOff(from, to, name);
+      logHist('off', sch ? `Dni z lekcjami: ${fmtR(from <= to ? from : to, from <= to ? to : from)}` : `${name}: ${fmtR(from <= to ? from : to, from <= to ? to : from)}`);
+      OFFMSG = `Zapisano ${n} ${plural(n, 'dzień', 'dni', 'dni')}.`; RSEQ++; renderSettings(); render(); break; }
     case 'hub-day': HUBDAY = v === todayYmd() ? '' : v; CAL.open = false; CAL.off = false; EXF = null; renderCal(); go('hub'); scrollTo(0, 0); break;
     case 'hub-today': HUBDAY = ''; render(); scrollTo(0, 0); break;
     case 'cnote-cancel': CAL.note = ''; CAL.off = false; renderCal(); break;
@@ -1716,6 +1750,7 @@ document.addEventListener('change', e => {
   if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
   if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
   if (el.dataset.shot) { setPick(el.dataset.shot, el.value); return; }
+  if (el.id === 'off-voiv' || el.id === 'off-men') { setOffCfg(el.id === 'off-voiv' ? { voiv: el.value } : { men: el.checked }); OFFMSG = ''; renderSettings(); render(); return; }
   if (el.dataset.imp && IMP) { const [d, i] = el.dataset.imp.split(':').map(Number); const r = IMP.days[d]?.[i]; if (r) { r.subj = el.value; r.sure = true; renderSettings(); } return; }
   if (el.id === 'shot-file' && el.files?.length) { const fs = Array.from(el.files); el.value = ''; SHOT_MSG = 'Dodaję zrzuty…'; renderSettings(); addFiles(fs).then(n => { SHOT_MSG = n ? '' : 'Nie udało się otworzyć zdjęć.'; IMP = null; renderSettings(); }); return; }
   if (el.id === 'bk-file' && el.files?.[0]) { const f = el.files[0]; f.text().then(doRestore); el.value = ''; }

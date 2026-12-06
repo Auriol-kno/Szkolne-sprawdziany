@@ -223,6 +223,14 @@ for (const bn of BROWSERS) {
       await page.click('[data-act="hub-today"]'); await page.waitForTimeout(100); if (await page.locator('.hub-other').count()) throw new Error('nie wrócił do dziś');
       await page.click('[data-act="settings"]'); await page.waitForTimeout(150); await page.evaluate(() => { for (const x of document.querySelectorAll('details')) x.open = true; });
       if (!(await page.locator('.hist-l li', { hasText: 'Zebranie e2e' }).count())) throw new Error('historia: brak notatki');
+      await page.selectOption('#off-voiv', 'mazowieckie'); await page.waitForTimeout(100); await page.evaluate(() => { for (const x of document.querySelectorAll('details')) x.open = true; });
+      if (!/1\.02\.2027 – 14\.02\.2027/.test(await page.locator('[data-fold="daysoff"]').textContent())) throw new Error('ferie mazowieckie nie pokazane');
+      await page.fill('#sch-a', '2027-02-01'); await page.fill('#sch-b', '2027-02-03'); await page.click('[data-act="sch-add"]'); await page.waitForTimeout(100);
+      await page.evaluate(() => { for (const x of document.querySelectorAll('details')) x.open = true; });
+      if (!(await page.locator('.off-r', { hasText: '1.02.2027 – 3.02.2027' }).count())) throw new Error('dni z lekcjami nie zapisane');
+      const cfg = await page.evaluate(() => JSON.parse(localStorage.getItem('sprawdziany-daysoff')));
+      if (cfg.w !== 'mazowieckie' || !cfg.on['2027-02-02']) throw new Error('zapis dni wolnych: ' + JSON.stringify(cfg));
+      await shot('ustawienia-dni-wolne');
       await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
