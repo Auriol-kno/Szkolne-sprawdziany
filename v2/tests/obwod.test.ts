@@ -14,6 +14,8 @@ test('każdy poziom: 300 zadań z poprawną odpowiedzią i w zakresie poziomu', 
       const t = nextTask(l, blank(), rnd, prev); prev = t;
       if (t.k === 'mul') { expect(t.ans).toBe(t.a * t.b); if (l.id === 'mul-3') expect([6, 7].includes(t.a) || [6, 7].includes(t.b)).toBe(true); expect(t.a).toBeLessThanOrEqual(10); }
       else if (t.k === 'div') { expect(t.b * t.ans).toBe(t.a); expect(t.b).toBeGreaterThan(0); }
+      else if (t.k === 'pow') { expect(t.ans).toBe(t.a ** t.e); expect(t.ans).toBeLessThanOrEqual(100); }
+      else if (t.k === 'root') { expect(t.ans ** t.n).toBe(t.x); expect(t.x).toBeLessThanOrEqual(100); }
       else if (t.k === 'gate') { const v = t.g2 ? gateOut(t.g2, gateOut(t.g, t.ins[0], t.ins[1]), t.ins[2]) : gateOut(t.g, t.ins[0], t.ins[1]); expect(t.ans).toBe(v); expect([0, 1]).toContain(t.ans); if (l.id === 'gate-1') expect(['NOT', 'AND']).toContain(t.g); }
       else { expect(t.ans).toBe(t.v); expect(t.v).toBeLessThan(2 ** t.bits); expect(t.v).toBeGreaterThan(0); expect(fromBits(toBits(t.v, t.bits))).toBe(t.v); }
       expect(hintOf(t).length).toBeGreaterThan(10);

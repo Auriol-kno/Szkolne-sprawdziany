@@ -144,13 +144,19 @@ for (const bn of BROWSERS) {
     if (w === 390) await step('Obwód × (gra: tabliczka, bramki, tryb serwisowy)', async () => {
       await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
       await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
-      await page.click('#main [data-act="obw"]'); await page.waitForSelector('.obw-lvls');
-      await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-eq');
+      await page.click('#main [data-act="obw"]'); await page.waitForSelector('.obw-circs');
+      if (await page.locator('.obw-circ').count() !== 4) throw new Error('wybór obwodu ≠ 4');
+      await page.click('.obw-circ >> nth=0'); await page.waitForSelector('.obw-lvls');
+      await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-play .obw-eq');
+      const kb = await page.evaluate(() => { const g = document.querySelector('.obw-keys .go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0; });
+      if (!kb) throw new Error('przycisk ZASIL poza ekranem');
       const t = await page.locator('.obw-eq span').textContent(); const [a, b] = t.match(/\d+/g).map(Number);
       for (const ch of String(a * b)) await page.click(`.obw-keys button[aria-label="${ch}"]`);
       await page.click('.obw-keys .go'); await page.waitForTimeout(100);
       if ((await page.locator('.obw-hud b.lime').textContent()).trim() !== '10') throw new Error('brak punktów za dobrą odpowiedź');
-      await page.click('text=Poziomy'); await page.click('.obw-tabs button >> nth=1'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-gate svg');
+      await page.click('.obw-back'); await page.waitForSelector('.obw-lvls'); await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
+      await page.click('.obw-circ >> nth=1'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-play .obw-eq sup');
+      await page.click('.obw-back'); await page.click('.obw-back'); await page.click('.obw-circ >> nth=2'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-gate svg');
       for (let i = 0; i < 5; i++) await page.click('.obw-chip');
       await page.waitForSelector('.obw-grid'); if (await page.locator('.obw-grid span:not(.h)').count() !== 100) throw new Error('tabliczka w trybie serwisowym ≠ 100 pól');
       await shot('obwod-serwis');

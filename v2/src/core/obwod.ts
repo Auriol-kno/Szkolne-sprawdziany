@@ -3,12 +3,12 @@
    tablica rekordów z ksywką. Zapis: localStorage 'sprawdziany-obwod' (trafia do kopii zapasowej). Widok: src/obwod.tsx. */
 import { kv } from '../infra/storage';
 
-export type Circ = 'mul' | 'gate' | 'bin';
+export type Circ = 'mul' | 'pow' | 'gate' | 'bin';
 export type Gate = 'AND' | 'OR' | 'NOT' | 'XOR' | 'NAND' | 'NOR';
 export interface Lvl { id: string; c: Circ; n: number; name: string; sub: string; challenge?: boolean; stars: [number, number, number] }
 export const ROUND_MS = 60000, TURBO_MS = 10000, WRONG_MS = 3000, REACTOR = 10;
 
-const S_MUL: [number, number, number] = [10, 18, 26], S_GATE: [number, number, number] = [8, 14, 20], S_BIN: [number, number, number] = [5, 9, 13];
+const S_POW: [number, number, number] = [8, 14, 20], S_MUL: [number, number, number] = [10, 18, 26], S_GATE: [number, number, number] = [8, 14, 20], S_BIN: [number, number, number] = [5, 9, 13];
 export const LEVELS: Lvl[] = [
   { id: 'mul-1', c: 'mul', n: 1, name: '×1 ×2 ×10', sub: 'rozgrzewka', stars: S_MUL },
   { id: 'mul-2', c: 'mul', n: 2, name: '×3 ×4 ×5', sub: 'prosty obwód', stars: S_MUL },
@@ -17,6 +17,11 @@ export const LEVELS: Lvl[] = [
   { id: 'mul-5', c: 'mul', n: 5, name: 'Cała tabliczka', sub: 'do 10 × 10', stars: S_MUL },
   { id: 'mul-6', c: 'mul', n: 6, name: 'Dzielenie', sub: 'tabliczka od tyłu', stars: S_MUL },
   { id: 'mul-ch', c: 'mul', n: 7, name: 'CHALLENGE 60 s', sub: 'tablica rekordów', challenge: true, stars: S_MUL },
+  { id: 'pow-1', c: 'pow', n: 1, name: 'Kwadraty', sub: '1² … 10² = 100', stars: S_POW },
+  { id: 'pow-2', c: 'pow', n: 2, name: 'Pierwiastki', sub: '√1 … √100', stars: S_POW },
+  { id: 'pow-3', c: 'pow', n: 3, name: 'Potęgi 2 i 3', sub: '2⁶ = 64 · 3⁴ = 81 · sześciany', stars: S_POW },
+  { id: 'pow-4', c: 'pow', n: 4, name: 'Mieszanka', sub: 'potęgi i pierwiastki (też ∛)', stars: S_POW },
+  { id: 'pow-ch', c: 'pow', n: 5, name: 'CHALLENGE 60 s', sub: 'tablica rekordów', challenge: true, stars: S_POW },
   { id: 'gate-1', c: 'gate', n: 1, name: 'NOT i AND', sub: 'nie · i', stars: S_GATE },
   { id: 'gate-2', c: 'gate', n: 2, name: 'OR i XOR', sub: 'lub · albo', stars: S_GATE },
   { id: 'gate-3', c: 'gate', n: 3, name: 'NAND i NOR', sub: 'odwrócone', stars: S_GATE },
@@ -28,8 +33,11 @@ export const LEVELS: Lvl[] = [
   { id: 'bin-4', c: 'bin', n: 4, name: 'Liczba → 8 bitów', sub: 'dziesiątkowy → dwójkowy', stars: S_BIN },
   { id: 'bin-ch', c: 'bin', n: 5, name: 'CHALLENGE 60 s', sub: 'tablica rekordów', challenge: true, stars: S_BIN },
 ];
-export const CIRCS: { id: Circ; name: string; short: string }[] = [
-  { id: 'mul', name: 'Tabliczka mnożenia', short: 'Tabliczka ×' }, { id: 'gate', name: 'Bramki logiczne', short: 'Bramki' }, { id: 'bin', name: 'Systemy 0/1', short: 'Systemy 0/1' }];
+export const CIRCS: { id: Circ; name: string; short: string; desc: string }[] = [
+  { id: 'mul', name: 'Tabliczka mnożenia', short: 'Tabliczka ×', desc: 'Mnożenie i dzielenie do 100 na czas' },
+  { id: 'pow', name: 'Potęgi i pierwiastki', short: 'Potęgi √', desc: 'Kwadraty, sześciany, 2ⁿ i pierwiastki do 100' },
+  { id: 'gate', name: 'Bramki logiczne', short: 'Bramki', desc: 'AND, OR, NOT, XOR – jak myśli procesor' },
+  { id: 'bin', name: 'Systemy 0/1', short: 'Systemy 0/1', desc: 'Liczby dwójkowe ↔ dziesiątkowe' }];
 export const lvlById = (id: string) => LEVELS.find(l => l.id === id);
 
 /* ---------- zadania ---------- */
@@ -37,6 +45,8 @@ export type Task =
   | { k: 'mul'; a: number; b: number; ans: number }
   | { k: 'div'; a: number; b: number; ans: number }                      // a : b = ans (b × ans = a)
   | { k: 'gate'; g: Gate; ins: number[]; ans: number; g2?: Gate }        // g2: (A g B) g2 C
+  | { k: 'pow'; a: number; e: number; ans: number }                     // a^e
+  | { k: 'root'; x: number; n: number; ans: number }                    // n-ty pierwiastek z x
   | { k: 'b2d' | 'd2b'; bits: number; v: number; ans: number };
 export const gateOut = (g: Gate, a: number, b = 0): number => {
   switch (g) { case 'AND': return a & b; case 'OR': return a | b; case 'XOR': return a ^ b; case 'NAND': return 1 - (a & b); case 'NOR': return 1 - (a | b); default: return 1 - a; }
@@ -45,7 +55,7 @@ export const GATE_TXT: Record<Gate, string> = {
   AND: 'AND (i): 1 tylko wtedy, gdy oba wejścia to 1.', OR: 'OR (lub): 1, gdy choć jedno wejście to 1.', XOR: 'XOR (albo): 1, gdy wejścia są różne.',
   NOT: 'NOT (nie): odwraca – 1 zmienia w 0, a 0 w 1.', NAND: 'NAND: odwrotność AND – 0 tylko wtedy, gdy oba wejścia to 1.', NOR: 'NOR: odwrotność OR – 1 tylko wtedy, gdy oba wejścia to 0.' };
 
-export interface Stat { pairs: Record<string, [number, number]>; gates: Record<string, [number, number]>; bin: Record<string, [number, number]> }
+export interface Stat { pairs: Record<string, [number, number]>; gates: Record<string, [number, number]>; bin: Record<string, [number, number]>; pw: Record<string, [number, number]> }
 const pk = (a: number, b: number) => `${a}x${b}`;
 const MUL_SETS: Record<string, number[]> = { 'mul-1': [1, 2, 10], 'mul-2': [3, 4, 5], 'mul-3': [6, 7], 'mul-4': [8, 9] };
 const R = (rnd: () => number, a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
@@ -79,6 +89,13 @@ function makeTask(lvl: Lvl | 'fix', st: Stat, rnd: () => number): Task {
     if (lvl.id === 'mul-6' || (lvl.challenge && rnd() < 0.25)) { const [b, q] = mulPair('mul-5', st, rnd); return { k: 'div', a: b * q, b, ans: q }; }
     const [a, b] = mulPair(lvl.id, st, rnd); return { k: 'mul', a, b, ans: a * b };
   }
+  if (lvl.c === 'pow') {
+    const n = lvl.challenge ? R(rnd, 1, 4) : lvl.n, mode = n === 4 ? R(rnd, 1, 4) : n;
+    if (mode === 1) { const a = R(rnd, 1, 10); return { k: 'pow', a, e: 2, ans: a * a }; }
+    if (mode === 2) { const a = R(rnd, 1, 10); return { k: 'root', x: a * a, n: 2, ans: a }; }
+    if (mode === 3) { const [a, e] = pick(rnd, POW3); return { k: 'pow', a, e, ans: a ** e }; }
+    const a = R(rnd, 1, 4); return { k: 'root', x: a ** 3, n: 3, ans: a };
+  }
   if (lvl.c === 'gate') {
     const n = lvl.challenge ? R(rnd, 1, 4) : lvl.n;
     if (n === 4) { const g = pick(rnd, ['AND', 'OR', 'XOR'] as Gate[]), g2 = pick(rnd, ['AND', 'OR'] as Gate[]); const ins = [R(rnd, 0, 1), R(rnd, 0, 1), R(rnd, 0, 1)];
@@ -91,7 +108,10 @@ function makeTask(lvl: Lvl | 'fix', st: Stat, rnd: () => number): Task {
   const v = bits === 4 ? R(rnd, 1, 15) : R(rnd, 2 ** (bits - 2), 2 ** bits - 1);
   return { k: n % 2 === 1 ? 'b2d' : 'd2b', bits, v, ans: v };
 }
+/** potęgi o wyniku ≤ 100 (poza kwadratami) */
+const POW3: [number, number][] = [[2, 3], [2, 4], [2, 5], [2, 6], [3, 3], [3, 4], [4, 3], [10, 2], [2, 2], [3, 2], [1, 5], [10, 1], [7, 1]];
 export const toBits = (v: number, n: number) => Array.from({ length: n }, (_, i) => (v >> (n - 1 - i)) & 1);
+export const sup = (n: number) => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
 export const fromBits = (bits: number[]) => bits.reduce((s, b) => s * 2 + (b ? 1 : 0), 0);
 
 /** podpowiedź „Skaner” */
@@ -105,6 +125,8 @@ export function hintOf(t: Task): string {
     if (b === 5) return `${a} × 5 to połowa z ${a} × 10 = ${a * 10}.`;
     const x = Math.floor(b / 2), y = b - x; return `${a} × ${b} = ${a} × ${x} + ${a} × ${y} = ${a * x} + ${a * y}.`;
   }
+  if (t.k === 'pow') return t.e === 1 ? `Potęga 1: liczba zostaje bez zmian.` : `${t.a}${sup(t.e)} = ${Array(t.e).fill(t.a).join(' × ')}${t.e > 2 ? ` – mnóż po kolei: ${Array.from({ length: t.e }, (_, i) => t.a ** (i + 1)).join(' → ')}` : ''}.`;
+  if (t.k === 'root') return t.n === 2 ? `√${t.x}: jaka liczba pomnożona przez siebie daje ${t.x}? Kwadraty: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100.` : `∛${t.x}: jaka liczba × ta sama × ta sama daje ${t.x}? Sześciany: 1, 8, 27, 64.`;
   if (t.k === 'gate') return t.g2 ? `Najpierw pierwsza bramka: ${t.ins[0]} ${t.g} ${t.ins[1]} = ${gateOut(t.g, t.ins[0], t.ins[1])}. Potem ten wynik i C (${t.ins[2]}) idą do ${t.g2}.` : GATE_TXT[t.g];
   const w = Array.from({ length: t.bits }, (_, i) => 2 ** (t.bits - 1 - i));
   return t.k === 'b2d' ? `Wagi bitów: ${w.join(' · ')}. Dodaj wagi tam, gdzie świeci 1.` : `Wagi bitów: ${w.join(' · ')}. Zaczynaj od największej wagi, która mieści się w ${t.v}.`;
@@ -130,7 +152,7 @@ export const starsOf = (l: Lvl, ok: number) => ok >= l.stars[2] ? 3 : ok >= l.st
 export interface Rec { n: string; p: number; d: string }
 export interface ObwSave extends Stat { v: 1; stars: Record<string, number>; best: Record<string, number>; lb: Record<Circ, Rec[]>; nick: string }
 export const KEY = 'sprawdziany-obwod';
-const blank = (): ObwSave => ({ v: 1, stars: {}, best: {}, lb: { mul: [], gate: [], bin: [] }, pairs: {}, gates: {}, bin: {}, nick: '' });
+const blank = (): ObwSave => ({ v: 1, stars: {}, best: {}, lb: { mul: [], pow: [], gate: [], bin: [] }, pairs: {}, gates: {}, bin: {}, pw: {}, nick: '' });
 export function load(store = kv): ObwSave {
   try { const d = JSON.parse(store.getItem(KEY) || 'null'); if (d && d.v === 1) { const b = blank(); return { ...b, ...d, lb: { ...b.lb, ...(d.lb || {}) } }; } } catch { /* */ }
   return blank();
@@ -140,6 +162,8 @@ const bump = (m: Record<string, [number, number]>, k: string, ok: boolean) => { 
 export function recordTask(s: Stat, t: Task, ok: boolean) {
   if (t.k === 'mul') bump(s.pairs, pk(t.a, t.b), ok);
   else if (t.k === 'div') bump(s.pairs, pk(t.b, t.ans), ok);
+  else if (t.k === 'pow') bump(s.pw, t.e === 2 ? 'kwadraty' : 'potęgi', ok);
+  else if (t.k === 'root') bump(s.pw, t.n === 2 ? 'pierwiastki' : 'pierwiastki ∛', ok);
   else if (t.k === 'gate') bump(s.gates, t.g2 ? `${t.g}+${t.g2}` : t.g, ok);
   else bump(s.bin, `${t.k}-${t.bits}`, ok);
 }
