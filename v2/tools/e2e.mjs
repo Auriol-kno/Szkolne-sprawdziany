@@ -200,6 +200,31 @@ for (const bn of BROWSERS) {
       if (!(await page.locator('.cal-c .cal-nt').count())) throw new Error('brak znacznika karteczki w miesiącu');
       await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     });
+    if (w === 390) await step('notatnik, dzień wolny, podgląd innego dnia, historia', async () => {
+      await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(100);
+      for (const [t, who, c] of [['Zebranie e2e', 'tata', 'r'], ['Obiady e2e', 'mama', 'b']]) {
+        await page.click('[data-act="np-open"]'); await page.fill('#np-in', t); await page.click(`.np-w:has(input[value="${who}"])`); await page.click(`.np-ed .nsw.nc-${c}`); await page.click('[data-act="np-save"]'); await page.waitForTimeout(80); }
+      const txt = () => page.$$eval('.np-txt', a => a.map(x => x.textContent).join('|'));
+      if (await txt() !== 'Obiady e2e|Zebranie e2e') throw new Error('notatnik: ' + await txt());
+      if (!(await page.locator('.np-i.nc-r .np-by', { hasText: 'od taty' }).count())) throw new Error('notatnik: brak podpisu „od taty” lub koloru');
+      await page.focus('.np-grip >> nth=0'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(80);
+      if (await txt() !== 'Zebranie e2e|Obiady e2e') throw new Error('notatnik: strzałka nie przesunęła: ' + await txt());
+      if (MIG) await parity();
+      await page.click('.np-del >> nth=1'); await page.click('.np-del.sure'); await page.waitForTimeout(80);
+      if (await txt() !== 'Zebranie e2e') throw new Error('notatnik: usuwanie');
+      await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await page.click('[data-act="cal-mode"][data-v="m"]');
+      const d = await page.evaluate(() => { const t = new Date(); t.setDate(t.getDate() + 2); while (t.getDay() === 0 || t.getDay() === 6) t.setDate(t.getDate() + 1); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; });
+      await page.evaluate(v => document.querySelector(`[data-act="cal-day"][data-v="${v}"]`)?.click(), d); await page.waitForTimeout(80);
+      await page.click('[data-act="off-open"]'); await page.fill('#off-name', 'Dzień e2e'); await page.click('[data-act="off-save"]'); await page.waitForTimeout(80);
+      if (!(await page.locator('.cal-offi', { hasText: 'Dzień e2e' }).count())) throw new Error('dzień wolny nie zapisany');
+      await page.click('[data-act="hub-day"]'); await page.waitForSelector('.hub-other');
+      if (!/Wolne od szkoły/.test(await page.locator('.day-card').textContent())) throw new Error('podgląd dnia: brak informacji o dniu wolnym');
+      if (MIG) await parity();
+      await page.click('[data-act="hub-today"]'); await page.waitForTimeout(100); if (await page.locator('.hub-other').count()) throw new Error('nie wrócił do dziś');
+      await page.click('[data-act="settings"]'); await page.waitForTimeout(150); await page.evaluate(() => { for (const x of document.querySelectorAll('details')) x.open = true; });
+      if (!(await page.locator('.hist-l li', { hasText: 'Zebranie e2e' }).count())) throw new Error('historia: brak notatki');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+    });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
     if (MIG && (w === 390 || w === 1280)) {
       await step('Nauka → matematyka → trening (bez iframe)', async () => {

@@ -1,4 +1,5 @@
 /* Zapis postępów w przeglądarce (osobno od starej wersji). */
+import { logHist } from './history';
 import { today } from './kit';
 import { kv } from '../infra/storage';
 import { defaultName, isNewInstall } from '../infra/install';
@@ -45,7 +46,8 @@ export function record(subj: string, id: string, score: number, adapt: boolean):
   S.skills[k] = s; const t = today(); if (!S.days.includes(t)) S.days.push(t); save();
   return msg;
 }
-export function addSession(x: Omit<Session, 'd'>) { S.sessions.unshift({ d: Date.now(), ...x }); S.sessions = S.sessions.slice(0, 100); save(); }
+export function addSession(x: Omit<Session, 'd'>) { S.sessions.unshift({ d: Date.now(), ...x }); S.sessions = S.sessions.slice(0, 100); save();
+  logHist(x.mode === 'game' ? 'game' : x.mode === 'train' ? 'train' : 'test', `${x.label} – ${x.pct}%`); }
 export function streakDays(): number {
   const set = new Set(S.days); const d = new Date(); if (!set.has(today())) d.setDate(d.getDate() - 1); let n = 0;
   for (;;) { const y = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!set.has(y)) break; n++; d.setDate(d.getDate() - 1); }

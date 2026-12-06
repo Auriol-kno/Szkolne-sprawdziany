@@ -14,6 +14,9 @@ import { mountGame, stopGames, type GameDef } from './core/games';
 import { Obwod, obwBack, obwOpen } from './obwod';
 import { load as obwLoad, type Circ } from './core/obwod';
 import type { Ws } from './core/warsztat';
+import { dayOff, loadOwn, setOwnOff, OWN } from './core/holidays';
+import { addNp, delNp, loadNp, moveNp, WHO, whoTxt, type Who } from './core/notepad';
+import { logHist, histWeek, histText, hDay, hTime, H_LABEL } from './core/history';
 import { gameItems, gameBoard, agoTxt, ptsTxt, type GItem } from './core/topGames';
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
@@ -186,26 +189,26 @@ function vCustomView(): string {
     ${matForm(c.id)}${CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : ''}</section>`;
 }
 /** żółte karteczki na dziś: zajęcia poza szkołą, karteczki przy dzisiejszych lekcjach, informacja ucznia na dziś */
-const dayKey = () => 'info-' + todayYmd();
 function noteEditor(key: string, label: string, val: string, ph: string, meta = false): string {
   return `<div class="lnote-ed tn-ed"><label class="lnote-l" for="lnote-in">${label}</label>
     <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="${ph}">${esc(val)}</textarea>${meta ? `<div class="nmeta">${noteMetaHtml(key, 'lnote')}</div>` : ''}
     <div class="row"><button class="primary" data-act="lnote-save" data-v="${key}">Zapisz</button>${val ? `<button class="soft" data-act="lnote-del" data-v="${key}">Usuń</button>` : ''}<button class="ghost" data-act="lnote-cancel">Anuluj</button></div></div>`;
 }
-function vTodayNotes(day: number): string {
+function vTodayNotes(day: number, ymd = todayYmd(), other = ''): string {
+  const dk = 'info-' + ymd;
   const ext = day >= 0 ? EXTRAS[day] : [];
   const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
-  const dn = dayNoteKeys(todayYmd());
-  const edit = NEDIT && (isDayNote(NEDIT) && NEDIT.startsWith(dayKey()) || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const dn = dayNoteKeys(ymd);
+  const edit = NEDIT && (isDayNote(NEDIT) && NEDIT.startsWith(dk) || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
   const editLes = edit && !isDayNote(edit) ? les.find(l => lessonKey(day, l) === edit) : null;
   const notes = [
     ...ext.map(([h, w]) => `<div class="tn tn-ext"><span class="tn-k">${esc(h)}</span>${esc(w)}</div>`),
     ...les.map(l => `<button class="tn tn-les" data-act="lnote" data-v="${lessonKey(day, l)}" aria-label="Karteczka – ${esc(PSUBJ[l[1]]?.name || l[1])}: ${esc(LNOTES[lessonKey(day, l)])}. Dotknij, aby zmienić"><span class="tn-k">${esc(PSUBJ[l[1]]?.name || l[1])}</span>${esc(LNOTES[lessonKey(day, l)])}</button>`),
-    ...dn.map(k => `<button class="tn tn-info nc-${noteColor(k)}" data-act="lnote" data-v="${k}" aria-label="Moja karteczka na dziś${noteSubj(k) ? ' – ' + esc(noteSubj(k)) : ''}: ${esc(LNOTES[k])}. Dotknij, aby zmienić"><span class="tn-k">${esc(noteSubj(k) || 'Pamiętaj')}</span>${esc(LNOTES[k])}</button>`),
-    `<button class="tn-add" data-act="lnote" data-v="new" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę">${ico(NOTE_IC, 22)}<span class="tn-plus" aria-hidden="true">+</span></button>`,
+    ...dn.map(k => `<button class="tn tn-info nc-${noteColor(k)}" data-act="lnote" data-v="${k}" aria-label="${other ? 'Karteczka na ten dzień' : 'Moja karteczka na dziś'}${noteSubj(k) ? ' – ' + esc(noteSubj(k)) : ''}: ${esc(LNOTES[k])}. Dotknij, aby zmienić"><span class="tn-k">${esc(noteSubj(k) || 'Pamiętaj')}</span>${esc(LNOTES[k])}</button>`),
+    `<button class="tn-add" data-act="lnote" data-v="new" aria-label="${other ? 'Dodaj karteczkę na ten dzień' : 'Dodaj karteczkę na dziś'}" title="Dodaj karteczkę">${ico(NOTE_IC, 22)}<span class="tn-plus" aria-hidden="true">+</span></button>`,
   ].filter(Boolean);
-  return `<section class="today-notes" aria-label="Karteczki na dziś"><h2 class="sec-h">Karteczki na dziś</h2><div class="tn-l">${notes.join('')}</div>
-    ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || '')}` : 'Moja karteczka na dziś', LNOTES[edit] || '', 'np. strój na W-F, oddać książkę, trening o 17:10', !editLes) : ''}</section>`;
+  return `<section class="today-notes" aria-label="${other ? 'Karteczki – ' + other : 'Karteczki na dziś'}"><h2 class="sec-h">${other ? 'Karteczki – ' + other : 'Karteczki na dziś'}</h2><div class="tn-l">${notes.join('')}</div>
+    ${edit ? noteEditor(edit, editLes ? `Karteczka – ${esc(PSUBJ[editLes[1]]?.name || '')}` : other ? 'Karteczka na ten dzień' : 'Moja karteczka na dziś', LNOTES[edit] || '', 'np. strój na W-F, oddać książkę, trening o 17:10', !editLes) : ''}</section>`;
 }
 /** prace domowe do zrobienia (z kalendarza) */
 function vHomework(): string {
@@ -233,20 +236,48 @@ function PlanWelcome() {
   const [t, b] = WELCOME_TXT(), ocr = ocrAvailable();
   return <section className="card plan-welcome"><span className="day-eb">Na start</span><h2>Zacznij od planu lekcji</h2><p>{t}</p><p className="note">Później plan zmienisz w Ustawieniach → Plan lekcji.</p><div className="row"><button className="primary" data-act={ocr ? 'plan-shots' : 'plan-setup'}>{b}</button>{ocr ? <button className="soft" data-act="plan-setup">✍️ Wpiszę ręcznie</button> : null}<button className="ghost" data-act="welcome-hide">Później</button></div></section>;
 }
+/* ---------- strona Dzisiaj: podgląd innego dnia (wybranego w kalendarzu) ---------- */
+let HUBDAY = '';
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+function hubCtx() {
+  const other = !!HUBDAY && HUBDAY !== todayYmd(), ymd = other ? HUBDAY : todayYmd();
+  const now = other ? parseYmd(HUBDAY) : new Date(), we = isWeekend(now), di = todayIdx(now), off = dayOff(ymd);
+  const dname = `${WDAY[now.getDay()].toLowerCase()}, ${now.getDate()} ${GEN_MN[now.getMonth()]}`;
+  return { other, ymd, now, we, di, off, dname, lessons: we || off ? [] as Lesson[] : PLAN[di] };
+}
+/** nagłówek i podpis karty „Twój dzień” (dziś albo wybrany dzień) */
+function hubDayTxt(c: ReturnType<typeof hubCtx>, nowMin: number, next: Lesson | undefined, lname: (l: Lesson) => string): [string, string, string] {
+  const cnt = c.lessons.length, nl = `${cnt} ${plural(cnt, 'lekcja', 'lekcje', 'lekcji')}`;
+  if (c.off && !c.we) return [c.other ? cap(c.dname) : 'Twój dzień', `Wolne od szkoły: ${c.off.name}`, c.other ? 'Tego dnia nie ma lekcji.' : 'Dziś bez lekcji – odpocznij albo zrób krótką powtórkę.'];
+  if (c.we) return [c.other ? cap(c.dname) : 'Twój dzień', c.other ? `Weekend${c.off ? ' · ' + c.off.name : ''}` : `Weekend – dziś bez lekcji${c.off ? ' · ' + c.off.name : ''}`, 'Dobry moment na krótką powtórkę.'];
+  if (c.other) return [cap(c.dname), cnt ? `Tego dnia: ${nl}` : 'Tego dnia bez lekcji', cnt ? `Od ${HOURS[c.lessons[0][0]]}: ${c.lessons.map(lname).join(', ')}` : ''];
+  return ['Twój dzień', cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji',
+    next ? `${toMin(HOURS[next[0]]) <= nowMin ? 'Teraz' : 'Następna'}: ${lname(next)} · ${HOURS[next[0]]}${next[2] ? ' · ' + next[2] : ''}` : cnt ? 'Lekcje na dziś skończone 🎉' : ''];
+}
+const hubOtherHtml = (c: ReturnType<typeof hubCtx>) => c.other ? `<section class="card hub-other" role="status"><span class="hub-other-eb">⚠️ To nie jest dzisiejszy dzień</span><b class="hub-other-d">${esc(cap(c.dname))}</b><span class="hub-other-s">Oglądasz dzień wybrany w kalendarzu.</span><button class="primary hub-back" data-act="hub-today">↩ Wróć do dnia dzisiejszego</button></section>` : '';
+/* ---------- notatnik na dole strony Dzisiaj ---------- */
+let NPED = false, NPDEL = '';
+const GRIP = '<svg width="20" height="28" viewBox="0 0 20 28" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="6" r="2.4"/><circle cx="14" cy="6" r="2.4"/><circle cx="6" cy="14" r="2.4"/><circle cx="14" cy="14" r="2.4"/><circle cx="6" cy="22" r="2.4"/><circle cx="14" cy="22" r="2.4"/></g></svg>';
+function notepadHtml(): string {
+  const l = loadNp();
+  const items = l.map(i => `<li class="np-i nc-${i.c}" data-np="${i.id}"><button class="np-grip" data-np-grip="${i.id}" aria-label="Przesuń notatkę: ${esc(i.t)}. Strzałki w górę i w dół zmieniają kolejność">${GRIP}</button><span class="np-bang" aria-hidden="true">!</span><span class="np-t"><span class="np-txt">${esc(i.t)}</span><small class="np-by">${whoTxt(i.by)}</small></span><button class="np-del${NPDEL === i.id ? ' sure' : ''}" data-act="np-del" data-v="${i.id}" aria-label="${NPDEL === i.id ? 'Na pewno usunąć' : 'Usuń'} notatkę: ${esc(i.t)}">${NPDEL === i.id ? 'Usunąć?' : '✕'}</button></li>`).join('');
+  const ed = NPED ? `<div class="np-ed"><label class="lnote-l" for="np-in">Nowa notatka</label><textarea id="np-in" class="lnote-in" rows="2" maxlength="200" placeholder="np. zebranie we wtorek 18:00, zapłacić za obiady"></textarea><fieldset class="np-who"><legend class="lnote-l">Podpis</legend>${WHO.map(([v, n], k) => `<label class="np-w"><input type="radio" name="np-by" value="${v}"${k ? '' : ' checked'}><span>${n}</span></label>`).join('')}</fieldset><fieldset class="nmeta-c"><legend class="lnote-l">Kolor</legend>${NOTE_COLORS.map(([v, n], k) => `<label class="nsw nc-${v}" title="${n}"><input type="radio" name="np-c" value="${v}"${k ? '' : ' checked'} aria-label="${n}"></label>`).join('')}</fieldset><div class="row"><button class="primary" data-act="np-save">Dodaj do notatnika</button><button class="ghost" data-act="np-cancel">Anuluj</button></div></div>` : '';
+  return `<div class="row sec-row"><h2 class="sec-h">Notatnik</h2>${NPED ? '' : '<button class="soft np-add" data-act="np-open"><span class="np-add-ic" aria-hidden="true">!</span>Dodaj notatkę</button>'}</div>${ed}${l.length ? `<ol class="np-l">${items}</ol>` : NPED ? '' : '<p class="note-s">Zapisz tu ważne rzeczy – zostaną tu, dopóki ich nie usuniesz. Kolejność zmienisz, przeciągając notatkę za kropki z lewej.</p>'}`;
+}
 function vHub(): string {
-  const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const hc = hubCtx(), { now, we, di } = hc, today = hc.lessons;
+  const nowMin = hc.other ? -1 : now.getHours() * 60 + now.getMinutes();
   const next = today.find(l => endMin(l[0]) > nowMin);
   const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
-  const tmWord = we || di === 4 ? 'na poniedziałek' : 'na jutro';
+  const tmWord = we || di === 4 ? 'na poniedziałek' : hc.other ? 'na następny dzień' : 'na jutro';
   const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj || (customById(l[1]) ? l[1] : '')).filter(Boolean) as string[])];
-  const cnt = today.length;
-  const dayCard = `<button class="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
-    <span class="day-eb">Twój dzień</span>
-    <span class="day-h">${we ? 'Weekend – dziś bez lekcji' : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji'}</span>
-    <span class="day-s">${we ? 'Dobry moment na krótką powtórkę.' : next ? `${toMin(HOURS[next[0]]) <= nowMin ? 'Teraz' : 'Następna'}: ${esc(lname(next))} · ${HOURS[next[0]]}${next[2] ? ' · ' + esc(next[2]) : ''}` : cnt ? 'Lekcje na dziś skończone 🎉' : ''}</span>
+  const [dEb, dH, dS] = hubDayTxt(hc, nowMin, hc.other ? undefined : next, lname);
+  const dayCard = `<button class="day-card${hc.other ? ' other' : ''}" data-act="go" data-v="plan" aria-label="${esc(dEb)} – otwórz plan lekcji">
+    <span class="day-eb">${esc(dEb)}</span>
+    <span class="day-h">${esc(dH)}</span>
+    <span class="day-s">${esc(dS)}</span>
     ${ex ? `<span class="day-sep"></span>` : ''}
     ${ex ? `<span class="day-i">${svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>')}Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${esc(sInfo(ex.subj).name)}</span>` : ''}
   </button>`;
@@ -255,10 +286,11 @@ function vHub(): string {
       return `<button class="prep-r" data-act="${cu && !m.due ? 'csubj' : 'mem-start'}" data-${cu && !m.due ? 'v' : 's'}="${id}" style="--c:${cu ? 'var(--ink)' : `var(--c-${id})`}"><span class="prep-ic">${ico(cu ? CUSTOM_ICON : ICONS[id], 24)}</span><span class="prep-t"><b>${name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
   ];
   return `${isViewer() ? '<p class="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p>' : ''}${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
-  ${welcomeHtml()}${dayCard}
-  ${vTodayNotes(we ? -1 : di)}
+  ${hubOtherHtml(hc)}${welcomeHtml()}${dayCard}
+  ${vTodayNotes(we ? -1 : di, hc.ymd, hc.other ? hc.dname : '')}
   ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join('') : `<p class="note-s">${tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>`}</section>
+  <section class="card np" aria-label="Notatnik">${notepadHtml()}</section>
 `;
 }
 /** zwijane sekcje ekranu „Dzisiaj” – stan zapamiętany w telefonie */
@@ -342,7 +374,7 @@ const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Mat
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
 let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
-const CAL = { open: false, y: 2026, m: 0, sel: '', mode: 'm' as 'm' | 'w', subj: '', note: '' };
+const CAL = { open: false, y: 2026, m: 0, sel: '', mode: 'm' as 'm' | 'w', subj: '', note: '', off: false };
 const subjOf = (id: string) => SUBJECTS.find(s => s.id === id);
 /** przedmiot z planu → id w kalendarzu: przedmiot aplikacji albo 'p:<kod z planu>' */
 const exSubjId = (k: string) => PSUBJ[k]?.subj || 'p:' + k;
@@ -1145,19 +1177,20 @@ function PlanView() {
     <section className="card stack"><div className="row" style={{ justifyContent: 'space-between' }}><h2>Sprawdziany i prace domowe</h2><button className="primary" data-act="cal">📅 Kalendarz</button></div>
       {soon.length ? soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note-s">Nic nie jest zapowiedziane. Dodaj sprawdzian albo pracę domową w kalendarzu.</p>}</section></>;
 }
-function TodayNotes({ day }: { day: number }) {
+function TodayNotes({ day, ymd, other }: { day: number; ymd: string; other: string }) {
+  const dk = 'info-' + ymd;
   const ext = day >= 0 ? EXTRAS[day] : [];
   const les = day >= 0 ? PLAN[day].filter(l => LNOTES[lessonKey(day, l)]) : [];
-  const dn = dayNoteKeys(todayYmd());
-  const edit = NEDIT && (isDayNote(NEDIT) && NEDIT.startsWith(dayKey()) || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
+  const dn = dayNoteKeys(ymd);
+  const edit = NEDIT && (isDayNote(NEDIT) && NEDIT.startsWith(dk) || les.some(l => lessonKey(day, l) === NEDIT)) ? NEDIT : null;
   const editLes = edit && !isDayNote(edit) ? les.find(l => lessonKey(day, l) === edit) : null;
   const sname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
-  return <section className="today-notes" aria-label="Karteczki na dziś"><h2 className="sec-h">Karteczki na dziś</h2><div className="tn-l">
+  return <section className="today-notes" aria-label={other ? 'Karteczki – ' + other : 'Karteczki na dziś'}><h2 className="sec-h">{other ? 'Karteczki – ' + other : 'Karteczki na dziś'}</h2><div className="tn-l">
     {ext.map(([h, w], i) => <div className="tn tn-ext" key={'e' + i}><span className="tn-k">{h}</span>{w}</div>)}
     {les.map(l => <button key={lessonKey(day, l)} className="tn tn-les" data-act="lnote" data-v={lessonKey(day, l)} aria-label={`Karteczka – ${sname(l)}: ${LNOTES[lessonKey(day, l)]}. Dotknij, aby zmienić`}><span className="tn-k">{sname(l)}</span>{LNOTES[lessonKey(day, l)]}</button>)}
-    {dn.map(k => <button key={k} className={'tn tn-info nc-' + noteColor(k)} data-act="lnote" data-v={k} aria-label={`Moja karteczka na dziś${noteSubj(k) ? ' – ' + noteSubj(k) : ''}: ${LNOTES[k]}. Dotknij, aby zmienić`}><span className="tn-k">{noteSubj(k) || 'Pamiętaj'}</span>{LNOTES[k]}</button>)}
-    <button className="tn-add" data-act="lnote" data-v="new" aria-label="Dodaj karteczkę na dziś" title="Dodaj karteczkę" {...raw(ico(NOTE_IC, 22) + '<span class="tn-plus" aria-hidden="true">+</span>')} /></div>
-    {edit ? <NoteEditor k={edit} label={editLes ? `Karteczka – ${PSUBJ[editLes[1]]?.name || ''}` : 'Moja karteczka na dziś'} val={LNOTES[edit] || ''} ph="np. strój na W-F, oddać książkę, trening o 17:10" meta={!editLes} /> : null}</section>;
+    {dn.map(k => <button key={k} className={'tn tn-info nc-' + noteColor(k)} data-act="lnote" data-v={k} aria-label={`${other ? 'Karteczka na ten dzień' : 'Moja karteczka na dziś'}${noteSubj(k) ? ' – ' + noteSubj(k) : ''}: ${LNOTES[k]}. Dotknij, aby zmienić`}><span className="tn-k">{noteSubj(k) || 'Pamiętaj'}</span>{LNOTES[k]}</button>)}
+    <button className="tn-add" data-act="lnote" data-v="new" aria-label={other ? 'Dodaj karteczkę na ten dzień' : 'Dodaj karteczkę na dziś'} title="Dodaj karteczkę" {...raw(ico(NOTE_IC, 22) + '<span class="tn-plus" aria-hidden="true">+</span>')} /></div>
+    {edit ? <NoteEditor k={edit} label={editLes ? `Karteczka – ${PSUBJ[editLes[1]]?.name || ''}` : other ? 'Karteczka na ten dzień' : 'Moja karteczka na dziś'} val={LNOTES[edit] || ''} ph="np. strój na W-F, oddać książkę, trening o 17:10" meta={!editLes} /> : null}</section>;
 }
 function Homework() {
   const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
@@ -1166,30 +1199,31 @@ function Homework() {
     return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true">!</span><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
 }
 function Hub() {
-  const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const hc = hubCtx(), { now, we, di } = hc, today = hc.lessons;
+  const nowMin = hc.other ? -1 : now.getHours() * 60 + now.getMinutes();
   const next = today.find(l => endMin(l[0]) > nowMin);
   const lname = (l: Lesson) => PSUBJ[l[1]]?.name || l[1];
   const ex = [...upcoming()].sort((x, y) => x.date.localeCompare(y.date))[0];
   const nd = we ? 0 : (di + 1) % 5, tomorrow = PLAN[nd] || [];
-  const tmWord = we || di === 4 ? 'na poniedziałek' : 'na jutro';
+  const tmWord = we || di === 4 ? 'na poniedziałek' : hc.other ? 'na następny dzień' : 'na jutro';
   const appTomorrow = [...new Set(tomorrow.map(l => PSUBJ[l[1]]?.subj || (customById(l[1]) ? l[1] : '')).filter(Boolean) as string[])];
-  const cnt = today.length;
+  const [dEb, dH, dS] = hubDayTxt(hc, nowMin, hc.other ? undefined : next, lname);
   const rows = appTomorrow.map(id => { const cu = customById(id); const name = cu ? cu.name : SUBJECTS.find(x => x.id === id)!.name; const m = memSubject(id as any); const e = upcoming(id)[0];
     const asV = cu && !m.due;
     return <button key={id} className="prep-r" data-act={asV ? 'csubj' : 'mem-start'} {...{ [asV ? 'data-v' : 'data-s']: id }} style={{ '--c': cu ? 'var(--ink)' : `var(--c-${id})` }}><span className="prep-ic" {...raw(ico(cu ? CUSTOM_ICON : ICONS[id], 24))} /><span className="prep-t"><b>{name}</b><small>{`${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}`}</small></span><span className="prep-ch" aria-hidden="true">›</span></button>; });
   return <>{isViewer() ? <p className="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p> : null}{DRAFT_INFO ? <section className="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>{DRAFT_INFO.label}</b></span><div className="row"><button className="primary" data-act="draft">Wróć do niego</button><button className="soft" data-act="draft-del">Usuń</button></div></section> : null}
-    <PlanWelcome />
-    <button className="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
-      <span className="day-eb">Twój dzień</span>
-      <span className="day-h">{we ? 'Weekend – dziś bez lekcji' : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji'}</span>
-      <span className="day-s">{we ? 'Dobry moment na krótką powtórkę.' : next ? `${toMin(HOURS[next[0]]) <= nowMin ? 'Teraz' : 'Następna'}: ${lname(next)} · ${HOURS[next[0]]}${next[2] ? ' · ' + next[2] : ''}` : cnt ? 'Lekcje na dziś skończone 🎉' : ''}</span>
+    {hc.other ? <section className="card hub-other" role="status" {...raw(hubOtherHtml(hc).replace(/^<section[^>]*>|<\/section>$/g, ''))} /> : null}<PlanWelcome />
+    <button className={'day-card' + (hc.other ? ' other' : '')} data-act="go" data-v="plan" aria-label={`${dEb} – otwórz plan lekcji`}>
+      <span className="day-eb">{dEb}</span>
+      <span className="day-h">{dH}</span>
+      <span className="day-s">{dS}</span>
       {ex ? <span className="day-sep" /> : null}
       {ex ? <span className="day-i" {...raw(svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>') + esc(`Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${sInfo(ex.subj).name}`))} /> : null}
     </button>
-    <TodayNotes day={we ? -1 : di} />
+    <TodayNotes day={we ? -1 : di} ymd={hc.ymd} other={hc.other ? hc.dname : ''} />
     <Homework />
-    <section className="card prep"><h2>{`Przygotuj się ${tmWord}`}</h2>{rows.length ? rows : <p className="note-s">{tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>}</section></>;
+    <section className="card prep"><h2>{`Przygotuj się ${tmWord}`}</h2>{rows.length ? rows : <p className="note-s">{tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>}</section>
+    <section className="card np" aria-label="Notatnik" {...raw(notepadHtml())} /></>;
 }
 function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
@@ -1334,6 +1368,15 @@ const addDays = (k: string, n: number) => { const d = parseYmd(k); d.setDate(d.g
 /** poniedziałek tygodnia, w którym jest data */
 const monOf = (k: string) => addDays(k, -((parseYmd(k).getDay() + 6) % 7));
 const GEN_MN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+/** dzień wolny od szkoły: święto, przerwa albo własny (ferie, dzień dyrektorski) – z dodawaniem zakresu */
+function CalOff({ k }: { k: string }) {
+  const off = dayOff(k);
+  if (CAL.off) return <div className="cal-off-ed"><label className="ex-l" htmlFor="off-name">Dzień wolny od szkoły – nazwa</label><input id="off-name" maxLength={40} defaultValue={OWN[k] || 'Ferie zimowe'} />
+    <label className="ex-l" htmlFor="off-to">Do dnia (włącznie)</label><input type="date" id="off-to" defaultValue={k} min={k} />
+    <div className="row"><button className="primary" data-act="off-save" data-v={k}>Zapisz dzień wolny</button><button className="ghost" data-act="off-cancel">Anuluj</button></div></div>;
+  return <div className="row cal-off">{off ? <p className={'cal-offi ' + off.kind}><b>{off.kind === 'holiday' ? '🎉 Święto' : off.kind === 'break' ? '🏖 Wolne od szkoły' : '🏖 Dzień wolny'}</b>{': ' + off.name}</p> : null}
+    {OWN[k] ? <button className="ghost" data-act="off-del" data-v={k}>Usuń dzień wolny</button> : <button className="ghost" data-act="off-open">{off ? '＋ Własny opis' : '🏖 Oznacz jako wolny'}</button>}</div>;
+}
 /** karteczki wybranego dnia (te same, co „Karteczki na dziś” na stronie Dzisiaj, gdy nadejdzie ten dzień): kilka na dzień, z przedmiotem i kolorem */
 function CalNoteEd({ k, day }: { k: string; day: string }) {
   const v = LNOTES[k] || '';
@@ -1354,16 +1397,18 @@ function CalWeek({ all, t }: { all: Exam[]; t: string }) {
   const mon = monOf(CAL.sel || t);
   return <div className="cal-wk">{DAYS_SHORT.map((dn, di) => {
     const k = addDays(mon, di), ex = all.filter(e => e.date === k), d = parseYmd(k), notes = dayNoteKeys(k);
-    return <div key={k} className={'cal-wc' + (k === t ? ' today' : '') + (k === CAL.sel ? ' sel' : '')}>
-      <button className="cal-wh" data-act="cal-day" data-v={k} aria-label={`${DAYS[di]} ${d.getDate()} ${GEN_MN[d.getMonth()]}`}><small>{dn}</small><b>{d.getDate()}</b>
+    const off = dayOff(k);
+    return <div key={k} className={'cal-wc' + (k === t ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + (off ? ' off ' + off.kind : '')}>
+      <button className="cal-wh" data-act="cal-day" data-v={k} aria-label={`${DAYS[di]} ${d.getDate()} ${GEN_MN[d.getMonth()]}${off ? ', wolne: ' + off.name : ''}`}><small>{dn}</small><b>{d.getDate()}</b>
         <span className="cal-marks">{ex.some(e => e.kind !== 'hw') ? <span className="cal-bang">!</span> : null}{ex.some(e => e.kind === 'hw' && !e.done) ? <span className="cal-bang hw">!</span> : null}{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</span></button>
       {notes.map(n => <button key={n} className={'cal-wn nc-' + noteColor(n)} data-act="cal-day" data-v={k} aria-label={`Karteczka${noteSubj(n) ? ' – ' + noteSubj(n) : ''}: ${LNOTES[n]}`}>{noteSubj(n) ? <b>{shortName(NMETA[n]!.s!) + ' '}</b> : null}{LNOTES[n]}</button>)}
-      {PLAN[di].map(l => { const p = PSUBJ[l[1]]; if (!p) return null; const sid = exSubjId(l[1]), mine = ex.filter(e => e.subj === sid);
+      {off ? <small className={'cal-woff ' + off.kind}>{off.name}</small> : null}
+      {(off ? [] : PLAN[di]).map(l => { const p = PSUBJ[l[1]]; if (!p) return null; const sid = exSubjId(l[1]), mine = ex.filter(e => e.subj === sid);
         const test = mine.some(e => e.kind !== 'hw'), hw = mine.find(e => e.kind === 'hw');
         return <button key={l[0] + l[1]} className={'cal-wl' + (p.subj ? ' on' : '') + (test ? ' ex' : '')} style={p.subj ? { '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` } : undefined}
           data-act="cal-les" data-v={k} data-s={sid} aria-label={`${l[0]}. lekcja, ${HOURS[l[0]]}: ${p.name}${test ? ', sprawdzian' : ''}${hw ? (hw.done ? ', praca domowa zrobiona' : ', praca domowa') : ''}. Dotknij, aby dodać sprawdzian albo pracę domową`}>
           <span>{shortName(l[1])}</span>{test ? <b className="cal-bang">!</b> : hw ? <b className={'cal-bang hw' + (hw.done ? ' done' : '')}>{hw.done ? '+' : '!'}</b> : null}</button>; })}
-      {!PLAN[di].length ? <small className="cal-wfree">wolne</small> : null}
+      {!PLAN[di].length && !off ? <small className="cal-wfree">wolne</small> : null}
     </div>; })}</div>;
 }
 function Calendar() {
@@ -1372,7 +1417,8 @@ function Calendar() {
   for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k), notes = dayNoteKeys(k);
     const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
     const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : '', notes.length ? (notes.length > 1 ? 'karteczki: ' : 'karteczka: ') + notes.map(n => LNOTES[n]).join(', ') : ''].filter(Boolean).join('; ');
-    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span>{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</button>); }
+    const off = dayOff(k);
+    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${off ? ' off ' + off.kind : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${off ? ', wolne: ' + off.name : ''}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span>{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</button>); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
@@ -1384,9 +1430,18 @@ function Calendar() {
     <div className="seg cal-mode" role="group" aria-label="Widok kalendarza"><button className={wk ? 'on' : ''} data-act="cal-mode" data-v="w" aria-pressed={String(wk)}>Tydzień</button><button className={wk ? '' : 'on'} data-act="cal-mode" data-v="m" aria-pressed={String(!wk)}>Miesiąc</button>{CAL.sel !== t ? <button data-act="cal-today">Dziś</button> : null}</div>
     {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>}
     <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
-    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalNotes k={CAL.sel} />{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
-      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote">＋ Karteczka</button>}</div></>}</> : null}</div>
+    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalOff k={CAL.sel} /><CalNotes k={CAL.sel} />{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
+      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote"><span className="cal-nb-ic" aria-hidden="true" />＋ Karteczka</button>}<button className="soft cal-hub" data-act="hub-day" data-v={CAL.sel}>{CAL.sel === t ? '🏠 Pokaż dziś na stronie Dzisiaj' : '🏠 Pokaż ten dzień na stronie Dzisiaj'}</button></div></>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
+}
+/** historia z ostatnich 7 dni: co dodane i co zrobione; plik tekstowy do zapisania lub wysłania */
+function HistView() {
+  const ev = histWeek(); const days: [string, typeof ev][] = [];
+  for (const e of ev.slice(0, 120)) { const d = hDay(e.d); const last = days[days.length - 1]; if (last && last[0] === d) last[1].push(e); else days.push([d, [e]]); }
+  return <><p className="note">Co było dodane i co zrobione w ostatnim tygodniu: sprawdziany, prace domowe, karteczki, notatki, ćwiczenia i gry. Starsze wpisy znikają same; historia jest też w kopii zapasowej.</p>
+    <div className="row"><button className="primary" data-act="hist-file" disabled={!ev.length}>📄 Zapisz plik historii</button></div>
+    {days.length ? days.map(([d, l]) => <div key={d} className="hist-d"><h4>{cap(shortDate(d)) + (d === todayYmd() ? ' · dziś' : '')}</h4><ul className="hist-l">{l.map((e, i) => <li key={i}><span className="hist-ic" aria-hidden="true">{H_LABEL[e.k][0]}</span><span className="hist-t"><small>{`${hTime(e.d)} · ${H_LABEL[e.k][1]}`}</small>{e.t}</span></li>)}</ul></div>)
+      : <p className="note-s">Na razie pusto – wpisy pojawią się, gdy coś dodasz albo poćwiczysz.</p>}</>;
 }
 function SetSec({ fold, ic, title, c, children }: { fold: string; ic: string; title: string; c?: string; children?: any }) {
   return <details data-fold={fold} className="stack set-sec" style={c ? { '--sc': `var(--c-${c})`, '--scs': `var(--cs-${c})` } : undefined}><summary className="set-h"><span className="set-ic" aria-hidden="true">{ic}</span>{title}</summary>{children}</details>;
@@ -1412,11 +1467,12 @@ function Settings() {
       <p className="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       {tests.length ? tests.map(({ s, d, t }) => <div className="mat-tw" key={t.id}><button className="mat-t" data-act="settings-test" data-s={s.id} data-d={d.id}><span>{`${s.icon} `}<b>{t.title}</b><small>{`${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}`}</small></span></button>
         <div className="row mat-pr">{([['orig', '🖨 Czysty arkusz'], ['v1', '🖨 Wariant 1'], ['v2', '🖨 Wariant 2'], ['rand', '🖨 Losowy']] as const).map(([v, n]) => <button key={v} className="soft" data-act="print" data-t={t.id} data-v={v}>{n}</button>)}{t.id.startsWith('my-') ? <button className="soft" data-act="my-del" data-t={t.id}>🗑</button> : null}</div></div>) : <p className="note">Jeszcze żadnego.</p>}</SetSec>
+    <SetSec fold="hist" ic="🕘" title="Historia aplikacji (7 dni)" c="english"><HistView /></SetSec>
     <SetSec fold="syncbk" ic="🔄" title="Synchronizacja i kopia zapasowa" c="math">
       <details data-fold="send" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary><SendBody /></details>
       <details data-fold="backup" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
         <p className="note">{`Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.`}</p>
-        <p className="bk-has"><b>Zawiera:</b>{` ${['postępy i historię', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.`}</p>
+        <p className="bk-has"><b>Zawiera:</b>{` ${['postępy i historię', 'historię aplikacji z 7 dni', 'notatnik i dni wolne', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.`}</p>
         <div className="bk-list">
           <BkAct main act="bk-share" ic="📤" t="Wyślij pełną kopię" s="E-mail lub komunikator – plik jako załącznik" />
           <BkAct act="bk-file" ic="💾" t="Zapisz kopię do pliku" s="Na tym urządzeniu (Pliki / Pobrane)" />
@@ -1498,8 +1554,9 @@ function act(a: string, el: HTMLElement) {
   switch (a) {
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; render(); break;
-    case 'lnote': NEDIT = v === 'new' ? newDayNoteKey(todayYmd()) : NEDIT === v ? null : v; render(); if (NEDIT) { const t = document.getElementById('lnote-in') as HTMLTextAreaElement | null; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
-    case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || '', isDayNote(v) ? readNoteMeta('lnote') : undefined); NEDIT = null; render(); break;
+    case 'lnote': NEDIT = v === 'new' ? newDayNoteKey(HUBDAY || todayYmd()) : NEDIT === v ? null : v; render(); if (NEDIT) { const t = document.getElementById('lnote-in') as HTMLTextAreaElement | null; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
+    case 'lnote-save': if (isDayNote(v) && !LNOTES[v]) { const t = ((document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || '').trim(); if (t) logHist('note', `${shortDate(v.slice(5, 15))}: ${t.slice(0, 100)}`); }
+      setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || '', isDayNote(v) ? readNoteMeta('lnote') : undefined); NEDIT = null; render(); break;
     case 'lnote-del': setNote(v, ''); NEDIT = null; render(); break;
     case 'lnote-cancel': NEDIT = null; render(); break;
     case 'welcome-hide': try { kv.setItem(WELCOME_KEY, 'hide'); } catch { /* */ } render(); break;
@@ -1526,6 +1583,7 @@ function act(a: string, el: HTMLElement) {
     case 'pe-reset-ok': PRESET = false; resetPlan(); render(); break;
     case 'look': setLook(v); renderSettings(); break;
     case 'mode': setMode(v as Mode); renderSettings(); break;
+    case 'hist-file': shareBlob(new Blob([histText(S.name)], { type: 'text/plain;charset=utf-8' }), `historia-klasaup-${todayYmd()}.txt`, 'Historia KlasaUp 4 (7 dni)', 'Historia aplikacji z ostatnich 7 dni'); break;
     case 'bk-xlsx': shareBlob(buildXlsx(), `postepy-${S.name.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.xlsx`, `Postępy: ${S.name}`, smsText())
       .then(r => { BK = r === 'ok' ? 'Wysłano arkusz z postępami.' : r === 'cancel' ? '' : 'Pobrano arkusz z postępami (.xlsx) – otworzysz go w Excelu, Arkuszach Google lub LibreOffice.'; renderSettings(); }); break;
     case 'bk-share': BK = 'Tworzę kopię…'; renderSettings(); shareFile(`Kopia profilu: ${S.name}`, smsText()).then(x => { BK = x.r === 'cancel' ? '' : (x.r === 'ok' ? 'Wysłano pełną kopię' : 'Ten telefon nie umie wysłać pliku – pobrałem kopię') + (x.photos ? ` (ze zdjęciami: ${x.photos})` : '') + '. ' + x.note; renderSettings(); }); break;
@@ -1596,25 +1654,39 @@ function act(a: string, el: HTMLElement) {
       if (s && d && g) { SUBJ = s; DZ = d; GAME = g; GAME_FROM = 'memory'; go('game'); } break; }
     case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); break;
     case 'gsub': GSUB = GSUB === v ? '' : v; if (GSUB) SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; render(); if (GSUB) document.querySelector('.sg-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
-    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); CAL.subj = ''; CAL.note = ''; EXF = null; } renderCal(); break;
+    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); CAL.subj = ''; CAL.note = ''; CAL.off = false; EXF = null; } renderCal(); break;
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
-    case 'cal-m': if (CAL.mode === 'w') { CAL.sel = addDays(monOf(CAL.sel || todayYmd()), 7 * +v); const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = ''; EXF = null; renderCal(); break; }
+    case 'cal-m': if (CAL.mode === 'w') { CAL.sel = addDays(monOf(CAL.sel || todayYmd()), 7 * +v); const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = ''; CAL.off = false; EXF = null; renderCal(); break; }
       CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;
-    case 'cal-day': CAL.sel = v; CAL.subj = ''; CAL.note = ''; EXF = null; renderCal(); break;
-    case 'cal-les': CAL.sel = v; CAL.subj = el.dataset.s || ''; CAL.note = ''; EXF = null; renderCal(); break;
+    case 'cal-day': CAL.sel = v; CAL.subj = ''; CAL.note = ''; CAL.off = false; EXF = null; renderCal(); break;
+    case 'cal-les': CAL.sel = v; CAL.subj = el.dataset.s || ''; CAL.note = ''; CAL.off = false; EXF = null; renderCal(); break;
     case 'cal-mode': CAL.mode = v === 'w' ? 'w' : 'm'; if (CAL.mode === 'm' && CAL.sel) { const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); } EXF = null; renderCal(); break;
-    case 'cal-today': { CAL.sel = todayYmd(); const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = ''; EXF = null; renderCal(); break; }
+    case 'cal-today': { CAL.sel = todayYmd(); const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = ''; CAL.off = false; EXF = null; renderCal(); break; }
     case 'cnote': CAL.note = v || newDayNoteKey(CAL.sel); EXF = null; renderCal(); { const x = document.getElementById('cal-note-in') as HTMLTextAreaElement | null; if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } } break;
-    case 'cnote-save': setNote(v, (document.getElementById('cal-note-in') as HTMLTextAreaElement | null)?.value || '', readNoteMeta('cnote')); CAL.note = ''; renderCal(); render(); break;
-    case 'cnote-del': setNote(v, ''); CAL.note = ''; renderCal(); render(); break;
-    case 'cnote-cancel': CAL.note = ''; renderCal(); break;
-    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') { CAL.note = ''; renderCal(); } else render(); break;
+    case 'cnote-save': if (!LNOTES[v]) { const t = ((document.getElementById('cal-note-in') as HTMLTextAreaElement | null)?.value || '').trim(); if (t) logHist('note', `${shortDate(v.slice(5, 15))}: ${t.slice(0, 100)}`); }
+      setNote(v, (document.getElementById('cal-note-in') as HTMLTextAreaElement | null)?.value || '', readNoteMeta('cnote')); CAL.note = ''; CAL.off = false; renderCal(); render(); break;
+    case 'cnote-del': setNote(v, ''); CAL.note = ''; CAL.off = false; renderCal(); render(); break;
+    case 'off-open': CAL.note = ''; CAL.off = true; EXF = null; renderCal(); break;
+    case 'off-cancel': CAL.off = false; renderCal(); break;
+    case 'off-save': { const name = (document.getElementById('off-name') as HTMLInputElement | null)?.value || ''; const to = (document.getElementById('off-to') as HTMLInputElement | null)?.value || v;
+      if (name.trim()) { const n = setOwnOff(v, to, name); logHist('off', `Dzień wolny: ${name.trim()} (${n} ${plural(n, 'dzień', 'dni', 'dni')} od ${shortDate(v)})`); } CAL.off = false; renderCal(); render(); break; }
+    case 'off-del': setOwnOff(v, v, ''); CAL.off = false; renderCal(); render(); break;
+    case 'hub-day': HUBDAY = v === todayYmd() ? '' : v; CAL.open = false; CAL.off = false; EXF = null; renderCal(); go('hub'); scrollTo(0, 0); break;
+    case 'hub-today': HUBDAY = ''; render(); scrollTo(0, 0); break;
+    case 'cnote-cancel': CAL.note = ''; CAL.off = false; renderCal(); break;
+    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') { CAL.note = ''; CAL.off = false; renderCal(); } else render(); break;
     case 'ex-cancel': { const w = EXF?.where; EXF = null; if (w === 'cal') renderCal(); else render(); break; }
     case 'ex-save': { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value || '';
       const date = q('ex-date'), subj = q('ex-subj') || EXF?.subj || SUBJ.id; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { EXMSG = 'Wybierz datę.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
       const kind = (q('ex-kind') || EXF?.kind || 'test') as 'test' | 'hw'; if (kind === 'hw' && !q('ex-note').trim()) { EXMSG = 'Wpisz, co jest zadane.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
-      addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120), kind, done: false }); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
-    case 'hw-done': toggleDone(v); render(); renderCal(); break;
+      addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120), kind, done: false }); logHist(kind === 'hw' ? 'hw' : 'ex', `${sInfo(subj).name} na ${shortDate(date)}${q('ex-note').trim() ? ' – ' + q('ex-note').trim().slice(0, 80) : ''}`); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
+    case 'hw-done': { const e = loadExams().find(x => x.id === v); toggleDone(v); if (e && !e.done) logHist('hwd', `${sInfo(e.subj).name}${e.note ? ' – ' + e.note.slice(0, 80) : ''}`); render(); renderCal(); break; }
+    case 'np-open': NPED = true; NPDEL = ''; render(); (document.getElementById('np-in') as HTMLTextAreaElement | null)?.focus(); break;
+    case 'np-cancel': NPED = false; render(); break;
+    case 'np-save': { const t = (document.getElementById('np-in') as HTMLTextAreaElement | null)?.value || '';
+      const by = ((document.querySelector('input[name="np-by"]:checked') as HTMLInputElement | null)?.value || 'ja') as Who, c = (document.querySelector('input[name="np-c"]:checked') as HTMLInputElement | null)?.value || 'y';
+      const it = addNp(t, c, by); if (it) logHist('np', `${whoTxt(by)}: ${it.t}`); NPED = false; render(); break; }
+    case 'np-del': if (NPDEL !== v) { NPDEL = v; render(); break; } delNp(v); NPDEL = ''; render(); break;
     case 'ex-del': if (EXDEL === v) { delExam(v); EXDEL = ''; } else EXDEL = v; render(); renderCal(); break;
     case 'alarms': case 'archive': openNative(a); break;
     case 'my-del': if (pendingTestDeletion === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); pendingTestDeletion = '';  } else { pendingTestDeletion = el.dataset.t!; alert('Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.'); } renderSettings(); break;
@@ -1660,7 +1732,7 @@ document.addEventListener('change', e => {
   return false;
 };
 document.addEventListener('keydown', e => {
-  if ((e.target as HTMLElement).id === 'cal-note-in') { if (e.key === 'Escape') { e.stopPropagation(); CAL.note = ''; renderCal(); } return; }
+  if ((e.target as HTMLElement).id === 'cal-note-in') { if (e.key === 'Escape') { e.stopPropagation(); CAL.note = ''; CAL.off = false; renderCal(); } return; }
   if (e.key === 'Escape' && CAL.open) { CAL.open = false; EXF = null; renderCal(); return; }
   if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }
@@ -1681,7 +1753,27 @@ migrateLegacy();
 attachMy(SUBJECTS);
 loadPlan();
 loadShots().then(() => { if (SHOTS.length && SETTINGS) renderSettings(); });
-loadNotes();
+loadNotes(); loadOwn();
+/* notatnik: przeciąganie za uchwyt (palcem lub myszą) i strzałki na uchwycie */
+document.addEventListener('pointerdown', e => {
+  const g = (e.target as HTMLElement).closest?.('[data-np-grip]') as HTMLElement | null; if (!g || isViewer()) return;
+  const li = g.closest('.np-i') as HTMLElement, list = li?.parentElement; if (!li || !list) return;
+  e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch { /* */ }
+  const items = [...list.children] as HTMLElement[], rects = items.map(x => x.getBoundingClientRect()), from = items.indexOf(li), y0 = e.clientY;
+  const step = items.length > 1 ? (rects[Math.min(from + 1, items.length - 1)].top - rects[Math.max(from - 1, 0)].top) / (from > 0 && from < items.length - 1 ? 2 : 1) : rects[0].height;
+  let to = from; li.classList.add('drag');
+  const move = (ev: PointerEvent) => { const dy = ev.clientY - y0; li.style.transform = `translateY(${dy}px)`;
+    to = Math.max(0, Math.min(items.length - 1, from + Math.round(dy / (step || 1))));
+    items.forEach((x, i) => { if (x !== li) x.style.transform = from < to && i > from && i <= to ? `translateY(${-step}px)` : from > to && i >= to && i < from ? `translateY(${step}px)` : ''; }); };
+  const up = () => { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+    items.forEach(x => { x.style.transform = ''; }); li.classList.remove('drag'); if (to !== from) { moveNp(g.dataset.npGrip!, to); render(); } };
+  g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+});
+document.addEventListener('keydown', e => {
+  const g = (e.target as HTMLElement).closest?.('[data-np-grip]') as HTMLElement | null; if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault(); const id = g.dataset.npGrip!, i = loadNp().findIndex(x => x.id === id); moveNp(id, i + (e.key === 'ArrowUp' ? -1 : 1)); render();
+  (document.querySelector(`[data-np-grip="${id}"]`) as HTMLElement | null)?.focus();
+});
 /** platforma aplikacji natywnej (ios / android) – CSS ukrywa na Androidzie funkcje dostępne tylko na iPhonie (budzik, archiwum zdjęć) */
 try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.(); if (pl && pl !== 'web') document.documentElement.dataset.platform = pl; } catch { /* */ }
 applyAll();

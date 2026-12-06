@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { WS, WLEVELS, type Ws, type WLvl } from './core/warsztat';
 import { Bolt, WsPlay } from './warsztat';
+import { logHist } from './core/history';
 import { sup, CIRCS, LEVELS, REACTOR, ROUND_MS, addRecord, answer, cleanNick, fromBits, gateOut, hintOf, load, lvlById, mastery, newRun, nextTask, rankOf, recordTask, save, starsOf, takeHint, toBits, turboOn, unlocked, volt, weakPairs,
   logPlay, type Circ, type Gate, type Lvl, type ObwSave, type Run, type Task } from './core/obwod';
 
@@ -88,7 +89,7 @@ export function Obwod() {
   const finish = () => {
     const r = run.current; if (!r || done.current) return; done.current = true; const n = { ...s, stars: { ...s.stars }, best: { ...s.best } };
     if (lvl !== 'fix') { const st = starsOf(lvl, r.ok); n.stars[lvl.id] = Math.max(n.stars[lvl.id] || 0, st); n.best[lvl.id] = Math.max(n.best[lvl.id] || 0, r.score); }
-    logPlay(n, lvl === 'fix' ? 'mul' : lvl.c, r.score); persist(n); setScr('end'); scrollTo(0, 0);
+    logPlay(n, lvl === 'fix' ? 'mul' : lvl.c, r.score); logHist('game', `Math Lab · ${lvl === 'fix' ? 'Naprawa diod' : `${CIRCS.find(c => c.id === lvl.c)!.name}, ${lvl.challenge ? 'CHALLENGE' : 'poziom ' + lvl.n}`} – ${r.score} pkt`); persist(n); setScr('end'); scrollTo(0, 0);
   };
   useEffect(() => {
     if (scr !== 'play') return;
@@ -162,7 +163,7 @@ export function Obwod() {
   const W = WS.find(w => w.id === ws)!;
   const wOpen = (l: WLvl) => l.n === 1 || (s.stars[WLEVELS.find(x => x.w === l.w && x.n === l.n - 1)!.id] || 0) >= 1;
   if (scr === 'wplay') return <div className="obw ws obw-play ws-full" role="dialog" aria-label={W.name}>{head(`${W.name.toUpperCase()} · ${wl.n}`, ['Poziomy', 'wlv'])}<p className="obw-sub">{`${wl.name} – ${wl.sub}`}</p>
-    <WsPlay key={wl.id + now} l={wl} onDone={(st, info) => { const n = { ...s, stars: { ...s.stars } }; const best = st > (n.stars[wl.id] || 0); n.stars[wl.id] = Math.max(n.stars[wl.id] || 0, st); logPlay(n, wl.w, Math.round(st / 3 * 100)); persist(n); setWres({ st, info, best }); setScr('wend'); scrollTo(0, 0); }} /></div>;
+    <WsPlay key={wl.id + now} l={wl} onDone={(st, info) => { const n = { ...s, stars: { ...s.stars } }; const best = st > (n.stars[wl.id] || 0); n.stars[wl.id] = Math.max(n.stars[wl.id] || 0, st); logPlay(n, wl.w, Math.round(st / 3 * 100)); logHist('game', `Math Lab · ${WS.find(w => w.id === wl.w)!.name}, poziom ${wl.n} – ${'★'.repeat(st) || '0★'}`); persist(n); setWres({ st, info, best }); setScr('wend'); scrollTo(0, 0); }} /></div>;
   if (scr === 'wend') { const nx = WLEVELS.find(x => x.w === wl.w && x.n === wl.n + 1);
     return <div className="obw ws">{head('POZIOM ZALICZONY!', ['Poziomy', 'wlv'])}
       <div className="obw-score"><small>{`${W.name} · ${wl.name}`}</small>
