@@ -18,6 +18,9 @@ for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sp
 // nazwa pod ikoną na iPhonie
 xml = xml.replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDisplayName</key>\n\t<string>KlasaUp 4</string>');
 if (!xml.includes('<key>CFBundleDisplayName</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleDisplayName</key><string>KlasaUp 4</string>\n</dict>\n</plist>');
+// język aplikacji: polski (App Store pokazuje języki z folderów .lproj i regionu deweloperskiego)
+xml = xml.replace(/<key>CFBundleDevelopmentRegion<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDevelopmentRegion</key>\n\t<string>pl</string>');
+if (!xml.includes('<key>CFBundleLocalizations</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleLocalizations</key><array><string>pl</string></array>\n</dict>\n</plist>');
 // tylko standardowe szyfrowanie (HTTPS) – App Store Connect nie pyta o eksport przy każdym buildzie
 if (!xml.includes('<key>ITSAppUsesNonExemptEncryption</key>')) xml = xml.replace('</dict>\n</plist>', '<key>ITSAppUsesNonExemptEncryption</key><false/>\n</dict>\n</plist>');
 await writeFile(plist,xml);
@@ -28,6 +31,16 @@ const project = new URL('./ios/App/App.xcodeproj/project.pbxproj', import.meta.u
 const pbx = await readFile(project, 'utf8');
 if (!/IPHONEOS_DEPLOYMENT_TARGET\s*=\s*[\d.]+;/.test(pbx)) throw new Error('Missing iOS deployment target');
 await writeFile(project, pbx.replace(/(IPHONEOS_DEPLOYMENT_TARGET\s*=\s*)([\d.]+);/g, (_, prefix, version) => prefix + (Number.parseFloat(version) < 15 ? '15.0' : version) + ';'));
+// region deweloperski projektu: pl (zamiast en) + pl.lproj/InfoPlist.strings jako zasób aplikacji
+{
+  let px = await readFile(project, 'utf8');
+  px = px.replace(/developmentRegion = [^;]+;/g, 'developmentRegion = pl;').replace(/knownRegions = \(([^)]*)\);/g, (_, r) => 'knownRegions = (' + [...new Set(['pl', 'Base', ...r.split(',').map(x => x.trim()).filter(x => x && x !== 'en')])].join(', ') + ', );');
+  await writeFile(project, px);
+  const { mkdir } = await import('node:fs/promises');
+  await mkdir(file('pl.lproj/'), { recursive: true });
+  await writeFile(file('pl.lproj/InfoPlist.strings'), '"CFBundleDisplayName" = "KlasaUp 4";\n"NSCameraUsageDescription" = "Zdjęcie sprawdzianu do prywatnego archiwum.";\n"NSFaceIDUsageDescription" = "Odblokowanie prywatnego archiwum sprawdzianów.";\n');
+  execSync(`ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", false); unless g.children.any? { |c| c.display_name == "InfoPlist.strings" }; vg = g.new_variant_group("InfoPlist.strings"); f = vg.new_reference("pl.lproj/InfoPlist.strings"); f.name = "pl"; f.last_known_file_type = "text.plist.strings"; t.resources_build_phase.add_file_reference(vg); end; p.save'`, { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
+}
 const podfile = new URL('./ios/App/Podfile', import.meta.url);
 let pods = await readFile(podfile, 'utf8');
 pods = pods.replace(/(platform\s+:ios,\s*['"])([\d.]+)(['"])/, (_, prefix, version, suffix) => prefix + (Number.parseFloat(version) < 15 ? '15.0' : version) + suffix);
