@@ -2,6 +2,8 @@
    Ekrany: menu (obwody i poziomy) → gra (60 s) → wynik (gwiazdki, ksywka na tablicy rekordów); ukryte menu
    „Tryb serwisowy” (5 stuknięć w chip w nagłówku): cała tabliczka 10 × 10 – co opanowane, co jeszcze nie. */
 import { useEffect, useRef, useState } from 'react';
+import { WS, WLEVELS, type Ws, type WLvl } from './core/warsztat';
+import { WsPlay } from './warsztat';
 import { sup, CIRCS, LEVELS, REACTOR, ROUND_MS, addRecord, answer, cleanNick, fromBits, gateOut, hintOf, load, lvlById, mastery, newRun, nextTask, rankOf, recordTask, save, starsOf, takeHint, toBits, turboOn, unlocked, volt, weakPairs,
   type Circ, type Gate, type Lvl, type ObwSave, type Run, type Task } from './core/obwod';
 
@@ -45,7 +47,7 @@ function GateSvg({ t }: { t: Extract<Task, { k: 'gate' }> }) {
 }
 
 /* ---------- widok ---------- */
-type Scr = 'home' | 'levels' | 'play' | 'end' | 'serwis';
+type Scr = 'home' | 'levels' | 'play' | 'end' | 'serwis' | 'wlv' | 'wplay' | 'wend';
 /** systemowy „Wstecz” (przycisk w aplikacji, Android): cofa o jeden ekran gry; false = jesteśmy na wyborze obwodu */
 let BACK: (() => boolean) | null = null;
 export const obwBack = () => BACK ? BACK() : false;
@@ -64,14 +66,17 @@ export function Obwod() {
   const [now, setNow] = useState(Date.now());
   const [nick, setNick] = useState('');
   const [saved, setSaved] = useState(-1);
+  const [ws, setWs] = useState<Ws>('gear');
+  const [wl, setWl] = useState<WLvl>(WLEVELS[0]);
+  const [wres, setWres] = useState<{ st: number; info: string; best: boolean }>({ st: 0, info: '', best: false });
   const run = useRef<Run | null>(null);
   const taps = useRef<number[]>([]);
   const done = useRef(false);
   const persist = (n: ObwSave) => { save(n); setS({ ...n }); };
   const to = (x: Scr) => { if (x !== 'play' && x !== 'end') run.current = null; setScr(x); scrollTo(0, 0); };
-  BACK = () => { if (scr === 'home') return false; to(scr === 'play' || scr === 'end' ? (lvl === 'fix' ? 'serwis' : 'levels') : 'home'); return true; };
+  BACK = () => { if (scr === 'home') return false; to(scr === 'play' || scr === 'end' ? (lvl === 'fix' ? 'serwis' : 'levels') : scr === 'wplay' || scr === 'wend' ? 'wlv' : 'home'); return true; };
   useEffect(() => () => { BACK = null; document.body.classList.remove('obw-lock'); }, []);
-  useEffect(() => { document.body.classList.toggle('obw-lock', scr === 'play'); }, [scr]);
+  useEffect(() => { document.body.classList.toggle('obw-lock', scr === 'play' || scr === 'wplay'); }, [scr]);
 
   const chipTap = () => { const t = Date.now(); taps.current = [...taps.current.filter(x => t - x < 2500), t]; if (taps.current.length >= 5) { taps.current = []; to('serwis'); } };
   const fresh = (l: Lvl | 'fix', prev?: Task) => { const t = nextTask(l, s, Math.random, prev); setTask(t); setInp(''); setHint(false); setBits(t.k === 'd2b' ? Array(t.bits).fill(0) : []); };
@@ -145,9 +150,28 @@ export function Obwod() {
         <div className="row"><input id="obw-nick" maxLength={8} value={nick} onChange={(e: { target: HTMLInputElement }) => setNick(cleanNick(e.target.value))} placeholder="KSYWKA" autoComplete="off" autoCapitalize="characters" />
           <button className="go" onClick={() => { const n = { ...s, lb: { ...s.lb, [L!.c]: [...s.lb[L!.c]] } }; const i = addRecord(n, L!.c, nick, r.score, ymd()); persist(n); setSaved(i); }}>ZAPISZ</button></div></div> : null}
       {L && (ch || lb.length) ? <Top lb={lb} me={saved} title={`TOP 5 · ${CIRCS.find(c => c.id === L.c)!.name}`} /> : null}
-      <div className="obw-row"><button className="go" onClick={() => start(lvl)}>JESZCZE RAZ</button></div></div>;
+      <div className="obw-row">{(() => { const nx = L && !ch ? LEVELS.find(x => x.c === L.c && x.n === L.n + 1) : null; const open = nx && unlocked(s, nx);
+        return <><button className={open ? 'obw-back c' : 'go'} onClick={() => start(lvl)}>Jeszcze raz</button>{open ? <button className="go" onClick={() => start(nx!)}>{`Następny poziom: ${nx!.name} →`}</button> : null}</>; })()}</div>
+      {L && !ch && !st ? <p className="obw-sub">{`Następny poziom otworzy się po pierwszej gwiazdce (${L.stars[0]} trafień).`}</p> : null}</div>;
   }
 
+  const W = WS.find(w => w.id === ws)!;
+  const wOpen = (l: WLvl) => l.n === 1 || (s.stars[WLEVELS.find(x => x.w === l.w && x.n === l.n - 1)!.id] || 0) >= 1;
+  if (scr === 'wplay') return <div className="obw ws obw-play ws-full" role="dialog" aria-label={W.name}>{head(`${W.name.toUpperCase()} · ${wl.n}`, ['Poziomy', 'wlv'])}<p className="obw-sub">{`${wl.name} – ${wl.sub}`}</p>
+    <WsPlay key={wl.id + now} l={wl} onDone={(st, info) => { const n = { ...s, stars: { ...s.stars } }; const best = st > (n.stars[wl.id] || 0); n.stars[wl.id] = Math.max(n.stars[wl.id] || 0, st); persist(n); setWres({ st, info, best }); setScr('wend'); scrollTo(0, 0); }} /></div>;
+  if (scr === 'wend') { const nx = WLEVELS.find(x => x.w === wl.w && x.n === wl.n + 1);
+    return <div className="obw ws">{head('POZIOM ZALICZONY!', ['Poziomy', 'wlv'])}
+      <div className="obw-score"><small>{`${W.name} · ${wl.name}`}</small>
+        <p className="obw-stars" aria-label={`${wres.st} z 3 gwiazdek`}>{[0, 1, 2].map(i => <span key={i} className={i < wres.st ? 'on' : ''}>★</span>)}</p>
+        <p className="ws-info">{wres.info}</p>{wres.best ? <small>Nowy rekord poziomu!</small> : null}</div>
+      <div className="obw-row"><button className="obw-back c" onClick={() => { setNow(Date.now()); setScr('wplay'); }}>Jeszcze raz</button>{nx ? <button className="go" onClick={() => { setWl(nx); setNow(Date.now()); setScr('wplay'); }}>{`Dalej: ${nx.name} →`}</button> : null}</div></div>; }
+  if (scr === 'wlv') {
+    const lv = WLEVELS.filter(l => l.w === ws);
+    return <div className="obw ws">{head(W.name.toUpperCase(), ['Obwody', 'home'])}<p className="obw-sub">{`${W.desc}. Bez limitu czasu – gwiazdki za dokładność${ws === 'robot' ? ' i krótki program' : ''}.`}</p>
+      <div className="obw-lvls">{lv.map(l => { const open = wOpen(l), st = s.stars[l.id] || 0;
+        return <button key={l.id} className="obw-lvl" disabled={!open} onClick={() => { setWl(l); setNow(Date.now()); setScr('wplay'); scrollTo(0, 0); }} aria-label={`Poziom ${l.n}: ${l.name}, ${l.sub}${open ? `, ${st} z 3 gwiazdek` : ', zablokowany'}`}>
+          <small>{`LVL ${l.n} · ${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}`}</small><b>{l.name}</b><span>{l.sub}</span></button>; })}</div></div>;
+  }
   if (scr === 'levels') {
     const lv = LEVELS.filter(l => l.c === circ);
     return <div className="obw">{head(C.name.toUpperCase(), ['Obwody', 'home'])}
@@ -166,7 +190,11 @@ export function Obwod() {
     <p className="obw-sub">Wybierz obwód. Każdy ma poziomy z gwiazdkami i CHALLENGE z tablicą rekordów.</p>
     <div className="obw-circs">{CIRCS.map(c => { const lv = LEVELS.filter(l => l.c === c.id && !l.challenge), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
       return <button key={c.id} className={'obw-circ c-' + c.id} onClick={() => { setCirc(c.id); to('levels'); }} aria-label={`${c.name}: ${c.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>
-        <span className="obw-ci" aria-hidden="true">{ICON[c.id]}</span><span className="obw-ct"><b>{c.name}</b><span>{c.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div></div>;
+        <span className="obw-ci" aria-hidden="true">{ICON[c.id]}</span><span className="obw-ct"><b>{c.name}</b><span>{c.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div>
+    <p className="obw-sec">WARSZTAT · bez limitu czasu</p>
+    <div className="obw-circs">{WS.map(w => { const lv = WLEVELS.filter(l => l.w === w.id), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
+      return <button key={w.id} className={'obw-circ ws-' + w.id} onClick={() => { setWs(w.id); to('wlv'); }} aria-label={`${w.name}: ${w.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>
+        <span className="obw-ci" aria-hidden="true">{w.icon}</span><span className="obw-ct"><b>{w.name}</b><span>{w.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div></div>;
 }
 function Top({ lb, me, title }: { lb: { n: string; p: number }[]; me: number; title: string }) {
   return <div className="obw-lb"><b>{title}</b>{lb.length ? lb.map((x, i) => <div key={i} className={i === me ? 'me' : ''}><span>{String(i + 1).padStart(2, '0')}</span><span>{x.n}</span><span>{fmt(x.p)}</span></div>) : <p className="obw-sub">Pusto – zagraj CHALLENGE i wpisz swoją ksywkę.</p>}</div>;

@@ -145,7 +145,7 @@ for (const bn of BROWSERS) {
       await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
       await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
       await page.click('#main [data-act="obw"]'); await page.waitForSelector('.obw-circs');
-      if (await page.locator('.obw-circ').count() !== 4) throw new Error('wybór obwodu ≠ 4');
+      if (await page.locator('.obw-circ').count() !== 8) throw new Error('wybór obwodu: oczekiwane 4 obwody + 4 gry Warsztatu');
       await page.click('.obw-circ >> nth=0'); await page.waitForSelector('.obw-lvls');
       await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-play .obw-eq');
       const kb = await page.evaluate(() => { const g = document.querySelector('.obw-keys .go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0; });
@@ -159,6 +159,16 @@ for (const bn of BROWSERS) {
       await page.click('.obw-back'); await page.click('.obw-back'); await page.click('.obw-circ >> nth=2'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-gate svg');
       for (let i = 0; i < 5; i++) await page.click('.obw-chip');
       await page.waitForSelector('.obw-grid'); if (await page.locator('.obw-grid span:not(.h)').count() !== 100) throw new Error('tabliczka w trybie serwisowym ≠ 100 pól');
+      // Warsztat: robot – program „Powtórz 4× [Naprzód]” zbiera baterie (3★), przekładnia ma 8 zadań
+      await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
+      await page.click('.obw-circ.ws-robot'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.ws-grid');
+      await page.click('[aria-label="Zmień liczbę powtórzeń"]'); await page.click('[aria-label="Zmień liczbę powtórzeń"]');
+      await page.click('.ws-pal button >> nth=3'); await page.click('.ws-pal button >> nth=0'); await page.click('.ws-robot .ws-go');
+      await page.waitForSelector('.ws-info', { timeout: 6000 });
+      if (await page.locator('.obw-stars .on').count() !== 3) throw new Error('robot: oczekiwane 3 gwiazdki');
+      await page.click('.obw-back'); await page.click('.obw-back'); await page.click('.obw-circ.ws-gear'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.ws-task svg');
+      if (await page.locator('.ws-prog-bar i').count() !== 8) throw new Error('przekładnia: pasek ≠ 8 zadań');
+      await page.click('.obw-back'); await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
       await shot('obwod-serwis');
       await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(150);
     });
