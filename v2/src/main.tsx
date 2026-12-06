@@ -8,7 +8,7 @@ import { P, chk, esc, gradeOf, LV, plural, shuffle } from './core/kit';
 import { S, acc, addSession, record, recordGame, reset, stat, status, streakDays, save, migrateLegacy } from './core/store';
 import { VARIANTS, grade as gradeSchool, spts, taskHTML, variantName, type SResult, type Vals } from './core/school';
 import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, applyAll, FONTS, lookAttrs, resolved, scheme, type Mode } from './themes';
-import { download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob, androidNative } from './core/backup';
+import { factoryReset, download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob, androidNative } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
@@ -133,7 +133,7 @@ function vPlan(): string {
   return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}">${d}${nn ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div>
     <div class="les-list">${les.join('')}</div>
-    ${PLAN.every(d => !d.length) ? `<div class="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button class="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div>` : ''}
+    ${PLAN.every(d => !d.length) ? `<div class="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje albo odczytaj je ze zrzutów ekranu z dziennika (Ustawienia → Plan lekcji) – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button class="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div>` : ''}
     <p class="plan-key"><span class="pk"><span class="key-on"></span>kolorowe przedmioty mają ćwiczenia</span><span class="pk"><span class="key-nb">${ico(NOTE_IC, 16)}</span>dodaj karteczkę, żeby nie zapomnieć</span></p>
     ${ex.length ? `<div class="notes"><span class="eyebrow">Poza szkołą</span><div class="notes-l">${ex.map(([h, w]) => `<div class="note"><b>${h}</b><span>${w}</span></div>`).join('')}</div></div>` : ''}</section>`;
 }
@@ -213,6 +213,22 @@ function vHomework(): string {
 /** ekran „Dzisiaj”: Twój dzień → karteczki → prace domowe → Przygotuj się na jutro → Moje przedmioty (gry są w Nauce) */
 const svgI = (inner: string, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 const toMin = (h: string) => { const [a, b] = (h || '0:0').split(':').map(Number); return a * 60 + b; };
+/* ---------- pierwsze uruchomienie: plan lekcji ze zrzutów albo ręcznie ---------- */
+const WELCOME_KEY = 'klasaup-welcome-plan';
+const showWelcome = () => PLAN.every(d => !d.length) && !isViewer() && (() => { try { return kv.getItem(WELCOME_KEY) !== 'hide'; } catch { return true; } })();
+const WELCOME_TXT = () => ocrAvailable()
+  ? ['Zrób zrzuty ekranu planu z dziennika (np. Librus, widok „Dzień”) – po jednym na każdy dzień od poniedziałku do piątku. Aplikacja sama odczyta lekcje i godziny, a Ty tylko sprawdzisz wynik.', '📷 Ułóż plan ze zrzutów']
+  : ['Wpisz plan lekcji – pojawi się na ekranie Dzisiaj i w kalendarzu, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”. W aplikacji KlasaUp 4 na iPhonie plan można też odczytać ze zrzutów ekranu z dziennika.', '🗓 Wpisz plan lekcji'];
+function welcomeHtml(): string {
+  if (!showWelcome()) return '';
+  const [t, b] = WELCOME_TXT(), ocr = ocrAvailable();
+  return `<section class="card plan-welcome"><span class="day-eb">Na start</span><h2>Zacznij od planu lekcji</h2><p>${t}</p><p class="note">Później plan zmienisz w Ustawieniach → Plan lekcji.</p><div class="row"><button class="primary" data-act="${ocr ? 'plan-shots' : 'plan-setup'}">${b}</button>${ocr ? '<button class="soft" data-act="plan-setup">✍️ Wpiszę ręcznie</button>' : ''}<button class="ghost" data-act="welcome-hide">Później</button></div></section>`;
+}
+function PlanWelcome() {
+  if (!showWelcome()) return null;
+  const [t, b] = WELCOME_TXT(), ocr = ocrAvailable();
+  return <section className="card plan-welcome"><span className="day-eb">Na start</span><h2>Zacznij od planu lekcji</h2><p>{t}</p><p className="note">Później plan zmienisz w Ustawieniach → Plan lekcji.</p><div className="row"><button className="primary" data-act={ocr ? 'plan-shots' : 'plan-setup'}>{b}</button>{ocr ? <button className="soft" data-act="plan-setup">✍️ Wpiszę ręcznie</button> : null}<button className="ghost" data-act="welcome-hide">Później</button></div></section>;
+}
 function vHub(): string {
   const now = new Date(), we = isWeekend(now), di = todayIdx(now), today = we ? [] : PLAN[di];
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -235,7 +251,7 @@ function vHub(): string {
       return `<button class="prep-r" data-act="${cu && !m.due ? 'csubj' : 'mem-start'}" data-${cu && !m.due ? 'v' : 's'}="${id}" style="--c:${cu ? 'var(--ink)' : `var(--c-${id})`}"><span class="prep-ic">${ico(cu ? CUSTOM_ICON : ICONS[id], 24)}</span><span class="prep-t"><b>${name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
   ];
   return `${isViewer() ? '<p class="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p>' : ''}${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
-  ${dayCard}
+  ${welcomeHtml()}${dayCard}
   ${vTodayNotes(we ? -1 : di)}
   ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join('') : `<p class="note-s">${tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>`}</section>
@@ -589,7 +605,7 @@ function planField(el: HTMLInputElement | HTMLSelectElement, rerender: boolean) 
 /* ---------- dane ucznia: wysyłanie wyników do rodzica (wszystkie przedmioty) ---------- */
 let CONTACT: { mail: string; tel: string } = (() => { try { return Object.assign({ mail: '', tel: '' }, JSON.parse(kv.getItem('kontakt-v1') || '{}')); } catch { return { mail: '', tel: '' }; } })();
 const saveContact = () => { try { kv.setItem('kontakt-v1', JSON.stringify(CONTACT)); } catch { /* */ } };
-let SEND = { msg: '', copied: false, show: false }, RCONF = false;
+let SEND = { msg: '', copied: false, show: false }, RCONF = false, FRESET = false, FRMSG = '';
 const ymdL = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /** postępy z modułu matematyki (osobny zapis 'lid4-v1') – bez ocen, same liczby */
 function mathInfo() {
@@ -1090,7 +1106,7 @@ function PlanLessons() {
   return <section className="plan stack"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div className="days" role="group" aria-label="Dzień tygodnia">{DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return <button key={i} className={i === PDAY ? 'on' : ''} data-act="pday" data-v={i} aria-pressed={String(i === PDAY)} aria-label={`${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}`}>{d}{nn ? <i className="dot" aria-hidden="true" /> : null}</button>; })}</div>
     <div className="les-list">{les}{PDAY === today && !we ? <NowLine day={PDAY} /> : null}</div>
-    {PLAN.every(d => !d.length) ? <div className="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button className="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div> : null}
+    {PLAN.every(d => !d.length) ? <div className="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje albo odczytaj je ze zrzutów ekranu z dziennika (Ustawienia → Plan lekcji) – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button className="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div> : null}
     <p className="plan-key"><span className="pk"><span className="key-on" />kolorowe przedmioty mają ćwiczenia</span><span className="pk"><span className="key-nb" {...raw(ico(NOTE_IC, 16))} />dodaj karteczkę, żeby nie zapomnieć</span></p>
     {ex.length ? <div className="notes"><span className="eyebrow">Poza szkołą</span><div className="notes-l">{ex.map(([h, w], i) => <div className="note" key={i}><b>{h}</b><span>{w}</span></div>)}</div></div> : null}</section>;
 }
@@ -1135,6 +1151,7 @@ function Hub() {
     const asV = cu && !m.due;
     return <button key={id} className="prep-r" data-act={asV ? 'csubj' : 'mem-start'} {...{ [asV ? 'data-v' : 'data-s']: id }} style={{ '--c': cu ? 'var(--ink)' : `var(--c-${id})` }}><span className="prep-ic" {...raw(ico(cu ? CUSTOM_ICON : ICONS[id], 24))} /><span className="prep-t"><b>{name}</b><small>{`${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}`}</small></span><span className="prep-ch" aria-hidden="true">›</span></button>; });
   return <>{isViewer() ? <p className="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p> : null}{DRAFT_INFO ? <section className="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>{DRAFT_INFO.label}</b></span><div className="row"><button className="primary" data-act="draft">Wróć do niego</button><button className="soft" data-act="draft-del">Usuń</button></div></section> : null}
+    <PlanWelcome />
     <button className="day-card" data-act="go" data-v="plan" aria-label="Twój dzień – otwórz plan lekcji">
       <span className="day-eb">Twój dzień</span>
       <span className="day-h">{we ? 'Weekend – dziś bez lekcji' : cnt ? `Dzisiaj masz ${cnt} ${plural(cnt, 'lekcję', 'lekcje', 'lekcji')}` : 'Dzisiaj bez lekcji'}</span>
@@ -1377,7 +1394,16 @@ function Settings() {
         <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden={true} />
         <p className="bk-warn">{`${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.`}</p>
         {BK ? <p className="okmsg">{BK}</p> : null}
-        <div className="reset-box bk-reset">{RCONF ? <div className="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button className="primary danger" data-act="resetok">Tak, wyczyść</button><button className="ghost" data-act="rconf-no">Anuluj</button></div> : <button className="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>}</div></details>
+        <div className="reset-box bk-reset">{RCONF ? <div className="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button className="primary danger" data-act="resetok">Tak, wyczyść</button><button className="ghost" data-act="rconf-no">Anuluj</button></div> : <button className="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>}</div>
+        <div className="reset-box fr-box">{FRESET ? <div className="confirm fr-confirm" role="alertdialog" aria-labelledby="fr-h">
+          <p id="fr-h"><b>⚠️ Ustawienia fabryczne</b></p>
+          <p>{`Aplikacja wróci do stanu jak po instalacji. Znikną: postępy i historia, plan lekcji, karteczki, sprawdziany i prace domowe, fiszki, własne przedmioty, wygląd i imię ucznia${hasNativeArchive() ? ', a na iPhonie także archiwum zdjęć sprawdzianów i alarmy' : ''}. Tego nie da się cofnąć.`}</p>
+          <p>Jeśli to urządzenie jest połączone z rodziną, zostanie odłączone – dane w chmurze zostają.</p>
+          <p><b>Zapisać najpierw kopię wszystkiego do pliku?</b> Z kopii można później odtworzyć dane („Wczytaj kopię z pliku”).</p>
+          <div className="row"><button className="primary" data-act="bk-file">💾 Zapisz kopię do pliku</button></div>
+          {BK ? <p className="okmsg">{BK}</p> : null}{FRMSG ? <p className="warn">{FRMSG}</p> : null}
+          <div className="row"><button className="primary danger" data-act="freset-ok">🗑 Wyczyść wszystko</button><button className="ghost" data-act="freset-no">Anuluj</button></div></div>
+          : <button className="soft" data-act="freset">⚠️ Przywróć ustawienia fabryczne…</button>}</div></details>
       <Sync seq={RSEQ} />
     </SetSec>
     <p className="drawer-build">{document.getElementById('build')?.textContent || ''}</p>
@@ -1442,10 +1468,14 @@ function act(a: string, el: HTMLElement) {
     case 'lnote-save': setNote(v, (document.getElementById('lnote-in') as HTMLTextAreaElement | null)?.value || ''); NEDIT = null; render(); break;
     case 'lnote-del': setNote(v, ''); NEDIT = null; render(); break;
     case 'lnote-cancel': NEDIT = null; render(); break;
+    case 'welcome-hide': try { kv.setItem(WELCOME_KEY, 'hide'); } catch { /* */ } render(); break;
+    case 'plan-shots': SETTINGS = true; renderSettings(); requestAnimationFrame(() => {
+      const d = document.querySelector('#settings-root details[data-fold="plan"]') as HTMLDetailsElement | null; if (d) d.open = true;
+      const sh = document.querySelector('#settings-root .pe-shots') as HTMLDetailsElement | null; if (sh) { sh.open = true; sh.scrollIntoView({ block: 'start' }); } }); break;
     case 'plan-setup': SETTINGS = true; renderSettings(); requestAnimationFrame(() => {
       const d = document.querySelector('#settings-root details[data-fold="plan"]') as HTMLElement | null; let x: HTMLElement | null = d;
       while (x) { if (x instanceof HTMLDetailsElement) x.open = true; x = x.parentElement; } d?.scrollIntoView({ block: 'start' }); }); break;
-    case 'settings': SETTINGS = !SETTINGS; SEND = { msg: '', copied: false, show: false }; RCONF = false; renderSettings(); break;
+    case 'settings': SETTINGS = !SETTINGS; SEND = { msg: '', copied: false, show: false }; RCONF = false; FRESET = false; renderSettings(); break;
     case 'settings-close': SETTINGS = false; PRESET = false; PED = -1; render(); break;
     case 'ped': PED = +v; PRESET = false; renderSettings(); break;
     case 'pe-les-add': { const used = new Set(PLAN[PED].map(l => l[0])); const last = PLAN[PED].length ? PLAN[PED][PLAN[PED].length - 1][0] : 0;
@@ -1500,6 +1530,9 @@ function act(a: string, el: HTMLElement) {
     case 'handok': CONFIRM = false; finish(); break;
     case 'handno': CONFIRM = false; render(); break;
     case 'rconf': RCONF = true; renderSettings(); break;
+    case 'freset': FRESET = true; FRMSG = ''; BK = ''; renderSettings(); break;
+    case 'freset-no': FRESET = false; FRMSG = ''; renderSettings(); break;
+    case 'freset-ok': FRMSG = 'Czyszczę…'; renderSettings(); factoryReset().then(err => { if (err) { FRMSG = err; renderSettings(); } else location.reload(); }); break;
     case 'rconf-no': RCONF = false; renderSettings(); break;
     case 'smail': sendTo('mail'); break;
     case 'ssms': sendTo('sms'); break;

@@ -117,3 +117,21 @@ export async function shareFile(title: string, text: string): Promise<{ r: 'ok' 
   const f = await fullBackup(); const r = await shareBlob(f.blob, f.name, title, text); if (r !== 'cancel') mark(); return { r, photos: f.photos, note: f.note };
 }
 export const lastBackup = () => { try { return kv.getItem('sprawdziany-last-backup'); } catch { return null; } };
+
+/** klucze aplikacji do wyczyszczenia przy ustawieniach fabrycznych – tylko nasze (na GitHub Pages origin dzielą inne strony) */
+export function appKeys(store: { length: number; key(i: number): string | null } = kv): string[] {
+  const out: string[] = [];
+  try { for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k && (k.startsWith(PREFIX) || k.startsWith('klasaup-') || k.startsWith('lvl4-') || LEGACY_KEYS.includes(k))) out.push(k); } } catch { /* */ }
+  return out;
+}
+/** ustawienia fabryczne: iPhone – archiwum zdjęć, alarmy (natywnie, z Face ID gdy archiwum zablokowane);
+    wszędzie – dane aplikacji w localStorage i IndexedDB. Urządzenie wraca do stanu nowej instalacji (pusty plan, imię „Uczeń”).
+    Zwraca '' albo opis błędu (wtedy nic nie zostało usunięte). */
+export async function factoryReset(): Promise<string> {
+  const n = native();
+  if (n) { try { await n.nativePromise('SchoolTools', 'factoryReset', {}); } catch (e) { const m = String((e as Error)?.message || e); return /not implemented|unimplemented/i.test(m) ? '' : m || 'Nie udało się wyczyścić archiwum.'; } }
+  for (const k of appKeys()) { try { kv.removeItem(k); } catch { /* */ } }
+  try { kv.setItem(INSTALL_KEY, 'new'); } catch { /* */ }
+  if (typeof indexedDB !== 'undefined') for (const db of ['klasaup-plan-shots', 'klasaup-v3-snapshots']) { try { indexedDB.deleteDatabase(db); } catch { /* */ } }
+  return '';
+}

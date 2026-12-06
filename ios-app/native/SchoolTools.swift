@@ -44,8 +44,31 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archiveExport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "factoryReset", returnType: CAPPluginReturnPromise)
     ]
+    /** ustawienia fabryczne: archiwum zdjęć, alarmy i ustawienia natywne (Face ID, gdy archiwum jest zablokowane).
+        Dane strony (localStorage, IndexedDB) czyści web dopiero po udanym wywołaniu. */
+    @objc func factoryReset(_ call: CAPPluginCall) {
+        let wipe = {
+            DispatchQueue.global(qos: .userInitiated).async {
+                if let dir = try? Vault.folder(), let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                    for f in files { try? FileManager.default.removeItem(at: f) }
+                }
+                let center = UNUserNotificationCenter.current()
+                center.removeAllPendingNotificationRequests()
+                center.removeAllDeliveredNotifications()
+                if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+                call.resolve()
+            }
+        }
+        guard UserDefaults.standard.bool(forKey: "school-archive-biometry") else { wipe(); return }
+        let auth = LAContext()
+        guard auth.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { call.reject("Archiwum jest zablokowane, a Face ID jest niedostępne"); return }
+        auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Przywrócenie ustawień fabrycznych KlasaUp 4") { ok, _ in
+            if ok { wipe() } else { call.reject("Nie potwierdzono tożsamości") }
+        }
+    }
     /** plan lekcji ze zrzutów ekranu: rozpoznawanie tekstu na urządzeniu (Apple Vision) – zdjęcia nie opuszczają telefonu.
         Wynik: dla każdego obrazu lista linii {text, x, y, w, h} we współrzędnych 0..1, y liczone od góry. */
     @objc func readText(_ call: CAPPluginCall) {

@@ -1044,3 +1044,10 @@ html[data-platform="android"] .top .nav .alb,html[data-platform="android"] .top 
 .cal-note{display:block;width:100%;text-align:left}
 .cal-for{margin:0;font-weight:700;color:var(--fg)}
 .cal-add{flex-wrap:wrap}
+/* pierwsze uruchomienie: plan lekcji */
+.plan-welcome{display:grid;gap:8px;border:3px solid var(--ink)}
+.plan-welcome h2{margin:0}
+.plan-welcome p{margin:0}
+.plan-welcome .row{flex-wrap:wrap}
+.fr-box{margin-top:10px}
+.fr-confirm p{margin:0 0 6px}

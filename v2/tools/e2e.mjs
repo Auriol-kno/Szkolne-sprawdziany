@@ -194,6 +194,10 @@ for (const bn of BROWSERS) {
     const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     try {
       await page.goto(BASE); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 });
+      // pierwsze uruchomienie: karta „Zacznij od planu lekcji” na stronie Dzisiaj (ta sama w React i w dawnym widoku)
+      if (!(await page.locator('#main .plan-welcome').count())) throw new Error('brak karty startowej planu');
+      const par = await page.evaluate(() => { const n = s => s.replace(/\s+/g, ' ').replace(/> </g, '><'); const p = window.__klasaupParity(); const a = document.querySelector('#main .plan-welcome')?.outerHTML || '', m = /<section class="card plan-welcome">[\s\S]*?<\/section>/.exec(p.legacy); return m && n(m[0]) === n(a); });
+      if (!par) throw new Error('karta startowa różni się od dawnego widoku');
       await page.click('#tabbar [data-v="plan"]'); await page.waitForSelector('[data-act="plan-setup"]');
       // nowe urządzenie nie zapisuje domyślnego planu ani imienia (synchronizacja rodziny nie dostanie pustego planu)
       const r = await page.evaluate(() => ({ inst: localStorage.getItem('klasaup-install-v1'), store: localStorage.getItem('sprawdziany-v2'), plan: localStorage.getItem('sprawdziany-plan') }));
@@ -213,6 +217,22 @@ for (const bn of BROWSERS) {
       result.browsers[bn].checks++;
     } catch (e) { fail(bn, 'nowa instalacja: ' + String(e.message).split('\n')[0]); }
     await ctx.close();
+    { // ustawienia fabryczne: czyści tylko klucze aplikacji (inne strony na tym samym origin zostają), wraca do nowej instalacji
+      const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pl-PL' }); const page = await ctx2.newPage(); page.setDefaultTimeout(6000);
+      await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      await page.addInitScript(seed => { if (!localStorage.getItem('e2e-seeded')) { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('e2e-seeded', '1'); localStorage.setItem('inna-strona', 'zostaje'); } }, SEED);
+      try {
+        await page.goto(BASE); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 });
+        await page.click('[data-act="settings"]'); await page.waitForTimeout(200);
+        await page.evaluate(() => { for (const f of ['syncbk', 'backup']) document.querySelector(`#settings-root details[data-fold="${f}"]`).open = true; });
+        await page.click('[data-act="freset"]'); await page.waitForSelector('.fr-confirm');
+        await page.click('[data-act="freset-ok"]'); await page.waitForLoadState('load'); await page.waitForTimeout(800);
+        const r = await page.evaluate(() => ({ keys: Object.keys(localStorage).filter(k => k !== 'e2e-seeded').sort(), inst: localStorage.getItem('klasaup-install-v1'), welcome: !!document.querySelector('#main .plan-welcome') }));
+        if (r.inst !== 'new' || r.keys.some(k => /^(sprawdziany-(exams|lnotes|custom|plan|v2|memory-v2)|lid4-v1|kontakt-v1)$/.test(k)) || !r.keys.includes('inna-strona') || !r.welcome) throw new Error(JSON.stringify(r).slice(0, 240));
+        result.browsers[bn].checks++;
+      } catch (e) { fail(bn, 'ustawienia fabryczne: ' + String(e.message).split('\n')[0]); }
+      await ctx2.close();
+    }
   }
   if (PERF) {
     const t = [];
