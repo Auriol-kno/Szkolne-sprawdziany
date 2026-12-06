@@ -308,7 +308,7 @@ const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Mat
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
 let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
-const CAL = { open: false, y: 2026, m: 0, sel: '' };
+const CAL = { open: false, y: 2026, m: 0, sel: '', mode: 'm' as 'm' | 'w', subj: '', note: false };
 const subjOf = (id: string) => SUBJECTS.find(s => s.id === id);
 /** przedmiot z planu → id w kalendarzu: przedmiot aplikacji albo 'p:<kod z planu>' */
 const exSubjId = (k: string) => PSUBJ[k]?.subj || 'p:' + k;
@@ -1283,22 +1283,59 @@ function ExForm({ where, subj, date, kind }: { where: string; subj: string; date
     {EXMSG ? <p className="warn" {...raw(EXMSG)} /> : null}<div className="row"><button className="primary" data-act="ex-save">{hw ? 'Zapisz pracę domową' : 'Zapisz sprawdzian'}</button><button className="ghost" data-act="ex-cancel">Anuluj</button></div></div>;
 }
 const CAL_MN = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+const parseYmd = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k: string, n: number) => { const d = parseYmd(k); d.setDate(d.getDate() + n); return ymd(d); };
+/** poniedziałek tygodnia, w którym jest data */
+const monOf = (k: string) => addDays(k, -((parseYmd(k).getDay() + 6) % 7));
+const noteKey = (k: string) => 'info-' + k;
+const GEN_MN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+/** karteczka na wybrany dzień (ta sama, co „Moja karteczka na dziś” na stronie Dzisiaj, gdy nadejdzie ten dzień) */
+function CalNote({ k }: { k: string }) {
+  const v = LNOTES[noteKey(k)] || '';
+  if (CAL.note) return <div className="lnote-ed tn-ed cal-note-ed"><label className="lnote-l" htmlFor="cal-note-in">{`Karteczka na ${shortDate(k)}`}</label>
+    <textarea id="cal-note-in" className="lnote-in" rows={3} maxLength={300} placeholder="np. strój na wycieczkę, 20 zł na teatr, oddać książkę do biblioteki" defaultValue={v} />
+    <div className="row"><button className="primary" data-act="cnote-save" data-v={k}>Zapisz</button>{v ? <button className="soft" data-act="cnote-del" data-v={k}>Usuń</button> : null}<button className="ghost" data-act="cnote-cancel">Anuluj</button></div></div>;
+  return v ? <button className="lnote cal-note" data-act="cnote" aria-label={`Karteczka: ${v}. Dotknij, aby zmienić`}>{v}</button> : null;
+}
+const SHORT: Record<string, string> = { mat: 'Mat.', his: 'Hist.', prz: 'Przyr.', ang: 'Ang.', pol: 'Pol.', wf: 'W-F', muz: 'Muz.', pla: 'Plast.', inf: 'Inf.', rel: 'Rel.', zpt: 'ZPT', zdr: 'Zdr.', wyc: 'Wych.', jud: 'Judo' };
+const shortName = (k: string) => SHORT[k] || (PSUBJ[k]?.name.length > 6 ? PSUBJ[k].name.slice(0, 5) + '.' : PSUBJ[k]?.name || k);
+/** tydzień Pn–Pt: lekcje z planu + sprawdziany, prace domowe i karteczki z tych dni */
+function CalWeek({ all, t }: { all: Exam[]; t: string }) {
+  const mon = monOf(CAL.sel || t);
+  return <div className="cal-wk">{DAYS_SHORT.map((dn, di) => {
+    const k = addDays(mon, di), ex = all.filter(e => e.date === k), d = parseYmd(k), note = LNOTES[noteKey(k)];
+    return <div key={k} className={'cal-wc' + (k === t ? ' today' : '') + (k === CAL.sel ? ' sel' : '')}>
+      <button className="cal-wh" data-act="cal-day" data-v={k} aria-label={`${DAYS[di]} ${d.getDate()} ${GEN_MN[d.getMonth()]}`}><small>{dn}</small><b>{d.getDate()}</b>
+        <span className="cal-marks">{ex.some(e => e.kind !== 'hw') ? <span className="cal-bang">!</span> : null}{ex.some(e => e.kind === 'hw' && !e.done) ? <span className="cal-bang hw">!</span> : null}{note ? <span className="cal-nt" aria-hidden="true" /> : null}</span></button>
+      {note ? <button className="cal-wn" data-act="cal-day" data-v={k} aria-label={`Karteczka: ${note}`}>{note}</button> : null}
+      {PLAN[di].map(l => { const p = PSUBJ[l[1]]; if (!p) return null; const sid = exSubjId(l[1]), mine = ex.filter(e => e.subj === sid);
+        const test = mine.some(e => e.kind !== 'hw'), hw = mine.find(e => e.kind === 'hw');
+        return <button key={l[0] + l[1]} className={'cal-wl' + (p.subj ? ' on' : '') + (test ? ' ex' : '')} style={p.subj ? { '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` } : undefined}
+          data-act="cal-les" data-v={k} data-s={sid} aria-label={`${l[0]}. lekcja, ${HOURS[l[0]]}: ${p.name}${test ? ', sprawdzian' : ''}${hw ? (hw.done ? ', praca domowa zrobiona' : ', praca domowa') : ''}. Dotknij, aby dodać sprawdzian albo pracę domową`}>
+          <span>{shortName(l[1])}</span>{test ? <b className="cal-bang">!</b> : hw ? <b className={'cal-bang hw' + (hw.done ? ' done' : '')}>{hw.done ? '+' : '!'}</b> : null}</button>; })}
+      {!PLAN[di].length ? <small className="cal-wfree">wolne</small> : null}
+    </div>; })}</div>;
+}
 function Calendar() {
   const first = new Date(CAL.y, CAL.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(CAL.y, CAL.m + 1, 0).getDate(), all = loadExams(), t = todayYmd();
   const cells: any[] = []; for (let i = 0; i < lead; i++) cells.push(<span key={'e' + i} className="cal-c empty" />);
-  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k);
+  for (let d = 1; d <= dim; d++) { const k = ymd(new Date(CAL.y, CAL.m, d)), ex = all.filter(e => e.date === k), note = LNOTES[noteKey(k)];
     const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
-    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : ''].filter(Boolean).join('; ');
-    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${CAL_MN[CAL.m]}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span></button>); }
+    const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : '', note ? 'karteczka: ' + note : ''].filter(Boolean).join('; ');
+    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span>{note ? <span className="cal-nt" aria-hidden="true" /> : null}</button>); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
-  return <><div className="scrim" data-act="cal-close" /><div className="cal" role="dialog" aria-label="Kalendarz: sprawdziany i prace domowe">
-    <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label="Poprzedni miesiąc">‹</button><b>{`${CAL_MN[CAL.m]} ${CAL.y}`}</b><button className="soft" data-act="cal-m" data-v="1" aria-label="Następny miesiąc">›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
-    <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>
-    <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span></p>
-    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3>{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
-      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <div className="row"><button className="primary" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={SUBJ.id} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button></div>}</> : null}</div>
+  const wk = CAL.mode === 'w', mon = monOf(CAL.sel || t), fri = parseYmd(addDays(mon, 4)), mo = parseYmd(mon);
+  const title = wk ? `${mo.getDate()}${mo.getMonth() !== fri.getMonth() ? ' ' + GEN_MN[mo.getMonth()].slice(0, 3) : ''}–${fri.getDate()} ${GEN_MN[fri.getMonth()].slice(0, 3)}${fri.getFullYear() !== new Date().getFullYear() ? ' ' + fri.getFullYear() : ''}` : `${CAL_MN[CAL.m]} ${CAL.y}`;
+  const sj = CAL.subj || SUBJ.id, sjName = CAL.subj ? sInfo(CAL.subj).name : '', hasNote = !!LNOTES[noteKey(CAL.sel)];
+  return <><div className="scrim" data-act="cal-close" /><div className="cal" role="dialog" aria-label="Kalendarz: sprawdziany, prace domowe i karteczki">
+    <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label={wk ? 'Poprzedni tydzień' : 'Poprzedni miesiąc'}>‹</button><b>{title}</b><button className="soft" data-act="cal-m" data-v="1" aria-label={wk ? 'Następny tydzień' : 'Następny miesiąc'}>›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
+    <div className="seg cal-mode" role="group" aria-label="Widok kalendarza"><button className={wk ? 'on' : ''} data-act="cal-mode" data-v="w" aria-pressed={String(wk)}>Tydzień</button><button className={wk ? '' : 'on'} data-act="cal-mode" data-v="m" aria-pressed={String(!wk)}>Miesiąc</button>{CAL.sel !== t ? <button data-act="cal-today">Dziś</button> : null}</div>
+    {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>}
+    <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
+    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalNote k={CAL.sel} />{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
+      {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote">{hasNote ? '✎ Karteczka' : '＋ Karteczka'}</button>}</div></>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
 }
 function SetSec({ fold, ic, title, c, children }: { fold: string; ic: string; title: string; c?: string; children?: any }) {
@@ -1487,11 +1524,19 @@ function act(a: string, el: HTMLElement) {
     case 'csubj': CSUB = v; CMSG = ''; go('custom'); break;
     case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); break;
     case 'gsub': GSUB = GSUB === v ? '' : v; if (GSUB) SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; render(); if (GSUB) document.querySelector('.sg-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
-    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); EXF = null; } renderCal(); break;
+    case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); CAL.subj = ''; CAL.note = false; EXF = null; } renderCal(); break;
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
-    case 'cal-m': CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;
-    case 'cal-day': CAL.sel = v; EXF = null; renderCal(); break;
-    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') renderCal(); else render(); break;
+    case 'cal-m': if (CAL.mode === 'w') { CAL.sel = addDays(monOf(CAL.sel || todayYmd()), 7 * +v); const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = false; EXF = null; renderCal(); break; }
+      CAL.m += +v; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } if (CAL.m > 11) { CAL.m = 0; CAL.y++; } renderCal(); break;
+    case 'cal-day': CAL.sel = v; CAL.subj = ''; CAL.note = false; EXF = null; renderCal(); break;
+    case 'cal-les': CAL.sel = v; CAL.subj = el.dataset.s || ''; CAL.note = false; EXF = null; renderCal(); break;
+    case 'cal-mode': CAL.mode = v === 'w' ? 'w' : 'm'; if (CAL.mode === 'm' && CAL.sel) { const d = parseYmd(CAL.sel); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); } EXF = null; renderCal(); break;
+    case 'cal-today': { CAL.sel = todayYmd(); const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.subj = ''; CAL.note = false; EXF = null; renderCal(); break; }
+    case 'cnote': CAL.note = true; EXF = null; renderCal(); { const x = document.getElementById('cal-note-in') as HTMLTextAreaElement | null; if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } } break;
+    case 'cnote-save': setNote(noteKey(v), (document.getElementById('cal-note-in') as HTMLTextAreaElement | null)?.value || ''); CAL.note = false; renderCal(); render(); break;
+    case 'cnote-del': setNote(noteKey(v), ''); CAL.note = false; renderCal(); render(); break;
+    case 'cnote-cancel': CAL.note = false; renderCal(); break;
+    case 'ex-open': EXF = { subj: el.dataset.s || SUBJ.id, date: el.dataset.d || '', where: el.dataset.w || 'subject', kind: el.dataset.k === 'hw' ? 'hw' : 'test' }; EXMSG = ''; if (EXF.where === 'cal') { CAL.note = false; renderCal(); } else render(); break;
     case 'ex-cancel': { const w = EXF?.where; EXF = null; if (w === 'cal') renderCal(); else render(); break; }
     case 'ex-save': { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value || '';
       const date = q('ex-date'), subj = q('ex-subj') || EXF?.subj || SUBJ.id; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { EXMSG = 'Wybierz datę.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
@@ -1543,6 +1588,7 @@ document.addEventListener('change', e => {
   return false;
 };
 document.addEventListener('keydown', e => {
+  if ((e.target as HTMLElement).id === 'cal-note-in') { if (e.key === 'Escape') { e.stopPropagation(); CAL.note = false; renderCal(); } return; }
   if (e.key === 'Escape' && CAL.open) { CAL.open = false; EXF = null; renderCal(); return; }
   if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }

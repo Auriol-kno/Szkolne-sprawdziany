@@ -141,6 +141,18 @@ for (const bn of BROWSERS) {
       if (plan[0] !== '2:muz' || !/^3:c-/.test(plan[1] || '')) throw new Error('zapis: ' + plan.join());
       await page.evaluate(() => { delete window.__klasaupOcr; }); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {});
     });
+    if (w === 390) await step('kalendarz: tydzień i karteczka na dzień', async () => {
+      await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' });
+      await page.click('[data-act="cal-mode"][data-v="w"]'); await page.waitForSelector('.cal-wk');
+      if (await page.locator('.cal-wc').count() !== 5) throw new Error('tydzień bez 5 dni');
+      await page.locator('.cal-wl').first().click(); await page.click('[data-act="cnote"]');
+      await page.fill('#cal-note-in', 'karteczka e2e na dzień'); await page.click('[data-act="cnote-save"]'); await page.waitForTimeout(150);
+      if (!(await page.locator('.cal-wn', { hasText: 'karteczka e2e na dzień' }).count())) throw new Error('brak karteczki w tygodniu');
+      await shot('kalendarz-tydzien');
+      await page.click('[data-act="cal-mode"][data-v="m"]'); await page.waitForTimeout(100);
+      if (!(await page.locator('.cal-c .cal-nt').count())) throw new Error('brak znacznika karteczki w miesiącu');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+    });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
     if (MIG && (w === 390 || w === 1280)) {
       await step('Nauka → matematyka → trening (bez iframe)', async () => {
