@@ -11,6 +11,7 @@ import { LOOKS, MODES, looksCSS, getLook, getMode, setLook, setMode, applyLook, 
 import { factoryReset, download, restore, restoreArchive, hasNativeArchive, undoRestore, hasPrev, lastBackup, setReporter, shareFile, shareBlob, androidNative } from './core/backup';
 import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
+import { Obwod } from './obwod';
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
@@ -31,7 +32,7 @@ import { defaultName, isNewInstall } from './infra/install';
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'custom' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp';
+type View = 'custom' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
 let MFROM: View = 'hub';
@@ -289,7 +290,7 @@ let GSUB = '';
 function vGamesPanel(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `${advEntry()}
+  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `<div class="ent-row">${advEntry()}${obwEntry()}</div>
     <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>`, '', 'games-panel');
 }
 function vAllGames(): string {
@@ -297,7 +298,7 @@ function vAllGames(): string {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return `<section class="hello"><h1>🎮 Gry</h1><p class="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
-  ${advEntry()}
+  <div class="ent-row">${advEntry()}${obwEntry()}</div>
   <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map(s => `<button class="subj sq gsub-b${cur?.id === s.id ? ' on' : ''}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
   ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter(d => d.games?.length).map(d => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join('')}</section>` : ''}`;
 }
@@ -319,6 +320,9 @@ function advCtx(): AdvCtx {
 function advLaunch(d: Dzial, g: GameDef, from: View) { SUBJ = MATH(); DZ = d; GAME = g; GAME_FROM = from; go('game'); }
 const isAdv = () => VIEW === 'adv' || VIEW === 'advp' || (VIEW === 'game' && (GAME_FROM === 'adv' || GAME_FROM === 'advp'));
 /** baner wejścia do Math Adventure w sekcji gier */
+const OBW_CHIP = '<svg width="56" height="56" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#0B2C22" stroke="#22E5FF" stroke-width="3"/><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="#22E5FF" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="17" font-weight="700" fill="#C6F432" font-family="ui-monospace, monospace">×</text></svg>';
+const OBW_T = ['KLASAUP · GRA NA CZAS', 'Obwód ×', 'Tabliczka mnożenia, bramki logiczne i systemy 0/1'];
+const obwEntry = () => `<button class="obw-entry" data-act="obw" aria-label="Obwód × – tabliczka mnożenia, bramki logiczne i systemy 0/1 na czas"><span class="obw-entry-art" aria-hidden="true">${OBW_CHIP}</span><span class="adv-entry-t"><small>${OBW_T[0]}</small><b>${OBW_T[1]}</b><span>${OBW_T[2]}</span></span><span class="obw-new">NOWOŚĆ</span></button>`;
 const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span class="adv-entry-art" aria-hidden="true">${advEmblem(72, 'ent')}</span>
   <span class="adv-entry-t"><small>KLASAUP · MATEMATYKA</small><b>Math Adventure</b><span>Misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span></button>`;
 
@@ -846,7 +850,7 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv' };
+const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory' };
 /* ---------- fragmenty w React (dawne funkcje zwracające HTML zostają jako wzorzec testu zgodności) ---------- */
 const Mini = ({ p }: { p: number | null }) => <div className="mini"><i className={`c-${status(p == null ? null : p / 100)[0]}`} style={{ width: `${p ?? 0}%` }} /></div>;
 function QBody({ q, ns, v, locked, show }: { q: Question; ns: number; v: any[]; locked: boolean; show: boolean }) {
@@ -882,6 +886,9 @@ function ExamBadge({ subj }: { subj: string }) {
 function DzExam({ dz, long = false }: { dz: string; long?: boolean }) {
   const e = upcoming().find(x => x.dz === dz); if (!e) return null;
   return long ? <p className="ex-line"><b className="ex-i">!</b>{' Sprawdzian z tego działu: '}<b>{shortDate(e.date)}</b>{` (${whenTxt(e.date)})${e.note ? ' · ' + e.note : ''}`}</p> : <span className="ex-tag"><b>!</b>{` ${shortDate(e.date)}`}</span>;
+}
+function ObwEntry() {
+  return <button className="obw-entry" data-act="obw" aria-label="Obwód × – tabliczka mnożenia, bramki logiczne i systemy 0/1 na czas"><span className="obw-entry-art" aria-hidden="true" {...raw(OBW_CHIP)} /><span className="adv-entry-t"><small>{OBW_T[0]}</small><b>{OBW_T[1]}</b><span>{OBW_T[2]}</span></span><span className="obw-new">NOWOŚĆ</span></button>;
 }
 function AdvEntry() {
   return <button className="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span className="adv-entry-art" aria-hidden="true" {...raw(advEmblem(72, 'ent'))} />
@@ -1184,7 +1191,7 @@ function AllGames() {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
-    <AdvEntry />
+    <div className="ent-row"><AdvEntry /><ObwEntry /></div>
     <div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
     {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
 }
@@ -1286,7 +1293,7 @@ function MySubjects() {
 function GamesPanel() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><AdvEntry />
+  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><AdvEntry /><ObwEntry /></div>
     <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div></Fold>;
 }
 let FSEQ = 0;
@@ -1411,14 +1418,15 @@ function Settings() {
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
-let RSEQ = 0;
+let RSEQ = 0, OBWK = 0;
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
+  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && GAME_FROM === 'games') && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
+  if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
@@ -1427,7 +1435,7 @@ function render() {
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
   RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
   /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
@@ -1538,6 +1546,7 @@ function act(a: string, el: HTMLElement) {
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
+    case 'obw': OBWK++; go('obw'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
     case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
     case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;
@@ -1648,4 +1657,4 @@ try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string 
 applyAll();
 loadDraft();
 render();
-initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math'].includes(VIEW) && !memBusy(), openSync: () => { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); } });
+initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math', 'obw'].includes(VIEW) && !memBusy(), openSync: () => { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); } });

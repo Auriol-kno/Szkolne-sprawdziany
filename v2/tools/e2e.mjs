@@ -141,6 +141,21 @@ for (const bn of BROWSERS) {
       if (plan[0] !== '2:muz' || !/^3:c-/.test(plan[1] || '')) throw new Error('zapis: ' + plan.join());
       await page.evaluate(() => { delete window.__klasaupOcr; }); await page.keyboard.press('Escape'); await page.click('#tabbar [data-v="hub"]').catch(() => {});
     });
+    if (w === 390) await step('Obwód × (gra: tabliczka, bramki, tryb serwisowy)', async () => {
+      await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(150);
+      await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
+      await page.click('#main [data-act="obw"]'); await page.waitForSelector('.obw-lvls');
+      await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-eq');
+      const t = await page.locator('.obw-eq span').textContent(); const [a, b] = t.match(/\d+/g).map(Number);
+      for (const ch of String(a * b)) await page.click(`.obw-keys button[aria-label="${ch}"]`);
+      await page.click('.obw-keys .go'); await page.waitForTimeout(100);
+      if ((await page.locator('.obw-hud b.lime').textContent()).trim() !== '10') throw new Error('brak punktów za dobrą odpowiedź');
+      await page.click('text=Poziomy'); await page.click('.obw-tabs button >> nth=1'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-gate svg');
+      for (let i = 0; i < 5; i++) await page.click('.obw-chip');
+      await page.waitForSelector('.obw-grid'); if (await page.locator('.obw-grid span:not(.h)').count() !== 100) throw new Error('tabliczka w trybie serwisowym ≠ 100 pól');
+      await shot('obwod-serwis');
+      await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(150);
+    });
     if (w === 390) await step('kalendarz: tydzień i karteczka na dzień', async () => {
       await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' });
       await page.click('[data-act="cal-mode"][data-v="w"]'); await page.waitForSelector('.cal-wk');
