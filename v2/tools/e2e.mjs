@@ -233,6 +233,19 @@ for (const bn of BROWSERS) {
       await shot('ustawienia-dni-wolne');
       await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     });
+    if (w === 390) await step('notatki z lekcji: dodanie, fiszki, lista w przedmiocie', async () => {
+      await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(100); await openSubj('Historia'); await page.waitForSelector('.ln-card');
+      await page.click('.ln-card [data-act="ln-new"]'); await page.waitForSelector('#ln-title');
+      await page.fill('#ln-title', 'Mieszko I e2e'); await page.fill('#ln-t', 'chrzest Polski – 966 r.\nGniezno: pierwsza stolica'); await page.click('[data-act="ln-save"]'); await page.waitForTimeout(100);
+      if (!/2 fiszki/.test(await page.locator('.lnd .okmsg').textContent())) throw new Error('brak propozycji fiszek');
+      await page.click('[data-act="ln-cards"]'); await page.waitForTimeout(100);
+      if (!/Dodano 2 fiszki/.test(await page.locator('.lnd .okmsg').textContent())) throw new Error('fiszki z notatki: ' + await page.locator('.lnd .okmsg').textContent());
+      await page.click('.lnd [data-act="ln-close"] >> nth=-1'); await page.waitForTimeout(100);
+      if (await page.locator('.ln-card .ln-i', { hasText: 'Mieszko I e2e' }).count() !== 1) throw new Error('notatka nie na liście przedmiotu');
+      if (MIG) await parity();
+      await page.click('#tabbar [data-v="plan"]'); await page.waitForTimeout(100);
+      if ((await page.locator('.les-ln').count()) !== (await page.locator('.les-nb').count())) throw new Error('plan: brak przycisku notatki przy lekcji');
+    });
     await step('kalendarz', async () => { await page.click('#tabbar [data-v="hub"]'); await page.click('[data-act="cal"]'); await page.waitForSelector('[data-act="cal-close"]', { state: 'visible' }); await shot('kalendarz'); await page.keyboard.press('Escape'); await page.waitForTimeout(150); await page.click('#tabbar [data-v="hub"]'); });
     if (MIG && (w === 390 || w === 1280)) {
       await step('Nauka → matematyka → trening (bez iframe)', async () => {

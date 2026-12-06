@@ -3,11 +3,11 @@
 import { kv } from '../infra/storage';
 
 export const HIST_KEY = 'sprawdziany-history';
-export type HKind = 'ex' | 'hw' | 'hwd' | 'note' | 'np' | 'off' | 'train' | 'test' | 'game';
+export type HKind = 'ex' | 'hw' | 'hwd' | 'note' | 'np' | 'off' | 'train' | 'test' | 'game' | 'ln';
 export interface HEv { d: number; k: HKind; t: string }
 export const H_LABEL: Record<HKind, [string, string]> = {
   ex: ['📅', 'Dodany sprawdzian'], hw: ['📝', 'Dodana praca domowa'], hwd: ['✅', 'Zrobiona praca domowa'], note: ['🟨', 'Karteczka'], np: ['❗', 'Notatnik'],
-  off: ['🏖', 'Dzień wolny'], train: ['💪', 'Ćwiczenie'], test: ['🧪', 'Sprawdzian'], game: ['🎮', 'Gra'] };
+  off: ['🏖', 'Dzień wolny'], ln: ['📒', 'Notatka z lekcji'], train: ['💪', 'Ćwiczenie'], test: ['🧪', 'Sprawdzian'], game: ['🎮', 'Gra'] };
 const WEEK = 7 * 864e5, MAX = 500;
 export function loadHist(store = kv): HEv[] {
   try { const d = JSON.parse(store.getItem(HIST_KEY) || 'null'); if (d && d.v === 1 && Array.isArray(d.e)) return d.e.filter((x: any) => x && typeof x.d === 'number' && typeof x.t === 'string' && x.k in H_LABEL); } catch { /* */ }

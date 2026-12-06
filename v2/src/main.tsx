@@ -22,7 +22,8 @@ import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMiss
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
 import { attachMy, deleteMy, printHTML } from './core/mytests';
-import { memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
+import { putLn, delLn, loadLn, lnOf, lnOn, lnPairs, type LNote } from './core/lessonNotes';
+import { memAddPairs, memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
 import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
@@ -116,13 +117,35 @@ const WDAY = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Pi�
 const MONTH = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 /** plan lekcji na ekranie startowym: przedmioty z ćwiczeniami są kolorowe i mają przycisk „Ćwicz” */
 const NOTE_IC = 'M5 4h14v11l-5 5H5zM14 20v-5h5M9 9h6M9 12h4';
+/* ---------- notatki z lekcji ---------- */
+const LN_IC = 'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h4';
+const lnDzName = (n: LNote) => subjOf(n.s)?.dzialy.find(d => d.id === n.dz)?.name || '';
+const lnRow = (n: LNote, subj = false) => { const ex = (n.t || '').replace(/\s+/g, ' ').trim();
+  return `<li class="ln-i" data-txt="${esc((n.title + ' ' + n.t).toLowerCase())}"><button class="ln-h" data-act="ln-open" data-v="${n.id}" aria-label="Notatka z lekcji${subj ? ' – ' + esc(sInfo(n.s).name) : ''}, ${shortDate(n.date)}: ${esc(n.title || ex.slice(0, 60))}"><small>${subj ? esc(sInfo(n.s).name) + ' · ' : ''}${shortDate(n.date)}${lnDzName(n) ? ' · ' + esc(lnDzName(n)) : ''}</small><b>${esc(n.title || ex.slice(0, 60) || 'Notatka')}</b>${ex && n.title ? `<span class="ln-x">${esc(ex.length > 140 ? ex.slice(0, 140) + '…' : ex)}</span>` : ''}</button></li>`; };
+/** sekcja na stronie przedmiotu */
+function lnSubjHtml(sid: string): string {
+  const l = lnOf(sid);
+  return `<div class="row sec-row"><h2 class="sec-h">📝 Notatki z lekcji</h2><button class="primary" data-act="ln-new" data-s="${sid}">＋ Notatka</button></div>${l.length > 3 ? '<input class="ln-q" id="ln-q" type="search" placeholder="Szukaj w notatkach" aria-label="Szukaj w notatkach z lekcji">' : ''}${l.length ? `<ol class="ln-l">${l.map(n => lnRow(n)).join('')}</ol>` : '<p class="note-s">Zapisuj, co było na lekcji: temat, najważniejsze pojęcia, co zadane. Linijki „pojęcie – wyjaśnienie” zamienisz potem jednym przyciskiem w fiszki.</p>'}`;
+}
+/** w dziale: notatki z tego działu (pusto = brak sekcji) */
+function lnDzHtml(sid: string, dz: string): string {
+  const l = lnOf(sid, { dz }); if (!l.length) return '';
+  return `<div class="row sec-row"><h2 class="sec-h">📝 Twoje notatki z tego działu</h2><button class="soft" data-act="ln-new" data-s="${sid}" data-d="${dz}">＋ Notatka</button></div><ol class="ln-l">${l.map(n => lnRow(n)).join('')}</ol>`;
+}
+/** strona Dzisiaj: szybkie notatki do lekcji tego dnia */
+function lnQuickHtml(lessons: Lesson[], ymd: string): string {
+  const ids = [...new Set(lessons.filter(l => PSUBJ[l[1]]).map(l => exSubjId(l[1])))]; if (!ids.length) return '';
+  const have = lnOn(ymd);
+  return `<span class="ln-qh">${ico(LN_IC, 18)}Notatka z lekcji</span>${ids.map(id => { const n = have.find(x => x.s === id), nm = sInfo(id).name;
+    return n ? `<button class="ln-chip has" data-act="ln-open" data-v="${n.id}" aria-label="Notatka z lekcji: ${esc(nm)} – otwórz">✓ ${esc(nm)}</button>` : `<button class="ln-chip" data-act="ln-new" data-s="${id}" data-date="${ymd}" aria-label="Dodaj notatkę z lekcji: ${esc(nm)}">＋ ${esc(nm)}</button>`; }).join('')}`;
+}
 function vPlan(): string {
   const today = todayIdx(), we = isWeekend();
   const les = PLAN[PDAY].map(l => {
     const [n, k, room, who] = l, p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
     const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
     const t = `<span class="les-t"><b>${n}</b><small>${HOURS[n]}</small></span><span class="les-ic">${ico(p.icon)}</span><span class="les-x"><b>${p.name}</b><small>${where}</small></span>
-      <button class="les-nb${note ? ' has' : ''}" data-act="lnote" data-v="${key}" aria-label="${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button>`;
+      <span class="les-btns"><button class="les-nb${note ? ' has' : ''}" data-act="lnote" data-v="${key}" aria-label="${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button><button class="les-ln" data-act="ln-new" data-s="${exSubjId(k)}" data-date="${planDate(PDAY)}" data-w="plan" aria-label="Notatka z lekcji: ${p.name}">${ico(LN_IC, 20)}</button></span>`;
     const sid = exSubjId(k), exHere = upcoming(sid).find(e => e.date === planDate(PDAY));
     const hwHere = loadExams().find(e => e.kind === 'hw' && e.subj === sid && e.date === planDate(PDAY));
     const marks = `${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ''}${hwHere ? (hwHere.done ? '<b class="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b>' : '<b class="ex-i hw les-ex" title="Praca domowa">!</b>') : ''}`;
@@ -286,7 +309,7 @@ function vHub(): string {
       return `<button class="prep-r" data-act="${cu && !m.due ? 'csubj' : 'mem-start'}" data-${cu && !m.due ? 'v' : 's'}="${id}" style="--c:${cu ? 'var(--ink)' : `var(--c-${id})`}"><span class="prep-ic">${ico(cu ? CUSTOM_ICON : ICONS[id], 24)}</span><span class="prep-t"><b>${name}</b><small>${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}</small></span><span class="prep-ch" aria-hidden="true">›</span></button>`; }),
   ];
   return `${isViewer() ? '<p class="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p>' : ''}${DRAFT_INFO ? `<section class="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>${esc(DRAFT_INFO.label)}</b></span><div class="row"><button class="primary" data-act="draft">Wróć do niego</button><button class="soft" data-act="draft-del">Usuń</button></div></section>` : ''}
-  ${hubOtherHtml(hc)}${welcomeHtml()}${dayCard}
+  ${hubOtherHtml(hc)}${welcomeHtml()}${dayCard}${lnQuickHtml(today, hc.ymd) ? `<div class="ln-quick">${lnQuickHtml(today, hc.ymd)}</div>` : ''}
   ${vTodayNotes(we ? -1 : di, hc.ymd, hc.other ? hc.dname : '')}
   ${vHomework()}
   <section class="card prep"><h2>Przygotuj się ${tmWord}</h2>${rows.length ? rows.join('') : `<p class="note-s">${tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>`}</section>
@@ -426,6 +449,29 @@ function vExams(subj: string): string {
     ${hw.length ? hw.map(e => exRow(e, false)).join('') : openH ? '' : '<p class="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym wykrzyknikiem, a po „Zrobione” – z zielonym plusem.</p>'}
     ${openH ? exForm('subject', subj, EXF!.date, 'hw') : ''}</section>`;
 }
+/* ---------- edytor notatki z lekcji (okno nad widokiem) ---------- */
+let LNED: (Partial<LNote> & { s: string; date: string; dz: string }) | null = null, LNMSG = '', LNDEL = false;
+function LnEditor() {
+  const e = LNED!, ap = subjOf(e.s), pairs = lnPairs(e.t || '');
+  return <><div className="scrim" data-act="ln-close" /><div className="cal lnd" role="dialog" aria-label="Notatka z lekcji">
+    <div className="lnd-top"><b>{e.id ? 'Notatka z lekcji' : 'Nowa notatka z lekcji'}</b><button className="soft" data-act="ln-close" aria-label="Zamknij">✕</button></div>
+    <div className="lnd-g"><span><label className="ex-l" htmlFor="ln-s">Przedmiot</label><select id="ln-s" value={e.s} onChange={() => { /* obsługa w document 'change' */ }}>{planSubjects().map(id => <option key={id} value={id}>{sInfo(id).name}</option>)}</select></span>
+      <span><label className="ex-l" htmlFor="ln-date">Data lekcji</label><input type="date" id="ln-date" defaultValue={e.date} /></span></div>
+    {ap?.dzialy.length ? <><label className="ex-l" htmlFor="ln-dz">Dział (opcjonalnie)</label><select id="ln-dz" defaultValue={e.dz} key={'dz' + e.s}><option value="">— bez działu —</option>{ap.dzialy.filter(d => !d.legacy || d.name).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></> : null}
+    <label className="ex-l" htmlFor="ln-title">Temat lekcji</label><input id="ln-title" maxLength={120} defaultValue={e.title || ''} placeholder="np. Mieszko I i chrzest Polski" />
+    <label className="ex-l" htmlFor="ln-t">Notatka</label><textarea id="ln-t" rows={9} maxLength={4000} defaultValue={e.t || ''} placeholder={'Pisz albo podyktuj (mikrofon na klawiaturze).\nLinijki „pojęcie – wyjaśnienie” zamienisz w fiszki, np.:\nchrzest Polski – 966 r.'} />
+    {LNMSG ? <p className="okmsg" role="status">{LNMSG}</p> : null}
+    <div className="row lnd-act"><button className="primary" data-act="ln-save">Zapisz notatkę</button>
+      {ap && e.id ? <button className="soft" data-act="ln-cards" disabled={!pairs.length} title={pairs.length ? '' : 'Dodaj linijki „pojęcie – wyjaśnienie”'}>{`🧠 Fiszki z notatki${pairs.length ? ` (${pairs.length})` : ''}`}</button> : null}
+      {e.id ? <button className={LNDEL ? 'danger' : 'ghost'} data-act="ln-del">{LNDEL ? 'Na pewno usunąć?' : 'Usuń'}</button> : null}<button className="ghost" data-act="ln-close">Zamknij</button></div>
+    {ap && !e.id ? <p className="note-s">Po zapisaniu możesz z linijek „pojęcie – wyjaśnienie” zrobić fiszki.</p> : null}</div></>;
+}
+function renderLn() {
+  let el = document.getElementById('ln-root'); if (!el) { el = document.createElement('div'); el.id = 'ln-root'; document.body.appendChild(el); }
+  showReact(el, LNED ? <LnEditor /> : null); document.body.classList.toggle('cal-open', !!LNED || CAL.open);
+}
+const lnRead = () => { const q = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
+  if (LNED) Object.assign(LNED, { s: q('ln-s') ?? LNED.s, date: q('ln-date') ?? LNED.date, dz: q('ln-dz') ?? '', title: q('ln-title') ?? LNED.title ?? '', t: q('ln-t') ?? LNED.t ?? '' }); };
 function renderCal() {
   const tb = document.getElementById('calb-day'); if (tb) tb.textContent = String(new Date().getDate());
   let el = document.getElementById('cal-root'); if (!el) { el = document.createElement('div'); el.id = 'cal-root'; document.body.appendChild(el); }
@@ -439,6 +485,7 @@ function renderCal() {
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
+  <section class="card ln-card" aria-label="Notatki z lekcji">${lnSubjHtml(SUBJ.id)}</section>
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
   ${memoryPanel(SUBJ.id)}`;
@@ -453,6 +500,7 @@ function vDzial(): string {
   const best = (t: SchoolTest, k: string) => S.school[`${t.id}/${k}`];
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · dział${d.pages ? ' · ' + d.pages : ''}</span><h1>${d.name}</h1>
     ${d.tentative ? `<p class="note">⚠ ${d.tentative}</p>` : ''}${dzExam(d.id, true)}</section>
+  ${lnDzHtml(SUBJ.id, d.id) ? `<section class="card ln-card ln-dz">${lnDzHtml(SUBJ.id, d.id)}</section>` : ''}
   ${can ? `<section class="modes"><button class="mode" data-act="dtrain"><span class="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map(s => s.name).join(' · ')}</small></button>` : ''}</section>` : ''}
@@ -1147,7 +1195,7 @@ function PlanLessons() {
     const [n, k, room, who] = l, p = PSUBJ[k], where = [room, who].filter(Boolean).join(' · ');
     const key = lessonKey(PDAY, l), note = LNOTES[key], editing = NEDIT === key;
     const t = <><span className="les-t"><b>{n}</b><small>{HOURS[n]}</small></span><span className="les-ic" {...raw(ico(p.icon))} /><span className="les-x"><b>{p.name}</b><small>{where}</small></span>
-      <button className={'les-nb' + (note ? ' has' : '')} data-act="lnote" data-v={key} aria-label={`${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}`} aria-expanded={String(editing)} {...raw(ico(NOTE_IC, 20))} /></>;
+      <span className="les-btns"><button className={'les-nb' + (note ? ' has' : '')} data-act="lnote" data-v={key} aria-label={`${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}`} aria-expanded={String(editing)} {...raw(ico(NOTE_IC, 20))} /><button className="les-ln" data-act="ln-new" data-s={exSubjId(k)} data-date={planDate(PDAY)} data-w="plan" aria-label={`Notatka z lekcji: ${p.name}`} {...raw(ico(LN_IC, 20))} /></span></>;
     const sid = exSubjId(k), exHere = upcoming(sid).find(e => e.date === planDate(PDAY));
     const hwHere = loadExams().find(e => e.kind === 'hw' && e.subj === sid && e.date === planDate(PDAY));
     const marks = <>{exHere ? <b className="ex-i les-ex" title="Sprawdzian">!</b> : null}{hwHere ? (hwHere.done ? <b className="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b> : <b className="ex-i hw les-ex" title="Praca domowa">!</b>) : null}</>;
@@ -1220,6 +1268,7 @@ function Hub() {
       {ex ? <span className="day-sep" /> : null}
       {ex ? <span className="day-i" {...raw(svgI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14.3v1.4l.9.7"/>') + esc(`Sprawdzian ${whenTxt(ex.date).replace('!', '')}: ${sInfo(ex.subj).name}`))} /> : null}
     </button>
+    {lnQuickHtml(today, hc.ymd) ? <div className="ln-quick" {...raw(lnQuickHtml(today, hc.ymd))} /> : null}
     <TodayNotes day={we ? -1 : di} ymd={hc.ymd} other={hc.other ? hc.dname : ''} />
     <Homework />
     <section className="card prep"><h2>{`Przygotuj się ${tmWord}`}</h2>{rows.length ? rows : <p className="note-s">{tomorrow.length ? 'Jutro nie ma przedmiotów z ćwiczeniami – możesz powtórzyć fiszki w zakładce Nauka.' : 'Brak lekcji – odpocznij albo powtórz fiszki w zakładce Nauka.'}</p>}</section>
@@ -1263,6 +1312,7 @@ function Exams({ subj }: { subj: string }) {
 function SubjectView() {
   return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · kl. 4`}</span><h1>Działy</h1><p className="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
     <Exams subj={SUBJ.id} />
+    <section className="card ln-card" aria-label="Notatki z lekcji" {...raw(lnSubjHtml(SUBJ.id))} />
     <section className="dz-list">{SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
       return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><DzExam dz={d.id} />{d.legacy ? null : <Mini p={m.pct} />}</span></button>; })}</section>
     <MemoryPanel subject={SUBJ.id as any} /></>;
@@ -1274,6 +1324,7 @@ function DzialView() {
   const weak = sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8);
   return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · dział${d.pages ? ' · ' + d.pages : ''}`}</span><h1>{d.name}</h1>
       {d.tentative ? <p className="note">{`⚠ ${d.tentative}`}</p> : null}<DzExam dz={d.id} long={true} /></section>
+    {lnDzHtml(SUBJ.id, d.id) ? <section className="card ln-card ln-dz" {...raw(lnDzHtml(SUBJ.id, d.id))} /> : null}
     {can ? <section className="modes"><button className="mode" data-act="dtrain"><span className="eyebrow">Trening</span><b>Cały dział, krok po kroku</b><small>Po każdym zadaniu wyjaśnienie. Poziom rośnie sam.</small></button>
       <button className="mode" data-act="dtest"><span className="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
       {weak.length ? <button className="mode" data-act="dweak"><span className="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>{weak.slice(0, 3).map(s => s.name).join(' · ')}</small></button> : null}</section> : null}
@@ -1432,7 +1483,7 @@ function Calendar() {
     <div className="seg cal-mode" role="group" aria-label="Widok kalendarza"><button className={wk ? 'on' : ''} data-act="cal-mode" data-v="w" aria-pressed={String(wk)}>Tydzień</button><button className={wk ? '' : 'on'} data-act="cal-mode" data-v="m" aria-pressed={String(!wk)}>Miesiąc</button>{CAL.sel !== t ? <button data-act="cal-today">Dziś</button> : null}</div>
     {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>}
     <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
-    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalOff k={CAL.sel} /><CalNotes k={CAL.sel} />{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
+    <div className="cal-day">{CAL.sel ? <><h3>{shortDate(CAL.sel)}</h3><CalOff k={CAL.sel} /><CalNotes k={CAL.sel} />{lnOn(CAL.sel).length ? <div className="cal-ln"><b>📝 Notatki z lekcji</b><ol className="ln-l" {...raw(lnOn(CAL.sel).map(n => lnRow(n, true)).join(''))} /></div> : null}{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
       {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote"><span className="cal-nb-ic" aria-hidden="true" />＋ Karteczka</button>}<button className="soft cal-hub" data-act="hub-day" data-v={CAL.sel}>{CAL.sel === t ? '🏠 Pokaż dziś na stronie Dzisiaj' : '🏠 Pokaż ten dzień na stronie Dzisiaj'}</button></div></>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
 }
@@ -1715,6 +1766,20 @@ function act(a: string, el: HTMLElement) {
       const kind = (q('ex-kind') || EXF?.kind || 'test') as 'test' | 'hw'; if (kind === 'hw' && !q('ex-note').trim()) { EXMSG = 'Wpisz, co jest zadane.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
       addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120), kind, done: false }); logHist(kind === 'hw' ? 'hw' : 'ex', `${sInfo(subj).name} na ${shortDate(date)}${q('ex-note').trim() ? ' – ' + q('ex-note').trim().slice(0, 80) : ''}`); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
     case 'hw-done': { const e = loadExams().find(x => x.id === v); toggleDone(v); if (e && !e.done) logHist('hwd', `${sInfo(e.subj).name}${e.note ? ' – ' + e.note.slice(0, 80) : ''}`); render(); renderCal(); break; }
+    case 'ln-new': { let d = el.dataset.date || todayYmd(); if (el.dataset.w === 'plan' && d > todayYmd()) d = addDays(d, -7);
+      LNED = { s: el.dataset.s || SUBJ.id, date: d, dz: el.dataset.d || '', title: '', t: '' }; LNMSG = ''; LNDEL = false; renderLn(); (document.getElementById('ln-title') as HTMLInputElement | null)?.focus(); break; }
+    case 'ln-open': { const n = loadLn().find(x => x.id === v); if (n) { LNED = { ...n }; LNMSG = ''; LNDEL = false; renderLn(); } break; }
+    case 'ln-close': LNED = null; LNDEL = false; renderLn(); break;
+    case 'ln-save': { lnRead(); if (!LNED) break; const isNew = !LNED.id; const r = putLn({ id: LNED.id, s: LNED.s, date: LNED.date, dz: subjOf(LNED.s) ? LNED.dz : '', title: LNED.title || '', t: LNED.t || '' });
+      if (typeof r === 'string') { LNMSG = r; renderLn(); break; }
+      if (isNew) logHist('ln', `${sInfo(r.s).name}, ${shortDate(r.date)}: ${r.title || r.t.slice(0, 60)}`);
+      if (isNew && subjOf(r.s) && lnPairs(r.t).length) { LNED = { ...r }; LNMSG = `Zapisano. Możesz teraz zrobić ${lnPairs(r.t).length} ${plural(lnPairs(r.t).length, 'fiszkę', 'fiszki', 'fiszek')} z tej notatki.`; renderLn(); }
+      else { LNED = null; renderLn(); } render(); if (CAL.open) renderCal(); break; }
+    case 'ln-del': if (!LNED?.id) break; if (!LNDEL) { LNDEL = true; renderLn(); break; } delLn(LNED.id); LNED = null; LNDEL = false; renderLn(); render(); if (CAL.open) renderCal(); break;
+    case 'ln-cards': { lnRead(); if (!LNED) break; const sv = putLn({ id: LNED.id, s: LNED.s, date: LNED.date, dz: LNED.dz, title: LNED.title || '', t: LNED.t || '' }); if (typeof sv !== 'string') LNED = { ...sv };
+      const [k, dup] = memAddPairs(LNED.s, 'Notatki z lekcji', lnPairs(LNED.t || ''));
+      LNMSG = k ? `Dodano ${k} ${plural(k, 'fiszkę', 'fiszki', 'fiszek')} do talii „Notatki z lekcji”${dup ? ` (${dup} już było)` : ''}. Znajdziesz je w Nauce → Fiszki.` : dup ? 'Te fiszki już są w zestawie.' : 'Brak linijek „pojęcie – wyjaśnienie”.';
+      renderLn(); render(); break; }
     case 'np-open': NPED = true; NPDEL = ''; render(); (document.getElementById('np-in') as HTMLTextAreaElement | null)?.focus(); break;
     case 'np-cancel': NPED = false; render(); break;
     case 'np-save': { const t = (document.getElementById('np-in') as HTMLTextAreaElement | null)?.value || '';
@@ -1735,6 +1800,7 @@ document.addEventListener('click', e => { const el = (e.target as HTMLElement).c
 document.addEventListener('input', e => {
   const el = e.target as HTMLInputElement;
   if (memInput(el)) return;
+  if (el.id === 'ln-q') { const q = el.value.trim().toLowerCase(); document.querySelectorAll<HTMLElement>('.ln-card .ln-i').forEach(li => { li.hidden = !!q && !(li.dataset.txt || '').includes(q); }); return; }
   if (el.id === 'name-in') { setName(el.value); if (VIEW === 'hub') { const h = document.querySelector('.hello h1'); if (h) h.textContent = `Cześć, ${S.name}!`; } return; }
   if (el.dataset.ct === 'mail' || el.dataset.ct === 'tel') { CONTACT[el.dataset.ct] = el.value; saveContact(); return; }
   if (el.dataset.pe && el.tagName === 'INPUT') { planField(el, false); return; }
@@ -1750,6 +1816,7 @@ document.addEventListener('change', e => {
   if (el.id === 'ex-kind' && EXF) { EXF.kind = el.value === 'hw' ? 'hw' : 'test'; EXF.subj = (document.getElementById('ex-subj') as HTMLSelectElement)?.value || EXF.subj; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; renderCal(); return; }
   if (el.id === 'ex-subj' && EXF) { EXF.subj = el.value; EXF.date = (document.getElementById('ex-date') as HTMLInputElement)?.value || EXF.date; EXF.where === 'cal' ? renderCal() : render(); return; }
   if (el.dataset.shot) { setPick(el.dataset.shot, el.value); return; }
+  if (el.id === 'ln-s' && LNED) { lnRead(); LNED.s = el.value; LNED.dz = ''; renderLn(); return; }
   if (el.id === 'off-voiv' || el.id === 'off-men') { setOffCfg(el.id === 'off-voiv' ? { voiv: el.value } : { men: el.checked }); OFFMSG = ''; renderSettings(); render(); return; }
   if (el.dataset.imp && IMP) { const [d, i] = el.dataset.imp.split(':').map(Number); const r = IMP.days[d]?.[i]; if (r) { r.subj = el.value; r.sure = true; renderSettings(); } return; }
   if (el.id === 'shot-file' && el.files?.length) { const fs = Array.from(el.files); el.value = ''; SHOT_MSG = 'Dodaję zrzuty…'; renderSettings(); addFiles(fs).then(n => { SHOT_MSG = n ? '' : 'Nie udało się otworzyć zdjęć.'; IMP = null; renderSettings(); }); return; }
@@ -1768,6 +1835,7 @@ document.addEventListener('change', e => {
 };
 document.addEventListener('keydown', e => {
   if ((e.target as HTMLElement).id === 'cal-note-in') { if (e.key === 'Escape') { e.stopPropagation(); CAL.note = ''; CAL.off = false; renderCal(); } return; }
+  if (e.key === 'Escape' && LNED) { LNED = null; renderLn(); return; }
   if (e.key === 'Escape' && CAL.open) { CAL.open = false; EXF = null; renderCal(); return; }
   if (e.key === 'Escape' && PRINT) { PRINT = null; renderPrint(); return; }
   if (e.key === 'Escape' && SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return; }

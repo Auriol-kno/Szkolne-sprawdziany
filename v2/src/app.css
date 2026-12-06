@@ -1419,3 +1419,28 @@ body.obw-lock{overflow:hidden}
 .off-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .off-dates span{display:flex;flex-direction:column;gap:4px;min-width:0}
 .cal-offi.school{background:#E3F4E9;color:#0E4A2A}
+/* ===== notatki z lekcji ===== */
+.les-ln{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0;margin-left:4px}
+.ln-card{display:flex;flex-direction:column;gap:10px}
+.ln-q{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;box-sizing:border-box;width:100%}
+.ln-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ln-h{display:flex;flex-direction:column;gap:3px;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);border-left:6px solid #1E88FF;background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.ln-h small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.ln-h b{font-size:1.02rem}
+.ln-x{font-size:.88rem;color:var(--fg);opacity:.9;overflow-wrap:anywhere}
+.ln-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ln-qh{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.9rem;color:var(--fg)}
+.ln-chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #1E88FF;background:var(--card);color:var(--fg);font:inherit;font-weight:800;cursor:pointer}
+.ln-chip.has{background:#E3F2FF;color:#0B2A4A;border-color:#1E64B0}
+.cal-ln{display:flex;flex-direction:column;gap:6px}
+#ln-root .scrim{z-index:65}
+.cal.lnd{z-index:70;gap:8px}
+.lnd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.lnd-top b{font-family:var(--display);font-size:1.2rem}
+.lnd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lnd-g span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lnd select,.lnd input{min-height:44px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;box-sizing:border-box;width:100%}
+.lnd textarea{min-height:180px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;line-height:1.4;box-sizing:border-box;width:100%;resize:vertical}
+.lnd-act{flex-wrap:wrap}
+.lnd .danger{background:#B42318;border:2px solid #7A1710;color:#FFFFFF;min-height:44px;padding:0 14px;border-radius:12px;font:inherit;font-weight:800}
+.les-x{min-width:0}.les-x b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.les-btns{flex:none;display:flex;gap:4px;align-items:center}
+@media (max-width:420px){.les-btns{flex-direction:column}.les-nb,.les-ln{width:42px;height:40px;border-radius:10px}.les-ln{margin-left:0}}

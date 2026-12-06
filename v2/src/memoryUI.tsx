@@ -117,6 +117,13 @@ export function calMemory(ymd: string): string {
   return `<p class="mm-cal">🧠 Powtórki fiszek: <b>${n}</b>${ymd === todayYmd() ? ' <button class="soft" data-act="mem-start">Ucz się</button>' : ''}</p>`;
 }
 /** fiszki z błędów (trening, próbny sprawdzian, sprawdzian powtórkowy) */
+/** fiszki z notatki z lekcji („pojęcie – wyjaśnienie”); zwraca [dodane, już były] */
+export function memAddPairs(subject: string, deck: string, pairs: [string, string][]): [number, number] {
+  if (!pairs.length || !SUBJ_IDS.includes(subject as SubjId)) return [0, 0];
+  M = load(); const m = mem(); let k = 0, dup = 0;
+  for (const [f, b] of pairs.slice(0, 30)) { const r = addNote(m, { subject: subject as SubjId, deck, type: 'basic', front: f, back: b, src: 'user' }); if (r.ok) k++; else if (r.dup) dup++; }
+  persist(); return [k, dup];
+}
 export function memMistakes(subject: string, deck: string, pairs: [string, string][]) {
   if (!pairs.length || !SUBJ_IDS.includes(subject as SubjId)) return 0;
   M = load(); const k = addMistakes(mem(), subject as SubjId, deck, pairs); persist(); return k;
