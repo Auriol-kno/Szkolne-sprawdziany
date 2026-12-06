@@ -148,8 +148,8 @@ for (const bn of BROWSERS) {
       if (await page.locator('.obw-circ').count() !== 8) throw new Error('wybór obwodu: oczekiwane 4 obwody + 4 gry Warsztatu');
       await page.click('.obw-circ >> nth=0'); await page.waitForSelector('.obw-lvls');
       await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.obw-play .obw-eq');
-      const kb = await page.evaluate(() => { const g = document.querySelector('.obw-keys .go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0; });
-      if (!kb) throw new Error('przycisk ZASIL poza ekranem');
+      const kb = await page.evaluate(() => { const g = document.querySelector('.obw-keys .go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0 && g.height >= 150; });
+      if (!kb) throw new Error('przycisk ZASIL poza ekranem albo za mały');
       const t = await page.locator('.obw-eq span').textContent(); const [a, b] = t.match(/\d+/g).map(Number);
       for (const ch of String(a * b)) await page.click(`.obw-keys button[aria-label="${ch}"]`);
       await page.click('.obw-keys .go'); await page.waitForTimeout(100);
@@ -163,11 +163,16 @@ for (const bn of BROWSERS) {
       await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
       await page.click('.obw-circ.ws-robot'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.ws-grid');
       await page.click('[aria-label="Zmień liczbę powtórzeń"]'); await page.click('[aria-label="Zmień liczbę powtórzeń"]');
-      await page.click('.ws-pal button >> nth=3'); await page.click('.ws-pal button >> nth=0'); await page.click('.ws-robot .ws-go');
+      await page.click('.ws-pal button >> nth=3'); await page.click('.ws-pal button >> nth=0');
+      const st = await page.evaluate(() => { const g = document.querySelector('.ws-robot .ws-go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0 && g.height >= 56; });
+      if (!st) throw new Error('robot: Start poza ekranem albo za mały');
+      await page.click('.ws-robot .ws-go');
       await page.waitForSelector('.ws-info', { timeout: 6000 });
       if (await page.locator('.obw-stars .on').count() !== 3) throw new Error('robot: oczekiwane 3 gwiazdki');
       await page.click('.obw-back'); await page.click('.obw-back'); await page.click('.obw-circ.ws-gear'); await page.click('.obw-lvl >> nth=0'); await page.waitForSelector('.ws-task svg');
       if (await page.locator('.ws-prog-bar i').count() !== 8) throw new Error('przekładnia: pasek ≠ 8 zadań');
+      const wk = await page.evaluate(() => { const g = document.querySelector('.ws-keys .ws-go, .ws-opts button, .ws-row .ws-go').getBoundingClientRect(); return g.bottom <= innerHeight && g.top >= 0; });
+      if (!wk) throw new Error('przekładnia: ZASIL poza ekranem');
       await page.click('.obw-back'); await page.click('.obw-back'); await page.waitForSelector('.obw-circs');
       await shot('obwod-serwis');
       await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(150);

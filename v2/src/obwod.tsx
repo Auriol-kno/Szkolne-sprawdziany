@@ -3,7 +3,7 @@
    „Tryb serwisowy” (5 stuknięć w chip w nagłówku): cała tabliczka 10 × 10 – co opanowane, co jeszcze nie. */
 import { useEffect, useRef, useState } from 'react';
 import { WS, WLEVELS, type Ws, type WLvl } from './core/warsztat';
-import { WsPlay } from './warsztat';
+import { Bolt, WsPlay } from './warsztat';
 import { sup, CIRCS, LEVELS, REACTOR, ROUND_MS, addRecord, answer, cleanNick, fromBits, gateOut, hintOf, load, lvlById, mastery, newRun, nextTask, rankOf, recordTask, save, starsOf, takeHint, toBits, turboOn, unlocked, volt, weakPairs,
   type Circ, type Gate, type Lvl, type ObwSave, type Run, type Task } from './core/obwod';
 
@@ -14,22 +14,22 @@ const clock = (ms: number) => { const t = Math.ceil(ms / 1000); return `${String
 const binLabel = (k: string) => { const m = /^(b2d|d2b)-(\d+)$/.exec(k); if (!m) return k; const n = +m[2]; return `${m[1] === 'b2d' ? '0/1 → liczba' : 'liczba → 0/1'}, ${n} ${pl(n, 'bit', 'bity', 'bitów')}`; };
 
 /** chip – logo gry; 5 szybkich stuknięć otwiera tryb serwisowy */
-const Chip = ({ size = 34 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="16" width="32" height="32" rx="4" fill="#0B2C22" stroke="currentColor" strokeWidth="3" /><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="currentColor" strokeWidth="3" /><text x="32" y="39" textAnchor="middle" fontSize="17" fontWeight="700" fill="#C6F432" fontFamily="ui-monospace, monospace">×</text></svg>;
+const Chip = ({ size = 34 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="16" width="32" height="32" rx="4" fill="#1B1B2F" stroke="currentColor" strokeWidth="3" /><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="currentColor" strokeWidth="3" /><text x="32" y="39" textAnchor="middle" fontSize="17" fontWeight="700" fill="#7CFF4F" fontFamily="ui-monospace, monospace">×</text></svg>;
 
 /* ---------- bramki: symbole (ANSI) ---------- */
 function GateShape({ g, x, y }: { g: Gate; x: number; y: number }) {
-  const bubble = (cx: number) => <circle cx={x + cx} cy={y + 30} r="5" fill="#03110D" stroke="#22E5FF" strokeWidth="3" />;
+  const bubble = (cx: number) => <circle cx={x + cx} cy={y + 30} r="5" fill="#1B1B2F" stroke="#FFC400" strokeWidth="3" />;
   const body = g === 'AND' || g === 'NAND' ? <path d={`M${x} ${y} H${x + 30} A30 30 0 0 1 ${x + 30} ${y + 60} H${x} Z`} />
     : g === 'NOT' ? <path d={`M${x} ${y + 4} L${x + 50} ${y + 30} L${x} ${y + 56} Z`} />
     : <path d={`M${x} ${y} Q${x + 18} ${y + 30} ${x} ${y + 60} Q${x + 45} ${y + 60} ${x + 64} ${y + 30} Q${x + 45} ${y} ${x} ${y} Z`} />;
-  return <g fill="#0B2C22" stroke="#22E5FF" strokeWidth="3">{body}
+  return <g fill="#2B2B52" stroke="#FFC400" strokeWidth="3">{body}
     {g === 'XOR' ? <path d={`M${x - 8} ${y} Q${x + 10} ${y + 30} ${x - 8} ${y + 60}`} fill="none" /> : null}
     {g === 'NAND' ? bubble(66) : g === 'NOR' ? bubble(70) : g === 'NOT' ? bubble(55) : null}
-    <text x={x + (g === 'NOT' ? 18 : 26)} y={y + 35} fill="#E8FFF8" stroke="none" fontSize="12" fontWeight="700" textAnchor="middle" fontFamily="ui-monospace, monospace">{g}</text></g>;
+    <text x={x + (g === 'NOT' ? 18 : 26)} y={y + 35} fill="#FFFFFF" stroke="none" fontSize="12" fontWeight="700" textAnchor="middle" fontFamily="ui-monospace, monospace">{g}</text></g>;
 }
 const Led = ({ x, y, v, label }: { x: number; y: number; v: number | null; label?: string }) => <g>
-  <circle cx={x} cy={y} r="12" fill={v == null ? '#0B2C22' : v ? '#C6F432' : '#06150F'} stroke={v == null ? '#FF4FD8' : v ? '#C6F432' : '#1E5544'} strokeWidth="3" />
-  <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={v ? '#152000' : v == null ? '#FF4FD8' : '#9ADBC8'} fontFamily="ui-monospace, monospace">{v == null ? '?' : v}</text>
+  <circle cx={x} cy={y} r="12" fill={v == null ? '#2B2B52' : v ? '#7CFF4F' : '#14142B'} stroke={v == null ? '#FF7AA8' : v ? '#7CFF4F' : '#4A4A78'} strokeWidth="3" />
+  <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={v ? '#0B2416' : v == null ? '#FF7AA8' : '#C8C8E6'} fontFamily="ui-monospace, monospace">{v == null ? '?' : v}</text>
   {label ? <text x={x} y={y - 18} textAnchor="middle" fontSize="13" fontWeight="800" style={{ fill: 'var(--o-mut)' }} fontFamily="ui-monospace, monospace">{label}</text> : null}</g>;
 function GateSvg({ t }: { t: Extract<Task, { k: 'gate' }> }) {
   const two = t.g !== 'NOT';
@@ -134,8 +134,8 @@ export function Obwod() {
       <div className="obw-mid"><p className={'obw-msg' + (msg && !msg.ok ? ' bad' : '')} role="status">{msg ? msg.t : turbo ? 'TURBO! Punkty ×2' : `Reaktor ${r.reactor}/${REACTOR}`}</p>
         {hint ? null : <button className="obw-scan" onClick={() => { takeHint(r); setHint(true); }}>🔍 Skaner</button>}</div>
       {task.k === 'gate' ? <div className="obw-bin2"><button onClick={() => submit(0)} aria-label="Wyjście 0">0</button><button onClick={() => submit(1)} aria-label="Wyjście 1">1</button></div>
-        : task.k === 'd2b' ? <div className="obw-keys one"><button className="go" onClick={ok}>ZASIL ⚡</button></div>
-        : <div className="obw-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="go" onClick={ok}>ZASIL ⚡</button></div>}</div>;
+        : task.k === 'd2b' ? <div className="obw-keys one"><button className="go" onClick={ok} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>
+        : <div className="obw-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="go" onClick={ok} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>}</div>;
   }
 
   if (scr === 'end' && r) {

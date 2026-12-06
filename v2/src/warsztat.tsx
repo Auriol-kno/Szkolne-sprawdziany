@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { TASKS_PER_LEVEL, expand, progLen, rStart, rStep, robotStars, wStars, wTask, type Cmd, type RMap, type RState, type Vis, type WLvl, type WTask } from './core/warsztat';
 
+/** błyskawica na przycisku ZASIL */
+export const Bolt = () => <svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9 22l10-12h-6.6z" fill="#FFC400" stroke="#1B1B2F" strokeWidth="2" strokeLinejoin="round" /></svg>;
+
 /* ---------- dźwięk (Web Audio; działa po stuknięciu) ---------- */
 let AC: AudioContext | null = null;
 function ac(): AudioContext | null { try { AC = AC || new (window.AudioContext || (window as any).webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch { return null; } }
@@ -119,7 +122,7 @@ function Robot({ map, par, hint, onDone }: { map: RMap; par: number; hint: strin
       <button onClick={() => { if (!busy) { setProg(prog.slice(0, -1)); setSt(rStart(map)); setMsg(''); } }} aria-label="Usuń ostatnie polecenie">⌫</button>
       <button onClick={() => { if (!busy) { setProg([]); setSt(rStart(map)); setMsg(''); } }}>Wyczyść</button>
     </div>
-    <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}>▶ Start</button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div>;
+    <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#FFC400" stroke="#1B1B2F" strokeWidth="2" strokeLinejoin="round" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div>;
 }
 
 /* ---------- poziom: 8 zadań ---------- */
@@ -154,7 +157,7 @@ export function WsPlay({ l, onDone }: { l: WLvl; onDone: (stars: number, info: s
     {fb ? <p className={'ws-msg' + (fb.ok ? ' ok' : ' bad')} role="status">{fb.t}</p> : null}
     {hint ? <p className="ws-hint">{task.hint}</p> : <button className="ws-soft" onClick={() => setHint(true)}>Podpowiedź</button>}
     {task.k === 'choice' ? <div className="ws-opts">{task.opts.map((o, k) => <button key={k} onClick={() => judge(k === task.ans, task.why?.[k])}>{o}</button>)}</div>
-      : task.k === 'steps' ? <div className="ws-row"><button className="ws-go" onClick={() => judge(bits.join('') === task.ans.join(''))}>Sprawdź</button></div>
-      : <div className="ws-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="ws-go" onClick={() => inp && judge(+inp === task.ans)}>OK</button></div>}
+      : task.k === 'steps' ? <div className="ws-row"><button className="ws-go" onClick={() => judge(bits.join('') === task.ans.join(''))}><Bolt /><span>Sprawdź</span></button></div>
+      : <div className="ws-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="ws-go" onClick={() => inp && judge(+inp === task.ans)} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>}
   </div>;
 }
