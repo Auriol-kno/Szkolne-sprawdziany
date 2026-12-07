@@ -1538,3 +1538,53 @@ html body .ps-grid .ps-t b{white-space:normal;overflow:visible;line-height:1.2}
 html body .ps-grid .ps .ex-badges{flex-direction:row;flex-wrap:wrap;align-items:center;margin-top:4px}
 html body .ex-badge.hw b,html body .sq .ex-badge.hw b{background:none;color:#1B1B1B;width:auto;height:auto}
 html body .ex-badge.hw b .hw-ic{width:1.15em;height:1.15em}
+/* plan: wiersz lekcji rozwijany (wariant C) – zwarty, równy we wszystkich dniach */
+html body .plan .les.lc{cursor:pointer;min-height:56px;padding:6px 10px;gap:10px;-webkit-tap-highlight-color:transparent}
+html body .plan .les.lc .les-t{width:38px}
+html body .plan .les.lc .les-t b{font-size:1.15rem}
+html body .plan .les.lc .les-ic{width:34px;height:34px;border-radius:10px}
+html body .plan .les.lc .les-ic .ico{width:20px;height:20px}
+html body .plan .les.lc .les-x b{font-size:1rem}
+html body .plan .les.lc .les-x small{font-size:.76rem}
+.les-m{flex:none;display:flex;align-items:center;gap:4px}
+.lm{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:900;font-style:normal}
+.lm .ico,.lm .hw-ic{width:13px;height:13px}
+.lm-ex{background:#D7261E;color:#fff}
+.lm-hw{background:#F28C28;color:#1B1B1B}.lm-hw.done{background:#1D7A4C;color:#fff}
+.lm-nt{background:#F5C400;color:#3A2F00}
+.lm-ln{background:#EAF3FF;color:#1E64B0;box-shadow:inset 0 0 0 1.5px #1E64B0}
+.les-chev{flex:none;font-size:1.4rem;font-weight:800;line-height:1;color:var(--muted);transition:transform .15s;width:14px;text-align:center}
+.les.lc.on .les-chev{color:var(--c)}
+.les.lc.open .les-chev{transform:rotate(90deg)}
+html body .plan .les.lc.open{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.les-bar{display:flex;gap:6px;margin-top:-2px;padding:6px;border-radius:6px 6px 14px 14px;background:var(--card);border:2px solid var(--line);border-top:0}
+.les-bar>button{flex:1 1 0;min-width:0;min-height:44px;padding:4px;border-radius:10px;font-size:.78rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+html body .plan .les-bar .les-go{flex:1.2 1 0;background:var(--c);border-color:var(--c);color:var(--on-ink);font-size:.95rem;min-height:44px;padding:4px}
+.les-a{background:var(--paper);border:1.5px solid var(--line);color:var(--fg)}
+.les-a .ico,.les-a .hw-ic{width:18px;height:18px}
+.les-a.has{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.les-a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.les-w .lnote{margin-top:0}
+.les-bar>button{flex-direction:row;gap:5px;font-size:.74rem;padding:4px 6px;text-align:left}
+html body .plan .les-bar .les-go{flex:1 1 0;justify-content:center;font-size:.92rem}
+.les-a span{white-space:normal;overflow:visible;line-height:1.1;word-break:normal}
+.les-a .ico,.les-a .hw-ic{width:17px;height:17px;flex:none}
+/* komunikacja rodzinna – zwarto: wykrzyknik nad ✕ po prawej */
+html body .np-i{align-items:stretch;padding:6px 6px 6px 2px;gap:6px}
+html body .np-grip{min-height:40px;width:30px;align-self:center}
+html body .np-acts{justify-content:flex-start;align-items:center;gap:2px}
+html body .np-i .np-bang,html body .np-i.new .np-bang{width:24px;height:24px;font-size:.9rem;box-shadow:0 0 0 2px #FFFFFF}
+html body .np-del{min-width:40px;min-height:40px;font-size:1rem}
+html body .np-txt{font-size:1.15rem}
+html body .np-t{gap:1px;justify-content:center}
+html body .np-new{font-size:.66rem}
+html body .np-read{min-height:40px;margin-top:2px;padding:0 10px;font-size:.78rem}
+html body .np-i.new{border-width:2px}
+/* przestawianie kafelków przedmiotów */
+[data-sort-id]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sorting [data-sort-id]{transition:box-shadow .15s,outline-color .15s}
+html body .sort-drag{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.28);transition:none;opacity:.95}
+html body .sort-over{outline:3px dashed var(--fg);outline-offset:2px}
+/* zwijane panele (Nauka, Postępy, Dzisiaj) – zwarciej */
+html body details.subj-panel{margin-top:12px;padding:8px 14px;border-radius:18px}
+html body details.subj-panel[open]{padding:12px 14px 14px}

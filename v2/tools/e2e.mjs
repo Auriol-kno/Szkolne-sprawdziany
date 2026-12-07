@@ -143,6 +143,28 @@ for (const bn of BROWSERS) {
       await page.click('#back'); await page.waitForTimeout(100);
       if (!(await page.locator('#main [data-act="psubj"]').count())) throw new Error('Wstecz nie wraca do Nauki');
     });
+    await step('plan: zwarty wiersz lekcji rozwija opcje', async () => {
+      await page.click('#tabbar [data-v="plan"]'); await page.waitForTimeout(100);
+      await page.click('#main [data-act="pday"][data-v="0"]'); await page.waitForTimeout(80);
+      const hs = await page.$$eval('#main .les.lc', l => l.map(x => x.getBoundingClientRect().height));
+      if (!hs.length) throw new Error('brak lekcji'); if (Math.max(...hs) > 72) throw new Error('za wysokie wiersze: ' + hs.join(','));
+      const row = page.locator('#main .les.lc.on').first(); await row.click(); await page.waitForTimeout(80);
+      for (const sel of ['.les-bar .les-go', '.les-bar [data-act="les-hw"]', '.les-bar [data-act="lnote"]', '.les-bar .les-a >> nth=2']) if (!(await page.locator('#main ' + sel).count())) throw new Error('brak w pasku: ' + sel);
+      await shot('plan-rozwiniety');
+      await page.locator('#main .les.lc.on').first().click(); await page.waitForTimeout(80);
+      if (await page.locator('#main .les-bar').count()) throw new Error('pasek się nie zwinął');
+    });
+    await step('Moje przedmioty: przytrzymaj i przeciągnij kafelek', async () => {
+      await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(100); await openAll(); await page.waitForTimeout(80);
+      const ids = () => page.$$eval('#main [data-sort="subj"] [data-sort-id]', l => l.map(x => x.dataset.sortId));
+      const before = await ids(); if (before.length < 2) throw new Error('za mało kafelków');
+      const a = await page.locator(`#main [data-sort="subj"] [data-sort-id="${before[1]}"]`).boundingBox(), b = await page.locator(`#main [data-sort="subj"] [data-sort-id="${before[0]}"]`).boundingBox();
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.waitForTimeout(450);
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(200);
+      const after = await ids(); if (after[0] !== before[1] || after[1] !== before[0]) throw new Error('kolejność: ' + after.join(','));
+      if (!(await page.locator('#main [data-sort="subj"]').count())) throw new Error('przeciągnięcie otworzyło przedmiot');
+      await page.evaluate(() => localStorage.removeItem('sprawdziany-subj-order')); await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(80);
+    });
     await step('przyciski ≥ 40 px (telefon)', async () => {
       if (w >= 700) return;
       const small = await page.$$eval('#tabbar button, .top button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
