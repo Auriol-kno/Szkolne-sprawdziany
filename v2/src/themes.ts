@@ -42,7 +42,7 @@ export const LOOKS: Look[] = [
       .day-card{background:var(--bar-grad);box-shadow:0 6px 20px rgba(69,16,184,.3)}
       .tabbar{border:1.5px solid var(--line);box-shadow:0 8px 28px rgba(69,16,184,.18)}
       .tabbar .tab.on{background:var(--lime);color:var(--lime-fg);box-shadow:0 3px 12px rgba(160,200,0,.45)}
-      .brand-logo{border-radius:9px;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.3)}`,
+      .brand-logo{border-radius:7px;box-shadow:none}`,
   },
   {
     adv: { deep: '#071B36', mid: '#0F3F7A', cy: '#4DA6FF', ink: '#EAF3FF', mut: '#A9CBF2' },
