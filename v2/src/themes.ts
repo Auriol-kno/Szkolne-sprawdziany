@@ -24,7 +24,8 @@ export const BASE_LOOK: Look = {
       hub: ['#8FD0CA', '#1E3A38', '#1E3A38'], subj: { hist: ['#E0B27E', '#3A2A18', '#3A2A18'], przyroda: ['#8BD1A4', '#17301F', '#17301F'], english: ['#9DB9EE', '#1C2B47', '#1C2B47'], math: ['#BBA6E8', '#2C2347', '#2C2347'] } },
   };
 
-/* Warianty: KlasaUP (domyślny od 2026-12-03, kolory logo K⁴), Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę, Czysty */
+/* Warianty: KlasaUP (domyślny od 2026-12-03, kolory logo K⁴), Komiks, AquaSplash (od 2026-12-07 zamiast Płynnego szkła), Sumi-e, Zeszyt w kratkę, Czysty.
+   Wytyczne kolorów: docs/KOLORY.md */
 export const LOOKS: Look[] = [
   {
     adv: { deep: '#14062F', mid: '#3B0F8F', cy: '#D4FF1F', ink: '#F4EFFF', mut: '#C9BCF0' },
@@ -62,20 +63,24 @@ export const LOOKS: Look[] = [
       h2{font-family:'Bangers',var(--display);font-weight:400;letter-spacing:.05em;font-size:1.7rem}`,
   },
   {
-    adv: { deep: '#0D1020', mid: '#2C2F78', cy: '#B8A8FF', ink: '#EEF2FF', mut: '#AEB6D4' },
-    id: 'szklo', name: 'Płynne szkło', desc: 'Trend 2026 (Liquid Glass): przezroczyste karty na kolorowej zorzy',
-    light: { vars: { '--paper': '#EEF1FA', '--grid': '#EEF1FA', '--card': '#F7F8FC', '--glass': 'rgba(255,255,255,.62)', '--glass-bar': 'rgba(255,255,255,.55)', '--glass-edge': 'rgba(255,255,255,.85)', '--fg': '#1A2033', '--muted': '#4D566E', '--line': '#D5DBEA', '--bar': '#EEF1F8', '--bar-fg': '#1A2033', '--bar-line': 'rgba(26,32,51,.18)', '--bar-on': '#1A2033', '--bar-on-fg': '#FFFFFF', '--hl': '#FFF1A6', '--on-ink': '#FFFFFF',
-        '--aurora': 'radial-gradient(40% 35% at 15% 10%,#B9D4FF 0,transparent 70%),radial-gradient(35% 30% at 85% 20%,#FFC7E6 0,transparent 70%),radial-gradient(45% 40% at 70% 85%,#BFF3E0 0,transparent 70%),radial-gradient(40% 35% at 10% 90%,#E3D2FF 0,transparent 70%)' },
-      hub: ['#5B3FE0', '#E9E4FF'], subj: { math: ['#5B3FE0', '#E9E4FF'], english: ['#0A62E0', '#DDEBFF'], hist: ['#C2410C', '#FFE6D5'], przyroda: ['#047857', '#D5F5E8'] } },
-    dark: { vars: { '--paper': '#0D1020', '--grid': '#0D1020', '--card': '#1B2036', '--glass': 'rgba(32,38,64,.55)', '--glass-bar': 'rgba(13,16,32,.6)', '--glass-edge': 'rgba(255,255,255,.14)', '--fg': '#EEF2FF', '--muted': '#AEB6D4', '--line': '#2E3554', '--bar': '#151A2D', '--bar-fg': '#E6EBFF', '--bar-line': 'rgba(230,235,255,.22)', '--bar-on': '#E6EBFF', '--bar-on-fg': '#151A2D', '--hl': '#4D4420', '--on-ink': '#0D1020',
-        '--aurora': 'radial-gradient(40% 35% at 15% 10%,#2B3E8F 0,transparent 70%),radial-gradient(35% 30% at 85% 20%,#6A2A6F 0,transparent 70%),radial-gradient(45% 40% at 70% 85%,#145C58 0,transparent 70%),radial-gradient(40% 35% at 10% 90%,#3B2A7A 0,transparent 70%)' },
-      hub: ['#B8A8FF', '#2C2758'], subj: { math: ['#B8A8FF', '#2C2758'], english: ['#8EC1FF', '#1B2E55'], hist: ['#FFB38A', '#40261C'], przyroda: ['#7EE0B8', '#143A33'] } },
-    css: `body{background-color:var(--paper);background-image:var(--aurora);background-attachment:fixed}
-      ${CARDS}{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid var(--glass-edge);border-radius:22px;box-shadow:inset 0 1px 0 var(--glass-edge),0 10px 30px rgba(20,30,80,.12)}
-      .opt.sel,.opt.right,.opt.wrong{-webkit-backdrop-filter:none;backdrop-filter:none}
-      .opt.sel{background:var(--ink-soft)} .opt.right{background:var(--green-soft)} .opt.wrong{background:var(--red-soft)}
-      .top{background:var(--glass-bar);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border-bottom:1px solid var(--glass-edge)}
-      .brand,.brand small{color:var(--bar-fg)} .primary,.ghost,.soft,.nav button,.back,.chip{border-radius:999px}
+    /* AquaSplash (zamiast „Płynnego szkła”, 2026-12-07): paleta ze wzornika – turkus #5FBABD, lawenda #C5C8D9, róż #FFA8B0, brzoskwinia #F7CB9E.
+       Pastele służą jako tła i plamy; tekst i ikony w ciemniejszych odcieniach tych samych barw (kontrast pilnuje resolved()). */
+    adv: { deep: '#0E2A2C', mid: '#1E5C5F', cy: '#FFA8B0', ink: '#EAF6F6', mut: '#A9C9CB' },
+    id: 'aqua', name: 'AquaSplash', desc: 'Turkus, lawenda, róż i brzoskwinia – miękkie plamy koloru jak akwarela',
+    light: { vars: { '--paper': '#F2F3F8', '--grid': '#F2F3F8', '--card': '#FFFFFF', '--fg': '#17303A', '--muted': '#4A5A68', '--line': '#D9DCE8', '--bar': '#5FBABD', '--bar-grad': 'linear-gradient(135deg,#7CCBCD 0%,#5FBABD 55%,#4BA7AA 100%)', '--bar-fg': '#0D3133', '--bar-line': 'rgba(13,49,51,.22)', '--bar-on': '#0D3133', '--bar-on-fg': '#FFFFFF', '--hl': '#FDE3C9', '--on-ink': '#FFFFFF', '--day': '#5FBABD', '--day-fg': '#0D3133', '--lime': '#FFA8B0', '--lime-fg': '#3A0E16',
+        '--splash': 'radial-gradient(38% 30% at 8% 6%,rgba(95,186,189,.35) 0,transparent 70%),radial-gradient(34% 28% at 95% 18%,rgba(255,168,176,.35) 0,transparent 70%),radial-gradient(42% 34% at 85% 92%,rgba(247,203,158,.40) 0,transparent 70%),radial-gradient(38% 32% at 6% 88%,rgba(197,200,217,.55) 0,transparent 70%)' },
+      hub: ['#1F7F82', '#DDF1F1'], subj: { math: ['#1F7F82', '#DDF1F1'], english: ['#B83A52', '#FFE5E8'], hist: ['#A3561A', '#FDEBD8'], przyroda: ['#4C5690', '#E7E8F2'] } },
+    dark: { vars: { '--paper': '#0F1B1E', '--grid': '#0F1B1E', '--card': '#182A2E', '--fg': '#EAF4F4', '--muted': '#A8BCC0', '--line': '#2A3F44', '--bar': '#163538', '--bar-grad': 'linear-gradient(135deg,#1E4A4D 0%,#163538 60%,#10282A 100%)', '--bar-fg': '#E6F6F6', '--bar-line': 'rgba(230,246,246,.22)', '--bar-on': '#5FBABD', '--bar-on-fg': '#0B2224', '--hl': '#4A3822', '--on-ink': '#0F1B1E', '--day': '#1E4A4D', '--day-fg': '#FFFFFF', '--lime': '#FFA8B0', '--lime-fg': '#3A0E16',
+        '--splash': 'radial-gradient(38% 30% at 8% 6%,rgba(95,186,189,.22) 0,transparent 70%),radial-gradient(34% 28% at 95% 18%,rgba(255,168,176,.16) 0,transparent 70%),radial-gradient(42% 34% at 85% 92%,rgba(247,203,158,.14) 0,transparent 70%),radial-gradient(38% 32% at 6% 88%,rgba(197,200,217,.14) 0,transparent 70%)' },
+      hub: ['#7FD3D5', '#173A3C'], subj: { math: ['#7FD3D5', '#173A3C'], english: ['#FFA8B0', '#3D2228'], hist: ['#F7CB9E', '#3B2C1C'], przyroda: ['#C5C8D9', '#272B3E'] } },
+    css: `body{background-color:var(--paper);background-image:var(--splash);background-attachment:fixed}
+      ${CARDS}{border:1.5px solid var(--line);border-radius:22px;box-shadow:0 6px 18px rgba(23,48,58,.07)}
+      .primary,.ghost,.soft,.chip,.days button,.seg,.nav button,.back{border-radius:999px}
+      .top{background:var(--bar-grad);border-bottom:0;box-shadow:0 6px 20px rgba(23,48,58,.12)}
+      .brand,.brand small{color:var(--bar-fg)} .brand{font-weight:800}
+      .day-card{background:var(--bar-grad);color:var(--day-fg)}
+      .tabbar{border:1.5px solid var(--line);box-shadow:0 8px 26px rgba(23,48,58,.14)}
+      .tabbar .tab.on{background:var(--lime);color:var(--lime-fg)}
       .subj::before{height:0}`,
   },
   {
@@ -184,7 +189,7 @@ export const DEFAULT_LOOK = 'klasaup';
 /** jednorazowo (nowa identyfikacja 2026-12-03) każdy dostaje motyw KlasaUP; potem zapisany wybór ma pierwszeństwo */
 const IDENT_KEY = 'sprawdziany-look-ident-v1';
 try { if (typeof localStorage !== 'undefined' && !kv.getItem(IDENT_KEY)) { kv.setItem(KEY, DEFAULT_LOOK); kv.setItem(IDENT_KEY, '1'); } } catch { /* */ }
-export const getLook = () => { const v = get(KEY, DEFAULT_LOOK); return LOOKS.some(l => l.id === v) ? v : DEFAULT_LOOK; };
+export const getLook = () => { let v = get(KEY, DEFAULT_LOOK); if (v === 'szklo') v = 'aqua'; /* Płynne szkło → AquaSplash */ return LOOKS.some(l => l.id === v) ? v : DEFAULT_LOOK; };
 export const getMode = (): Mode => { const v = get(MKEY, 'system'); return (MODES.some(m => m[0] === v) ? v : 'system') as Mode; };
 const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 export const scheme = (): 'light' | 'dark' => { const m = getMode(); return m === 'system' ? (mq?.matches ? 'dark' : 'light') : m; };

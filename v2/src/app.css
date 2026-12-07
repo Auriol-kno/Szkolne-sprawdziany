@@ -72,9 +72,9 @@ body.drawer-open{overflow:hidden}
 .okmsg{font-weight:700;color:var(--ink)}
 .draft{display:flex;flex-direction:column;gap:10px;border:2px solid var(--ink);background:var(--ink-soft)}
 .nav button:hover,.back:hover{color:var(--bar-fg);border-color:var(--bar-fg)}
-.lp[data-look="szklo"] .lp-prev{background-color:var(--paper);background-image:var(--aurora)}
-.lp[data-look="szklo"] .lp-card{background:var(--glass);border-color:var(--glass-edge);border-radius:12px}
-.lp[data-look="szklo"] .lp-bar{background:var(--glass-bar)}
+.lp[data-look="aqua"] .lp-prev{background-color:var(--paper);background-image:var(--splash)}
+.lp[data-look="aqua"] .lp-card{border-radius:12px}
+.lp[data-look="aqua"] .lp-bar{background:var(--bar-grad)}
 /* dotyk: brak opóźnienia przy stuknięciu, widoczna reakcja na naciśnięcie */
 button,select,input,a,[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
@@ -1463,8 +1463,8 @@ body.obw-lock{overflow:hidden}
 .plan.plan-sec{padding:14px;gap:10px}
 :root[data-scheme="dark"] .plan .les.on .les-x b{color:#FFFFFF}
 :root[data-scheme="dark"] .plan .les.on .les-x small{color:#D9DEEA}
-:root[data-scheme="dark"] .plan .les{background:#1C2233;border-color:#3A4560}
-:root[data-scheme="dark"] html .plan .les.on,:root[data-scheme="dark"] .plan .les.on{background:color-mix(in srgb,var(--c) 22%,#141A28);border-color:var(--c)}
+:root[data-scheme="dark"] .plan .les{background:var(--card);border-color:var(--line)}
+:root[data-scheme="dark"] html .plan .les.on,:root[data-scheme="dark"] .plan .les.on{background:color-mix(in srgb,var(--c) 22%,var(--card));border-color:var(--c)}
 /* kalendarz: nagłówek weekendu (Sb, Nd) jak w kalendarzach ściennych */
 .cal-w.we{color:#B42318;background:#FDE8E6;padding:2px 0}
 .cal-w.we:nth-child(6){border-radius:8px 0 0 8px}.cal-w.we:nth-child(7){border-radius:0 8px 8px 0}

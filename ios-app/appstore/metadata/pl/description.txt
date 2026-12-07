@@ -29,4 +29,4 @@ DLA RODZICA
 • Kopia zapasowa do pliku, wysłanie wyników e-mailem lub SMS-em, historia ostatnich 7 dni
 • Brak reklam, brak śledzenia, brak zakupów w aplikacji
 
-Cztery style wyglądu (Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę) w wersji jasnej i ciemnej.
+Sześć stylów wyglądu (KlasaUp, Komiks, AquaSplash, Sumi-e, Zeszyt w kratkę, Czysty) w wersji jasnej i ciemnej.
