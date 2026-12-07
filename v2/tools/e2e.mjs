@@ -32,7 +32,9 @@ const today = new Date(); const ymd = d => d.toISOString().slice(0, 10);
 const inAWeek = new Date(today.getTime() + 5 * 864e5);
 const SEED = {
   'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
-  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e' } }),
+  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e', '0-2-pol': 'przynieść lekturę e2e' } }),
+  // notatka z lekcji przedmiotu bez ćwiczeń (Język polski) – widoczna w „Inne przedmioty z planu”
+  'sprawdziany-lessnotes': JSON.stringify({ v: 1, n: [{ id: 'lne2e', s: 'p:pol', date: ymd(today), dz: '', title: 'Rzeczownik e2e', t: 'rzeczownik – nazwa osoby, rzeczy', d: 1 }] }),
   'klasaup-install-v1': 'old', // istniejące urządzenie; nową instalację sprawdza osobny krok
   // przykładowy plan (domyślny plan w aplikacji jest pusty od 2026-12-07) – bez prawdziwych nazwisk
   'sprawdziany-plan': JSON.stringify({ v: 1, hours: ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'], plan: [
@@ -111,7 +113,7 @@ for (const bn of BROWSERS) {
       ['memory', async () => { await openAll(); await page.click('#main [data-act="mem-tab"][data-v="stats"] >> nth=0'); await page.evaluate(() => { for (const d of document.querySelectorAll('#main details[data-home-fold]')) d.open = true; }); await page.waitForTimeout(80); }],
       ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.waitForTimeout(100); }], ['hub'], ['plan'], ['plan', async () => page.click('#main [data-act="lnote"]')], ['progress'], ['hub', async () => page.click('#main .tn-add')],
       ['memory', async () => { await openSubj('Historia'); }], ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); }],
-      ['memory', async () => { await openSubj('Przyroda'); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }],
+      ['memory', async () => { await openSubj('Przyroda'); await page.evaluate(() => { const d = document.querySelector('#main details[data-home-fold="subj-hw"]'); if (d) d.open = true; }); await page.waitForTimeout(60); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }],
       ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.click('#main [data-act="games-open"]'); }],
       ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); }],
       ['memory', async () => { await openSubj('Historia'); await page.click('#main .dz'); await page.click('#main [data-act="dtrain"]'); await page.click('#main [data-act="check"]'); }],
@@ -120,12 +122,26 @@ for (const bn of BROWSERS) {
       ['memory', async () => { await openSubj('Przyroda'); await page.click('#main .dz'); await page.click('#main [data-act="dtest"]'); await page.click('#main [data-act="hand"]'); await page.click('#main [data-act="handok"]'); }],
       ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="v1"]'); }],
       ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="orig"]'); await page.click('#main [data-act="scheck"]'); }],
-      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.locator('#main [data-act]', { hasText: 'Szachy e2e' }).first().click(); }]];
+      ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.locator('#main [data-act]', { hasText: 'Szachy e2e' }).first().click(); }],
+      ['memory', async () => { await openAll(); await page.click('#main [data-act="psubj"][data-v="pol"]'); }],
+      ['memory', async () => { await openAll(); await page.click('#main [data-act="psubj"][data-v="pol"]'); await page.evaluate(() => { const d = document.querySelector('#main details[data-home-fold="subj-hw"]'); if (d) d.open = true; }); await page.waitForTimeout(60); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }]];
     if (MIG) for (const [v, pre] of PAR) await step(`zgodność React ${v}${pre ? ' + akcja' : ''}`, async () => {
       await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
       if (pre) { await pre(); await page.waitForTimeout(150); }
       await parity();
       await page.keyboard.press('Escape').catch(() => {});
+    });
+    await step('inne przedmioty z planu: notatki z polskiego', async () => {
+      await page.click('#tabbar [data-v="memory"]'); await openAll();
+      const tile = page.locator('#main [data-act="psubj"][data-v="pol"]');
+      if (!(await tile.count())) throw new Error('brak kafelka Język polski');
+      if (await page.locator('#main [data-act="psubj"][data-v="mat"]').count()) throw new Error('przedmiot z ćwiczeniami na liście „inne”');
+      await tile.click(); await page.waitForTimeout(120);
+      const txt = await page.$eval('#main', m => m.textContent);
+      for (const t of ['Język polski', 'Rzeczownik e2e', 'przynieść lekturę e2e']) if (!txt.includes(t)) throw new Error('brak: ' + t);
+      await shot('przedmiot-polski');
+      await page.click('#back'); await page.waitForTimeout(100);
+      if (!(await page.locator('#main [data-act="psubj"]').count())) throw new Error('Wstecz nie wraca do Nauki');
     });
     await step('przyciski ≥ 40 px (telefon)', async () => {
       if (w >= 700) return;
@@ -249,6 +265,8 @@ for (const bn of BROWSERS) {
     });
     if (w === 390) await step('notatki z lekcji: dodanie, fiszki, lista w przedmiocie', async () => {
       await page.click('#tabbar [data-v="memory"]'); await page.waitForTimeout(100); await openSubj('Historia'); await page.waitForSelector('.ln-card');
+      if (await page.$eval('.ln-card', d => d.open)) throw new Error('notatki z lekcji nie są zwinięte na starcie');
+      await page.click('.ln-card > summary'); await page.waitForTimeout(80);
       await page.click('.ln-card [data-act="ln-new"]'); await page.waitForSelector('#ln-title');
       await page.fill('#ln-title', 'Mieszko I e2e'); await page.fill('#ln-t', 'chrzest Polski – 966 r.\nGniezno: pierwsza stolica'); await page.click('[data-act="ln-save"]'); await page.waitForTimeout(100);
       if (!/2 fiszki/.test(await page.locator('.lnd .okmsg').textContent())) throw new Error('brak propozycji fiszek');

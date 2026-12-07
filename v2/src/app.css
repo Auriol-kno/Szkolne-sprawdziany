@@ -1505,3 +1505,36 @@ html:root[data-scheme="dark"] .card.np{background:#24272F;border-color:#363B47}
 /* karteczka (przypomnienie) zawsze żółta, notatka z lekcji zawsze niebieska – w każdym wierszu planu */
 .les-nb,.les.on .les-nb{background:#FFF3A8;border-color:#8A6D00;color:#5A4A00}
 .les-nb.has,.les.on .les-nb.has{background:#F5C400;border-style:solid;color:#3A2F00}
+/* Inne przedmioty z planu (bez ćwiczeń): kompaktowe kafelki pod „Moje przedmioty” i strona przedmiotu */
+.ps-oh{font-size:.95rem;margin:16px 0 8px;color:var(--muted);font-weight:800}
+html body .ps-grid{gap:8px}
+html body .ps-grid .subj.sq.ps{aspect-ratio:auto;min-height:58px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding:10px 12px;background:var(--card);color:var(--fg);border:1px solid var(--line);position:relative}
+html body .ps-grid .subj.sq.ps::before,html body .ps-grid .subj.sq.ps::after{display:none}
+.ps .ps-ic{flex:none;display:flex;color:var(--fg)}
+.ps-t{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+html body .ps-grid .ps-t b{font-size:.95rem;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-t small{font-size:.78rem;color:var(--muted);font-weight:600}
+.ps .ex-badges{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.ps .ex-badge{font-size:.7rem;padding:1px 6px}
+.ps-h{display:flex;align-items:center;gap:10px}
+.ps-h .ps-ic{display:flex}
+.ps-nl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ps-nl li{display:flex;flex-direction:column;gap:2px;background:var(--amber-soft);color:var(--fg);padding:8px 10px;border-radius:10px}
+.ps-nl small{color:var(--fg);opacity:.75;font-weight:700;font-size:.8rem}
+.hw-ic{display:block;flex:none}
+.ex-badge.hw b .hw-ic,html body .sq .ex-badge.hw b .hw-ic{width:.8em;height:.8em}
+/* zwijane karty na stronie przedmiotu: Sprawdziany, Praca domowa, Notatki z lekcji */
+details.fold-c{padding-top:12px;padding-bottom:12px}
+details.fold-c>summary.fold-s{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}
+details.fold-c>summary.fold-s::-webkit-details-marker{display:none}
+details.fold-c>summary.fold-s h2{flex:1;min-width:0;margin:0}
+.fold-n{font-size:.85rem;font-weight:700;color:var(--muted);white-space:nowrap}
+details.fold-c .fold-ar{font-size:1.7rem;line-height:1;font-weight:800;color:var(--fg);transition:transform .15s;transform:rotate(90deg)}
+details.fold-c:not([open]) .fold-ar{transform:rotate(0)}
+details.fold-c .fold-b{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+details.fold-c:not([open]){gap:0}
+html body .ps-grid .subj.sq.ps{align-items:flex-start}
+html body .ps-grid .ps-t b{white-space:normal;overflow:visible;line-height:1.2}
+html body .ps-grid .ps .ex-badges{flex-direction:row;flex-wrap:wrap;align-items:center;margin-top:4px}
+html body .ex-badge.hw b,html body .sq .ex-badge.hw b{background:none;color:#1B1B1B;width:auto;height:auto}
+html body .ex-badge.hw b .hw-ic{width:1.15em;height:1.15em}

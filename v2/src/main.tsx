@@ -39,7 +39,7 @@ import { defaultName, isNewInstall } from './infra/install';
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'custom' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw';
+type View = 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw';
 let GAME: GameDef | null = null;
 let VIEW: View = 'hub';
 let MFROM: View = 'hub';
@@ -123,10 +123,10 @@ const LN_IC = 'M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7zM7 3a2 2 0 0 0-2 2v14a2 
 const lnDzName = (n: LNote) => subjOf(n.s)?.dzialy.find(d => d.id === n.dz)?.name || '';
 const lnRow = (n: LNote, subj = false) => { const ex = (n.t || '').replace(/\s+/g, ' ').trim();
   return `<li class="ln-i" data-txt="${esc((n.title + ' ' + n.t).toLowerCase())}"><button class="ln-h" data-act="ln-open" data-v="${n.id}" aria-label="Notatka z lekcji${subj ? ' – ' + esc(sInfo(n.s).name) : ''}, ${shortDate(n.date)}: ${esc(n.title || ex.slice(0, 60))}"><small>${subj ? esc(sInfo(n.s).name) + ' · ' : ''}${shortDate(n.date)}${lnDzName(n) ? ' · ' + esc(lnDzName(n)) : ''}</small><b>${esc(n.title || ex.slice(0, 60) || 'Notatka')}</b>${ex && n.title ? `<span class="ln-x">${esc(ex.length > 140 ? ex.slice(0, 140) + '…' : ex)}</span>` : ''}</button></li>`; };
-/** sekcja na stronie przedmiotu */
+/** sekcja na stronie przedmiotu – wnętrze zwijanej karty (summary + treść) */
 function lnSubjHtml(sid: string): string {
   const l = lnOf(sid);
-  return `<div class="row sec-row"><h2 class="sec-h">📘 Notatki z lekcji</h2><button class="primary" data-act="ln-new" data-s="${sid}">＋ Notatka</button></div>${l.length > 3 ? '<input class="ln-q" id="ln-q" type="search" placeholder="Szukaj w notatkach" aria-label="Szukaj w notatkach z lekcji">' : ''}${l.length ? `<ol class="ln-l">${l.map(n => lnRow(n)).join('')}</ol>` : '<p class="note-s">Zapisuj, co było na lekcji: temat, najważniejsze pojęcia, co zadane. Linijki „pojęcie – wyjaśnienie” zamienisz potem jednym przyciskiem w fiszki.</p>'}`;
+  return `<summary class="fold-s"><h2 class="sec-h">📘 Notatki z lekcji</h2><span class="fold-n">${l.length ? `${l.length} · ${shortDate(l[0].date)}` : 'brak'}</span><span class="fold-ar" aria-hidden="true">›</span></summary><div class="fold-b">${l.length > 3 ? '<input class="ln-q" id="ln-q" type="search" placeholder="Szukaj w notatkach" aria-label="Szukaj w notatkach z lekcji">' : ''}${l.length ? `<ol class="ln-l">${l.map(n => lnRow(n)).join('')}</ol>` : '<p class="note-s">Zapisuj, co było na lekcji: temat, najważniejsze pojęcia, co zadane. Linijki „pojęcie – wyjaśnienie” zamienisz potem jednym przyciskiem w fiszki.</p>'}<div class="row"><button class="primary" data-act="ln-new" data-s="${sid}">＋ Notatka</button></div></div>`;
 }
 /** w dziale: notatki z tego działu (pusto = brak sekcji) */
 function lnDzHtml(sid: string, dz: string): string {
@@ -152,7 +152,7 @@ function vPlan(): string {
       <span class="les-btns"><button class="les-nb${note ? ' has' : ''}" data-act="lnote" data-v="${key}" aria-label="${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}" aria-expanded="${editing}">${ico(NOTE_IC, 20)}</button><button class="les-ln" data-act="ln-new" data-s="${exSubjId(k)}" data-date="${planDate(PDAY)}" data-w="plan" aria-label="Notatka z lekcji: ${p.name}">${ico(LN_IC, 20)}</button></span>`;
     const sid = exSubjId(k), exHere = upcoming(sid).find(e => e.date === planDate(PDAY));
     const hwHere = loadExams().find(e => e.kind === 'hw' && e.subj === sid && e.date === planDate(PDAY));
-    const marks = `${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ''}${hwHere ? (hwHere.done ? '<b class="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b>' : '<b class="ex-i hw les-ex" title="Praca domowa">!</b>') : ''}`;
+    const marks = `${exHere ? '<b class="ex-i les-ex" title="Sprawdzian">!</b>' : ''}${hwHere ? (hwHere.done ? `<b class="ex-i hw done les-ex" title="Praca domowa zrobiona">${HW_OK}</b>` : `<b class="ex-i hw les-ex" title="Praca domowa">${HW_IC}</b>`) : ''}`;
     const row = p.subj ? `<div class="les on${exHere ? ' has-ex' : ''}" style="--c:var(--c-${p.subj});--cs:var(--cs-${p.subj})">${t}<button class="primary les-go" data-act="subj" data-v="${p.subj}">Ćwicz</button>${marks}</div>` : `<div class="les${exHere ? ' has-ex' : ''}">${t}${marks}</div>`;
     const below = editing ? `<div class="lnote-ed"><label class="lnote-l" for="lnote-in">Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}</label>
         <textarea id="lnote-in" class="lnote-in" rows="2" maxlength="300" placeholder="np. przynieś cyrkiel, oddać zeszyt, nauczyć się wiersza">${esc(note || '')}</textarea>
@@ -184,7 +184,36 @@ function vMySubjects(): string {
       <span class="ms-top"><span class="ms-ic">${ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon}</span>${examBadge(s.id)}</span><b>${s.name}</b>
       <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, pct)}%"></i></span><span class="ms-pct">Opanowanie: ${pct}%</span></button>`; }).join('')}${CUSTOM.map(c => { const f = memSubject(c.id as any); return `<button class="subj sq ms ms-c" style="--c:var(--ink);--cs:var(--ink-soft)" data-act="csubj" data-v="${c.id}" aria-label="${esc(c.name)}, opanowanie ${f.pct}%">
       <span class="ms-top"><span class="ms-ic">${ico(CUSTOM_ICON, 26)}</span></span><b>${esc(c.name)}</b>
-      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div></details>`;
+      <span class="ms-bar" aria-hidden="true"><i style="width:${Math.max(3, f.pct)}%"></i></span><span class="ms-pct">${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek</span></button>`; }).join('')}</div>${vOtherSubjects()}</details>`;
+}
+/* ---------- inne przedmioty z planu (bez ćwiczeń): notatki z lekcji, sprawdziany, prace domowe, karteczki ---------- */
+let PSID = '';
+/** kody przedmiotów bez ćwiczeń: z planu lekcji albo z zapisanymi notatkami / sprawdzianami (żeby nic nie zginęło po zmianie planu) */
+function otherSubjects(): string[] {
+  const used = new Set<string>();
+  for (const day of PLAN) for (const l of day) used.add(l[1]);
+  for (const n of loadLn()) if (n.s.startsWith('p:')) used.add(n.s.slice(2));
+  for (const e of loadExams()) if (e.subj.startsWith('p:')) used.add(e.subj.slice(2));
+  return Object.keys(PSUBJ).filter(k => !PSUBJ[k].subj && used.has(k));
+}
+const psLessons = (k: string) => PLAN.flatMap((day, di) => day.filter(l => l[1] === k).map(l => [di, l] as [number, Lesson]));
+/** najbliższy dzień z lekcją (od jutra; w weekend od poniedziałku) */
+function psNextDay(k: string): number | null { const d = new Date(), start = isWeekend(d) ? 0 : d.getDay(); for (let i = 0; i < 5; i++) { const di = (start + i) % 5; if (PLAN[di].some(l => l[1] === k)) return di; } return null; }
+function psMeta(k: string): string { const n = lnOf('p:' + k).length, d = psNextDay(k); return `${n} ${plural(n, 'notatka', 'notatki', 'notatek')}${d != null ? ` · lekcja: ${DAYS_SHORT[d]}` : ''}`; }
+const psWeek = (k: string) => psLessons(k).map(([d, l]) => `${DAYS_SHORT[d]} ${l[0]}.`).join(' · ');
+const psLead = (k: string) => `${psWeek(k) ? `W planie: ${psWeek(k)}` : 'Nie ma go teraz w planie lekcji.'} Tu są notatki z lekcji, sprawdziany, prace domowe i karteczki z tego przedmiotu.`;
+const psNotes = (k: string) => psLessons(k).filter(([d, l]) => LNOTES[lessonKey(d, l)]);
+function vOtherSubjects(): string {
+  const ks = otherSubjects(); if (!ks.length) return '';
+  return `<h3 class="ps-oh">Inne przedmioty z planu</h3><div class="subj-grid ps-grid">${ks.map(k => `<button class="subj sq ps" data-act="psubj" data-v="${k}" aria-label="${esc(PSUBJ[k].name)}: ${psMeta(k)}"><span class="ps-ic" aria-hidden="true">${ico(PSUBJ[k].icon, 24)}</span><span class="ps-t"><b>${esc(PSUBJ[k].name)}</b><small>${psMeta(k)}</small>${examBadge('p:' + k)}</span></button>`).join('')}</div>`;
+}
+function vPSubject(): string {
+  const k = PSID, p = PSUBJ[k]; if (!p || p.subj) return vHub();
+  const sid = 'p:' + k, nt = psNotes(k);
+  return `<section class="hello"><span class="eyebrow">Przedmiot z planu lekcji</span><h1 class="ps-h"><span class="ps-ic" aria-hidden="true">${ico(p.icon, 30)}</span>${esc(p.name)}</h1><p class="lead">${psLead(k)}</p></section>
+  ${vExams(sid)}
+  <details class="card ln-card fold-c" data-home-fold="subj-ln" aria-label="Notatki z lekcji"${homeOpen('subj-ln') ? ' open' : ''}>${lnSubjHtml(sid)}</details>
+  ${nt.length ? `<section class="card stack ps-notes"><h2 class="sec-h">Karteczki przy lekcjach</h2><ul class="ps-nl">${nt.map(([d, l]) => `<li><small>${DAYS[d]}, lekcja ${l[0]}.</small><span>${esc(LNOTES[lessonKey(d, l)])}</span></li>`).join('')}</ul></section>` : ''}`;
 }
 /* ---------- własne przedmioty (Ustawienia → Plan lekcji, Materiały; widok przedmiotu) ---------- */
 let CMSG = '', CDEL = '', CMOPEN = '';
@@ -242,7 +271,7 @@ function vHomework(): string {
   const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
   if (!list.length) return '';
   return `<section class="card hw-card"><div class="row sec-row"><h2 class="sec-h">Prace domowe</h2><button class="soft" data-act="cal">＋ Dodaj</button></div><div class="hw-l">${list.slice(0, 5).map(e => { const si = sInfo(e.subj), n = daysTo(e.date);
-    return `<div class="hw-r${n <= 1 ? ' soon' : ''}"><span class="hw-dot" aria-hidden="true">!</span><span class="hw-t"><b>${esc(si.name)}</b><small>${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + esc(e.note) : ''}</small></span><button class="hw-ok" data-act="hw-done" data-v="${e.id}" aria-label="Oznacz jako zrobione: ${esc(si.name)}">✓</button></div>`; }).join('')}</div>${list.length > 5 ? `<p class="note-s">i jeszcze ${list.length - 5} w kalendarzu</p>` : ''}</section>`;
+    return `<div class="hw-r${n <= 1 ? ' soon' : ''}"><span class="hw-dot" aria-hidden="true">${HW_IC}</span><span class="hw-t"><b>${esc(si.name)}</b><small>${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + esc(e.note) : ''}</small></span><button class="hw-ok" data-act="hw-done" data-v="${e.id}" aria-label="Oznacz jako zrobione: ${esc(si.name)}">✓</button></div>`; }).join('')}</div>${list.length > 5 ? `<p class="note-s">i jeszcze ${list.length - 5} w kalendarzu</p>` : ''}</section>`;
 }
 /** ekran „Dzisiaj”: Twój dzień → karteczki → prace domowe → Przygotuj się na jutro → Moje przedmioty (gry są w Nauce) */
 const svgI = (inner: string, px = 22) => `<svg class="ico" aria-hidden="true" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
@@ -426,33 +455,38 @@ function planSubjects(): string[] {
 const dzName = (e: Exam) => subjOf(e.subj)?.dzialy.find(d => d.id === e.dz)?.name || '';
 function examBadge(subj: string): string {
   const e = upcoming(subj)[0], h = hwPending(subj)[0];
-  return (e || h) ? `<span class="ex-badges">${e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : ''}${h ? `<span class="ex-badge hw" aria-label="Praca domowa na ${shortDate(h.date)}"><b>!</b>pd ${shortDate(h.date)}</span>` : ''}</span>` : '';
+  return (e || h) ? `<span class="ex-badges">${e ? `<span class="ex-badge" aria-label="Sprawdzian ${shortDate(e.date)}"><b>!</b>${shortDate(e.date)}</span>` : ''}${h ? `<span class="ex-badge hw" aria-label="Praca domowa na ${shortDate(h.date)}"><b>${HW_IC}</b>${shortDate(h.date)}</span>` : ''}</span>` : '';
 }
 function dzExam(dz: string, long = false): string { const e = upcoming().find(x => x.dz === dz); if (!e) return ''; return long ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian z tego działu: <b>${shortDate(e.date)}</b> (${whenTxt(e.date)})${e.note ? ' · ' + esc(e.note) : ''}</p>` : `<span class="ex-tag"><b>!</b> ${shortDate(e.date)}</span>`; }
 function exForm(where: string, subj: string, date: string, kind: 'test' | 'hw'): string {
   const s = subjOf(subj), hw = kind === 'hw';
-  return `<div class="ex-form">${where === 'cal' ? `<label class="ex-l" for="ex-kind">Co dodajesz</label><select id="ex-kind"><option value="test"${hw ? '' : ' selected'}>Sprawdzian (czerwony !)</option><option value="hw"${hw ? ' selected' : ''}>Praca domowa (pomarańczowy !)</option></select>
+  return `<div class="ex-form">${where === 'cal' ? `<label class="ex-l" for="ex-kind">Co dodajesz</label><select id="ex-kind"><option value="test"${hw ? '' : ' selected'}>Sprawdzian (czerwony !)</option><option value="hw"${hw ? ' selected' : ''}>Praca domowa (pomarańczowy domek)</option></select>
     <label class="ex-l" for="ex-subj">Przedmiot</label><select id="ex-subj">${planSubjects().map(id => `<option value="${id}"${id === subj ? ' selected' : ''}>${subjOf(id) ? subjOf(id)!.icon + ' ' : ''}${esc(sInfo(id).name)}</option>`).join('')}</select>` : ''}
     <label class="ex-l" for="ex-date">${hw ? 'Na kiedy' : 'Data sprawdzianu'}</label><input type="date" id="ex-date" value="${date}"${hw ? '' : ` min="${todayYmd()}"`}>
     ${s ? `<label class="ex-l" for="ex-dz">${hw ? 'Dział (opcjonalnie)' : 'Z czego'}</label><select id="ex-dz"><option value="">— ${hw ? 'bez działu' : 'cały przedmiot / inne'} —</option>${s.dzialy.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>` : ''}
     <label class="ex-l" for="ex-note">${hw ? 'Co zadane' : 'Notatka (opcjonalnie)'}</label><input id="ex-note" maxlength="120" placeholder="${hw ? 'np. ćwiczenia str. 23, zad. 4' : 'np. str. 60–77, kartkówka, grupa A'}">
     ${EXMSG ? `<p class="warn">${EXMSG}</p>` : ''}<div class="row"><button class="primary" data-act="ex-save">${hw ? 'Zapisz pracę domową' : 'Zapisz sprawdzian'}</button><button class="ghost" data-act="ex-cancel">Anuluj</button></div></div>`;
 }
-const exIcon = (e: Exam) => e.kind === 'hw' ? (e.done ? '<b class="ex-i hw done" aria-label="zrobione">+</b>' : '<b class="ex-i hw" aria-label="praca domowa">!</b>') : '<b class="ex-i" aria-label="sprawdzian">!</b>';
+/** praca domowa = ikonka domku (zrobiona: domek z ptaszkiem) */
+const HW_IC = '<svg class="hw-ic" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5h4v5"/></svg>';
+const HW_OK = '<svg class="hw-ic" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="m9 14.5 2.2 2.2L15.5 12"/></svg>';
+const exIcon = (e: Exam) => e.kind === 'hw' ? (e.done ? `<b class="ex-i hw done" aria-label="zrobione">${HW_OK}</b>` : `<b class="ex-i hw" aria-label="praca domowa">${HW_IC}</b>`) : '<b class="ex-i" aria-label="sprawdzian">!</b>';
 function exRow(e: Exam, withSubj: boolean): string {
   const s = sInfo(e.subj), hw = e.kind === 'hw';
   return `<div class="ex-row${hw && e.done ? ' done' : ''}">${exIcon(e)}<span class="ex-t"><b>${withSubj ? `${s.icon} ${esc(s.name)} · ` : ''}${hw ? 'praca domowa · ' : ''}${shortDate(e.date)}</b> <small>${hw && e.done ? 'zrobione' : whenTxt(e.date)}</small>${dzName(e) || e.note ? `<small>${esc(dzName(e))}${dzName(e) && e.note ? ' · ' : ''}${esc(e.note)}</small>` : ''}</span>
     ${hw ? `<button class="soft hw-btn" data-act="hw-done" data-v="${e.id}">${e.done ? 'Cofnij' : '✓ Zrobione'}</button>` : ''}<button class="soft" data-act="ex-del" data-v="${e.id}" aria-label="Usuń">${EXDEL === e.id ? 'Usunąć?' : '✕'}</button></div>`;
 }
+/** podpis zwiniętej sekcji: liczba i najbliższa data */
+const foldN = (l: Exam[]) => l.length ? `${l.length} · ${shortDate(l[0].date)}` : 'brak';
 function vExams(subj: string): string {
-  const list = upcoming(subj), open = EXF && EXF.where === 'subject' && EXF.kind === 'test';
-  const hw = [...hwPending(subj), ...hwDone(subj)], openH = EXF && EXF.where === 'subject' && EXF.kind === 'hw';
-  return `<section class="card ex-card"><div class="ex-h"><h2><b class="ex-i">!</b> Sprawdziany</h2>${open ? '' : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject" data-k="test">＋ Dodaj</button>`}</div>
+  const list = upcoming(subj), open = !!(EXF && EXF.where === 'subject' && EXF.kind === 'test');
+  const pend = hwPending(subj), hw = [...pend, ...hwDone(subj)], openH = !!(EXF && EXF.where === 'subject' && EXF.kind === 'hw');
+  return `<details class="card ex-card fold-c" data-home-fold="subj-ex"${open || homeOpen('subj-ex') ? ' open' : ''}><summary class="ex-h fold-s"><h2><b class="ex-i">!</b> Sprawdziany</h2><span class="fold-n">${foldN(list)}</span><span class="fold-ar" aria-hidden="true">›</span></summary><div class="fold-b">
     ${list.length ? list.map(e => exRow(e, false)).join('') : open ? '' : '<p class="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>'}
-    ${open ? exForm('subject', subj, EXF!.date, 'test') : ''}</section>
-  <section class="card ex-card hw"><div class="ex-h"><h2><b class="ex-i hw">!</b> Praca domowa</h2>${openH ? '' : `<button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject" data-k="hw">＋ Dodaj</button>`}</div>
-    ${hw.length ? hw.map(e => exRow(e, false)).join('') : openH ? '' : '<p class="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym wykrzyknikiem, a po „Zrobione” – z zielonym plusem.</p>'}
-    ${openH ? exForm('subject', subj, EXF!.date, 'hw') : ''}</section>`;
+    ${open ? exForm('subject', subj, EXF!.date, 'test') : `<div class="row"><button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject" data-k="test">＋ Dodaj sprawdzian</button></div>`}</div></details>
+  <details class="card ex-card hw fold-c" data-home-fold="subj-hw"${openH || homeOpen('subj-hw') ? ' open' : ''}><summary class="ex-h fold-s"><h2><b class="ex-i hw">${HW_IC}</b> Praca domowa</h2><span class="fold-n">${foldN(pend)}</span><span class="fold-ar" aria-hidden="true">›</span></summary><div class="fold-b">
+    ${hw.length ? hw.map(e => exRow(e, false)).join('') : openH ? '' : '<p class="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym domkiem, a po „Zrobione” – z zielonym domkiem z ptaszkiem.</p>'}
+    ${openH ? exForm('subject', subj, EXF!.date, 'hw') : `<div class="row"><button class="soft" data-act="ex-open" data-s="${subj}" data-w="subject" data-k="hw">＋ Dodaj pracę domową</button></div>`}</div></details>`;
 }
 /* ---------- edytor notatki z lekcji (okno nad widokiem) ---------- */
 let LNED: (Partial<LNote> & { s: string; date: string; dz: string }) | null = null, LNMSG = '', LNDEL = false;
@@ -490,7 +524,7 @@ function renderCal() {
 function vSubject(): string {
   return `<section class="hello"><span class="eyebrow">${SUBJ.name} · kl. 4</span><h1>Działy</h1><p class="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
   ${vExams(SUBJ.id)}
-  <section class="card ln-card" aria-label="Notatki z lekcji">${lnSubjHtml(SUBJ.id)}</section>
+  <details class="card ln-card fold-c" data-home-fold="subj-ln" aria-label="Notatki z lekcji"${homeOpen('subj-ln') ? ' open' : ''}>${lnSubjHtml(SUBJ.id)}</details>
   <section class="dz-list">${SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
     return `<button class="dz" data-act="dzial" data-v="${d.id}"><span class="dz-n">${i + 1}</span><span class="dz-b"><b>${d.name}</b><small>${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}</small>${dzExam(d.id)}${d.legacy ? '' : bar(m.pct)}</span></button>`; }).join('')}</section>
   ${memoryPanel(SUBJ.id)}`;
@@ -956,7 +990,7 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { custom: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory' };
+const PARENT: Record<View, View> = { custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory' };
 /* ---------- fragmenty w React (dawne funkcje zwracające HTML zostają jako wzorzec testu zgodności) ---------- */
 const Mini = ({ p }: { p: number | null }) => <div className="mini"><i className={`c-${status(p == null ? null : p / 100)[0]}`} style={{ width: `${p ?? 0}%` }} /></div>;
 function QBody({ q, ns, v, locked, show }: { q: Question; ns: number; v: any[]; locked: boolean; show: boolean }) {
@@ -987,7 +1021,7 @@ function SkillChip({ sk, act }: { sk: Skill; act: boolean }) {
 }
 function ExamBadge({ subj }: { subj: string }) {
   const e = upcoming(subj)[0], h = hwPending(subj)[0];
-  return e || h ? <span className="ex-badges">{e ? <span className="ex-badge" aria-label={`Sprawdzian ${shortDate(e.date)}`}><b>!</b>{shortDate(e.date)}</span> : null}{h ? <span className="ex-badge hw" aria-label={`Praca domowa na ${shortDate(h.date)}`}><b>!</b>{`pd ${shortDate(h.date)}`}</span> : null}</span> : null;
+  return e || h ? <span className="ex-badges">{e ? <span className="ex-badge" aria-label={`Sprawdzian ${shortDate(e.date)}`}><b>!</b>{shortDate(e.date)}</span> : null}{h ? <span className="ex-badge hw" aria-label={`Praca domowa na ${shortDate(h.date)}`}><b {...raw(HW_IC)} />{shortDate(h.date)}</span> : null}</span> : null;
 }
 function DzExam({ dz, long = false }: { dz: string; long?: boolean }) {
   const e = upcoming().find(x => x.dz === dz); if (!e) return null;
@@ -1204,7 +1238,7 @@ function PlanLessons() {
       <span className="les-btns"><button className={'les-nb' + (note ? ' has' : '')} data-act="lnote" data-v={key} aria-label={`${note ? 'Zmień karteczkę' : 'Dodaj karteczkę'}: ${p.name}`} aria-expanded={String(editing)} {...raw(ico(NOTE_IC, 20))} /><button className="les-ln" data-act="ln-new" data-s={exSubjId(k)} data-date={planDate(PDAY)} data-w="plan" aria-label={`Notatka z lekcji: ${p.name}`} {...raw(ico(LN_IC, 20))} /></span></>;
     const sid = exSubjId(k), exHere = upcoming(sid).find(e => e.date === planDate(PDAY));
     const hwHere = loadExams().find(e => e.kind === 'hw' && e.subj === sid && e.date === planDate(PDAY));
-    const marks = <>{exHere ? <b className="ex-i les-ex" title="Sprawdzian">!</b> : null}{hwHere ? (hwHere.done ? <b className="ex-i hw done les-ex" title="Praca domowa zrobiona">+</b> : <b className="ex-i hw les-ex" title="Praca domowa">!</b>) : null}</>;
+    const marks = <>{exHere ? <b className="ex-i les-ex" title="Sprawdzian">!</b> : null}{hwHere ? (hwHere.done ? <b className="ex-i hw done les-ex" title="Praca domowa zrobiona" {...raw(HW_OK)} /> : <b className="ex-i hw les-ex" title="Praca domowa" {...raw(HW_IC)} />) : null}</>;
     const row = p.subj ? <div className={'les on' + (exHere ? ' has-ex' : '')} style={{ '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` }}>{t}<button className="primary les-go" data-act="subj" data-v={p.subj}>Ćwicz</button>{marks}</div>
       : <div className={'les' + (exHere ? ' has-ex' : '')}>{t}{marks}</div>;
     const below = editing ? <div className="lnote-ed"><label className="lnote-l" htmlFor="lnote-in">{`Karteczka – ${p.name}, ${DAYS[PDAY].toLowerCase()}`}</label>
@@ -1250,7 +1284,7 @@ function Homework() {
   const list = hwPending().sort((a, b) => a.date.localeCompare(b.date));
   if (!list.length) return null;
   return <section className="card hw-card"><div className="row sec-row"><h2 className="sec-h">Prace domowe</h2><button className="soft" data-act="cal">＋ Dodaj</button></div><div className="hw-l">{list.slice(0, 5).map(e => { const si = sInfo(e.subj), n = daysTo(e.date);
-    return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true">!</span><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
+    return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true" {...raw(HW_IC)} /><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
 }
 function Hub() {
   const hc = hubCtx(), { now, we, di } = hc, today = hc.lessons;
@@ -1306,19 +1340,19 @@ function AllGames() {
     {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
 }
 function Exams({ subj }: { subj: string }) {
-  const list = upcoming(subj), open = EXF && EXF.where === 'subject' && EXF.kind === 'test';
-  const hw = [...hwPending(subj), ...hwDone(subj)], openH = EXF && EXF.where === 'subject' && EXF.kind === 'hw';
-  return <><section className="card ex-card"><div className="ex-h"><h2><b className="ex-i">!</b> Sprawdziany</h2>{open ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="test">＋ Dodaj</button>}</div>
+  const list = upcoming(subj), open = !!(EXF && EXF.where === 'subject' && EXF.kind === 'test');
+  const pend = hwPending(subj), hw = [...pend, ...hwDone(subj)], openH = !!(EXF && EXF.where === 'subject' && EXF.kind === 'hw');
+  return <><details className="card ex-card fold-c" data-home-fold="subj-ex" open={open || homeOpen('subj-ex')}><summary className="ex-h fold-s"><h2><b className="ex-i">!</b> Sprawdziany</h2><span className="fold-n">{foldN(list)}</span><span className="fold-ar" aria-hidden="true">›</span></summary><div className="fold-b">
       {list.length ? list.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : open ? null : <p className="note">Brak. Dodaj datę, a przy przedmiocie pojawi się czerwony wykrzyknik.</p>}
-      {open ? <ExForm where="subject" subj={subj} date={EXF!.date} kind="test" /> : null}</section>
-    <section className="card ex-card hw"><div className="ex-h"><h2><b className="ex-i hw">!</b> Praca domowa</h2>{openH ? null : <button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="hw">＋ Dodaj</button>}</div>
-      {hw.length ? hw.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : openH ? null : <p className="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym wykrzyknikiem, a po „Zrobione” – z zielonym plusem.</p>}
-      {openH ? <ExForm where="subject" subj={subj} date={EXF!.date} kind="hw" /> : null}</section></>;
+      {open ? <ExForm where="subject" subj={subj} date={EXF!.date} kind="test" /> : <div className="row"><button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="test">＋ Dodaj sprawdzian</button></div>}</div></details>
+    <details className="card ex-card hw fold-c" data-home-fold="subj-hw" open={openH || homeOpen('subj-hw')}><summary className="ex-h fold-s"><h2><b className="ex-i hw" {...raw(HW_IC)} /> Praca domowa</h2><span className="fold-n">{foldN(pend)}</span><span className="fold-ar" aria-hidden="true">›</span></summary><div className="fold-b">
+      {hw.length ? hw.map(e => <ExRow key={e.id} e={e} withSubj={false} />) : openH ? null : <p className="note">Brak. Dodana praca pojawi się w kalendarzu z pomarańczowym domkiem, a po „Zrobione” – z zielonym domkiem z ptaszkiem.</p>}
+      {openH ? <ExForm where="subject" subj={subj} date={EXF!.date} kind="hw" /> : <div className="row"><button className="soft" data-act="ex-open" data-s={subj} data-w="subject" data-k="hw">＋ Dodaj pracę domową</button></div>}</div></details></>;
 }
 function SubjectView() {
   return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · kl. 4`}</span><h1>Działy</h1><p className="lead">Dział to zakres jednego sprawdzianu. W środku są lekcje (zakres kartkówek) i umiejętności do ćwiczenia.</p></section>
     <Exams subj={SUBJ.id} />
-    <section className="card ln-card" aria-label="Notatki z lekcji" {...raw(lnSubjHtml(SUBJ.id))} />
+    <details className="card ln-card fold-c" data-home-fold="subj-ln" aria-label="Notatki z lekcji" open={homeOpen('subj-ln')} {...raw(lnSubjHtml(SUBJ.id))} />
     <section className="dz-list">{SUBJ.dzialy.map((d, i) => { const sk = skillsOf(d), m = mastery(SUBJ.id, sk);
       return <button key={d.id} className="dz" data-act="dzial" data-v={d.id}><span className="dz-n">{i + 1}</span><span className="dz-b"><b>{d.name}</b><small>{`${d.pages ? d.pages + ' · ' : ''}${d.lessons.length > 1 ? `${d.lessons.length} lekcji · ` : ''}${sk.length} ${plural(sk.length, 'umiejętność', 'umiejętności', 'umiejętności')}${d.schoolTests?.length ? ' · 📝 sprawdzian powtórkowy' : ''}`}</small><DzExam dz={d.id} />{d.legacy ? null : <Mini p={m.pct} />}</span></button>; })}</section>
     <MemoryPanel subject={SUBJ.id as any} /></>;
@@ -1400,7 +1434,19 @@ function MySubjects() {
         <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, pct)}%` }} /></span><span className="ms-pct">{`Opanowanie: ${pct}%`}</span></button>; })}
       {CUSTOM.map(c => { const f = memSubject(c.id as any); return <button key={c.id} className="subj sq ms ms-c" style={{ '--c': 'var(--ink)', '--cs': 'var(--ink-soft)' }} data-act="csubj" data-v={c.id} aria-label={`${c.name}, opanowanie ${f.pct}%`}>
         <span className="ms-top"><span className="ms-ic" {...raw(ico(CUSTOM_ICON, 26))} /></span><b>{c.name}</b>
-        <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, f.pct)}%` }} /></span><span className="ms-pct">{`${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek`}</span></button>; })}</div></details>;
+        <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, f.pct)}%` }} /></span><span className="ms-pct">{`${c.materials.length} ${plural(c.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek`}</span></button>; })}</div><OtherSubjects /></details>;
+}
+function OtherSubjects() {
+  const ks = otherSubjects(); if (!ks.length) return null;
+  return <><h3 className="ps-oh">Inne przedmioty z planu</h3><div className="subj-grid ps-grid">{ks.map(k => <button key={k} className="subj sq ps" data-act="psubj" data-v={k} aria-label={`${PSUBJ[k].name}: ${psMeta(k)}`}><span className="ps-ic" aria-hidden="true" {...raw(ico(PSUBJ[k].icon, 24))} /><span className="ps-t"><b>{PSUBJ[k].name}</b><small>{psMeta(k)}</small><ExamBadge subj={'p:' + k} /></span></button>)}</div></>;
+}
+function PSubjectView() {
+  const k = PSID, p = PSUBJ[k]; if (!p || p.subj) return <Hub />;
+  const sid = 'p:' + k, nt = psNotes(k);
+  return <><section className="hello"><span className="eyebrow">Przedmiot z planu lekcji</span><h1 className="ps-h"><span className="ps-ic" aria-hidden="true" {...raw(ico(p.icon, 30))} />{p.name}</h1><p className="lead">{psLead(k)}</p></section>
+    <Exams subj={sid} />
+    <details className="card ln-card fold-c" data-home-fold="subj-ln" aria-label="Notatki z lekcji" open={homeOpen('subj-ln')} {...raw(lnSubjHtml(sid))} />
+    {nt.length ? <section className="card stack ps-notes"><h2 className="sec-h">Karteczki przy lekcjach</h2><ul className="ps-nl">{nt.map(([d, l]) => <li key={lessonKey(d, l)}><small>{`${DAYS[d]}, lekcja ${l[0]}.`}</small><span>{LNOTES[lessonKey(d, l)]}</span></li>)}</ul></section> : null}</>;
 }
 function GamesPanel() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
@@ -1412,7 +1458,7 @@ function GamesPanel() {
 let FSEQ = 0;
 function ExForm({ where, subj, date, kind }: { where: string; subj: string; date: string; kind: 'test' | 'hw' }) {
   const s = subjOf(subj), hw = kind === 'hw', q = FSEQ;
-  return <div className="ex-form">{where === 'cal' ? <><label className="ex-l" htmlFor="ex-kind">Co dodajesz</label><select key={'k' + q} id="ex-kind" defaultValue={hw ? 'hw' : 'test'}><option value="test">Sprawdzian (czerwony !)</option><option value="hw">Praca domowa (pomarańczowy !)</option></select>
+  return <div className="ex-form">{where === 'cal' ? <><label className="ex-l" htmlFor="ex-kind">Co dodajesz</label><select key={'k' + q} id="ex-kind" defaultValue={hw ? 'hw' : 'test'}><option value="test">Sprawdzian (czerwony !)</option><option value="hw">Praca domowa (pomarańczowy domek)</option></select>
       <label className="ex-l" htmlFor="ex-subj">Przedmiot</label><select key={'s' + q} id="ex-subj" defaultValue={subj}>{planSubjects().map(id => <option key={id} value={id}>{`${subjOf(id) ? subjOf(id)!.icon + ' ' : ''}${sInfo(id).name}`}</option>)}</select></> : null}
     <label className="ex-l" htmlFor="ex-date">{hw ? 'Na kiedy' : 'Data sprawdzianu'}</label><input key={'d' + q} type="date" id="ex-date" defaultValue={date} min={hw ? undefined : todayYmd()} />
     {s ? <><label className="ex-l" htmlFor="ex-dz">{hw ? 'Dział (opcjonalnie)' : 'Z czego'}</label><select key={'z' + q} id="ex-dz"><option value="">{`— ${hw ? 'bez działu' : 'cały przedmiot / inne'} —`}</option>{s.dzialy.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></> : null}
@@ -1459,14 +1505,14 @@ function CalWeek({ all, t }: { all: Exam[]; t: string }) {
     const off = dayOff(k);
     return <div key={k} className={'cal-wc' + (k === t ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + (off ? ' off ' + off.kind : '')}>
       <button className="cal-wh" data-act="cal-day" data-v={k} aria-label={`${DAYS[di]} ${d.getDate()} ${GEN_MN[d.getMonth()]}${off ? ', wolne: ' + off.name : ''}`}><small>{dn}</small><b>{d.getDate()}</b>
-        <span className="cal-marks">{ex.some(e => e.kind !== 'hw') ? <span className="cal-bang">!</span> : null}{ex.some(e => e.kind === 'hw' && !e.done) ? <span className="cal-bang hw">!</span> : null}{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</span></button>
+        <span className="cal-marks">{ex.some(e => e.kind !== 'hw') ? <span className="cal-bang">!</span> : null}{ex.some(e => e.kind === 'hw' && !e.done) ? <span className="cal-bang hw" {...raw(HW_IC)} /> : null}{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</span></button>
       {notes.map(n => <button key={n} className={'cal-wn nc-' + noteColor(n)} data-act="cal-day" data-v={k} aria-label={`Karteczka${noteSubj(n) ? ' – ' + noteSubj(n) : ''}: ${LNOTES[n]}`}>{noteSubj(n) ? <b>{shortName(NMETA[n]!.s!) + ' '}</b> : null}{LNOTES[n]}</button>)}
       {off ? <small className={'cal-woff ' + off.kind}>{off.name}</small> : null}
       {(off ? [] : PLAN[di]).map(l => { const p = PSUBJ[l[1]]; if (!p) return null; const sid = exSubjId(l[1]), mine = ex.filter(e => e.subj === sid);
         const test = mine.some(e => e.kind !== 'hw'), hw = mine.find(e => e.kind === 'hw');
         return <button key={l[0] + l[1]} className={'cal-wl' + (p.subj ? ' on' : '') + (test ? ' ex' : '')} style={p.subj ? { '--c': `var(--c-${p.subj})`, '--cs': `var(--cs-${p.subj})` } : undefined}
           data-act="cal-les" data-v={k} data-s={sid} aria-label={`${l[0]}. lekcja, ${HOURS[l[0]]}: ${p.name}${test ? ', sprawdzian' : ''}${hw ? (hw.done ? ', praca domowa zrobiona' : ', praca domowa') : ''}. Dotknij, aby dodać sprawdzian albo pracę domową`}>
-          <span>{shortName(l[1])}</span>{test ? <b className="cal-bang">!</b> : hw ? <b className={'cal-bang hw' + (hw.done ? ' done' : '')}>{hw.done ? '+' : '!'}</b> : null}</button>; })}
+          <span>{shortName(l[1])}</span>{test ? <b className="cal-bang">!</b> : hw ? <b className={'cal-bang hw' + (hw.done ? ' done' : '')} {...raw(hw.done ? HW_OK : HW_IC)} /> : null}</button>; })}
       {!PLAN[di].length && !off ? <small className="cal-wfree">wolne</small> : null}
     </div>; })}</div>;
 }
@@ -1477,7 +1523,7 @@ function Calendar() {
     const tests = ex.filter(e => e.kind !== 'hw'), hwP = ex.filter(e => e.kind === 'hw' && !e.done), hwD = ex.filter(e => e.kind === 'hw' && e.done);
     const desc = [tests.length ? 'sprawdzian: ' + tests.map(e => sInfo(e.subj).name).join(', ') : '', hwP.length ? 'praca domowa: ' + hwP.map(e => sInfo(e.subj).name).join(', ') : '', hwD.length ? 'zrobione: ' + hwD.map(e => sInfo(e.subj).name).join(', ') : '', notes.length ? (notes.length > 1 ? 'karteczki: ' : 'karteczka: ') + notes.map(n => LNOTES[n]).join(', ') : ''].filter(Boolean).join('; ');
     const off = dayOff(k);
-    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${off ? ' off ' + off.kind : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${off ? ', wolne: ' + off.name : ''}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw">!</span> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done">+</span> : null}</span>{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</button>); }
+    cells.push(<button key={k} className={`cal-c${tests.length ? ' ex' : hwP.length ? ' hw' : hwD.length ? ' hwd' : ''}${off ? ' off ' + off.kind : ''}${k === t ? ' today' : ''}${k === CAL.sel ? ' sel' : ''}`} data-act="cal-day" data-v={k} aria-label={`${d} ${GEN_MN[CAL.m]}${off ? ', wolne: ' + off.name : ''}${desc ? ', ' + desc : ''}`}><b>{d}</b>{ex.length ? <span className="cal-ex">{ex.map(e => <i key={e.id} {...raw(sInfo(e.subj).icon)} />)}</span> : null}<span className="cal-marks">{tests.length ? <span className="cal-bang">!</span> : null}{hwP.length ? <span className="cal-bang hw" {...raw(HW_IC)} /> : null}{hwD.length && !hwP.length ? <span className="cal-bang hw done" {...raw(HW_OK)} /> : null}</span>{notes.length ? <span className={'cal-nt nc-' + noteColor(notes[0])} aria-hidden="true" /> : null}</button>); }
   const dayList = CAL.sel ? all.filter(e => e.date === CAL.sel) : [];
   const formOpen = EXF && EXF.where === 'cal';
   const soon = [...upcoming(), ...hwPending()].sort((x, y) => x.date.localeCompare(y.date)).slice(0, 6);
@@ -1488,7 +1534,7 @@ function Calendar() {
     <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label={wk ? 'Poprzedni tydzień' : 'Poprzedni miesiąc'}>‹</button><b>{title}</b><button className="soft" data-act="cal-m" data-v="1" aria-label={wk ? 'Następny tydzień' : 'Następny miesiąc'}>›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div className="seg cal-mode" role="group" aria-label="Widok kalendarza"><button className={wk ? 'on' : ''} data-act="cal-mode" data-v="w" aria-pressed={String(wk)}>Tydzień</button><button className={wk ? '' : 'on'} data-act="cal-mode" data-v="m" aria-pressed={String(!wk)}>Miesiąc</button>{CAL.sel !== t ? <button data-act="cal-today">Dziś</button> : null}</div>
     {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map((d, i) => <span key={d} className={'cal-w' + (i > 4 ? ' we' : '')} title={i > 4 ? 'weekend' : undefined}>{d}</span>)}{cells}</div>}
-    <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
+    <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw" {...raw(HW_IC)} /> praca domowa</span><span><b className="ex-i hw done" {...raw(HW_OK)} /> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
     <div className="cal-day">{CAL.sel ? <><div className="cal-dh"><h3>{shortDate(CAL.sel)}</h3><button className="primary cal-hub" data-act="hub-day" data-v={CAL.sel}>🏠 Zobacz cały dzień</button></div><CalOff k={CAL.sel} /><CalNotes k={CAL.sel} />{lnOn(CAL.sel).length ? <div className="cal-ln"><b>📘 Notatki z lekcji</b><ol className="ln-l" {...raw(lnOn(CAL.sel).map(n => lnRow(n, true)).join(''))} /></div> : null}{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
       {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote"><span className="cal-nb-ic" aria-hidden="true" />＋ Karteczka</button>}</div></>}</> : null}</div>
     {soon.length ? <div className="cal-next"><h3>Najbliższe</h3>{soon.map(e => <ExRow key={e.id} e={e} withSubj={true} />)}</div> : null}</div></>;
@@ -1579,14 +1625,14 @@ function Settings() {
   </aside></>;
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
-const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, memory: () => memoryReact(),
+const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
   adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
 let RSEQ = 0, OBWK = 0;
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
+  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
@@ -1597,7 +1643,7 @@ function render() {
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView };
+  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
   RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
   /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
@@ -1731,6 +1777,7 @@ function act(a: string, el: HTMLElement) {
     case 'cm-add': { const sid = el.dataset.s!; CMSG = addMaterial(sid, (document.getElementById('cm-title-' + sid) as HTMLInputElement | null)?.value || '', (document.getElementById('cm-text-' + sid) as HTMLTextAreaElement | null)?.value || '') || 'Dodano materiał.'; memRefreshSubjects(); render(); break; }
     case 'cm-del': deleteMaterial(el.dataset.s!, v); CMSG = 'Usunięto materiał.'; memRefreshSubjects(); render(); break;
     case 'csubj': CSUB = v; CMSG = ''; go('custom'); break;
+    case 'psubj': PSID = v; EXF = null; go('psubj'); break;
     case 'game-go': { const [k, a, b, c] = v.split('|');
       if (k === 'ml' || k === 'ws') { obwOpen(k === 'ml' ? { c: a as Circ } : { w: a as Ws }); OBWK++; go('obw'); break; }
       const s = SUBJECTS.find(x => x.id === a), d = s?.dzialy.find(x => x.id === b), g = d?.games?.find(x => x.id === c);
