@@ -1,6 +1,6 @@
 /* Porównanie wizualne V2 ↔ V3 (te same dane i czas): node tools/visual-diff.mjs <katalog V2> <katalog V3> [out]
    Zrzuty zakładek Dzisiaj/Plan/Nauka/Postępy, 390 px, jasny i ciemny; liczy piksele różniące się > 8/255. */
-import http from 'node:http'; import { readFile, mkdir } from 'node:fs/promises'; import { join, extname } from 'node:path';
+import { existsSync } from 'node:fs'; import http from 'node:http'; import { readFile, mkdir } from 'node:fs/promises'; import { join, extname } from 'node:path';
 import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
 const pw = (() => { try { return require('playwright'); } catch { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const sharp = (() => { try { return require('sharp'); } catch { return require('/opt/npm-tools/node_modules/sharp'); } })();
@@ -20,7 +20,7 @@ for (const scheme of ['light', 'dark']) for (const [v, name, ...acts] of SC) {
     await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('sprawdziany-mode', 'system'); }, SEED);
     const page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2026-12-07T09:30:00+01:00'));
     await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
-    await page.goto(`http://127.0.0.1:${srv.address().port}/`); await page.waitForTimeout(600);
+    await page.goto(`http://127.0.0.1:${srv.address().port}/${existsSync(join(root, 'app', 'index.html')) ? 'app/' : ''}`); await page.waitForTimeout(600);
     await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(300);
     for (const a of acts) { await page.evaluate(a); await page.waitForTimeout(250); }
     shots.push(await page.locator('#main').screenshot({ animations: 'disabled' })); // tylko treść widoku (bez nagłówka) await ctx.close(); srv.close();

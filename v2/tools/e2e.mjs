@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 /* E2E + pomiar startu (Playwright, Chromium/WebKit) na syntetycznych danych.
    node tools/e2e.mjs --root <katalog z index.html> [--browsers chromium,webkit] [--shots dir] [--perf 7] [--json out.json]
    Sprawdza: brak błędów JS, brak 404, cztery zakładki, ustawienia, kalendarz, przedmioty, trening matematyki (iframe),
@@ -22,7 +23,9 @@ const server = http.createServer(async (req, res) => {
   catch { res.writeHead(404); res.end('404'); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${server.address().port}/`;
+/* aplikacja web w /app/ (strona główna / to strona KlasaUp 4); podgląd i stara wersja bazowa mają index.html w katalogu głównym */
+const APP = existsSync(join(ROOT, 'app', 'index.html')) ? 'app/' : '';
+const BASE = `http://127.0.0.1:${server.address().port}/${APP}`;
 
 /* syntetyczny profil: kilka wyników, fiszki domyślne, jeden sprawdzian w kalendarzu */
 const today = new Date(); const ymd = d => d.toISOString().slice(0, 10);
@@ -30,7 +33,15 @@ const inAWeek = new Date(today.getTime() + 5 * 864e5);
 const SEED = {
   'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
   'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e' } }),
-  'klasaup-install-v1': 'old', // istniejące urządzenie (plan domyślny); nową instalację sprawdza osobny krok
+  'klasaup-install-v1': 'old', // istniejące urządzenie; nową instalację sprawdza osobny krok
+  // przykładowy plan (domyślny plan w aplikacji jest pusty od 2026-12-07) – bez prawdziwych nazwisk
+  'sprawdziany-plan': JSON.stringify({ v: 1, hours: ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'], plan: [
+    [[1, 'mat', 'sala 12', 'J. Nowak'], [2, 'pol', 'sala 8', ''], [3, 'ang', 'sala 21', ''], [4, 'prz', 'sala 14', ''], [5, 'wf', 'sala gim.', ''], [6, 'his', 'sala 9', '']],
+    [[1, 'pol', 'sala 8', ''], [2, 'mat', 'sala 12', ''], [3, 'his', 'sala 9', ''], [4, 'muz', 'sala 3', ''], [5, 'ang', 'sala 21', '']],
+    [[1, 'prz', 'sala 14', ''], [2, 'mat', 'sala 12', ''], [3, 'pol', 'sala 8', ''], [4, 'wf', 'sala gim.', ''], [5, 'pla', 'sala 5', '']],
+    [[1, 'ang', 'sala 21', ''], [2, 'mat', 'sala 12', ''], [3, 'inf', 'sala 30', ''], [4, 'pol', 'sala 8', ''], [5, 'wyc', 'sala 12', '']],
+    [[1, 'his', 'sala 9', ''], [2, 'prz', 'sala 14', ''], [3, 'mat', 'sala 12', ''], [4, 'pol', 'sala 8', ''], [5, 'wf', 'sala gim.', '']]],
+    extras: [[['16:00', 'Basen']], [], [['17:00', 'Piłka nożna']], [], []], lunch: [null, null, null, null, null] }),
   'sprawdziany-custom': JSON.stringify({ v: 1, subjects: [{ id: 'c-e2e', name: 'Szachy e2e', materials: [{ id: 'm1', title: 'Debiuty', text: 'e4 e5\nSkoczek f3' }] }] }),
 };
 

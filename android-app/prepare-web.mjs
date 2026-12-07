@@ -1,11 +1,12 @@
-/* Kopiuje zbudowaną aplikację (index.html z katalogu głównego) do www/ i dopisuje numer kompilacji Androida w stopce. */
+/* Kopiuje zbudowaną aplikację (app/index.html) do www/ i dopisuje numer kompilacji Androida w stopce. */
 import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const dest = new URL('./www/', import.meta.url);
 await mkdir(dest, { recursive: true });
 for (const name of ['index.html', 'icon-512.png', 'apple-touch-icon.png']) {
-  await copyFile(fileURLToPath(new URL(name, root)), fileURLToPath(new URL(name, dest)));
+  // aplikacja web jest w /app/ (od 2026-12-07; strona główna to strona KlasaUp 4), ikony w katalogu głównym
+  await copyFile(fileURLToPath(new URL(name === 'index.html' ? 'app/index.html' : name, root)), fileURLToPath(new URL(name, dest)));
 }
 if (process.env.GITHUB_RUN_NUMBER) {
   const f = fileURLToPath(new URL('index.html', dest));

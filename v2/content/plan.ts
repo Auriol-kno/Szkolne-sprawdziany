@@ -2,7 +2,6 @@
    `subj` = id przedmiotu z aplikacji (content/index.ts) → lekcja jest „aktywna” (ma ćwiczenia).
    Nauczyciele i sale zapisane tak jak na planie (ze skrótami). */
 import { kv } from '../src/infra/storage';
-import { isNewInstall } from '../src/infra/install';
 
 /** ikony przedmiotów: ścieżki SVG 24×24 rysowane konturem */
 export const ICONS: Record<string, string> = {
@@ -47,30 +46,18 @@ export const DAYS_SHORT = ['Pn', 'Wt', 'Śr', 'Czw', 'Pt'];
 
 /** [nr lekcji, przedmiot, sala, nauczyciel] */
 export type Lesson = [number, string, string, string];
-const DEF_PLAN: Lesson[][] = [
-  [[4, 'prz', 'sala 105', 'Kamińska'], [5, 'ang', 'sala 103', 'Markow.'], [6, 'mat', 'sala 103', 'Sagata'], [7, 'pol', 'sala 105', 'Salomon'], [8, 'jud', 's.judo', 'Tuszyń.']],
-  [[1, 'zpt', 'sala 105', 'Gałec.'], [2, 'zpt', 'sala 105', 'Gałec.'], [3, 'pol', 'sala 105', 'Salomon'], [4, 'his', 'sala 111', 'Baczkowski'], [5, 'wf', 'Orlik 1', 'Fałtyn'], [6, 'ang', 'sala 103', 'Markow.']],
-  [[1, 'wyc', '', 'Markow.'], [2, 'muz', 'sala 02', 'Biniek'], [3, 'wf', 's.lus.', 'Fałtyn'], [4, 'ang', 'sala 103', 'Markow.'], [5, 'pla', 'sala 217', 'Bek']],
-  [[2, 'mat', 'sala 105', 'Sagata'], [3, 'zdr', 'sala 105', 'Lewandowska'], [4, 'wf', 'sił 2', 'Fałtyn'], [5, 'prz', 'sala 105', 'Kamińska'], [6, 'prz', 'sala 105', 'Kamińska'], [7, 'pol', 'sala 104', 'Salomon']],
-  [[3, 'rel', 'sala 03', 'Kloch-Mizerska'], [4, 'inf', 'sala 208', 'Gałec.'], [5, 'pol', 'sala 104', 'Salomon'], [6, 'pol', 'sala 104', 'Salomon'], [7, 'mat', 'sala 105', 'Sagata'], [8, 'mat', 'sala 105', 'Sagata']],
-];
-
-/** zajęcia poza szkołą (karteczki na planie): [godzina, co] */
-const DEF_EXTRAS: [string, string][][] = [
-  [['8:20', 'Angielski – Branickiego']],
-  [['14:15', 'Hiszpański'], ['15:20', 'Trening kompetencji motywacji'], ['17:10', 'Judo']],
-  [['13:10', 'Angielski – Branickiego']],
-  [['17:10', 'Judo']],
-  [],
-];
+/* Domyślny plan i zajęcia poza szkołą są puste (2026-12-07): wcześniej był tu przykładowy plan z prawdziwymi danymi,
+   usunięty z publicznego kodu. Urządzenia, które go używały, zapisały go w pamięci (krok 1, wersje z 2026-12-05). */
+const DEF_PLAN: Lesson[][] = [[], [], [], [], []];
+const DEF_EXTRAS: [string, string][][] = [[], [], [], [], []];
 
 /* ---------- plan edytowany w Ustawieniach (localStorage, trafia do kopii zapasowej) ---------- */
 const PLAN_KEY = 'sprawdziany-plan';
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 /** aktualny plan: zapisany przez użytkownika albo domyślny */
-/** nowe urządzenie zaczyna od pustego planu (uzupełnia go w Ustawieniach); dotychczasowe – od planu domyślnego */
-const defPlan = (): Lesson[][] => isNewInstall() ? [[], [], [], [], []] : clone(DEF_PLAN);
-const defExtras = (): [string, string][][] => isNewInstall() ? [[], [], [], [], []] : clone(DEF_EXTRAS);
+/** każde urządzenie bez zapisanego planu zaczyna od pustego (uzupełnia go w Ustawieniach albo ze zrzutów ekranu) */
+const defPlan = (): Lesson[][] => clone(DEF_PLAN);
+const defExtras = (): [string, string][][] => clone(DEF_EXTRAS);
 export let HOURS: string[] = clone(DEF_HOURS);
 /** koniec lekcji 0–9 ('' = początek + 45 min) */
 export let ENDS: string[] = DEF_HOURS.map(() => '');
@@ -96,9 +83,8 @@ export function loadPlan() {
       LUNCH = [0, 1, 2, 3, 4].map(i => { const x = Array.isArray(d.lunch) ? d.lunch[i] : null; return Array.isArray(x) ? [Math.max(0, Math.min(9, +x[0] || 0)), String(x[1] ?? '')] as Lunch : null; });
     }
   } catch { /* zostaje plan domyślny */ }
-  // Krok 1 prywatności: utrwal plan w telefonie, zanim domyślny plan zniknie z publicznego kodu.
-  // Nowe urządzenie nie zapisuje pustego planu: przy połączeniu z rodziną pobierze plan z chmury, zamiast go nadpisać.
-  try { if (kv.getItem(PLAN_KEY) == null && !isNewInstall()) savePlan(); } catch { /* */ }
+  // Krok 2 prywatności (2026-12-07): domyślny plan jest pusty, więc nic nie utrwalamy – urządzenie bez zapisanego planu
+  // nie zapisuje pustego (przy połączeniu z rodziną pobierze plan z chmury, zamiast go nadpisać).
 }
 export function savePlan() {
   PLAN.forEach(day => day.sort((a, b) => a[0] - b[0]));

@@ -1,6 +1,6 @@
 /* Ustawienia → Synchronizacja (opcjonalnie) i automatyczna synchronizacja w tle. */
 import { Cloud, SyncError, tracked, type Role, type Prefer } from './core/sync';
-const WEB_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/';
+const WEB_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/app/';
 const REPO_SQL = 'https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql';
 import { esc } from './core/kit';
 import { kv } from './infra/storage';

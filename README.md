@@ -22,7 +22,7 @@ Przedmiot → dział (sprawdzian) → lekcja (kartkówka) → umiejętność. Ty
 ## Budowanie i testy
 
 ```sh
-cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja -> index.html
+cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja -> app/index.html (strona główna index.html – ręcznie)
 ```
 
 `src/math_app.html` – moduł matematyki.

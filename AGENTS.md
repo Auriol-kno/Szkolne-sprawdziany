@@ -5,7 +5,7 @@ Zadania, działy i sprawdziany do ćwiczeń są opracowane według zakresu mater
 Język interfejsu i treści: **polski** (angielski tylko w zadaniach z angielskiego). Kolorystyka ma być spokojna, przyjazna dziecku.
 
 Repo: `Auriol-kno/Szkolne-sprawdziany`, gałąź `main`, publikacja przez GitHub Pages (https://auriol-kno.github.io/Szkolne-sprawdziany/):
-- **`/` → `index.html` = aplikacja (nowa wersja, źródła w `v2/`)** – z tego adresu korzysta telefon ucznia (ikona na ekranie)
+- **`/` → `index.html` = strona KlasaUp 4 (witryna dewelopera w App Store, pisana ręcznie, obrazki w `site/`)**; **`/app/` → `app/index.html` = aplikacja web (źródła w `v2/`, `noindex`)** – od 2026-12-07; linki z parametrami / tokenami logowania strona główna przekierowuje do `/app/`
 - `/v2/` → przekierowanie na `/` (stary link)
 - `/stara/` → przekierowanie na `/` (stara wersja usunięta 30.11.2026)
 Oba adresy mają to samo origin, więc dzielą localStorage (wyniki).
@@ -13,11 +13,13 @@ Oba adresy mają to samo origin, więc dzielą localStorage (wyniki).
 ## Struktura katalogów
 
 ```
-index.html              APLIKACJA – plik WYGENEROWANY przez v2/build.ts, nie edytuj ręcznie
+index.html              STRONA KlasaUp 4 (ręcznie; opis, zrzuty z site/, link do App Store i /app/)
+app/index.html          APLIKACJA – plik WYGENEROWANY przez v2/build.ts, nie edytuj ręcznie (obok kopie ikon i app/sw.js)
+sw.js                   tylko sprząta stary service worker strony głównej (wyrejestrowuje się)
 src/math_app.html         moduł matematyki (osobna aplikacja, osadzana w <iframe srcdoc>), też zakładka „Szkolne”
 v2/
-  index.html            przekierowanie na / (generuje build.ts)
-  build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../index.html
+  index.html            przekierowanie na /app/ (generuje build.ts)
+  build.ts              bun run build.ts – bundluje TS, wkleja CSS i moduł matematyki do ../app/index.html
   src/main.ts           widoki i logika v2 (hub → przedmiot → dział → trening/sprawdzian/sprawdzian szkolny, ustawienia)
   content/plan.ts       plan lekcji (ekran startowy), ikony przedmiotów, dzwonki HOURS (początek) + ENDS (koniec, '' = 45 min), endMin()
   src/core/planOcr.ts   PLAN ZE ZRZUTÓW: linie tekstu z rozpoznawania → lekcje (widok Dzień/Tydzień z dziennika), dopasowanie nazw (ALIASES), dzwonki i numery lekcji (buildBells); testy tests/planocr.test.ts
@@ -77,7 +79,7 @@ Dokumentacja V3: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/V3_PROGRESS.md`, `do
 ## Budowanie i testy
 
 ```sh
-cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja → index.html (i przekierowanie v2/index.html)
+cd v2 && bun run build.ts && bun test && tsc --noEmit   # aplikacja → app/index.html (i przekierowanie v2/index.html)
 bun run build.ts --preview                              # podgląd V3 → v2/dist-preview/ (nie nadpisuje produkcji)
 node tools/e2e.mjs --root .. [--browsers chromium,webkit] [--perf 9]   # E2E + pomiar startu (Playwright)
 ```
@@ -102,7 +104,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 ## Pułapki
 
-- `index.html` i `v2/index.html` są generowane – edytuj źródła i przebuduj.
+- `app/index.html` i `v2/index.html` są generowane – edytuj źródła i przebuduj. Główny `index.html` (strona) edytuje się ręcznie.
 - Moduł matematyki to osobny dokument w iframe; ma własne `data-theme` (light/dark). Wygląd v2 wstrzykuje do niego CSS wariantów (`looksCSS()`), w wariancie „obecny” zostawia mu własne kolory.
 - W `math_app.html` w treści skryptów nie może wystąpić `</script` (moduł jest wklejany jako tekst).
 - Zadanie 7 sprawdzianu z 23.11 miało ucięte polecenie – przyjęto „Ile waży słoik z miodem?”.
@@ -311,3 +313,5 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - 2026-12-07: **Logo (gałąź `feature/logo`, bez scalania).** Ikona miała wtopiony w grafikę zaokrąglony kwadrat (ciemniejsza ramka w rogach i u góry) – iOS i tak sam zaokrągla rogi, więc wychodziła podwójna ramka. Nowe `ios-app/AppIcon-1024.png`, `icon-512.png`, `apple-touch-icon.png`: tło jako jednolity pionowy gradient na całą powierzchnię, zieleń limonkowa przesunięta do koloru przycisku menu `--lime` #D4FF1F (wcześniej #BEF933/#A6E218). W nagłówku usunięty biały pierścień (`box-shadow 0 0 0 2px` w motywie domyślnym, `themes.ts`) i cień; promień 7 px. Wersja obrazków w adresach `?v=9`. Zrzuty do App Store nagrane ponownie z nowym logo. Ikony Androida (`android-app/res`) bez zmian.
 
 - 2026-12-07: **AquaSplash zamiast Płynnego szkła + wytyczne kolorów.** Nowy motyw `aqua` (wzornik: turkus #5FBABD, lawenda #C5C8D9, róż #FFA8B0, brzoskwinia #F7CB9E; pastele jako tła i plamy `--splash`, tekst w ciemniejszych odcieniach; turkusowy pasek z ciemnym tekstem, różowa aktywna zakładka), jasny i ciemny; zapisany `szklo` → `aqua` w `getLook`. Ciemny tryb planu używa `var(--card)`/`var(--line)` motywu. `docs/KOLORY.md` – kolory marki (limonka #D4FF1F wszędzie, ikona bez ramki), motywy, kolory stałe, zasady. `v2/tools/brand-check.mjs` sprawdza zieleń w ikonach i brak wtopionej ramki (kod 1 przy błędzie). Opis w App Store: sześć stylów.
+
+- 2026-12-07: **Strona dewelopera i wersja web osobno; plan z prawdziwymi danymi usunięty z kodu.** `/` = ręcznie pisana strona KlasaUp 4 (opis, 5 zrzutów w `site/`, „Pobierz z App Store”, „Dla rodzica”, prywatność, pomoc; jasna/ciemna; baner „otwórz aplikację”, gdy w przeglądarce są dane aplikacji; parametry i tokeny z linków logowania → przekierowanie do `/app/`). Aplikacja web: `app/index.html` (build.ts, `<meta name="robots" content="noindex">`, kopie ikon, `app/sw.js`); stary `sw.js` w katalogu głównym tylko czyści pamięć podręczną i się wyrejestrowuje; `v2/index.html` → `/app/`; `WEB_URL` w syncUI → `/app/`; iOS/Android `prepare-web.mjs` biorą `app/index.html`; e2e, visual-diff, appstore-shots same wykrywają `/app/`. `DEF_PLAN`/`DEF_EXTRAS` puste (krok 2 prywatności – urządzenia zapisały plan w wersjach z krokiem 1), bez auto-zapisu pustego planu; „Przywróć plan” → „🗑 Wyczyść plan”. E2E dostaje przykładowy plan w danych startowych. Uwaga: stare wersje z danymi są nadal w historii repozytorium (do decyzji: prywatne repo albo przepisanie historii).

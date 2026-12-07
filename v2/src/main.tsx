@@ -674,7 +674,7 @@ function vPlanEdit(): string {
   const d = PED, opts = (sel: string) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   const nrs = (sel: number) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i}. ${esc(h)}</option>`).join('');
   return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji (kalendarz)</summary>
-    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}</p>
+    <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? '' : ''}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? 'on' : ''}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS[i]}">${x}</button>`).join('')}</div>
     <span class="lbl">Lekcje – ${DAYS[d].toLowerCase()}</span>
     <div class="pe-list">${PLAN[d].map((l, i) => `<div class="pe-row">
@@ -695,7 +695,7 @@ function vPlanEdit(): string {
     <div><button class="soft" data-act="pe-ex-add">+ Dodaj karteczkę</button></div>
     <details class="pe-hours"><summary class="lbl">Godziny lekcji (dzwonki)</summary>
       <div class="pe-h">${HOURS.map((h, i) => `<label><span>${i}.</span><input data-pe="hour" data-i="${i}" value="${esc(h)}" inputmode="numeric" aria-label="Początek lekcji ${i}"></label>`).join('')}</div></details>
-    ${PRESET ? `<div class="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() && !isNewInstall() ? '<div><button class="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div>' : ''}
+    ${PRESET ? `<div class="confirm"><p>Wyczyścić cały plan lekcji i karteczki? Wszystkie lekcje zostaną usunięte.</p><button class="primary danger" data-act="pe-reset-ok">Tak, wyczyść</button><button class="ghost" data-act="pe-reset-no">Anuluj</button></div>` : planEdited() && !isNewInstall() ? '<div><button class="soft" data-act="pe-reset">🗑 Wyczyść plan</button></div>' : ''}
     ${vCustomSubjects()}
   </details>`;
 }
@@ -1102,7 +1102,7 @@ function PlanEdit() {
   const d = PED, q = RSEQ, dl = DAYS[d].toLowerCase();
   const lunchOpts = (PLAN[d].length ? PLAN[d].map(l => l[0]) : HOURS.map((_, i) => i)).filter((n, i, a) => a.indexOf(n) === i);
   return <details data-fold="plan" className="stack pe set-sec" style={{ '--sc': 'var(--c-hist)', '--scs': 'var(--cs-hist)' }}><summary className="set-h"><span className="set-ic" aria-hidden="true">🗓</span>Plan lekcji (kalendarz)</summary>
-    <p className="note">{`Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}`}</p>
+    <p className="note">{`Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? '' : ''}`}</p>
     <PlanShots />
     <div className="seg" role="group" aria-label="Dzień do edycji">{DAYS_SHORT.map((x, i) => <button key={i} className={i === d ? 'on' : ''} data-act="ped" data-v={i} aria-pressed={String(i === d)} aria-label={DAYS[i]}>{x}</button>)}</div>
     <span className="lbl">{`Lekcje – ${dl}`}</span>
@@ -1125,7 +1125,7 @@ function PlanEdit() {
     <details className="pe-hours"><summary className="lbl">Godziny lekcji (dzwonki)</summary>
       <p className="note">Początek i koniec każdej lekcji – z nich liczą się przerwy i pasek „teraz” w planie. Pusty koniec = 45 minut lekcji.</p>
       <div className="pe-h pe-h2">{HOURS.map((h, i) => <label key={`${q}-${i}`}><span>{`${i}.`}</span><input data-pe="hour" data-i={i} defaultValue={h} inputMode="numeric" aria-label={`Początek lekcji ${i}`} /><i aria-hidden="true">–</i><input data-pe="hend" data-i={i} defaultValue={ENDS[i]} placeholder={hmm(endMin(i))} inputMode="numeric" aria-label={`Koniec lekcji ${i}`} /></label>)}</div></details>
-    {PRESET ? <div className="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button className="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button className="ghost" data-act="pe-reset-no">Anuluj</button></div> : planEdited() && !isNewInstall() ? <div><button className="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div> : null}
+    {PRESET ? <div className="confirm"><p>Wyczyścić cały plan lekcji i karteczki? Wszystkie lekcje zostaną usunięte.</p><button className="primary danger" data-act="pe-reset-ok">Tak, wyczyść</button><button className="ghost" data-act="pe-reset-no">Anuluj</button></div> : planEdited() && !isNewInstall() ? <div><button className="soft" data-act="pe-reset">🗑 Wyczyść plan</button></div> : null}
     <CustomSubjects />
     <details data-fold="daysoff" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">🏡</span>Dni wolne od szkoły</summary><OffSettings key={'off' + RSEQ} /></details>
   </details>;

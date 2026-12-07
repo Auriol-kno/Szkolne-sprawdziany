@@ -1,6 +1,7 @@
 /* Buduje v2/index.html – jedna samodzielna strona (JS + CSS + moduł matematyki w środku).
    Uruchom: bun run build.ts (z katalogu v2) */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'fs';
+/* Wersja web aplikacji: /app/ (strona główna / to strona KlasaUp 4 dla App Store – ręcznie pisany index.html w katalogu głównym). */
 import { mathHtml } from './tools/lib/mathSource';
 
 /** --preview: podgląd V3 do v2/dist-preview/ (nigdy nie nadpisuje produkcyjnego /index.html) */
@@ -23,7 +24,7 @@ const page = (base: string, dev = false) => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>KlasaUp 4</title>
-<link rel="icon" type="image/png" href="${base}icon-512.png?v=9">
+${base === '' && !dev ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" type="image/png" href="${base}icon-512.png?v=9">
 <link rel="apple-touch-icon" sizes="180x180" href="${base}apple-touch-icon.png?v=9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,8 +62,10 @@ if (PREVIEW) {
   console.log('dist-preview/index.html', page('').length, 'B (podgląd V3)');
   process.exit(0);
 }
-/* główny adres (/) = nowa wersja; /v2/ przekierowuje na / */
-writeFileSync('../index.html', page(''));
-writeFileSync('./index.html', `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><title>KlasaUp 4</title></head><body><script>location.replace('../'+location.hash)</script><a href="../">Przejdź do aplikacji</a></body></html>\n`);
-console.log('index.html', page('').length, 'B');
+/* aplikacja web: /app/ (ikony obok, service worker app/sw.js); /v2/ przekierowuje na /app/ */
+mkdirSync('../app', { recursive: true });
+writeFileSync('../app/index.html', page(''));
+for (const f of ['icon-512.png', 'apple-touch-icon.png']) copyFileSync('../' + f, '../app/' + f);
+writeFileSync('./index.html', `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../app/"><link rel="canonical" href="../app/"><title>KlasaUp 4</title></head><body><script>location.replace('../app/'+location.search+location.hash)</script><a href="../app/">Przejdź do aplikacji</a></body></html>\n`);
+console.log('app/index.html', page('').length, 'B');
 

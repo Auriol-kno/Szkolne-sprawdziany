@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 /* Zrzuty ekranu do App Store (iPhone 6,9": 1320 × 2868, JPEG bez kanału alfa) na danych przykładowych.
    node tools/appstore-shots.mjs <katalog z index.html> <katalog wyjściowy> [--only nazwa] */
 import http from 'node:http'; import { readFile, mkdir } from 'node:fs/promises'; import { join, extname } from 'node:path';
@@ -11,7 +12,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js':
 const srv = http.createServer(async (q, w) => { let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html';
   try { const b = await readFile(join(ROOT, p)); w.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); w.end(b); } catch { w.writeHead(404); w.end(); } });
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${srv.address().port}/`;
+const BASE = `http://127.0.0.1:${srv.address().port}/${existsSync(join(ROOT, 'app', 'index.html')) ? 'app/' : ''}`; // aplikacja web w /app/
 /* dane przykładowe (bez prawdziwego planu i nazwisk): nowe urządzenie + przykładowy plan, sprawdzian, praca domowa, karteczki */
 const HOURS = ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'];
 const PLAN = [
