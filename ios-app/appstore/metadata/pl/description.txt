@@ -12,7 +12,7 @@ MATEMATYKA KROK PO KROKU
 • Osiem działów klasy 4: od liczb i działań, przez systemy zapisywania liczb, działania pisemne, figury i ułamki (zwykłe i dziesiętne), po pola figur oraz prostopadłościany i sześciany
 • Trening, w którym poziom rośnie sam, z wyjaśnieniem każdego zadania
 • Próbne sprawdziany z całego działu – wynik dopiero po oddaniu, jak w szkole
-• Zadania z gwiazdką ⭐ dla chętnych
+• Zadania z gwiazdką dla chętnych
 • Math Adventure: misje klasy 4 na kosmicznej mapie
 • Math Lab w stylu neonowego automatu: tabliczka mnożenia na czas, potęgi i pierwiastki, bramki logiczne i systemy 0/1 – z poziomami, gwiazdkami i tablicą rekordów
 • Warsztat bez limitu czasu: przekładnie z zębatek, prawo Ohma, programowanie robota z pętlami i sekwencer rytmu

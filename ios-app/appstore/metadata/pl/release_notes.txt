@@ -1,7 +1,7 @@
 Nowości w tej wersji:
 • Math Lab – gra w stylu neonowego automatu: tabliczka mnożenia na czas, potęgi i pierwiastki do 100, bramki logiczne, systemy 0/1, tablica rekordów
 • Warsztat w Math Lab: przekładnie, prawo Ohma, robot na kratce i sekwencer rytmu – bez limitu czasu
-• Zadania z gwiazdką ⭐ w matematyce
+• Zadania z gwiazdką w matematyce
 • Plan lekcji ze zrzutów ekranu z dziennika – tekst rozpoznaje telefon
 • Kalendarz tygodnia i miesiąca: kolorowe karteczki z przedmiotem, święta, ferie według województwa, własne dni wolne i podgląd całego dnia
 • Notatki z lekcji przy przedmiotach – można z nich zrobić fiszki
