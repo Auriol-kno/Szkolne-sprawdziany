@@ -25,7 +25,16 @@ const SEED = {
   'klasaup-install-v1': 'new',
   'sprawdziany-plan': JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: [[['16:00', 'Basen']], [], [['17:00', 'Piłka nożna']], [], []], lunch: [null, null, null, null, null] }),
   'sprawdziany-exams': JSON.stringify([{ id: 'e1', subj: 'math', dz: 'c5', date: '2026-12-09', note: 'ułamki dziesiętne' }, { id: 'h1', kind: 'hw', subj: 'hist', date: '2026-12-08', done: false, note: 'zad. 3' }]),
-  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-12-07': 'strój na W-F', '0-1-mat': 'cyrkiel' } }),
+  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-12-07': 'strój na W-F', 'info-2026-12-07~a1': 'oddać książkę do biblioteki', 'info-2026-12-10': 'wycieczka – 20 zł', '0-1-mat': 'cyrkiel' },
+    meta: { 'info-2026-12-07~a1': { s: 'pol', c: 'b' }, 'info-2026-12-10': { c: 'g' } } }),
+  'sprawdziany-notepad': JSON.stringify({ v: 1, items: [
+    { id: 'n1', t: 'Odbiorę Cię dziś o 15:30 spod szkoły', c: 'o', by: 'mama', d: Date.parse('2026-12-07T07:10:00+01:00') },
+    { id: 'n2', t: 'Zebranie z rodzicami we wtorek o 18:00', c: 'b', by: 'tata', d: Date.parse('2026-12-05T19:00:00+01:00'), r: true },
+    { id: 'n3', t: 'Spakować strój na basen', c: 'y', by: 'ja', d: Date.parse('2026-12-04T20:00:00+01:00'), r: true }] }),
+  'sprawdziany-daysoff': JSON.stringify({ v: 1, d: { '2026-12-11': 'Dzień dyrektorski' }, on: {}, w: 'mazowieckie', men: true }),
+  'sprawdziany-lessnotes': JSON.stringify({ v: 1, n: [{ id: 'l1', s: 'hist', date: '2026-12-04', dz: '', title: 'Mieszko I i chrzest Polski', t: 'chrzest Polski – 966 r.\nGniezno – pierwsza stolica', d: 1 }] }),
+  'sprawdziany-obwod': JSON.stringify({ v: 1, stars: { 'mul-1': 3, 'mul-2': 2, 'robot-1': 3, 'gear-1': 2 }, best: { 'mul-1': 640, 'mul-2': 420 }, lb: {}, pairs: {}, gates: {}, bin: {}, pw: {}, nick: '',
+    pl: { mul: [6, 3120, Date.parse('2026-12-06T17:00:00+01:00')], robot: [2, 200, Date.parse('2026-12-05T18:00:00+01:00')], gear: [1, 67, Date.parse('2026-12-04T18:00:00+01:00')] } }),
   'sprawdziany-mode': 'light',
 };
 const openAll = p => p.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
@@ -33,15 +42,21 @@ const subj = n => async p => { await openAll(p); await p.evaluate(n => [...docum
 const SCENES = [
   ['01-dzisiaj', 'hub', []],
   ['02-plan', 'plan', []],
-  ['03-matematyka', 'memory', [subj('Matematyka')]],
-  ['04-trening', 'memory', [subj('Matematyka'), p => p.locator('#main [data-act]', { hasText: 'Liczby i działania' }).first().click(), p => p.waitForFunction(() => document.querySelector('#math-host')?.shadowRoot?.querySelector('#main')?.textContent.length > 50)]],
-  ['05-fiszki', 'memory', [openAll, p => p.click('#main .mm-panel [data-act="mem-start"]'), async p => { const b = p.locator('#main [data-act="mem-intro"]').first(); if (await b.count()) await b.click(); }]],
-  ['06-math-adventure', 'memory', [openAll, p => p.click('#main [data-act*="adv"] >> nth=0')]],
-  ['07-gry', 'memory', [openAll, p => p.click('#main [data-act="games-open"]')]],
+  ['03-kalendarz', 'hub', [p => p.click('[data-act="cal"]'), p => p.click('[data-act="cal-mode"][data-v="m"]'), p => p.click('[data-act="cal-day"][data-v="2026-12-09"]')]],
+  ['04-komunikacja', 'hub', [p => p.locator('.np').evaluate(e => { e.scrollIntoView({ block: 'start' }); scrollBy(0, -110); })], true],
+  ['05-matematyka', 'memory', [subj('Matematyka')]],
+  ['06-trening', 'memory', [subj('Matematyka'), p => p.locator('#main [data-act]', { hasText: 'Liczby i działania' }).first().click(), p => p.waitForFunction(() => document.querySelector('#math-host')?.shadowRoot?.querySelector('#main')?.textContent.length > 50)]],
+  ['07-fiszki', 'memory', [openAll, p => p.click('#main .mm-panel [data-act="mem-start"]'), async p => { const b = p.locator('#main [data-act="mem-intro"]').first(); if (await b.count()) await b.click(); }]],
+  ['08-math-lab', 'memory', [openAll, p => p.click('#main [data-act="obw"]'), p => p.click('.obw-circ >> nth=0'), p => p.click('.obw-lvl >> nth=1'),
+    ...[0, 1, 2].map(k => async p => { const q = await p.locator('.obw-eq span').first().textContent(); const m = q.match(/(\d+)\s*[×x·]\s*(\d+)/) || q.match(/(\d+)\s*:\s*(\d+)/);
+      const ans = !m ? '' : /:/.test(q) && !/×/.test(q) ? String(+m[1] / +m[2]) : String(+m[1] * +m[2]);
+      for (const ch of ans) await p.click(`.obw-keys button[aria-label="${ch}"]`); if (k < 2) await p.click('.obw-keys .go'); })]],
+  ['09-math-adventure', 'memory', [openAll, p => p.click('#main [data-act*="adv"] >> nth=0')]],
+  ['10-gry', 'memory', [openAll, p => p.locator('.gtop').evaluate(e => e.scrollIntoView({ block: 'center' }))], true],
 ];
 await mkdir(OUT, { recursive: true });
 const browser = await pw.chromium.launch();
-for (const [name, tab, acts] of SCENES) {
+for (const [name, tab, acts, keepScroll] of SCENES) {
   if (ONLY && !name.includes(ONLY)) continue;
   const ctx = await browser.newContext({ viewport: IPAD ? { width: 1032, height: 1376 } : { width: 440, height: 956 }, deviceScaleFactor: IPAD ? 2 : 3, colorScheme: 'light', locale: 'pl-PL', timezoneId: 'Europe/Warsaw' });
   await ctx.addInitScript(s => { if (sessionStorage.getItem('seed')) return; sessionStorage.setItem('seed', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
@@ -50,7 +65,7 @@ for (const [name, tab, acts] of SCENES) {
   await page.goto(BASE); await page.waitForTimeout(800);
   await page.click(`#tabbar [data-v="${tab}"]`); await page.waitForTimeout(300);
   for (const a of acts) { await a(page); await page.waitForTimeout(400); }
-  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
+  if (!keepScroll) await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
   const png = await page.screenshot({ animations: 'disabled' });
   await sharp(png).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toFile(join(OUT, (IPAD ? 'ipad-' : '') + name + '.jpg'));
   console.log('✓', (IPAD ? 'ipad-' : '') + name); await ctx.close();

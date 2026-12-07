@@ -102,8 +102,8 @@ export function memoryPanel(subject?: SubjId, deck?: string, fold?: string, inne
     ${ex ? `<p class="ex-line"><b class="ex-i">!</b> Sprawdzian: ${esc(sName(ex.subj as SubjId))}${ex.dz ? ' – ' + esc(deckName({ subject: ex.subj as SubjId, deck: ex.dz })) : ''} <b>${shortDate(ex.date)}</b> (${whenTxt(ex.date)}) <button class="soft" data-act="mem-exam" data-s="${ex.subj}" data-d="${esc(ex.dz)}" data-t="${ex.date}">Powtórka przed sprawdzianem</button></p>` : ''}
     ${soon.length ? `<p class="note-s">Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.</p>` : ''}
     <div class="row"><button class="primary" data-act="mem-start" ${scope}${q.length || st.total ? '' : ' disabled'}>${q.length ? `Ucz się (${q.length})` : 'Dodatkowa porcja ＋'}</button>${q.length > 5 ? `<button class="soft" data-act="mem-start" data-n="5" ${scope}>Szybka piątka ⚡</button>` : ''}<button class="soft" data-act="mem-tab" data-v="cards" ${scope}>Przeglądaj fiszki</button><button class="soft" data-act="mem-tab" data-v="stats" ${scope}>Postępy fiszek</button></div>${inner}`;
-  return fold ? foldSec(fold, '🧠 Fiszki', '', `<div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((m.xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${m.xp} / ${lv.to} XP</span></div>` + body, lvl, 'mm-panel')
-    : `<section class="card stack mm-panel"><div class="row mm-h"><h2>🧠 Fiszki</h2>${lvl}</div>
+  return fold ? foldSec(fold, '🗂️ Fiszki', '', `<div class="mm-xp"><b>Poziom ${lv.level}</b>${bar((m.xp - lv.from) / (lv.to - lv.from) * 100)}<span class="note-s">${m.xp} / ${lv.to} XP</span></div>` + body, lvl, 'mm-panel')
+    : `<section class="card stack mm-panel"><div class="row mm-h"><h2>🗂️ Fiszki</h2>${lvl}</div>
     ${body}</section>`;
 }
 /** zwijana sekcja (jak „Moje przedmioty” na ekranie Dzisiaj) – stan w 'lvl4-home-fold', zapisuje go nasłuchiwacz w main.ts */
@@ -114,7 +114,7 @@ export const foldSec = (k: string, title: string, note: string, body: string, ex
 /** wiersz w kalendarzu: prognoza powtórek na dzień */
 export function calMemory(ymd: string): string {
   const n = dueOn(mem(), ymd); if (!n) return '';
-  return `<p class="mm-cal">🧠 Powtórki fiszek: <b>${n}</b>${ymd === todayYmd() ? ' <button class="soft" data-act="mem-start">Ucz się</button>' : ''}</p>`;
+  return `<p class="mm-cal">🗂️ Powtórki fiszek: <b>${n}</b>${ymd === todayYmd() ? ' <button class="soft" data-act="mem-start">Ucz się</button>' : ''}</p>`;
 }
 /** fiszki z błędów (trening, próbny sprawdzian, sprawdzian powtórkowy) */
 /** fiszki z notatki z lekcji („pojęcie – wyjaśnienie”); zwraca [dodane, już były] */
@@ -455,7 +455,7 @@ export function memSubject(s: SubjId): { due: number; pct: number; total: number
 /* ======================= React (V3): Nauka – strona główna i panel fiszek ======================= */
 const Bar = ({ pct }: { pct: number }) => <span className="mm-bar" aria-hidden="true"><i style={{ width: `${Math.max(2, Math.min(100, pct))}%` }} /></span>;
 const scopeAttrs = (subject?: SubjId, deck?: string): Record<string, string> => deck != null ? { 'data-s': String(subject), 'data-d': deck } : subject ? { 'data-s': subject } : {};
-/** panel „🧠 Fiszki” (strona Nauka, Postępy, przedmiot, dział) – ten sam DOM co memoryPanel() */
+/** panel „🗂️ Fiszki” (strona Nauka, Postępy, przedmiot, dział) – ten sam DOM co memoryPanel() */
 export function MemoryPanel({ subject, deck, fold, children }: { subject?: SubjId; deck?: string; fold?: string; children?: any }) {
   const m = mem(), st = stats(m, subject, Date.now(), deck), lv = levelOf(m.xp);
   const q = buildSession(m, { subject, deck, exams: exams(), lessonSoon: lessonSoon() });
@@ -469,8 +469,8 @@ export function MemoryPanel({ subject, deck, fold, children }: { subject?: SubjI
     {ex ? <p className="ex-line"><b className="ex-i">!</b>{` Sprawdzian: ${sName(ex.subj as SubjId)}${ex.dz ? ' – ' + deckName({ subject: ex.subj as SubjId, deck: ex.dz }) : ''} `}<b>{shortDate(ex.date)}</b>{` (${whenTxt(ex.date)}) `}<button className="soft" data-act="mem-exam" data-s={ex.subj} data-d={ex.dz} data-t={ex.date}>Powtórka przed sprawdzianem</button></p> : null}
     {soon.length ? <p className="note-s">{`Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.`}</p> : null}
     <div className="row"><button className="primary" data-act="mem-start" {...sc} disabled={!(q.length || st.total)}>{q.length ? `Ucz się (${q.length})` : 'Dodatkowa porcja ＋'}</button>{q.length > 5 ? <button className="soft" data-act="mem-start" data-n="5" {...sc}>Szybka piątka ⚡</button> : null}<button className="soft" data-act="mem-tab" data-v="cards" {...sc}>Przeglądaj fiszki</button><button className="soft" data-act="mem-tab" data-v="stats" {...sc}>Postępy fiszek</button></div>{children}</>;
-  return fold ? <Fold k={fold} title="🧠 Fiszki" extra={lvl} cls="mm-panel"><div className="mm-xp"><b>{`Poziom ${lv.level}`}</b><Bar pct={(m.xp - lv.from) / (lv.to - lv.from) * 100} /><span className="note-s">{`${m.xp} / ${lv.to} XP`}</span></div>{body}</Fold>
-    : <section className="card stack mm-panel"><div className="row mm-h"><h2>🧠 Fiszki</h2>{lvl}</div>{body}</section>;
+  return fold ? <Fold k={fold} title="🗂️ Fiszki" extra={lvl} cls="mm-panel"><div className="mm-xp"><b>{`Poziom ${lv.level}`}</b><Bar pct={(m.xp - lv.from) / (lv.to - lv.from) * 100} /><span className="note-s">{`${m.xp} / ${lv.to} XP`}</span></div>{body}</Fold>
+    : <section className="card stack mm-panel"><div className="row mm-h"><h2>🗂️ Fiszki</h2>{lvl}</div>{body}</section>;
 }
 function LearnHome() {
   const m = mem(), done = SES.n > 0;
@@ -593,7 +593,7 @@ function Stats() {
 const Opts = ({ list }: { list: [string, string][] }) => <>{list.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</>;
 export function CalMemory({ ymd }: { ymd: string }) {
   const n = dueOn(mem(), ymd); if (!n) return null;
-  return <p className="mm-cal">🧠 Powtórki fiszek: <b>{n}</b>{ymd === todayYmd() ? <>{' '}<button className="soft" data-act="mem-start">Ucz się</button></> : null}</p>;
+  return <p className="mm-cal">🗂️ Powtórki fiszek: <b>{n}</b>{ymd === todayYmd() ? <>{' '}<button className="soft" data-act="mem-start">Ucz się</button></> : null}</p>;
 }
 function CardFace({ c, n, flip }: { c: Card; n: Note; flip?: boolean }) {
   const F = flip ?? FLIP;

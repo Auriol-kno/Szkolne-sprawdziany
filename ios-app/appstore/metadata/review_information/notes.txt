@@ -6,3 +6,4 @@ Account deletion (Guideline 5.1.1(v)): same screen → "Usuń konto" → "Tak, u
 Camera, photo library and Face ID are used only by the private on-device archive of school test photos (iPhone app); these photos are never uploaded. Notifications (alarm and reminders) are scheduled locally.
 There are no ads, no analytics, no tracking and no in-app purchases.
 To see a filled-in timetable quickly: tab "Plan" → "Uzupełnij plan lekcji".
+Timetable from screenshots (Settings → "Plan lekcji (kalendarz)" → read from screenshots): text is recognized on the device with Apple Vision; images are not uploaded anywhere.

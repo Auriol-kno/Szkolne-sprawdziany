@@ -133,10 +133,13 @@ function lnDzHtml(sid: string, dz: string): string {
   return `<div class="row sec-row"><h2 class="sec-h">📝 Twoje notatki z tego działu</h2><button class="soft" data-act="ln-new" data-s="${sid}" data-d="${dz}">＋ Notatka</button></div><ol class="ln-l">${l.map(n => lnRow(n)).join('')}</ol>`;
 }
 /** strona Dzisiaj: szybkie notatki do lekcji tego dnia */
+let LNQ = false;
 function lnQuickHtml(lessons: Lesson[], ymd: string): string {
   const ids = [...new Set(lessons.filter(l => PSUBJ[l[1]]).map(l => exSubjId(l[1])))]; if (!ids.length) return '';
-  const have = lnOn(ymd);
-  return `<span class="ln-qh">${ico(LN_IC, 18)}Notatka z lekcji</span>${ids.map(id => { const n = have.find(x => x.s === id), nm = sInfo(id).name;
+  const have = lnOn(ymd), nh = ids.filter(id => have.some(x => x.s === id)).length;
+  const tog = `<button class="ln-tog" data-act="ln-quick" aria-expanded="${LNQ}">${ico(LN_IC, 18)}Notatka z lekcji${nh ? ` <small>✓ ${nh}</small>` : ''}<span class="ln-car" aria-hidden="true">${LNQ ? '▴' : '▾'}</span></button>`;
+  if (!LNQ) return tog;
+  return tog + `${ids.map(id => { const n = have.find(x => x.s === id), nm = sInfo(id).name;
     return n ? `<button class="ln-chip has" data-act="ln-open" data-v="${n.id}" aria-label="Notatka z lekcji: ${esc(nm)} – otwórz">✓ ${esc(nm)}</button>` : `<button class="ln-chip" data-act="ln-new" data-s="${id}" data-date="${ymd}" aria-label="Dodaj notatkę z lekcji: ${esc(nm)}">＋ ${esc(nm)}</button>`; }).join('')}`;
 }
 function vPlan(): string {
@@ -160,7 +163,7 @@ function vPlan(): string {
   if (lu) { const at = PLAN[PDAY].filter(l => l[0] <= lu[0]).length;
     les.splice(at, 0, `<div class="les-w"><div class="les-lunch" role="note"><span aria-hidden="true">🍽</span><span>Przerwa obiadowa${lu[1] ? ` <small>· ${esc(lu[1])}</small>` : ''}</span></div></div>`); }
   const ex = EXTRAS[PDAY];
-  return `<section class="plan stack"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
+  return `<section class="card plan stack plan-sec"><div class="plan-h"><h2>Plan lekcji</h2><span class="plan-d">${DAYS[PDAY]}${PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div class="days" role="group" aria-label="Dzień tygodnia">${DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return `<button class="${i === PDAY ? 'on' : ''}" data-act="pday" data-v="${i}" aria-pressed="${i === PDAY}" aria-label="${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}">${d}${nn ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div>
     <div class="les-list">${les.join('')}</div>
     ${PLAN.every(d => !d.length) ? `<div class="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje albo odczytaj je ze zrzutów ekranu z dziennika (Ustawienia → Plan lekcji) – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button class="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div>` : ''}
@@ -195,7 +198,7 @@ function matForm(sid: string): string {
   return `<div class="cm-form"><input id="cm-title-${sid}" maxlength="80" placeholder="Tytuł, np. Rozdział 1 – liczebniki" aria-label="Tytuł materiału"><textarea id="cm-text-${sid}" rows="3" maxlength="5000" placeholder="Notatka: najważniejsze wiadomości, słówka, daty…" aria-label="Treść materiału"></textarea><button class="primary" data-act="cm-add" data-s="${sid}">＋ Dodaj materiał</button></div>`;
 }
 function vCustomMaterials(): string {
-  if (!CUSTOM.length) return `<div class="mat"><b>Własne przedmioty</b><p class="note">Najpierw dodaj przedmiot w sekcji „Plan lekcji i karteczki” → Własne przedmioty.</p></div>`;
+  if (!CUSTOM.length) return `<div class="mat"><b>Własne przedmioty</b><p class="note">Najpierw dodaj przedmiot w sekcji „Plan lekcji (kalendarz)” → Własne przedmioty.</p></div>`;
   return CUSTOM.map(c => `<div class="mat cm"><b>${ico(CUSTOM_ICON, 18)} ${esc(c.name)}</b>
     ${c.materials.length ? `<ul>${c.materials.map(m => `<li><span>${esc(m.title)}${m.text ? ` <small>(${m.text.length} znaków)</small>` : ''}</span><button class="soft" data-act="cm-del" data-s="${c.id}" data-v="${m.id}" aria-label="Usuń materiał ${esc(m.title)}">✕</button></li>`).join('')}</ul>` : '<p class="note">Brak materiałów.</p>'}
     ${matForm(c.id)}<p class="note">Każdy materiał to też dział fiszek – fiszki dodasz w Nauka → Fiszki.</p></div>`).join('') + (CMSG ? `<p class="okmsg">${esc(CMSG)}</p>` : '');
@@ -463,7 +466,7 @@ function LnEditor() {
     <label className="ex-l" htmlFor="ln-t">Notatka</label><textarea id="ln-t" rows={9} maxLength={4000} defaultValue={e.t || ''} placeholder={'Pisz albo podyktuj (mikrofon na klawiaturze).\nLinijki „pojęcie – wyjaśnienie” zamienisz w fiszki, np.:\nchrzest Polski – 966 r.'} />
     {LNMSG ? <p className="okmsg" role="status">{LNMSG}</p> : null}
     <div className="row lnd-act"><button className="primary" data-act="ln-save">Zapisz notatkę</button>
-      {ap && e.id ? <button className="soft" data-act="ln-cards" disabled={!pairs.length} title={pairs.length ? '' : 'Dodaj linijki „pojęcie – wyjaśnienie”'}>{`🧠 Fiszki z notatki${pairs.length ? ` (${pairs.length})` : ''}`}</button> : null}
+      {ap && e.id ? <button className="soft" data-act="ln-cards" disabled={!pairs.length} title={pairs.length ? '' : 'Dodaj linijki „pojęcie – wyjaśnienie”'}>{`🗂️ Fiszki z notatki${pairs.length ? ` (${pairs.length})` : ''}`}</button> : null}
       {e.id ? <button className={LNDEL ? 'danger' : 'ghost'} data-act="ln-del">{LNDEL ? 'Na pewno usunąć?' : 'Usuń'}</button> : null}<button className="ghost" data-act="ln-close">Zamknij</button></div>
     {ap && !e.id ? <p className="note-s">Po zapisaniu możesz z linijek „pojęcie – wyjaśnienie” zrobić fiszki.</p> : null}</div></>;
 }
@@ -607,7 +610,7 @@ function gradeSchoolNow() {
 function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-    <div><button class="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+    <div><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
   ${memoryPanel(undefined, undefined, 'pg-mem')}
   ${SUBJECTS.map(s => foldSec('pg-' + s.id, `${s.icon} ${s.name}`, '', s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join(''))).join('')}
@@ -670,7 +673,7 @@ function vPlanEdit(): string {
   if (PED < 0) PED = PDAY;
   const d = PED, opts = (sel: string) => Object.entries(PSUBJ).map(([k, p]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   const nrs = (sel: number) => HOURS.map((h, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${i}. ${esc(h)}</option>`).join('');
-  return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</summary>
+  return `<details data-fold="plan" class="stack pe set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗓</span>Plan lekcji (kalendarz)</summary>
     <p class="note">Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}</p>
     <div class="seg" role="group" aria-label="Dzień do edycji">${DAYS_SHORT.map((x, i) => `<button class="${i === d ? 'on' : ''}" data-act="ped" data-v="${i}" aria-pressed="${i === d}" aria-label="${DAYS[i]}">${x}</button>`).join('')}</div>
     <span class="lbl">Lekcje – ${DAYS[d].toLowerCase()}</span>
@@ -904,7 +907,7 @@ function vSettings(): string {
   <aside class="drawer" role="dialog" aria-label="Ustawienia">
     <div class="drawer-h"><b>Ustawienia</b><button class="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     ${vStudent()}
-    <details data-fold="cards" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🧠</span>Fiszki: import i eksport</summary>${memSettings()}</details>
+    <details data-fold="cards" class="stack set-sec" style="--sc:var(--c-przyroda);--scs:var(--cs-przyroda)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🗂️</span>Fiszki: import i eksport</summary>${memSettings()}</details>
     <details data-fold="look" class="stack set-sec" style="--sc:var(--c-hist);--scs:var(--cs-hist)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🎨</span>Wygląd</summary><p class="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div class="seg" role="group" aria-label="Tryb">${MODES.map(([m, n]) => `<button class="${getMode() === m ? 'on' : ''}" data-act="mode" data-v="${m}" aria-pressed="${getMode() === m}">${n}</button>`).join('')}</div>
       <div class="lp-grid">${LOOKS.map(l => `<button class="lp${cur === l.id ? ' on' : ''}" data-look="${l.id}" data-act="look" data-v="${l.id}" aria-pressed="${cur === l.id}">
@@ -1000,7 +1003,7 @@ function MatForm({ sid }: { sid: string }) {
   return <div className="cm-form"><input key={'t' + RSEQ} id={`cm-title-${sid}`} maxLength={80} placeholder="Tytuł, np. Rozdział 1 – liczebniki" aria-label="Tytuł materiału" /><textarea key={'x' + RSEQ} id={`cm-text-${sid}`} rows={3} maxLength={5000} placeholder="Notatka: najważniejsze wiadomości, słówka, daty…" aria-label="Treść materiału" /><button className="primary" data-act="cm-add" data-s={sid}>＋ Dodaj materiał</button></div>;
 }
 function CustomMaterials() {
-  if (!CUSTOM.length) return <div className="mat"><b>Własne przedmioty</b><p className="note">Najpierw dodaj przedmiot w sekcji „Plan lekcji i karteczki” → Własne przedmioty.</p></div>;
+  if (!CUSTOM.length) return <div className="mat"><b>Własne przedmioty</b><p className="note">Najpierw dodaj przedmiot w sekcji „Plan lekcji (kalendarz)” → Własne przedmioty.</p></div>;
   return <>{CUSTOM.map(c => <div className="mat cm" key={c.id}><b><Legacy html={ico(CUSTOM_ICON, 18)} />{` ${c.name}`}</b>
     {c.materials.length ? <ul>{c.materials.map(m => <li key={m.id}><span>{m.title}{m.text ? <>{' '}<small>{`(${m.text.length} znaków)`}</small></> : null}</span><button className="soft" data-act="cm-del" data-s={c.id} data-v={m.id} aria-label={`Usuń materiał ${m.title}`}>✕</button></li>)}</ul> : <p className="note">Brak materiałów.</p>}
     <MatForm sid={c.id} /><p className="note">Każdy materiał to też dział fiszek – fiszki dodasz w Nauka → Fiszki.</p></div>)}{CMSG ? <p className="okmsg">{CMSG}</p> : null}</>;
@@ -1098,7 +1101,7 @@ function PlanEdit() {
   if (PED < 0) PED = PDAY;
   const d = PED, q = RSEQ, dl = DAYS[d].toLowerCase();
   const lunchOpts = (PLAN[d].length ? PLAN[d].map(l => l[0]) : HOURS.map((_, i) => i)).filter((n, i, a) => a.indexOf(n) === i);
-  return <details data-fold="plan" className="stack pe set-sec" style={{ '--sc': 'var(--c-hist)', '--scs': 'var(--cs-hist)' }}><summary className="set-h"><span className="set-ic" aria-hidden="true">🗓</span>Plan lekcji i karteczki</summary>
+  return <details data-fold="plan" className="stack pe set-sec" style={{ '--sc': 'var(--c-hist)', '--scs': 'var(--cs-hist)' }}><summary className="set-h"><span className="set-ic" aria-hidden="true">🗓</span>Plan lekcji (kalendarz)</summary>
     <p className="note">{`Zmiany zapisują się od razu na tym urządzeniu i trafiają do kopii zapasowej.${planEdited() && !isNewInstall() ? ' Plan jest zmieniony względem domyślnego.' : ''}`}</p>
     <PlanShots />
     <div className="seg" role="group" aria-label="Dzień do edycji">{DAYS_SHORT.map((x, i) => <button key={i} className={i === d ? 'on' : ''} data-act="ped" data-v={i} aria-pressed={String(i === d)} aria-label={DAYS[i]}>{x}</button>)}</div>
@@ -1124,6 +1127,7 @@ function PlanEdit() {
       <div className="pe-h pe-h2">{HOURS.map((h, i) => <label key={`${q}-${i}`}><span>{`${i}.`}</span><input data-pe="hour" data-i={i} defaultValue={h} inputMode="numeric" aria-label={`Początek lekcji ${i}`} /><i aria-hidden="true">–</i><input data-pe="hend" data-i={i} defaultValue={ENDS[i]} placeholder={hmm(endMin(i))} inputMode="numeric" aria-label={`Koniec lekcji ${i}`} /></label>)}</div></details>
     {PRESET ? <div className="confirm"><p>Przywrócić domyślny plan i karteczki? Twoje zmiany zostaną usunięte.</p><button className="primary danger" data-act="pe-reset-ok">Tak, przywróć</button><button className="ghost" data-act="pe-reset-no">Anuluj</button></div> : planEdited() && !isNewInstall() ? <div><button className="soft" data-act="pe-reset">↺ Przywróć plan ze zdjęcia</button></div> : null}
     <CustomSubjects />
+    <details data-fold="daysoff" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">🏡</span>Dni wolne od szkoły</summary><OffSettings key={'off' + RSEQ} /></details>
   </details>;
 }
 function Student() {
@@ -1212,7 +1216,7 @@ function PlanLessons() {
   if (lu) { const at = PLAN[PDAY].filter(l => l[0] <= lu[0]).length;
     les.splice(at, 0, <div className="les-w" key="lunch"><div className="les-lunch" role="note"><span aria-hidden="true">🍽</span><span>Przerwa obiadowa{lu[1] ? <>{' '}<small>{`· ${lu[1]}`}</small></> : null}</span></div></div>); }
   const ex = EXTRAS[PDAY];
-  return <section className="plan stack"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
+  return <section className="card plan stack plan-sec"><div className="plan-h"><h2>Plan lekcji</h2><span className="plan-d">{DAYS[PDAY]}{PDAY === today && !we ? ' · dziś' : ''}</span></div>
     <div className="days" role="group" aria-label="Dzień tygodnia">{DAYS_SHORT.map((d, i) => { const nn = noteCount(i); return <button key={i} className={i === PDAY ? 'on' : ''} data-act="pday" data-v={i} aria-pressed={String(i === PDAY)} aria-label={`${DAYS[i]}${nn ? `, karteczki: ${nn}` : ''}`}>{d}{nn ? <i className="dot" aria-hidden="true" /> : null}</button>; })}</div>
     <div className="les-list">{les}{PDAY === today && !we ? <NowLine day={PDAY} /> : null}</div>
     {PLAN.every(d => !d.length) ? <div className="plan-empty"><p>Plan lekcji jest jeszcze pusty. Wpisz lekcje albo odczytaj je ze zrzutów ekranu z dziennika (Ustawienia → Plan lekcji) – pojawią się tutaj i na ekranie Dzisiaj, a przy przedmiotach z ćwiczeniami pokaże się przycisk „Ćwicz”.</p><button className="primary" data-act="plan-setup">🗓 Uzupełnij plan lekcji</button></div> : null}
@@ -1278,7 +1282,7 @@ function Hub() {
 function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-      <div><button className="soft" data-act="settings">⚙️ Imię, wyślij wyniki rodzicowi, kopia – w Ustawieniach</button></div></section>
+      <div><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
     <MemoryPanel fold="pg-mem" />
     {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
@@ -1482,7 +1486,7 @@ function Calendar() {
   return <><div className="scrim" data-act="cal-close" /><div className="cal" role="dialog" aria-label="Kalendarz: sprawdziany, prace domowe i karteczki">
     <div className="cal-top"><button className="soft" data-act="cal-m" data-v="-1" aria-label={wk ? 'Poprzedni tydzień' : 'Poprzedni miesiąc'}>‹</button><b>{title}</b><button className="soft" data-act="cal-m" data-v="1" aria-label={wk ? 'Następny tydzień' : 'Następny miesiąc'}>›</button><button className="soft" data-act="cal-close" aria-label="Zamknij">✕</button></div>
     <div className="seg cal-mode" role="group" aria-label="Widok kalendarza"><button className={wk ? 'on' : ''} data-act="cal-mode" data-v="w" aria-pressed={String(wk)}>Tydzień</button><button className={wk ? '' : 'on'} data-act="cal-mode" data-v="m" aria-pressed={String(!wk)}>Miesiąc</button>{CAL.sel !== t ? <button data-act="cal-today">Dziś</button> : null}</div>
-    {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map(d => <span key={d} className="cal-w">{d}</span>)}{cells}</div>}
+    {wk ? <CalWeek all={all} t={t} /> : <div className="cal-g">{['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map((d, i) => <span key={d} className={'cal-w' + (i > 4 ? ' we' : '')} title={i > 4 ? 'weekend' : undefined}>{d}</span>)}{cells}</div>}
     <p className="cal-key"><span><b className="ex-i">!</b> sprawdzian</span><span><b className="ex-i hw">!</b> praca domowa</span><span><b className="ex-i hw done">+</b> zrobione</span><span><span className="cal-nt key" aria-hidden="true" /> karteczka</span></p>
     <div className="cal-day">{CAL.sel ? <><div className="cal-dh"><h3>{shortDate(CAL.sel)}</h3><button className="primary cal-hub" data-act="hub-day" data-v={CAL.sel}>🏠 Zobacz cały dzień</button></div><CalOff k={CAL.sel} /><CalNotes k={CAL.sel} />{lnOn(CAL.sel).length ? <div className="cal-ln"><b>📝 Notatki z lekcji</b><ol className="ln-l" {...raw(lnOn(CAL.sel).map(n => lnRow(n, true)).join(''))} /></div> : null}{dayList.length ? dayList.map(e => <ExRow key={e.id} e={e} withSubj={true} />) : <p className="note">Brak sprawdzianów i prac domowych.</p>}<CalMemory ymd={CAL.sel} />
       {formOpen ? <ExForm where="cal" subj={EXF!.subj} date={EXF!.date || CAL.sel} kind={EXF!.kind} /> : <>{sjName ? <p className="cal-for">{`Lekcja: ${sjName}`}</p> : null}<div className="row cal-add"><button className="primary" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="test" disabled={!(CAL.sel >= t)}>＋ Sprawdzian</button><button className="primary hw" data-act="ex-open" data-s={sj} data-d={CAL.sel} data-w="cal" data-k="hw">＋ Praca domowa</button>{CAL.note ? null : <button className="soft cal-nb" data-act="cnote"><span className="cal-nb-ic" aria-hidden="true" />＋ Karteczka</button>}</div></>}</> : null}</div>
@@ -1529,7 +1533,7 @@ function Settings() {
   <aside className="drawer" role="dialog" aria-label="Ustawienia">
     <div className="drawer-h"><b>Ustawienia</b><button className="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     <Student />
-    <SetSec fold="cards" ic="🧠" title="Fiszki: import i eksport" c="przyroda"><MemSettings seq={RSEQ} /></SetSec>
+    <SetSec fold="cards" ic="🗂️" title="Fiszki: import i eksport" c="przyroda"><MemSettings seq={RSEQ} /></SetSec>
     <SetSec fold="look" ic="🎨" title="Wygląd" c="hist"><p className="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
       <div className="seg" role="group" aria-label="Tryb">{MODES.map(([m, n]) => <button key={m} className={mode === m ? 'on' : ''} data-act="mode" data-v={m} aria-pressed={String(mode === m)}>{n}</button>)}</div>
       <div className="lp-grid">{LOOKS.map(l => <button key={l.id} className={'lp' + (cur === l.id ? ' on' : '')} data-look={l.id} data-act="look" data-v={l.id} aria-pressed={String(cur === l.id)}>
@@ -1542,10 +1546,9 @@ function Settings() {
       <p className="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       {tests.length ? tests.map(({ s, d, t }) => <div className="mat-tw" key={t.id}><button className="mat-t" data-act="settings-test" data-s={s.id} data-d={d.id}><span>{`${s.icon} `}<b>{t.title}</b><small>{`${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}`}</small></span></button>
         <div className="row mat-pr">{([['orig', '🖨 Czysty arkusz'], ['v1', '🖨 Wariant 1'], ['v2', '🖨 Wariant 2'], ['rand', '🖨 Losowy']] as const).map(([v, n]) => <button key={v} className="soft" data-act="print" data-t={t.id} data-v={v}>{n}</button>)}{t.id.startsWith('my-') ? <button className="soft" data-act="my-del" data-t={t.id}>🗑</button> : null}</div></div>) : <p className="note">Jeszcze żadnego.</p>}</SetSec>
-    <SetSec fold="daysoff" ic="🏡" title="Dni wolne od szkoły" c="przyroda"><OffSettings key={"off" + RSEQ} /></SetSec>
-    <SetSec fold="hist" ic="🕘" title="Historia aplikacji (7 dni)" c="english"><HistView /></SetSec>
     <SetSec fold="syncbk" ic="🔄" title="Synchronizacja i kopia zapasowa" c="math">
       <details data-fold="send" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary><SendBody /></details>
+      <details data-fold="hist" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">🕘</span>Historia aplikacji (7 dni)</summary><HistView /></details>
       <details data-fold="backup" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
         <p className="note">{`Wszystko zapisuje się samo na tym urządzeniu. Pełna kopia to jeden plik z całym profilem${lastBackup() ? ` · ostatnia: ${new Date(lastBackup()!).toLocaleDateString('pl-PL')}` : ''}.`}</p>
         <p className="bk-has"><b>Zawiera:</b>{` ${['postępy i historię', 'historię aplikacji z 7 dni', 'notatnik i dni wolne', 'ustawienia i wygląd', 'plan i karteczki', 'sprawdziany i prace domowe', 'fiszki', 'raport dla rodzica', ...(hasNativeArchive() ? ['zdjęcia sprawdzianów'] : [])].join(' · ')}.`}</p>
@@ -1642,6 +1645,9 @@ function act(a: string, el: HTMLElement) {
     case 'plan-setup': SETTINGS = true; renderSettings(); requestAnimationFrame(() => {
       const d = document.querySelector('#settings-root details[data-fold="plan"]') as HTMLElement | null; let x: HTMLElement | null = d;
       while (x) { if (x instanceof HTMLDetailsElement) x.open = true; x = x.parentElement; } d?.scrollIntoView({ block: 'start' }); }); break;
+    case 'send-open': SETTINGS = true; SEND = { msg: '', copied: false, show: false }; RCONF = false; FRESET = false; renderSettings();
+      requestAnimationFrame(() => { for (const f of ['syncbk', 'send']) { const d = document.querySelector(`#settings-root details[data-fold="${f}"]`) as HTMLDetailsElement | null; if (d) d.open = true; }
+        document.querySelector('#settings-root details[data-fold="send"]')?.scrollIntoView({ block: 'start' }); }); break;
     case 'settings': SETTINGS = !SETTINGS; SEND = { msg: '', copied: false, show: false }; RCONF = false; FRESET = false; renderSettings(); break;
     case 'settings-close': SETTINGS = false; PRESET = false; PED = -1; render(); break;
     case 'ped': PED = +v; PRESET = false; renderSettings(); break;
@@ -1767,6 +1773,7 @@ function act(a: string, el: HTMLElement) {
       const kind = (q('ex-kind') || EXF?.kind || 'test') as 'test' | 'hw'; if (kind === 'hw' && !q('ex-note').trim()) { EXMSG = 'Wpisz, co jest zadane.'; EXF?.where === 'cal' ? renderCal() : render(); break; }
       addExam({ subj, date, dz: q('ex-dz'), note: q('ex-note').trim().slice(0, 120), kind, done: false }); logHist(kind === 'hw' ? 'hw' : 'ex', `${sInfo(subj).name} na ${shortDate(date)}${q('ex-note').trim() ? ' – ' + q('ex-note').trim().slice(0, 80) : ''}`); EXMSG = ''; const w = EXF?.where; EXF = null; if (w === 'cal') { CAL.sel = date; renderCal(); } render(); break; }
     case 'hw-done': { const e = loadExams().find(x => x.id === v); toggleDone(v); if (e && !e.done) logHist('hwd', `${sInfo(e.subj).name}${e.note ? ' – ' + e.note.slice(0, 80) : ''}`); render(); renderCal(); break; }
+    case 'ln-quick': LNQ = !LNQ; render(); break;
     case 'ln-new': { let d = el.dataset.date || todayYmd(); if (el.dataset.w === 'plan' && d > todayYmd()) d = addDays(d, -7);
       LNED = { s: el.dataset.s || SUBJ.id, date: d, dz: el.dataset.d || '', title: '', t: '' }; LNMSG = ''; LNDEL = false; renderLn(); (document.getElementById('ln-title') as HTMLInputElement | null)?.focus(); break; }
     case 'ln-open': { const n = loadLn().find(x => x.id === v); if (n) { LNED = { ...n }; LNMSG = ''; LNDEL = false; renderLn(); } break; }

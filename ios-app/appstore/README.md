@@ -4,7 +4,7 @@ Wszystko, co trafia na stronę aplikacji w App Store:
 
 | Co | Gdzie |
 |---|---|
-| Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, adresy (pl) | `metadata/pl` |
+| Nazwa, podtytuł, opis, słowa kluczowe, tekst promocyjny, „Co nowego” (`release_notes.txt`), adresy (pl) | `metadata/pl` |
 | Kategoria, prawa autorskie | `metadata/primary_category.txt`, `metadata/copyright.txt` |
 | Dane i notatka dla recenzenta Apple | `metadata/review_information` |
 | Zrzuty ekranu iPhone 6,9" (1320 × 2868) i iPad 13" (2064 × 2752, `ipad-*`), JPEG | `screenshots/pl` |
@@ -25,3 +25,9 @@ Workflow nie wysyła buildu i nie zgłasza do recenzji. Przerwie pracę, jeśli 
 4. **Business → Compliance (DSA)**: aplikacja bezpłatna bez zakupów → „nie jestem traderem”.
 5. **Wersja 1.0** → Build: wybrać build z wersją 1.0 → **Add for Review** → **Submit**.
 6. Szyfrowanie (Export Compliance): tylko standardowe szyfrowanie (HTTPS) – zwolnione.
+
+## Aktualizacja (nowa wersja, np. 1.0.1)
+1. `ios-app/VERSION` = numer wersji w sklepie; build z TestFlight (workflow **level4-testflight**) ma tę wersję.
+2. Zrzuty (10 na iPhone, 9 na iPad – bez duplikatu „komunikacja”, bo na iPadzie mieści się na „Dzisiaj”) i `release_notes.txt` w repozytorium → workflow **LEVEL 4 App Store – opis i zrzuty** wgrywa je do wersji z `VERSION`.
+3. App Store Connect → wersja → **Build**: usuń stary build, wybierz najnowszy (po przetworzeniu przez Apple) → **Save** → **Add for Review** → **Submit to App Review**.
+4. Po akceptacji: **Release This Version** (ręczne wydanie – workflow ustawia `automatic_release false`).

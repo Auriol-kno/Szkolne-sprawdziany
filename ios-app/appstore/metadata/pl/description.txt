@@ -2,25 +2,31 @@ KlasaUp 4 to spokojny, kolorowy pomocnik ucznia czwartej klasy szkoły podstawow
 
 PLAN DNIA
 • Plan lekcji z paskiem „teraz”, który przesuwa się z godziną – widać, która lekcja trwa i ile do przerwy
-• Karteczki przy lekcjach („przynieś cyrkiel”) i zajęcia poza szkołą
-• Kalendarz sprawdzianów i prac domowych z przypomnieniem na ekranie „Dzisiaj”
+• Plan wpiszesz ręcznie albo odczytasz ze zrzutów ekranu z dziennika – tekst rozpoznaje telefon, zdjęcia nigdzie nie trafiają
+• Karteczki przy lekcjach („przynieś cyrkiel”) i na każdy dzień – kilka naraz, w kolorach, z przedmiotem
+• Kalendarz tygodnia i miesiąca: sprawdziany, prace domowe, święta, przerwy, ferie według województwa i własne dni wolne
+• Notatki z lekcji przy każdym przedmiocie – z linijek „pojęcie – wyjaśnienie” jednym przyciskiem robią się fiszki
+• Komunikacja rodzinna: krótkie wiadomości od mamy, taty albo dla siebie, nowe z wykrzyknikiem
 
 MATEMATYKA KROK PO KROKU
 • Osiem działów klasy 4: od liczb i działań, przez systemy zapisywania liczb, działania pisemne, figury i ułamki (zwykłe i dziesiętne), po pola figur oraz prostopadłościany i sześciany
 • Trening, w którym poziom rośnie sam, z wyjaśnieniem każdego zadania
 • Próbne sprawdziany z całego działu – wynik dopiero po oddaniu, jak w szkole
+• Zadania z gwiazdką ⭐ dla chętnych
 • Math Adventure: misje klasy 4 na kosmicznej mapie
+• Math Lab w stylu neonowego automatu: tabliczka mnożenia na czas, potęgi i pierwiastki, bramki logiczne i systemy 0/1 – z poziomami, gwiazdkami i tablicą rekordów
+• Warsztat bez limitu czasu: przekładnie z zębatek, prawo Ohma, programowanie robota z pętlami i sekwencer rytmu
 
 HISTORIA, PRZYRODA, ANGIELSKI
 • Działy ułożone tak, jak zakres sprawdzianów, z kartkówkami do każdej lekcji
 • Fiszki z mądrymi powtórkami (algorytm FSRS): tworzenie własnych fiszek, fiszki z lukami, pary i obrazki z zasłonami
-• Ponad 90 gier do wszystkich przedmiotów
+• Ponad 90 gier do wszystkich przedmiotów, a pod nimi „Najwięcej punktów” i „Ostatnio grane”
 
 DLA RODZICA
 • Działa od razu – bez konta i bez internetu; dane zostają w telefonie
 • Opcjonalna synchronizacja rodziny: te same postępy na iPhonie i w przeglądarce, podgląd dla rodzica
 • Prywatne archiwum zdjęć sprawdzianów chronione Face ID
-• Kopia zapasowa do pliku, wysłanie wyników e-mailem lub SMS-em
+• Kopia zapasowa do pliku, wysłanie wyników e-mailem lub SMS-em, historia ostatnich 7 dni
 • Brak reklam, brak śledzenia, brak zakupów w aplikacji
 
 Cztery style wyglądu (Komiks, Płynne szkło, Sumi-e, Zeszyt w kratkę) w wersji jasnej i ciemnej.

@@ -1443,7 +1443,7 @@ body.obw-lock{overflow:hidden}
 .lnd .danger{background:#B42318;border:2px solid #7A1710;color:#FFFFFF;min-height:44px;padding:0 14px;border-radius:12px;font:inherit;font-weight:800}
 .les-x{min-width:0}.les-x b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .les-btns{flex:none;display:flex;gap:4px;align-items:center}
-@media (max-width:420px){.les-btns{flex-direction:column}.les-nb,.les-ln{width:42px;height:40px;border-radius:10px}.les-ln{margin-left:0}}
+@media (max-width:480px){.les-btns{flex-direction:column}.les-nb,.les-ln{width:42px;height:40px;border-radius:10px}.les-ln{margin-left:0}}
 /* ===== komunikacja rodzinna: nowe wiadomości z dużym „!”, przeczytane bez ===== */
 .np-cnt{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#E8710A;color:#FFFFFF;font-size:.75rem;font-weight:900;vertical-align:middle}
 .np-i{opacity:.92}
@@ -1459,3 +1459,26 @@ body.obw-lock{overflow:hidden}
 .cal-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .cal-dh h3{margin:0}
 .cal-hub{min-height:44px;padding:0 14px;font-weight:900}
+/* ===== Plan jako osobna sekcja; czytelność w trybie ciemnym ===== */
+.plan.plan-sec{padding:14px;gap:10px}
+:root[data-scheme="dark"] .plan .les.on .les-x b{color:#FFFFFF}
+:root[data-scheme="dark"] .plan .les.on .les-x small{color:#D9DEEA}
+:root[data-scheme="dark"] .plan .les{background:#1C2233;border-color:#3A4560}
+:root[data-scheme="dark"] html .plan .les.on,:root[data-scheme="dark"] .plan .les.on{background:color-mix(in srgb,var(--c) 22%,#141A28);border-color:var(--c)}
+/* kalendarz: nagłówek weekendu (Sb, Nd) jak w kalendarzach ściennych */
+.cal-w.we{color:#B42318;background:#FDE8E6;padding:2px 0}
+.cal-w.we:nth-child(6){border-radius:8px 0 0 8px}.cal-w.we:nth-child(7){border-radius:0 8px 8px 0}
+:root[data-scheme="dark"] .cal-w.we{color:#FFB4AE;background:#3A1A22}
+/* kalendarz w trybie ciemnym: weekend spokojniej, dni wolne i święta wyraźniej */
+:root[data-scheme="dark"] .cal-c.off.weekend{background:#1E1B2B;border-color:#3A3650;color:#B9B5CF}
+:root[data-scheme="dark"] .cal-c.off{background:#0E3A66;border-color:#5BA4F0;color:#EAF4FF}
+:root[data-scheme="dark"] .cal-c.off.holiday{background:#5A0D2E;border-color:#FF6FA0;color:#FFE6EF}
+:root[data-scheme="dark"] .cal-c.off.holiday b{color:#FFE6EF}
+:root[data-scheme="dark"] .cal-c.off.weekend.holiday{background:#5A0D2E;border-color:#FF6FA0;color:#FFE6EF}
+:root[data-scheme="dark"] .cal-offi{background:#0E3A66;color:#EAF4FF}:root[data-scheme="dark"] .cal-offi.holiday{background:#5A0D2E;color:#FFE6EF}:root[data-scheme="dark"] .cal-offi.weekend{background:#262338;color:#E4E1F2}
+/* strona Dzisiaj: notatki z lekcji zwinięte w jeden przycisk */
+.ln-tog{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:800;cursor:pointer}
+.ln-tog small{font-weight:800;color:#1D7A4C}:root[data-scheme="dark"] .ln-tog small{color:#7BE0A8}
+.ln-car{font-size:.8rem;color:var(--muted)}
+@media (max-width:480px){.plan.plan-sec{padding:10px 8px}.plan .les{gap:8px;padding:8px}.plan .les-ic{width:36px;height:36px}.plan .les-t{width:38px}.plan .les .les-go{padding-inline:12px}}
+@media (max-width:480px){.plan .les-x b{font-size:1rem}}
