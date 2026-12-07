@@ -1482,3 +1482,26 @@ body.obw-lock{overflow:hidden}
 .ln-car{font-size:.8rem;color:var(--muted)}
 @media (max-width:480px){.plan.plan-sec{padding:10px 8px}.plan .les{gap:8px;padding:8px}.plan .les-ic{width:36px;height:36px}.plan .les-t{width:38px}.plan .les .les-go{padding-inline:12px}}
 @media (max-width:480px){.plan .les-x b{font-size:1rem}}
+/* ===== notatki z lekcji = zeszyt (niebieski, linie), inaczej niż żółte karteczki-przypomnienia ===== */
+.ln-tog{border-color:#1E64B0;background:#EAF3FF;color:#0B3E78}
+.ln-tog .ico{color:#1E64B0}
+:root[data-scheme="dark"] .ln-tog{border-color:#5BA4F0;background:#13284A;color:#D6E9FF}:root[data-scheme="dark"] .ln-tog .ico{color:#8CC2FF}
+.les-ln{border:2px solid #1E64B0;background:#EAF3FF;color:#1E64B0;border-radius:10px}
+:root[data-scheme="dark"] .les-ln{border-color:#5BA4F0;background:#13284A;color:#8CC2FF}
+.ln-h{border:1.5px solid #9EC3EC;border-left:0;padding-left:26px;background-color:#FFFFFF;color:#1B2B44;position:relative;
+  background-image:linear-gradient(90deg,transparent 15px,#F2A3A3 15px,#F2A3A3 17px,transparent 17px),repeating-linear-gradient(180deg,transparent 0 23px,#DCE9F8 23px 24px)}
+.ln-h b{color:#0B3E78}.ln-h small{color:#4A5A72}.ln-h .ln-x{color:#1B2B44}
+:root[data-scheme="dark"] .ln-h{background-color:#14243C;border-color:#2F5585;color:#E4EEFA;background-image:linear-gradient(90deg,transparent 15px,#8A4A55 15px,#8A4A55 17px,transparent 17px),repeating-linear-gradient(180deg,transparent 0 23px,#1E3352 23px 24px)}
+:root[data-scheme="dark"] .ln-h b{color:#BBD9FF}:root[data-scheme="dark"] .ln-h small{color:#A9BCD6}:root[data-scheme="dark"] .ln-h .ln-x{color:#E4EEFA}
+.ln-chip{border-color:#1E64B0;color:#0B3E78;background:#F5F9FF}.ln-chip.has{background:#DCEBFF}
+:root[data-scheme="dark"] .ln-chip{border-color:#5BA4F0;color:#D6E9FF;background:#13284A}
+/* ===== komunikacja rodzinna: szara sekcja, plusik pod wiadomościami ===== */
+html:root .card.np{background:#EEF0F4;border-color:#D5D9E2}
+html:root[data-scheme="dark"] .card.np{background:#24272F;border-color:#363B47}
+.np-plus{align-self:flex-start;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #8E95A5;background:#FFFFFF;color:#3A4050;cursor:pointer;box-shadow:0 2px 0 #C9CED8}
+.np-plus:active{transform:translateY(2px);box-shadow:none}
+.np-plus:focus-visible{outline:3px solid #1E88FF;outline-offset:2px}
+:root[data-scheme="dark"] .np-plus{background:#30343E;border-color:#5C6372;color:#E6E8EE;box-shadow:0 2px 0 #15171C}
+/* karteczka (przypomnienie) zawsze żółta, notatka z lekcji zawsze niebieska – w każdym wierszu planu */
+.les-nb,.les.on .les-nb{background:#FFF3A8;border-color:#8A6D00;color:#5A4A00}
+.les-nb.has,.les.on .les-nb.has{background:#F5C400;border-style:solid;color:#3A2F00}

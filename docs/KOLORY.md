@@ -51,7 +51,9 @@ Zapisany dawniej motyw `szklo` przełącza się sam na `aqua` (`getLook`).
 |---|---|---|
 | Statusy | czerwony #B8372D / #FF8B80, zielony #1D7A4C / #6CD29A, bursztyn #97620F / #F0BC5A (jasny / ciemny) | `themes.ts` (`LIGHT_STATUS`, `DARK_STATUS`) |
 | Karteczki (6 kolorów) | żółta #FFF3A8, różowa #FFD3E2, niebieska #CFE6FF, zielona #D3F5C4, pomarańczowa #FFDDB8, fioletowa #E4D6FF; tekst #26323A | `app.css` (`.nc-*`) |
-| Komunikacja rodzinna | wykrzyknik nowej wiadomości #E8710A, „Przeczytane” #1D7A4C | `app.css` (`.np-*`) |
+| Komunikacja rodzinna | sekcja szara #EEF0F4 / #24272F, przycisk „+” biały z szarą obwódką #8E95A5; wykrzyknik nowej wiadomości #E8710A, „Przeczytane” #1D7A4C | `app.css` (`.np-*`) |
+| Notatki z lekcji („zeszyt”) | niebieski #1E64B0 / tło #EAF3FF (ciemny: #5BA4F0 / #13284A), kartka w linie #DCE9F8 z marginesem #F2A3A3 – nigdy żółte, żeby nie myliły się z karteczkami | `app.css` (`.ln-*`, `.les-ln`) |
+| Karteczka (przypomnienie) | zawsze żółta #FFF3A8 / obwódka #8A6D00 (przycisk w planie i na Dzisiaj) | `app.css` (`.les-nb`, `.tn-add`) |
 | Kalendarz | święto róż #FFE1EC / #C2185B, dzień wolny niebieski #E3F2FF / #5B8FCF, weekend szary #F1F0F6, nagłówek Sb/Nd czerwony #B42318 (ciemny tryb: osobne, przygaszone odcienie) | `app.css` |
 | Podgląd innego dnia | pomarańczowy baner #E8710A / #FFE8D6 | `app.css` (`.hub-other`) |
 | Math Lab (neon) | tło #0A0418, cyjan #00F0FF, róż #FF2BD6, żółty ZASIL #FFE500, zieleń #7CFF4F; jasna wersja: lawenda #E2D7F5 | `app.css` (`.obw`) |
