@@ -1,9 +1,10 @@
 KlasaUp 4 is a Polish-language study app for 4th-grade students. No sign-in is required: every feature works offline right after launch, and all data stays on the device.
 
-Account (optional, for syncing between devices): Settings (gear icon, top right) → "Synchronizacja i kopia zapasowa" → "Synchronizacja" → enter any email and a password of at least 8 characters → "Załóż konto". You can also join a family without email using a one-time family code.
+Account (optional, for syncing between devices): Settings (gear icon, top right) → "Synchronizacja i kopia zapasowa" → "Synchronizacja" → enter any email and a password of at least 8 characters → "Załóż konto". You can also join a family without email using a one-time family code: a parent opens "Dodaj do rodziny", picks a role and shows a QR code (generated on the device); the other phone scans it with the Camera app, or types the code under "Mam kod rodzinny".
 Account deletion (Guideline 5.1.1(v)): same screen → "Usuń konto" → "Tak, usuń konto". The parent account is deleted together with all family data in the cloud; data on the device remains.
 
-Camera, photo library and Face ID are used only by the private on-device archive of school test photos (iPhone app); these photos are never uploaded. Notifications (alarm and reminders) are scheduled locally.
+Camera, photo library and Face ID are used by the private on-device archive of school test photos (iPhone app); these photos are never uploaded by the app. Settings → "Sprawdziany powtórkowe" → "Nowy sprawdzian ze zdjęć": the user can pick photos of a test and share them, together with a ready-made prompt, through the standard iOS share sheet to an AI app of their own choice (e.g. ChatGPT or Claude), then paste the reply back – KlasaUp 4 itself sends nothing anywhere and has no AI service of its own.
+Printing: any review test can be printed or saved as PDF via the standard iOS print panel (Settings → "Sprawdziany powtórkowe" → 🖨). Notifications (alarm and reminders) are scheduled locally.
 There are no ads, no analytics, no tracking and no in-app purchases.
 To see a filled-in timetable quickly: tab "Plan" → "Uzupełnij plan lekcji".
 Timetable from screenshots (Settings → "Plan lekcji (kalendarz)" → read from screenshots): text is recognized on the device with Apple Vision; images are not uploaded anywhere.

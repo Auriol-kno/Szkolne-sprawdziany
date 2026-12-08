@@ -1,11 +1,12 @@
 Nowości w tej wersji:
-• Math Lab – gra w stylu neonowego automatu: tabliczka mnożenia na czas, potęgi i pierwiastki do 100, bramki logiczne, systemy 0/1, tablica rekordów
-• Warsztat w Math Lab: przekładnie, prawo Ohma, robot na kratce i sekwencer rytmu – bez limitu czasu
-• Zadania z gwiazdką w matematyce
-• Plan lekcji ze zrzutów ekranu z dziennika – tekst rozpoznaje telefon
-• Kalendarz tygodnia i miesiąca: kolorowe karteczki z przedmiotem, święta, ferie według województwa, własne dni wolne i podgląd całego dnia
-• Notatki z lekcji przy przedmiotach – można z nich zrobić fiszki
-• Komunikacja rodzinna na stronie Dzisiaj
-• „Najwięcej punktów” i „Ostatnio grane” pod grami
-• Historia ostatnich 7 dni i przywracanie ustawień fabrycznych w Ustawieniach
-• Poprawki wyglądu w trybie jasnym i ciemnym
+• Nowy, zwarty plan lekcji – dotknij lekcji, aby zobaczyć: Ćwicz, Praca domowa, Karteczka, Notatka
+• Praca domowa oznaczona ikoną domku w planie, kalendarzu i przy przedmiotach
+• Wszystkie przedmioty z planu w Nauce (np. polski, muzyka) – z notatkami z lekcji, sprawdzianami i pracami domowymi
+• Zwijane sekcje: Sprawdziany, Praca domowa i Notatki z lekcji
+• Kafelki przedmiotów można przestawiać – przytrzymaj i przeciągnij
+• Math Lab – nauka tabliczki mnożenia – na pierwszym miejscu wśród gier
+• Zaproszenie do rodziny kodem QR: drugi rodzic, telefon dziecka albo tylko podgląd
+• Sprawdzian ze zdjęć: czysty arkusz bez pisma odręcznego i druga grupa
+• Sprawdziany powtórkowe w grupach A i B oraz podgląd odpowiedzi dla rodzica
+• Drukowanie i zapis do PDF na iPhonie – arkusz mieści się na 2 stronach
+• Bardziej zwarta komunikacja rodzinna i niższe zwijane panele
