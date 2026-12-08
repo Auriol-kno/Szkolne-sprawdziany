@@ -45,8 +45,30 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "archiveExport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "factoryReset", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "factoryReset", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise)
     ]
+    /** „Drukuj / zapisz PDF”: WKWebView nie obsługuje window.print(), więc systemowy panel druku
+        z bieżącą stroną (z regułami @media print – sam arkusz sprawdzianu). PDF: w panelu „Zapisz w Plikach” / gest powiększenia podglądu. */
+    @objc func printPage(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let web = self.bridge?.webView else { call.reject("Brak widoku strony"); return }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = call.getString("title") ?? "KlasaUp 4"
+            let pc = UIPrintInteractionController.shared
+            pc.printInfo = info
+            pc.printFormatter = web.viewPrintFormatter()
+            let done: UIPrintInteractionController.CompletionHandler = { _, completed, error in
+                if let error = error { call.reject(error.localizedDescription) } else { call.resolve(["done": completed]) }
+            }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                pc.present(from: CGRect(x: web.bounds.midX, y: 80, width: 1, height: 1), in: web, animated: true, completionHandler: done)
+            } else {
+                pc.present(animated: true, completionHandler: done)
+            }
+        }
+    }
     /** ustawienia fabryczne: archiwum zdjęć, alarmy i ustawienia natywne (Face ID, gdy archiwum jest zablokowane).
         Dane strony (localStorage, IndexedDB) czyści web dopiero po udanym wywołaniu. */
     @objc func factoryReset(_ call: CAPPluginCall) {

@@ -218,6 +218,7 @@ body.printing{overflow:hidden}
 .pr-sum{text-align:right;font-weight:800;margin-top:20px}
 .pr-key h3{margin-top:0}.pr-key{break-before:page}
 @media print{
+  html,body.printing{overflow:visible!important;height:auto!important}
   body.printing>*:not(#print-root){display:none!important}
   body.printing #print-root{position:static;overflow:visible;background:#fff;padding:0}
   .no-print{display:none!important}

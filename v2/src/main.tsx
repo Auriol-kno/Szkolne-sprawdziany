@@ -1915,7 +1915,11 @@ function act(a: string, el: HTMLElement) {
     case 'my-save-force': mySave(true); break;
     case 'my-del': if (pendingTestDeletion === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); pendingTestDeletion = '';  } else { pendingTestDeletion = el.dataset.t!; alert('Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.'); } renderSettings(); break;
     case 'print': openPrint(el.dataset.t!, v); break;
-    case 'print-go': { const n = androidNative(); if (n) n.nativePromise('AndroidFiles', 'print', { title: 'KlasaUp 4' }).catch(() => alert('Nie udało się otworzyć drukowania.')); else print(); break; }
+    case 'print-go': { const n = androidNative(), cap = (window as any).Capacitor;
+      if (n) n.nativePromise('AndroidFiles', 'print', { title: 'KlasaUp 4' }).catch(() => alert('Nie udało się otworzyć drukowania.'));
+      /* iPhone: WKWebView ignoruje window.print() – systemowy panel druku przez SchoolTools.printPage */
+      else if (cap?.getPlatform?.() === 'ios' && cap.nativePromise) cap.nativePromise('SchoolTools', 'printPage', { title: 'KlasaUp 4 – sprawdzian' }).catch((e: any) => { if (/not implemented|unimplemented/i.test(String(e?.message || e?.code || ''))) alert('Drukowanie działa od nowej wersji aplikacji – zaktualizuj KlasaUp 4 w TestFlight / App Store.'); else alert('Nie udało się otworzyć drukowania.'); });
+      else print(); break; }
     case 'print-close': PRINT = null; renderPrint(); break;
   }
 }
