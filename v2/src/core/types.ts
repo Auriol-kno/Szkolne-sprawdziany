@@ -101,6 +101,8 @@ export interface STask {
 
 export interface SchoolTest {
   id: string;
+  /** własne nazwy wariantów, np. { v1: 'Grupa B' } */
+  names?: Record<string, string>;
   title: string;
   info: string;
   date: string;

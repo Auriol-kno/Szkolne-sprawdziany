@@ -1,6 +1,6 @@
 /* React (V3): zadanie sprawdzianu powtórkowego i arkusz do druku – ten sam DOM co taskHTML()/printHTML() z core
    (funkcje w core zostają jako wzorzec testów zgodności). Treść zadań (q.q, q.ex, etykiety) to dane z HTML-em. */
-import { ansText, spts, variantName, type SResult, type Vals } from '../core/school';
+import { ansText, spts, vName, type SResult, type Vals } from '../core/school';
 import { tasksOf, type MyTest } from '../core/mytests';
 import type { SField, STask, SchoolTest } from '../core/types';
 
@@ -39,7 +39,7 @@ function Blank({ fd }: { fd: SField }) {
 export const printTasks = (t: MyTest | SchoolTest, variant: string): STask[] => 'variants' in t ? tasksOf(t, variant) : t.build(variant).tasks;
 export function PrintSheet({ t, variant, answers, name, tasks }: { t: MyTest | SchoolTest; variant: string; answers: boolean; name: string; tasks: STask[] }) {
   const max = Math.round(tasks.reduce((a, x) => a + x.pts, 0) * 10) / 10;
-  return <><div className="pr-sheet"><header className="pr-head"><div><b>{t.title.replace(/^📸 /, '')}</b><small>{variant === 'orig' ? 'Arkusz do poprawy' : variantName(variant)}</small></div><div className="pr-who">Imię i nazwisko: <span className="pr-ln long">{name}</span> Data: <Ln /></div></header>
+  return <><div className="pr-sheet"><header className="pr-head"><div><b>{t.title.replace(/^📸 /, '')}</b><small>{variant === 'orig' ? 'Arkusz do poprawy' : vName(t, variant)}</small></div><div className="pr-who">Imię i nazwisko: <span className="pr-ln long">{name}</span> Data: <Ln /></div></header>
     {tasks.map((q, i) => <section className="pr-task" key={i}><p><b>{`Zadanie ${i + 1}.`}</b>{' '}<span className="pr-pts">{`(…… / ${spts(q.pts)} p.)`}</span></p><div className="pr-q" {...H(q.q)} />
       <div className={'pr-fields' + (q.grid ? ' grid' : '')}>{q.f.map((fd, j) => <div className="pr-f" key={j}><span {...H(`${fd.l} ${fd.pre || ''} `)} /><Blank fd={fd} /><span {...H(` ${fd.post || ''}`)} /></div>)}</div></section>)}
     <p className="pr-sum">{`Razem: …… / ${spts(max)} p.`}</p></div>

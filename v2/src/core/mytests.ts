@@ -3,7 +3,7 @@
    (systemowe Udostępnij: zdjęcia + gotowe polecenie) → AI odsyła JSON → „Wklej odpowiedź AI” → zapis w localStorage.
    Zapisany sprawdzian działa jak sprawdzian powtórkowy (wersja podstawowa, warianty, losowy) i można go wydrukować jako czysty arkusz. */
 import { esc } from './kit';
-import { ansText, spts, variantName } from './school';
+import { ansText, spts, variantName, vName } from './school';
 import type { Dzial, SchoolTest, SField, STask, Subject } from './types';
 import { kv } from '../infra/storage';
 
@@ -11,6 +11,8 @@ export const MY_KEY = 'sprawdziany-mytests';
 export interface MyTest {
   id: string; subj: string; dzial: string; title: string; info: string; date: string; added: string;
   variants: Record<string, STask[]>;
+  /** własne nazwy wariantów: nowe sprawdziany ze zdjęć mają v1 = „Grupa B” */
+  names?: Record<string, string>;
 }
 
 export function loadMy(): MyTest[] { try { const a = JSON.parse(kv.getItem(MY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
@@ -60,8 +62,10 @@ export function importAI(text: string, subj: Subject, dz: Dzial): MyTest {
   const skills = new Set(dz.lessons.flatMap(l => l.skills.map(k => k.id)));
   const v = j.variants || {}; const variants: Record<string, STask[]> = {};
   variants.orig = cleanTasks(v.orig || j.tasks, 'Wersja podstawowa', skills);
-  for (const k of ['v1', 'v2', 'v3', 'v4', 'v5']) if (v[k]) variants[k] = cleanTasks(v[k], variantName(k), skills);
-  const t: MyTest = { id: 'my-' + Date.now().toString(36), subj: subj.id, dzial: dz.id, title: String(j.title || 'Sprawdzian ze zdjęcia'), info: String(j.info || ''), date: String(j.date || new Date().toISOString().slice(0, 10)), added: new Date().toISOString(), variants };
+  const names: Record<string, string> = { v1: 'Grupa B' };
+  for (const k of ['v1', 'v2', 'v3', 'v4', 'v5']) if (v[k]) variants[k] = cleanTasks(v[k], names[k] || variantName(k), skills);
+  if (variants.v1 && variants.v1.length !== variants.orig.length) throw new Error(`Grupa B ma ${variants.v1.length} zadań, a wersja podstawowa ${variants.orig.length} – poproś AI o poprawienie.`);
+  const t: MyTest = { id: 'my-' + Date.now().toString(36), subj: subj.id, dzial: dz.id, title: String(j.title || 'Sprawdzian ze zdjęcia'), info: String(j.info || ''), date: String(j.date || new Date().toISOString().slice(0, 10)), added: new Date().toISOString(), variants, ...(variants.v1 ? { names } : {}) };
   const all = loadMy(); all.push(t); saveMy(all); return t;
 }
 
@@ -75,7 +79,7 @@ export function tasksOf(t: MyTest, variant: string): STask[] {
 }
 
 export function toSchoolTest(t: MyTest): SchoolTest {
-  return { id: t.id, title: '📸 ' + t.title, info: t.info || 'dodany ze zdjęcia', date: t.date, max: maxOf(t.variants.orig), build: (v: string) => ({ tasks: tasksOf(t, v) }) };
+  return { id: t.id, title: '📸 ' + t.title, info: t.info || 'dodany ze zdjęcia', date: t.date, max: maxOf(t.variants.orig), ...(t.names ? { names: t.names } : {}), build: (v: string) => ({ tasks: tasksOf(t, v) }) };
 }
 
 /** dołącza zapisane sprawdziany do działów (przy starcie i po imporcie) */
@@ -88,13 +92,16 @@ export function attachMy(subjects: Subject[]) {
 export function aiPrompt(subj: Subject, dz: Dzial, note: string): string {
   const skills = dz.lessons.flatMap(l => l.skills.map(k => `- ${k.id}: ${k.name}`)).join('\n');
   return `Jesteś nauczycielem przedmiotu „${subj.name}” w 4 klasie szkoły podstawowej w Polsce.
-W załącznikach są zdjęcia sprawdzianu ucznia (dział: „${dz.name}”${dz.pages ? `, ${dz.pages}` : ''}).${note ? `\nUwagi rodzica: ${note}` : ''}
+W załącznikach są zdjęcia sprawdzianu ucznia (dział: „${dz.name}”${dz.pages ? `, ${dz.pages}` : ''}).${note ? `\nUwagi: ${note}` : ''}
 
 Zadanie:
-1. Odczytaj DOKŁADNIE wszystkie polecenia ze zdjęć (oryginał). Pomiń odpowiedzi, skreślenia i oceny wpisane przez ucznia lub nauczyciela – chodzi o czysty arkusz.
+1. Odczytaj DOKŁADNIE tylko tekst DRUKOWANY (polecenia, przykłady, tabele, odpowiedzi do wyboru) – to jest wersja podstawowa „orig”.
+   Całkowicie pomiń pismo odręczne: odpowiedzi i obliczenia ucznia, poprawki, skreślenia, zaznaczenia, oceny, punkty, podpisy i komentarze nauczyciela. Chodzi o czysty arkusz, jak przed rozwiązaniem.
+   Jeśli pismo zasłania kawałek drukowanego tekstu, odtwórz go z kontekstu.
 2. Ustal poprawne odpowiedzi do każdego zadania.
-3. Ułóż 5 wariantów (v1–v5): te same typy zadań i ten sam poziom trudności, ale inne liczby, przykłady lub pytania z tego samego zakresu.
-4. Zwróć WYŁĄCZNIE jeden blok \`\`\`json w formacie poniżej, bez komentarzy.
+3. Ułóż GRUPĘ B jako "v1" – drugą grupę tego samego sprawdzianu, jak w szkole: te same zadania co do rodzaju, kolejności, liczby podpunktów, punktacji i trudności, ale inne liczby, przykłady lub pytania z tego samego zakresu.
+4. Ułóż jeszcze 4 warianty do ćwiczeń (v2–v5) według tych samych zasad.
+5. Zwróć WYŁĄCZNIE jeden blok \`\`\`json w formacie poniżej, bez komentarzy.
 
 Format:
 {
@@ -103,7 +110,7 @@ Format:
   "date": "RRRR-MM-DD (data ze sprawdzianu, jeśli widać)",
   "variants": {
     "orig": [ZADANIE, ...],
-    "v1": [...], "v2": [...], "v3": [...], "v4": [...], "v5": [...]
+    "v1": [GRUPA B ...], "v2": [...], "v3": [...], "v4": [...], "v5": [...]
   }
 }
 ZADANIE = { "pts": punkty, "q": "treść polecenia (może zawierać <b>, <i>, <br>)", "f": [POLE, ...], "ex": "krótkie wyjaśnienie poprawnej odpowiedzi dla dziecka", "skills": ["id umiejętności"] }
@@ -129,7 +136,7 @@ function blank(fd: SField): string {
 export function printHTML(t: MyTest | SchoolTest, variant: string, key: boolean, name: string): string {
   const tasks = 'variants' in t ? tasksOf(t, variant) : t.build(variant).tasks;
   const max = Math.round(tasks.reduce((a, x) => a + x.pts, 0) * 10) / 10;
-  const head = `<header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ''))}</b><small>${variant === 'orig' ? 'Arkusz do poprawy' : variantName(variant)}</small></div><div class="pr-who">Imię i nazwisko: <span class="pr-ln long">${esc(name)}</span> Data: <span class="pr-ln"></span></div></header>`;
+  const head = `<header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ''))}</b><small>${variant === 'orig' ? 'Arkusz do poprawy' : vName(t, variant)}</small></div><div class="pr-who">Imię i nazwisko: <span class="pr-ln long">${esc(name)}</span> Data: <span class="pr-ln"></span></div></header>`;
   const body = tasks.map((q, i) => `<section class="pr-task"><p><b>Zadanie ${i + 1}.</b> <span class="pr-pts">(…… / ${spts(q.pts)} p.)</span></p><div class="pr-q">${q.q}</div>
     <div class="pr-fields${q.grid ? ' grid' : ''}">${q.f.map(fd => `<div class="pr-f">${fd.l} ${fd.pre || ''} ${blank(fd)} ${fd.post || ''}</div>`).join('')}</div></section>`).join('');
   const ans = key ? `<section class="pr-key"><h3>Odpowiedzi (dla rodzica)</h3><ol>${tasks.map(q => `<li>${q.f.map(fd => `${fd.l} <b>${esc(ansText(fd))}</b>`).join(' · ')}</li>`).join('')}</ol></section>` : '';

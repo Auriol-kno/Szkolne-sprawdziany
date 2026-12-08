@@ -1612,3 +1612,21 @@ html body details.subj-panel[open]{padding:12px 14px 14px}
 .sy-qr-t{margin:0;text-align:center}
 .sy-joinq{border:2px solid var(--ink);background:var(--ink-soft)}
 .sy-joinq p{margin:0}
+/* Sprawdziany powtórkowe: nowy sprawdzian ze zdjęć (krok po kroku) */
+.my-w{display:contents}
+.my-open{width:100%;min-height:52px}
+.my-form{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:2px solid var(--ink);background:var(--card)}
+.my-h{display:flex;align-items:center;gap:8px}
+.my-h b{flex:1;font-size:1.05rem}
+.my-x{flex:none;width:40px;height:40px;min-height:40px;padding:0}
+.my-form .note-s{margin:0}
+.my-steps{margin:0;padding:0;list-style:none;counter-reset:my;display:flex;flex-direction:column;gap:12px}
+.my-steps>li{counter-increment:my;position:relative;padding-left:38px;display:flex;flex-direction:column;gap:6px}
+.my-steps>li::before{content:counter(my);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem}
+.my-steps>li>b{font-size:.95rem}
+.my-sel{display:flex;flex-direction:column;gap:6px}
+.my-sel select,.my-note,.my-paste{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--fg);padding:8px 10px;font:inherit;font-size:16px}
+.my-paste{min-height:96px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.my-pick-r{align-items:center;gap:10px}
+.my-pick{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;cursor:pointer}
+.my-n{font-weight:800;color:var(--ink)}

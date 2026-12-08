@@ -165,6 +165,26 @@ for (const bn of BROWSERS) {
       if (!(await page.locator('#main [data-sort="subj"]').count())) throw new Error('przeciągnięcie otworzyło przedmiot');
       await page.evaluate(() => localStorage.removeItem('sprawdziany-subj-order')); await page.click('#tabbar [data-v="hub"]'); await page.waitForTimeout(80);
     });
+    if (w === 390) await step('sprawdzian ze zdjęć: czysty arkusz + Grupa B', async () => {
+      await page.click('[data-act="settings"]'); await page.waitForTimeout(200);
+      await page.evaluate(() => { document.querySelector('#settings-root details[data-fold="tests"]').open = true; });
+      await page.click('[data-act="my-open"]'); await page.waitForTimeout(100);
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      await page.setInputFiles('#my-files', [{ name: 's1.png', mimeType: 'image/png', buffer: png }, { name: 's2.png', mimeType: 'image/png', buffer: png }]); await page.waitForTimeout(100);
+      if (!/2 zdjęcia/.test(await page.locator('.my-n').textContent())) throw new Error('brak licznika zdjęć');
+      if (await page.locator('[data-act="my-share"][disabled]').count()) throw new Error('Wyślij do AI nieaktywne mimo zdjęć');
+      const T = (q, a) => ({ pts: 1, q, f: [{ l: 'a)', k: 'n', a }], ex: '' });
+      const json = '```json\n' + JSON.stringify({ title: 'Kartkówka e2e', info: 'grupa A', date: '2026-12-08', variants: { orig: [T('2 + 2', 4)], v1: [T('3 + 3', 6)], v2: [T('4 + 4', 8)] } }) + '\n```';
+      await page.fill('#my-paste', json); await shot('sprawdzian-ze-zdjec');
+      await page.click('[data-act="my-save"]'); await page.waitForTimeout(150);
+      if (!/Grupa B/.test(await page.locator('[data-fold="tests"] .okmsg').textContent())) throw new Error('brak potwierdzenia');
+      const b = page.locator('[data-fold="tests"] .mat-tw', { hasText: 'Kartkówka e2e' }).locator('[data-v="v1"]');
+      if ((await b.textContent()).trim() !== '🖨 Grupa B') throw new Error('przycisk druku: ' + await b.textContent());
+      await b.click(); await page.waitForTimeout(150);
+      if (!/Grupa B/.test(await page.locator('#print-root .pr-head small').textContent())) throw new Error('wydruk bez „Grupa B”');
+      await page.click('#print-root [data-act="print-close"]'); await page.waitForTimeout(80);
+      await page.evaluate(() => localStorage.removeItem('sprawdziany-mytests')); await page.reload(); await page.waitForTimeout(400);
+    });
     await step('przyciski ≥ 40 px (telefon)', async () => {
       if (w >= 700) return;
       const small = await page.$$eval('#tabbar button, .top button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.getAttribute('aria-label') || b.textContent.trim()));
