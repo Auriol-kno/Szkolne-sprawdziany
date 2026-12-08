@@ -21,7 +21,7 @@ import { gameItems, gameBoard, agoTxt, ptsTxt, type GItem } from './core/topGame
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
-import { aiPrompt, attachMy, deleteMy, importAI, keyHTML, printHTML, saveNew } from './core/mytests';
+import { aiPrompt, attachMy, deleteMy, importAI, keyHTML, loadMy, printHTML, saveNew } from './core/mytests';
 import { putLn, delLn, loadLn, lnOf, lnOn, lnPairs, type LNote } from './core/lessonNotes';
 import { memAddPairs, memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
 import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
@@ -947,7 +947,7 @@ function openPrint(id: string, v: string) {
 let PRKEY = false;
 const prBar = () => `<div class="pr-bar no-print"><button class="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button class="soft pr-k${PRKEY ? ' on' : ''}" data-act="print-key" aria-pressed="${PRKEY}">${PRKEY ? '🔑 Z kluczem odpowiedzi' : '🔑 Bez klucza odpowiedzi'}</button><button class="ghost" data-act="print-close">Zamknij</button></div>`;
 let PRSHEET = '';
-const keyBar = (t: SchoolTest, v: string) => `<div class="pr-bar no-print kv-bar"><div class="kv-vs" role="group" aria-label="Wersja sprawdzianu">${KEY_VARS.map(k => `<button class="soft${k === v ? ' on' : ''}" data-act="key" data-t="${t.id}" data-v="${k}" aria-pressed="${k === v}">${esc(k === 'orig' && !t.names?.orig ? 'Podstawowa' : vName(t, k))}</button>`).join('')}</div><div class="row"><button class="primary" data-act="print-go">🖨 Drukuj odpowiedzi</button><button class="ghost" data-act="print-close">Zamknij</button></div></div>`;
+const keyBar = (t: SchoolTest, v: string) => `<div class="pr-bar no-print kv-bar"><div class="kv-vs" role="group" aria-label="Wersja sprawdzianu">${(t.vars || KEY_VARS).map(k => `<button class="soft${k === v ? ' on' : ''}" data-act="key" data-t="${t.id}" data-v="${k}" aria-pressed="${k === v}">${esc(k === 'orig' && !t.names?.orig ? 'Podstawowa' : vName(t, k))}</button>`).join('')}</div><div class="row"><button class="primary" data-act="print-go">🖨 Drukuj odpowiedzi</button><button class="ghost" data-act="print-close">Zamknij</button></div></div>`;
 function printBuild() {
   if (!PRINTT) return;
   if (KEYV) { PRSHEET = keyHTML(PRINTT.t, PRINTT.v, PRINTT.tasks); PRINT = `${keyBar(PRINTT.t, PRINTT.v)}${PRSHEET}`; return; }
@@ -966,12 +966,12 @@ function renderPrint() {
 /** karta sprawdzianu powtórkowego w dziale: 3 główne wersje + „Więcej wariantów” zwinięte */
 function sqCardHtml(t: SchoolTest & { result?: { notes?: string } }): string {
   const sub: Record<string, string> = { orig: 'te same pytania', rand: 'nowy za każdym razem' };
-  const tile = (k: string, sm = false) => { const b = S.school[`${t.id}/${k}`]; if (sm) return `<button class="mode sq-v sm" data-act="school" data-t="${t.id}" data-v="${k}" aria-label="${esc(vName(t, k))}${b != null ? `, najlepiej ${b}%` : ''}"><span class="eyebrow">Wariant</span><b class="sq-num">${k.slice(1)}</b><small class="sq-best${b != null ? ' on' : ''}">${b != null ? `${b}%` : '–'}</small></button>`; return `<button class="mode sq-v" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${esc(k === 'orig' && !t.names?.orig ? 'Podstawowa' : vName(t, k))}${k === 'rand' ? ' 🎲' : ''}</span>${sm ? '' : `<small class="sq-sub">${sub[k] || (t.names?.[k] ? 'druga grupa, jak w szkole' : 'inne liczby')}</small>`}<small class="sq-best${b != null ? ' on' : ''}">${b != null ? `najlepiej: ${b}%` : 'jeszcze nie'}</small></button>`; };
-  const more = ['v2', 'v3', 'v4', 'v5'];
+  const tile = (k: string, sm = false) => { const b = S.school[`${t.id}/${k}`]; if (sm) return `<button class="mode sq-v sm" data-act="school" data-t="${t.id}" data-v="${k}" aria-label="${esc(vName(t, k))}${b != null ? `, najlepiej ${b}%` : ''}"><span class="eyebrow">Wariant</span><b class="sq-num">${k.slice(1)}</b><small class="sq-best${b != null ? ' on' : ''}">${b != null ? `${b}%` : '–'}</small></button>`; return `<button class="mode sq-v" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${esc(k === 'orig' && !t.names?.orig ? 'Podstawowa' : vName(t, k))}${k === 'rand' ? ' 🎲' : ''}</span>${sm ? '' : `<small class="sq-sub">${t.vars ? 'jak na sprawdzianie' : sub[k] || (t.names?.[k] ? 'druga grupa, jak w szkole' : 'inne liczby')}</small>`}<small class="sq-best${b != null ? ' on' : ''}">${b != null ? `najlepiej: ${b}%` : 'jeszcze nie'}</small></button>`; };
+  const main = t.vars || ['orig', 'v1', 'rand'], more = t.vars ? [] : ['v2', 'v3', 'v4', 'v5'];
   return `<section class="card stack sq-card"><div class="sq-head"><span class="sym">📝</span><div><span class="eyebrow">Sprawdzian powtórkowy</span><b>${esc(t.title)}</b><small>${esc(t.info)} · ${new Date(t.date).toLocaleDateString('pl-PL')}</small></div></div>
     ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ''}
-    <div class="sq-vers">${['orig', 'v1', 'rand'].map(k => tile(k)).join('')}</div>
-    <details class="sq-more"><summary>Więcej wariantów (${more.length})</summary><div class="sq-vers sm">${more.map(k => tile(k, true)).join('')}</div></details></section>`;
+    <div class="sq-vers${main.length === 2 ? ' two' : ''}">${main.map(k => tile(k)).join('')}</div>
+    ${more.length ? `<details class="sq-more"><summary>Więcej wariantów (${more.length})</summary><div class="sq-vers sm">${more.map(k => tile(k, true)).join('')}</div></details>` : ''}</section>`;
 }
 /* ---------- nowy sprawdzian ze zdjęć: zdjęcia → AI (ręcznie, przez Udostępnij) → wklejona odpowiedź → czysty arkusz + Grupa B ---------- */
 const MYF0 = () => ({ open: false, s: '', d: '', note: '', paste: '', files: [] as File[], msg: '', err: '', ok: '', dup: '' });
@@ -1019,7 +1019,7 @@ function mySave(force = false) {
   renderSettings(); render();
 }
 /** przyciski druku sprawdzianu powtórkowego (Grupa B, gdy sprawdzian ze zdjęć ją ma) */
-const printBtns = (t: SchoolTest): [string, string][] => [['orig', '🖨 Czysty arkusz'], ['v1', `🖨 ${vName(t, 'v1')}`], ['v2', '🖨 Wariant 2'], ['rand', '🖨 Losowy']];
+const printBtns = (t: SchoolTest): [string, string][] => t.vars ? t.vars.map(k => [k, `🖨 ${vName(t, k)}`] as [string, string]) : [['orig', '🖨 Czysty arkusz'], ['v1', `🖨 ${vName(t, 'v1')}`], ['v2', '🖨 Wariant 2'], ['rand', '🖨 Losowy']];
 
 /* ---------- ustawienia (panel z prawej) ---------- */
 
@@ -2037,6 +2037,14 @@ initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMy
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
 try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
+/* jednorazowo (2026-12-08): sprawdziany ze zdjęć, które powielają wbudowany sprawdzian (ten sam tytuł w tym samym dziale), znikają –
+   wbudowany ma już prawdziwe grupy A i B */
+try {
+  if (!kv.getItem('sprawdziany-mytests-dedup-1')) {
+    for (const m of loadMy()) { const d = SUBJECTS.find(x => x.id === m.subj)?.dzialy.find(x => x.id === m.dzial); if (d?.schoolTests?.some(t => !t.id.startsWith('my-') && normT(t.title) === normT(m.title))) deleteMy(m.id); }
+    kv.setItem('sprawdziany-mytests-dedup-1', '1');
+  }
+} catch { /* */ }
 attachMy(SUBJECTS);
 loadPlan();
 loadShots().then(() => { if (SHOTS.length && SETTINGS) renderSettings(); });

@@ -1670,3 +1670,4 @@ html body .sq-vers.sm .mode.sq-v{padding:8px 6px;text-align:center;align-items:c
 .kv-l{font-weight:700}
 .kv-ex{margin:4px 0 0;font-size:.9em;color:#333}
 @media print{.kv-ans{background:none;padding:0 0 0 12px}.kv-a{color:#000}}
+html body .sq-vers.two{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -103,6 +103,8 @@ export interface SchoolTest {
   id: string;
   /** własne nazwy wariantów, np. { v1: 'Grupa B' } */
   names?: Record<string, string>;
+  /** wersje do pokazania (domyślnie wszystkie warianty); np. tylko prawdziwe grupy A i B */
+  vars?: string[];
   title: string;
   info: string;
   date: string;

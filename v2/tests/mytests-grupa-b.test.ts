@@ -23,7 +23,7 @@ test('import: Grupa B ma nazwę na liście, w ćwiczeniu i na wydruku', () => {
   expect(vName(st, 'v1')).toBe('Grupa B'); expect(vName(st, 'v2')).toBe('Wariant 2'); expect(vName(st, 'orig')).toBe('Grupa A (oryginał)');
   expect(st.info).toBe('2 zadania, 4 p. · ze zdjęć'); expect(st.title).toBe('Ułamki');
   expect(printHTML(t, 'v1', true, '')).toContain('<small>Grupa B</small>');
-  expect(printHTML(t, 'orig', false, '')).toContain('Arkusz do poprawy');
+  expect(printHTML(t, 'orig', false, '')).toContain('Grupa A (oryginał)');
   expect(st.build('v1').tasks[0].q).toBe('Oblicz 30 + 5');
 });
 
@@ -41,4 +41,16 @@ test('oryginał ze zdjęcia to grupa B → druga grupa to Grupa A', () => {
   expect(st.info).toBe('2 zadania, 4 p. · ze zdjęć');
   const t2 = importAI(reply().replace('"date"', '"grupa":"B","date"'), s, s.dzialy[0], false);
   expect(t2.group).toBe('B'); expect(loadMy()).toHaveLength(1);
+});
+
+test('wbudowany sprawdzian „Systemy zapisywania liczb”: tylko prawdziwe grupy A i B', async () => {
+  const { systemyLiczb: t } = await import('../content/math/sprawdziany/systemy-zapisywania-liczb');
+  expect(t.vars).toEqual(['orig', 'v1']); expect(vName(t, 'orig')).toBe('Grupa A'); expect(vName(t, 'v1')).toBe('Grupa B');
+  const A = t.build('orig').tasks, B = t.build('v1').tasks;
+  expect(A[0].f[0].a).toBe(34108); expect(B[0].f[0].a).toBe(73403);
+  expect(B[3].f.map(f => f.a)).toEqual([3, 3075, 4321, 210, 400, 57]);
+  expect(B[9].f.map(f => f.a)).toEqual(['LXVIII', 'XCIX', 'XIII']);
+  expect(B[10].f[0].a).toBe(13 * 60 + 25); expect(B[11].f[0].a).toEqual([3, 60]);
+  expect(B.reduce((s, q) => s + q.pts, 0)).toBe(25);
+  expect(printHTML(t, 'v1', false, '')).toContain('<small>Grupa B</small>');
 });
