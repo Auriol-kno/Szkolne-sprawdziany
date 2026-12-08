@@ -18,7 +18,8 @@ export const META_KEY = 'klasaup-sync-meta';
 export const MEM_KEY = 'sprawdziany-memory-v2';
 export const STORE_KEY = 'sprawdziany-v2';
 
-export type Role = 'owner' | 'child' | 'viewer';
+export type Role = 'owner' | 'parent' | 'child' | 'viewer';
+export type InviteRole = 'parent' | 'child' | 'viewer';
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void; key(i: number): string | null; readonly length: number }
 export interface Session { access: string; refresh: string; exp: number; user: string; email: string | null; anon: boolean }
 export interface Meta { fam: string | null; role: Role | null; base: Record<string, string>; last: number; rev: number }
@@ -118,6 +119,7 @@ export function plError(raw: string, st = 0): string {
   if (m.includes('invalid') && m.includes('email')) return 'Nieprawidłowy adres e-mail.';
   if (m.includes('klasaup_too_big')) return 'Za dużo danych do synchronizacji (najczęściej obrazki w fiszkach) – usuń część fiszek z obrazkiem i spróbuj ponownie. Na tym urządzeniu nic nie zginęło.';
   if (m.includes('delete_my_account') && (m.includes('could not find') || m.includes('pgrst202') || st === 404)) return 'Ta baza nie umie jeszcze usuwać kont – właściciel bazy musi uruchomić nowy skrypt schema.sql w Supabase.';
+  if (m.includes('zła rola') || m.includes('family_invites_role_check') || m.includes('family_members_role_check')) return 'Ta baza nie zna jeszcze roli „drugi rodzic” – właściciel bazy musi uruchomić nowy skrypt schema.sql w Supabase (SQL Editor). Telefon dziecka i podgląd działają bez zmian.';
   if (m.includes('jwt') && m.includes('expired')) return 'Sesja wygasła – zaloguj się ponownie.';
   return raw;
 }
@@ -200,10 +202,10 @@ export class Cloud {
   }
   async findFamily(): Promise<string | null> {
     const s = await this.fresh(); const r = await this.req(`/rest/v1/family_members?select=family_id,role&user_id=eq.${s.user}&order=created_at.asc`);
-    if (!r?.length) return null; const own = r.find((x: any) => x.role === 'owner') || r[0];
+    if (!r?.length) return null; const own = r.find((x: any) => x.role === 'owner') || r.find((x: any) => x.role === 'parent') || r[0];
     this.meta = { ...this.meta, fam: own.family_id, role: own.role }; return own.family_id;
   }
-  makeInvite(role: 'child' | 'viewer'): Promise<string> { return this.req('/rest/v1/rpc/make_invite', { method: 'POST', body: { p_role: role } }); }
+  makeInvite(role: InviteRole): Promise<string> { return this.req('/rest/v1/rpc/make_invite', { method: 'POST', body: { p_role: role } }); }
   members(): Promise<{ role: Role; label: string | null; user_id: string }[]> { return this.req(`/rest/v1/family_members?select=role,label,user_id&family_id=eq.${this.meta.fam}&order=created_at.asc`); }
   async deleteCloud(): Promise<void> { await this.req('/rest/v1/rpc/delete_family', { method: 'POST', body: { p_family: this.meta.fam } }); this.signOutLocal(); }
   /** usuwa konto z chmury (rodzic – razem z danymi rodziny); dane na urządzeniu zostają */

@@ -65,7 +65,23 @@ await writeFile(`${res}xml/file_paths.xml`, `<?xml version="1.0" encoding="utf-8
     <cache-path name="my_cache_images" path="." />
 </paths>
 `);
+// 7) link klasaup4://dolacz?kod=… (kod QR zaproszenia do rodziny) otwiera aplikację – obsługa w JS przez @capacitor/app
+{
+  const mf = `${app}src/main/AndroidManifest.xml`; let x = await readFile(mf, 'utf8');
+  if (!x.includes('android:scheme="klasaup4"')) {
+    const act = x.match(/<activity[^>]*android:name="[^"]*MainActivity"[\s\S]*?<\/intent-filter>/); must(act, 'brak MainActivity z intent-filter w AndroidManifest.xml');
+    x = x.replace(act[0], `${act[0]}
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="klasaup4" android:host="dolacz" />
+            </intent-filter>`);
+    await writeFile(mf, x);
+  }
+}
 const manifest = await readFile(`${app}src/main/AndroidManifest.xml`, 'utf8');
 must(manifest.includes('androidx.core.content.FileProvider') && manifest.includes('${applicationId}.fileprovider'), 'brak FileProvider w AndroidManifest.xml');
+must(manifest.includes('android:scheme="klasaup4"'), 'brak linku klasaup4:// w AndroidManifest.xml');
 
 console.log(`Android: ${cfg.appName} ${versionName} (${versionCode}), targetSdk 36, podpis: ${process.env.ANDROID_KEYSTORE ? 'klucz wydania' : 'brak (debug)'}`);

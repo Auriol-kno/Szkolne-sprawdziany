@@ -1,6 +1,9 @@
 /* Ustawienia → Synchronizacja (opcjonalnie) i automatyczna synchronizacja w tle. */
-import { Cloud, SyncError, tracked, type Role, type Prefer } from './core/sync';
+import { Cloud, SyncError, tracked, type Role, type Prefer, type InviteRole } from './core/sync';
+import { qrSvg } from './core/qr';
 const WEB_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/app/';
+/** strona zaproszenia (kod QR prowadzi tutaj; stamtąd do aplikacji albo przeglądarki) */
+const JOIN_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/dolacz/';
 const REPO_SQL = 'https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql';
 import { esc } from './core/kit';
 import { kv } from './infra/storage';
@@ -12,12 +15,55 @@ const fetchFn = (u: string, i?: any) => fetch(u, i) as any;
 export const cloud = new Cloud(kv, fetchFn);
 
 let STEP: 'start' | 'sent' | 'confirm' | 'reset' = 'start',
-  SETPW = false, EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: 'child' | 'viewer' } | null = null, DEL = false, DELACC = false;
+  SETPW = false, EMAIL = '', MSG = '', ERR = '', BUSY = false, INVITE: { code: string; role: InviteRole; until: number } | null = null, DEL = false, DELACC = false;
 let CHOICE: string[] = [];
 /** aplikacja iOS: link z e-maila otwiera się w Safari, więc tu łączymy się kodem rodzinnym */
 const NATIVE = (() => { const c = (globalThis as any).Capacitor; if (!c) return false; try { if (typeof c.isNativePlatform === 'function') return !!c.isNativePlatform(); if (typeof c.getPlatform === 'function') return c.getPlatform() !== 'web'; } catch { /* */ } return !!c.nativePromise || location.protocol === 'capacitor:'; })();
 let APPLYING = false, TIMER: ReturnType<typeof setTimeout> | null = null, PENDING_RELOAD = false;
-const ROLE: Record<Role, string> = { owner: 'Rodzic (właściciel danych)', child: 'Urządzenie dziecka', viewer: 'Podgląd rodzica – tylko odczyt' };
+const ROLE: Record<Role, string> = { owner: 'Rodzic (właściciel danych)', parent: 'Drugi rodzic', child: 'Urządzenie dziecka', viewer: 'Podgląd rodzica – tylko odczyt' };
+/** kogo można dodać do rodziny (zaproszenie: kod + kod QR) */
+const INV: [InviteRole, string, string, string][] = [
+  ['parent', '👨‍👩‍👧', 'Drugi rodzic', 'Widzi i zmienia wszystko, może dodawać kolejne urządzenia'],
+  ['child', '📱', 'Telefon dziecka', 'Nauka, plan i karteczki – zmiany wracają do rodziny'],
+  ['viewer', '👀', 'Tylko podgląd', 'Plan, sprawdziany i wyniki bez możliwości zmian']];
+const canInvite = (r: Role | null) => r === 'owner' || r === 'parent';
+/** zaproszenie odczytane z linku / kodu QR (czeka na potwierdzenie) */
+let JOINQ: { code: string; s?: string; k?: string } | null = null;
+/** link z kodu QR: …/dolacz/?kod=…, …/app/?dolacz=… albo klasaup4://dolacz?kod=… (+ własna baza: s, k) */
+export function parseJoin(url: string): { code: string; s?: string; k?: string } | null {
+  try {
+    const u = new URL(url.replace(/^klasaup4:\/\//, 'https://klasaup4.invalid/')), q = u.searchParams;
+    const code = (q.get('kod') || q.get('dolacz') || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,12}$/.test(code)) return null;
+    const s = q.get('s') || undefined, k = q.get('k') || undefined;
+    return s && k ? { code, s, k } : { code };
+  } catch { return null; }
+}
+export function joinLink(code: string, server: { url: string; key: string; custom: boolean }): string {
+  return `${JOIN_URL}?kod=${code}${server.custom ? `&s=${encodeURIComponent(server.url)}&k=${encodeURIComponent(server.key)}` : ''}`;
+}
+const fmtCode = (c: string) => c.length === 8 ? c.slice(0, 4) + ' ' + c.slice(4) : c;
+const hhmm = (t: number) => new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+/** Dodaj do rodziny: wybór roli i karta z kodem QR (wspólne dla wersji klasycznej i React) */
+function famHtml(): string {
+  const i = INVITE, r = i ? INV.find(x => x[0] === i.role)! : null;
+  return `<div class="sy-box sy-fam"><b>Dodaj do rodziny</b><p class="note-s">Kogo dodajesz? Pokażę kod QR – zeskanujesz go aparatem drugiego telefonu, bez e-maila i hasła.</p>
+    <div class="sy-roles" role="group" aria-label="Kogo dodajesz">${INV.map(([v, ic, n, d]) => `<button class="sy-role${i?.role === v ? ' on' : ''}" data-act="sy-inv" data-v="${v}" aria-pressed="${i?.role === v}"${BUSY ? ' disabled' : ''}><span class="sy-role-ic" aria-hidden="true">${ic}</span><span class="sy-role-t"><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>
+    ${i && r ? `<div class="sy-qr" role="group" aria-label="Zaproszenie: ${r[2]}"><div class="sy-qr-h"><span class="sy-qr-ic" aria-hidden="true">${r[1]}</span><b>${r[2]}</b><button class="sy-qr-x" data-act="sy-inv-close" aria-label="Zamknij zaproszenie">✕</button></div>
+      <div class="sy-qr-img">${qrSvg(joinLink(i.code, cloud.server), { dark: '#1E0F4A', label: `Kod QR zaproszenia: ${r[2]}` })}</div>
+      <ol class="sy-qr-steps"><li>Na drugim telefonie otwórz <b>Aparat</b> i skieruj go na kod.</li><li>Dotknij linku, który się pojawi, i wybierz <b>Otwórz w aplikacji KlasaUp 4</b>.</li><li>Potwierdź <b>Dołącz do rodziny</b>.</li></ol>
+      <p class="sy-qr-code"><span>Albo wpisz kod: Ustawienia → Synchronizacja → Mam kod rodzinny</span><b>${fmtCode(i.code)}</b></p>
+      <p class="note-s sy-qr-t">Kod jest jednorazowy i ważny 30 minut – do ${hhmm(i.until)}.</p>
+      <button class="ghost" data-act="sy-inv" data-v="${i.role}">Nowy kod</button></div>` : ''}</div>`;
+}
+/** potwierdzenie zaproszenia z linku / kodu QR */
+function joinQHtml(on: boolean): string {
+  const j = JOINQ; if (!j) return '';
+  return `<div class="sy-box sy-joinq" role="alert"><b>👪 Zaproszenie do rodziny</b><p class="note-s">Kod <b>${fmtCode(esc(j.code))}</b>. Po dołączeniu ten telefon będzie synchronizował plan, karteczki i postępy z rodziną.${j.s ? ` Baza rodziny: <b>${esc(host(j.s))}</b>.` : ''}${on ? ' To urządzenie jest już w rodzinie – dołączenie przełączy je do nowej.' : ''}</p>
+    <div class="row"><button class="primary" data-act="sy-join-link"${BUSY ? ' disabled' : ''}>Dołącz do rodziny</button><button class="ghost" data-act="sy-join-no">Anuluj</button></div></div>`;
+}
+/** zaproszenie z adresu strony (przeglądarka) albo z linku klasaup4:// (aplikacja) */
+function takeJoin(url: string) { const j = parseJoin(url); if (!j) return; JOINQ = j; ERR = ''; MSG = ''; C.openSync?.(); C.renderSettings(); }
 
 export const syncOn = () => !!cloud.session && !!cloud.meta.fam;
 export const isViewer = () => syncOn() && cloud.meta.role === 'viewer';
@@ -53,6 +99,14 @@ export function initSync(c: Ctx) {
     const h = location.hash; history.replaceState(null, '', location.pathname + location.search);
     if (cloud.fromHash(h)) { MSG = 'Zalogowano ✓'; if (/type=recovery/.test(h)) { SETPW = true; C.openSync?.(); } run(async () => { if (!(await cloud.findFamily())) await cloud.createFamily(); await first(); }); }
     else { const e = new URLSearchParams(h.slice(1)).get('error_description'); ERR = e ? 'Logowanie: ' + e.replace(/\+/g, ' ') + '. Wyślij link jeszcze raz.' : 'Nie udało się zalogować – wyślij link jeszcze raz.'; }
+  }
+  if (/[?&]dolacz=/.test(location.search)) { const u = location.href; const q = new URLSearchParams(location.search); ['dolacz', 's', 'k'].forEach(x => q.delete(x)); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => takeJoin(u), 0); }
+  // aplikacja (iOS/Android): link klasaup4://dolacz?kod=… z kodu QR – wtyczka @capacitor/app
+  const cap = (globalThis as any).Capacitor;
+  if (NATIVE && cap) {
+    const on = (e?: { url?: string }) => { if (e?.url) takeJoin(e.url); };
+    try { if (cap.Plugins?.App?.addListener) cap.Plugins.App.addListener('appUrlOpen', on); else cap.addListener?.('App', 'appUrlOpen', on); } catch { /* starsza wersja aplikacji bez wtyczki */ }
+    try { Promise.resolve(cap.Plugins?.App?.getLaunchUrl ? cap.Plugins.App.getLaunchUrl() : cap.nativePromise?.('App', 'getLaunchUrl', {})).then(on, () => {}); } catch { /* */ }
   }
   try { if (sessionStorage.getItem('klasaup-sync-note')) { sessionStorage.removeItem('klasaup-sync-note'); MSG = 'Pobrano zmiany z innego urządzenia ✓'; } } catch { /* */ }
   if (syncOn()) syncNow();
@@ -90,7 +144,7 @@ export function vSync(): string {
       ${!NATIVE ? (STEP === 'sent' ? `<p class="note-s sy-info">📧 Wysłano link na <b>${esc(EMAIL)}</b>. Otwórz e-mail <b>w tej przeglądarce</b> i kliknij link – wrócisz tu zalogowany.</p>`
         : `<p class="note-s">Bez hasła? <button class="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>`) : ''}
     </div>
-    <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
+    <div class="sy-box"><b>Mam kod rodzinny</b><p class="note-s">Drugi rodzic, telefon dziecka albo podgląd – kod tworzy rodzic w swojej aplikacji. Kod QR zeskanuj po prostu aparatem. Bez e-maila.</p>
       <label class="sy-l">Kod rodzinny<input id="sy-join" autocapitalize="characters" maxlength="12" placeholder="np. K7PQ2MXA"></label>
       <button class="soft" data-act="sy-join"${BUSY ? ' disabled' : ''}>Połącz</button></div>
     ${vServer()}`;
@@ -99,9 +153,7 @@ export function vSync(): string {
     ${CHOICE.length ? `<div class="sy-box sy-choice" role="alert"><b>Na tym urządzeniu i w chmurze są różne dane</b><p class="note-s">Różnią się: ${[...new Set(CHOICE.map(keyName))].join(', ')}. Fiszki i wyniki połączę automatycznie – nic z nich nie zginie. Które z pozostałych danych zostawić?</p>
       <div class="row"><button class="primary" data-act="sy-pick" data-v="remote">☁️ Z chmury (rodziny)</button><button class="soft" data-act="sy-pick" data-v="local">📱 Z tego urządzenia</button></div></div>` : ''}
     <div class="row"><button class="primary" data-act="sy-now"${BUSY || CHOICE.length ? ' disabled' : ''}>Synchronizuj teraz</button></div>
-    ${m.role === 'owner' ? `<div class="sy-box"><b>Dodaj do rodziny</b><p class="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
-      <div class="row"><button class="soft" data-act="sy-inv" data-v="child">📱 Urządzenie dziecka</button><button class="soft" data-act="sy-inv" data-v="viewer">👀 Podgląd dla rodzica</button></div>
-      ${INVITE ? `<p class="sy-code" aria-live="polite"><span>${INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>${esc(INVITE.code)}</b></p>` : ''}</div>` : ''}
+    ${canInvite(m.role) ? `<div class="sy-fw">${famHtml()}</div>` : ''}
     ${s!.email && !s!.anon ? `<details class="sy-adv"${SETPW ? ' open' : ''}><summary>🔑 Hasło do konta rodzica</summary>${SETPW ? '<p class="sy-info note-s">Ustaw nowe hasło – potem zaloguj się nim w aplikacji na iPhonie.</p>' : ''}<p class="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
       <label class="sy-l">Nowe hasło<input id="sy-newpass" type="password" autocomplete="new-password" minlength="8" placeholder="co najmniej 8 znaków"></label>
       <button class="soft" data-act="sy-setpw">Zapisz hasło</button></details>` : ''}
@@ -109,7 +161,7 @@ export function vSync(): string {
     ${DEL ? `<div class="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button class="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button class="ghost" data-act="sy-del-no">Anuluj</button></div>` : ''}
     <div class="row"><button class="ghost danger-t" data-act="sy-acc">🗑️ Usuń konto</button></div>
     ${DELACC ? `<div class="confirm"><p>${accText(m.role)}</p><button class="primary danger" data-act="sy-acc-ok">Tak, usuń konto</button><button class="ghost" data-act="sy-acc-no">Anuluj</button></div>` : ''}`;
-  return `<details data-fold="sync" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}${body}</details>`;
+  return `<details data-fold="sync" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie)${on ? ' <small class="sy-on">włączona</small>' : ''}</summary>${msg}<div class="sy-jw">${joinQHtml(on)}</div>${body}</details>`;
 }
 
 /** treść potwierdzenia usunięcia konta – zależnie od roli */
@@ -151,7 +203,16 @@ export function syncAct(a: string, el: HTMLElement): boolean {
     case 'sy-srv': try { cloud.setServer(val('sy-url'), val('sy-key')); ERR = ''; MSG = 'Zapisano własną bazę ✓ – teraz zaloguj się albo połącz kodem.'; } catch (e) { ERR = (e as Error).message; } C.renderSettings(); break;
     case 'sy-srv-reset': cloud.resetServer(); ERR = ''; MSG = 'Przywrócono domyślną bazę.'; C.renderSettings(); break;
     case 'sy-pick': syncNow(true, el.dataset.v as Prefer); break;
-    case 'sy-inv': run(async () => { INVITE = { code: await cloud.makeInvite(el.dataset.v as 'child' | 'viewer'), role: el.dataset.v as 'child' | 'viewer' }; }); break;
+    case 'sy-inv': { const r = el.dataset.v as InviteRole; run(async () => { INVITE = { code: await cloud.makeInvite(r), role: r, until: Date.now() + 30 * 60_000 }; }); break; }
+    case 'sy-inv-close': INVITE = null; C.renderSettings(); break;
+    case 'sy-join-no': JOINQ = null; C.renderSettings(); break;
+    case 'sy-join-link': { const j = JOINQ; if (!j) break;
+      run(async () => {
+        if (j.s && j.k && (j.s !== cloud.server.url || j.k !== cloud.server.key)) { cloud.signOutLocal(); cloud.setServer(j.s, j.k); }
+        if (!cloud.session) await cloud.anonymous();
+        try { await cloud.joinFamily(j.code); } catch (e) { if (cloud.session?.anon && !cloud.meta.fam) cloud.signOutLocal(); throw e; }
+        JOINQ = null; await first();
+      }); break; }
     case 'sy-out': run(async () => { await cloud.signOut(); INVITE = null; MSG = 'Wylogowano – dane zostały na tym urządzeniu.'; }); break;
     case 'sy-del': DEL = true; DELACC = false; C.renderSettings(); break;
     case 'sy-del-no': DEL = false; C.renderSettings(); break;
@@ -189,7 +250,7 @@ export function Sync({ seq }: { seq: number }) {
       {!NATIVE ? (STEP === 'sent' ? <p className="note-s sy-info">{'📧 Wysłano link na '}<b>{EMAIL}</b>{'. Otwórz e-mail '}<b>w tej przeglądarce</b>{' i kliknij link – wrócisz tu zalogowany.'}</p>
         : <p className="note-s">{'Bez hasła? '}<button className="sy-link" data-act="sy-send">Wyślij link logowania na e-mail</button></p>) : null}
     </div>
-    <div className="sy-box"><b>Mam kod rodzinny</b><p className="note-s">Urządzenie dziecka albo podgląd dla drugiego rodzica – kod tworzy rodzic w swojej aplikacji. Bez e-maila.</p>
+    <div className="sy-box"><b>Mam kod rodzinny</b><p className="note-s">Drugi rodzic, telefon dziecka albo podgląd – kod tworzy rodzic w swojej aplikacji. Kod QR zeskanuj po prostu aparatem. Bez e-maila.</p>
       <label className="sy-l">Kod rodzinny<input key={'j' + seq} id="sy-join" autoCapitalize="characters" maxLength={12} placeholder="np. K7PQ2MXA" /></label>
       <button className="soft" data-act="sy-join" disabled={BUSY}>Połącz</button></div>
     <Server seq={seq} /></>;
@@ -198,9 +259,7 @@ export function Sync({ seq }: { seq: number }) {
     {CHOICE.length ? <div className="sy-box sy-choice" role="alert"><b>Na tym urządzeniu i w chmurze są różne dane</b><p className="note-s">{`Różnią się: ${[...new Set(CHOICE.map(keyName))].join(', ')}. Fiszki i wyniki połączę automatycznie – nic z nich nie zginie. Które z pozostałych danych zostawić?`}</p>
       <div className="row"><button className="primary" data-act="sy-pick" data-v="remote">☁️ Z chmury (rodziny)</button><button className="soft" data-act="sy-pick" data-v="local">📱 Z tego urządzenia</button></div></div> : null}
     <div className="row"><button className="primary" data-act="sy-now" disabled={BUSY || !!CHOICE.length}>Synchronizuj teraz</button></div>
-    {m.role === 'owner' ? <div className="sy-box"><b>Dodaj do rodziny</b><p className="note-s">Kod jest jednorazowy i ważny 24 godziny. Na drugim urządzeniu: Ustawienia → Synchronizacja → Mam kod rodzinny.</p>
-      <div className="row"><button className="soft" data-act="sy-inv" data-v="child">📱 Urządzenie dziecka</button><button className="soft" data-act="sy-inv" data-v="viewer">👀 Podgląd dla rodzica</button></div>
-      {INVITE ? <p className="sy-code" aria-live="polite"><span>{INVITE.role === 'child' ? 'Kod dla urządzenia dziecka' : 'Kod podglądu'}</span><b>{INVITE.code}</b></p> : null}</div> : null}
+    {canInvite(m.role) ? <div className="sy-fw" dangerouslySetInnerHTML={{ __html: famHtml() }} /> : null}
     {s!.email && !s!.anon ? <details className="sy-adv" open={SETPW || undefined}><summary>🔑 Hasło do konta rodzica</summary>{SETPW ? <p className="sy-info note-s">Ustaw nowe hasło – potem zaloguj się nim w aplikacji na iPhonie.</p> : null}<p className="note-s">Hasłem zalogujesz się w aplikacji na iPhonie i w każdej przeglądarce – bez czekania na e-mail.</p>
       <label className="sy-l">Nowe hasło<input key={'np' + seq} id="sy-newpass" type="password" autoComplete="new-password" minLength={8} placeholder="co najmniej 8 znaków" /></label>
       <button className="soft" data-act="sy-setpw">Zapisz hasło</button></details> : null}
@@ -208,5 +267,5 @@ export function Sync({ seq }: { seq: number }) {
     {DEL ? <div className="confirm"><p>Usunąć wszystkie dane rodziny z chmury? Dane w telefonach zostają, ale urządzenia przestaną się synchronizować.</p><button className="primary danger" data-act="sy-del-ok">Tak, usuń z chmury</button><button className="ghost" data-act="sy-del-no">Anuluj</button></div> : null}
     <div className="row"><button className="ghost danger-t" data-act="sy-acc">🗑️ Usuń konto</button></div>
     {DELACC ? <div className="confirm"><p>{accText(m.role)}</p><button className="primary danger" data-act="sy-acc-ok">Tak, usuń konto</button><button className="ghost" data-act="sy-acc-no">Anuluj</button></div> : null}</>;
-  return <details data-fold="sync" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie){on ? <>{' '}<small className="sy-on">włączona</small></> : null}</summary>{msg}{body}</details>;
+  return <details data-fold="sync" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">☁️</span>Synchronizacja (opcjonalnie){on ? <>{' '}<small className="sy-on">włączona</small></> : null}</summary>{msg}<div className="sy-jw" dangerouslySetInnerHTML={{ __html: joinQHtml(on) }} />{body}</details>;
 }

@@ -12,6 +12,9 @@
       "insetsHandling": "native",
       "initialViewportFitValueHint": "cover",
       "style": "DEFAULT"
+    },
+    "App": {
+      "disableBackButtonHandler": true
     }
   }
 }

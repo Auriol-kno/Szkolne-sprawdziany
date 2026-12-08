@@ -23,6 +23,8 @@ xml = xml.replace(/<key>CFBundleDevelopmentRegion<\/key>\s*<string>[^<]*<\/strin
 if (!xml.includes('<key>CFBundleLocalizations</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleLocalizations</key><array><string>pl</string></array>\n</dict>\n</plist>');
 // tylko standardowe szyfrowanie (HTTPS) – App Store Connect nie pyta o eksport przy każdym buildzie
 if (!xml.includes('<key>ITSAppUsesNonExemptEncryption</key>')) xml = xml.replace('</dict>\n</plist>', '<key>ITSAppUsesNonExemptEncryption</key><false/>\n</dict>\n</plist>');
+// link klasaup4://dolacz?kod=… (kod QR zaproszenia do rodziny) otwiera aplikację; obsługa w JS przez @capacitor/app (appUrlOpen)
+if (!xml.includes('<key>CFBundleURLTypes</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>com.tomekkno.level4.join</string><key>CFBundleURLSchemes</key><array><string>klasaup4</string></array></dict></array>\n</dict>\n</plist>');
 await writeFile(plist,xml);
 
 // Apple App Store: minimum supported iOS version is 15.0.
