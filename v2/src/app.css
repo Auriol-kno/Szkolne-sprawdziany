@@ -217,13 +217,19 @@ body.printing{overflow:hidden}
 .pr-opt{display:inline-block;margin-right:14px}
 .pr-sum{text-align:right;font-weight:800;margin-top:20px}
 .pr-key h3{margin-top:0}.pr-key{break-before:page}
+.pr-k.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 @media print{
   html,body.printing{overflow:visible!important;height:auto!important}
   body.printing>*:not(#print-root){display:none!important}
   body.printing #print-root{position:static;overflow:visible;background:#fff;padding:0}
   .no-print{display:none!important}
-  .pr-sheet,.pr-key{box-shadow:none;max-width:none;margin:0;padding:0}
-  @page{margin:14mm}
+  .pr-sheet,.pr-key{box-shadow:none;max-width:none;margin:0;padding:0;font-size:13.5px;line-height:1.38}
+  .pr-head{gap:6px;padding-bottom:6px;margin-bottom:10px}.pr-head b{font-size:1.15rem}
+  .pr-task{margin-bottom:10px}.pr-q{margin-bottom:3px}
+  .pr-fields{gap:4px}.pr-fields.grid{gap:4px 20px}
+  .pr-sum{margin-top:8px}
+  .pr-key{font-size:12px}.pr-key ol{columns:2;column-gap:24px;margin:0;padding-left:1.4em}.pr-key li{break-inside:avoid}
+  @page{margin:11mm 12mm}
 }
 
 /* ---------- gry ---------- */
@@ -1652,3 +1658,15 @@ html body .sq-vers.sm .mode.sq-v{padding:8px 6px;text-align:center;align-items:c
 .my-dup p{margin:0}
 .sq-v .eyebrow{letter-spacing:0}
 .sq-v.sm .sq-num{font-size:1.3rem;line-height:1.1;color:var(--ink)}
+/* podgląd odpowiedzi (Ustawienia → Sprawdziany powtórkowe → 🔑 Odpowiedzi) */
+.kv-w{display:contents}
+.kv-bar{flex-direction:column;align-items:stretch;gap:8px}
+.kv-vs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.kv-vs button{flex:none;min-height:40px;padding:0 12px;white-space:nowrap}
+.kv-vs button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.kv-bar .row{justify-content:center;gap:10px}
+.kv-ans{list-style:none;margin:4px 0 0;padding:6px 10px;border-radius:8px;background:#EEF8EE;display:flex;flex-direction:column;gap:2px}
+.kv-a{color:#0B6B2E}
+.kv-l{font-weight:700}
+.kv-ex{margin:4px 0 0;font-size:.9em;color:#333}
+@media print{.kv-ans{background:none;padding:0 0 0 12px}.kv-a{color:#000}}

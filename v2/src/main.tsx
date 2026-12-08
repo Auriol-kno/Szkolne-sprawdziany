@@ -21,7 +21,7 @@ import { gameItems, gameBoard, agoTxt, ptsTxt, type GItem } from './core/topGame
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
-import { aiPrompt, attachMy, deleteMy, importAI, printHTML, saveNew } from './core/mytests';
+import { aiPrompt, attachMy, deleteMy, importAI, keyHTML, printHTML, saveNew } from './core/mytests';
 import { putLn, delLn, loadLn, lnOf, lnOn, lnPairs, type LNote } from './core/lessonNotes';
 import { memAddPairs, memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
 import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
@@ -935,16 +935,30 @@ function openNative(screen: string) {
 }
 function findTest(id: string) { for (const s of SUBJECTS) for (const d of s.dzialy) for (const t of d.schoolTests || []) if (t.id === id) return t; return null; }
 let PRINTT: { t: SchoolTest; v: string; tasks: STask[] } | null = null;
+let KEYV = false; /* tryb: podgląd odpowiedzi zamiast arkusza */
+const KEY_VARS = ['orig', 'v1', 'v2', 'v3', 'v4', 'v5'];
+function openKey(id: string, v: string) { const t = findTest(id); if (!t) return; KEYV = true; PRINTT = { t, v, tasks: printTasks(t, v) }; printBuild(); renderPrint(); }
 function openPrint(id: string, v: string) {
-  const t = findTest(id); if (!t) return;
-  PRINT = `<div class="pr-bar no-print"><button class="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button class="ghost" data-act="print-close">Zamknij</button></div>${printHTML(t, v, true, '')}`;
+  const t = findTest(id); if (!t) return; KEYV = false;
   PRINTT = { t, v, tasks: printTasks(t, v) }; /* zadania losowane raz na otwarcie wydruku */
-  renderPrint();
+  printBuild(); renderPrint();
 }
+/** klucz odpowiedzi drukuje się tylko na życzenie (osobna strona) – sam arkusz mieści się zwykle na 2 stronach */
+let PRKEY = false;
+const prBar = () => `<div class="pr-bar no-print"><button class="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button class="soft pr-k${PRKEY ? ' on' : ''}" data-act="print-key" aria-pressed="${PRKEY}">${PRKEY ? '🔑 Z kluczem odpowiedzi' : '🔑 Bez klucza odpowiedzi'}</button><button class="ghost" data-act="print-close">Zamknij</button></div>`;
+let PRSHEET = '';
+const keyBar = (t: SchoolTest, v: string) => `<div class="pr-bar no-print kv-bar"><div class="kv-vs" role="group" aria-label="Wersja sprawdzianu">${KEY_VARS.map(k => `<button class="soft${k === v ? ' on' : ''}" data-act="key" data-t="${t.id}" data-v="${k}" aria-pressed="${k === v}">${esc(k === 'orig' && !t.names?.orig ? 'Podstawowa' : vName(t, k))}</button>`).join('')}</div><div class="row"><button class="primary" data-act="print-go">🖨 Drukuj odpowiedzi</button><button class="ghost" data-act="print-close">Zamknij</button></div></div>`;
+function printBuild() {
+  if (!PRINTT) return;
+  if (KEYV) { PRSHEET = keyHTML(PRINTT.t, PRINTT.v, PRINTT.tasks); PRINT = `${keyBar(PRINTT.t, PRINTT.v)}${PRSHEET}`; return; }
+  PRSHEET = printHTML(PRINTT.t, PRINTT.v, PRKEY, '', PRINTT.tasks); PRINT = `${prBar()}${PRSHEET}`;
+}
+/** osobny dokument do druku na iPhonie (style aplikacji + sam arkusz) */
+const printDoc = () => `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${[...document.querySelectorAll('style')].map(x => x.textContent).join('\n')}</style></head><body class="printing"><div id="print-root">${PRSHEET}</div></body></html>`;
 function renderPrint() {
   let el = document.getElementById('print-root');
   if (!el) { el = document.createElement('div'); el.id = 'print-root'; document.body.appendChild(el); }
-  showReact(el, PRINT && PRINTT ? <><div className="pr-bar no-print"><button className="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button className="ghost" data-act="print-close">Zamknij</button></div><PrintSheet t={PRINTT.t} variant={PRINTT.v} tasks={PRINTT.tasks} answers={true} name="" /></> : null);
+  showReact(el, PRINT && PRINTT && KEYV ? <div className="kv-w" dangerouslySetInnerHTML={{ __html: PRINT }} /> : PRINT && PRINTT ? <><div className="pr-bar no-print"><button className="primary" data-act="print-go">🖨 Drukuj / zapisz PDF</button><button className={'soft pr-k' + (PRKEY ? ' on' : '')} data-act="print-key" aria-pressed={PRKEY}>{PRKEY ? '🔑 Z kluczem odpowiedzi' : '🔑 Bez klucza odpowiedzi'}</button><button className="ghost" data-act="print-close">Zamknij</button></div><PrintSheet t={PRINTT.t} variant={PRINTT.v} tasks={PRINTT.tasks} answers={PRKEY} name="" /></> : null);
   (window as any).__klasaupPrintParity = () => PRINT; document.body.classList.toggle('printing', !!PRINT);
   if (PRINT) el.scrollTop = 0;
 }
@@ -1029,7 +1043,7 @@ function vSettings(): string {
       <p class="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       <div class="my-w">${myFormHtml()}</div>
       ${tests.length ? tests.map(({ s, d, t }) => `<div class="mat-tw"><button class="mat-t" data-act="settings-test" data-s="${s.id}" data-d="${d.id}"><span>${s.icon} <b>${t.title}</b><small>${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}</small></span></button>
-        <div class="row mat-pr">${printBtns(t).map(([v, n]) => `<button class="soft" data-act="print" data-t="${t.id}" data-v="${v}">${n}</button>`).join('')}${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</details>
+        <div class="row mat-pr">${printBtns(t).map(([v, n]) => `<button class="soft" data-act="print" data-t="${t.id}" data-v="${v}">${n}</button>`).join('')}<button class="soft" data-act="key" data-t="${t.id}" data-v="orig">🔑 Odpowiedzi</button>${t.id.startsWith('my-') ? `<button class="soft" data-act="my-del" data-t="${t.id}">🗑</button>` : ''}</div></div>`).join('') : '<p class="note">Jeszcze żadnego.</p>'}</details>
     <details data-fold="syncbk" class="stack set-sec" style="--sc:var(--c-math);--scs:var(--cs-math)"><summary class="set-h"><span class="set-ic" aria-hidden="true">🔄</span>Synchronizacja i kopia zapasowa</summary>
       <details data-fold="send" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary>${vSendBody()}</details>
       <details data-fold="backup" class="stack set-sub"><summary class="set-sub-h"><span aria-hidden="true">💾</span>Kopia zapasowa postępów</summary>
@@ -1651,7 +1665,7 @@ function Settings() {
       <p className="note">Stuknij sprawdzian, żeby go poćwiczyć. 🖨 drukuje czysty arkusz do poprawy (bez odpowiedzi ucznia) albo wariant z innymi pytaniami – z kluczem odpowiedzi na końcu.</p>
       <div className="my-w" dangerouslySetInnerHTML={{ __html: myFormHtml() }} />
       {tests.length ? tests.map(({ s, d, t }) => <div className="mat-tw" key={t.id}><button className="mat-t" data-act="settings-test" data-s={s.id} data-d={d.id}><span>{`${s.icon} `}<b>{t.title}</b><small>{`${new Date(t.date).toLocaleDateString('pl-PL')} · ${t.info}`}</small></span></button>
-        <div className="row mat-pr">{printBtns(t).map(([v, n]) => <button key={v} className="soft" data-act="print" data-t={t.id} data-v={v}>{n}</button>)}{t.id.startsWith('my-') ? <button className="soft" data-act="my-del" data-t={t.id}>🗑</button> : null}</div></div>) : <p className="note">Jeszcze żadnego.</p>}</SetSec>
+        <div className="row mat-pr">{printBtns(t).map(([v, n]) => <button key={v} className="soft" data-act="print" data-t={t.id} data-v={v}>{n}</button>)}<button className="soft" data-act="key" data-t={t.id} data-v="orig">🔑 Odpowiedzi</button>{t.id.startsWith('my-') ? <button className="soft" data-act="my-del" data-t={t.id}>🗑</button> : null}</div></div>) : <p className="note">Jeszcze żadnego.</p>}</SetSec>
     <SetSec fold="syncbk" ic="🔄" title="Synchronizacja i kopia zapasowa" c="math">
       <details data-fold="send" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">✉️</span>Wyślij wyniki rodzicowi</summary><SendBody /></details>
       <details data-fold="hist" className="stack set-sub"><summary className="set-sub-h"><span aria-hidden="true">🕘</span>Historia aplikacji (7 dni)</summary><HistView /></details>
@@ -1915,12 +1929,20 @@ function act(a: string, el: HTMLElement) {
     case 'my-save-force': mySave(true); break;
     case 'my-del': if (pendingTestDeletion === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); pendingTestDeletion = '';  } else { pendingTestDeletion = el.dataset.t!; alert('Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.'); } renderSettings(); break;
     case 'print': openPrint(el.dataset.t!, v); break;
+    case 'key': openKey(el.dataset.t!, v); break;
     case 'print-go': { const n = androidNative(), cap = (window as any).Capacitor;
       if (n) n.nativePromise('AndroidFiles', 'print', { title: 'KlasaUp 4' }).catch(() => alert('Nie udało się otworzyć drukowania.'));
       /* iPhone: WKWebView ignoruje window.print() – systemowy panel druku przez SchoolTools.printPage */
-      else if (cap?.getPlatform?.() === 'ios' && cap.nativePromise) cap.nativePromise('SchoolTools', 'printPage', { title: 'KlasaUp 4 – sprawdzian' }).catch((e: any) => { if (/not implemented|unimplemented/i.test(String(e?.message || e?.code || ''))) alert('Drukowanie działa od nowej wersji aplikacji – zaktualizuj KlasaUp 4 w TestFlight / App Store.'); else alert('Nie udało się otworzyć drukowania.'); });
+      else if (cap?.getPlatform?.() === 'ios' && cap.nativePromise) {
+        const old = (e: any) => /not implemented|unimplemented/i.test(String(e?.message || e?.code || ''));
+        cap.nativePromise('SchoolTools', 'printHtml', { title: 'KlasaUp 4 – sprawdzian', html: printDoc() }).catch((e: any) => {
+          if (!old(e)) { alert('Nie udało się otworzyć drukowania.'); return; }
+          alert('Drukowanie działa od nowej wersji aplikacji – zaktualizuj KlasaUp 4 w TestFlight / App Store.');
+        });
+      }
       else print(); break; }
     case 'print-close': PRINT = null; renderPrint(); break;
+    case 'print-key': PRKEY = !PRKEY; printBuild(); renderPrint(); break;
   }
 }
 

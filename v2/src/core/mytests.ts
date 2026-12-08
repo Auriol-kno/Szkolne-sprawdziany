@@ -145,12 +145,22 @@ function blank(fd: SField): string {
   if (fd.k === 'sel') return fd.o!.map(o => `<span class="pr-opt">☐ ${esc(o)}</span>`).join(' ');
   return ln + (fd.u && fd.k === 'n' ? ' ' + fd.u : '');
 }
-export function printHTML(t: MyTest | SchoolTest, variant: string, key: boolean, name: string): string {
-  const tasks = 'variants' in t ? tasksOf(t, variant) : t.build(variant).tasks;
+export function printHTML(t: MyTest | SchoolTest, variant: string, key: boolean, name: string, given?: STask[]): string {
+  const tasks = given || ('variants' in t ? tasksOf(t, variant) : t.build(variant).tasks);
   const max = Math.round(tasks.reduce((a, x) => a + x.pts, 0) * 10) / 10;
   const head = `<header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ''))}</b><small>${variant === 'orig' ? 'Arkusz do poprawy' : vName('variants' in t ? { names: groupNames(t) } : t, variant)}</small></div><div class="pr-who">Imię i nazwisko: <span class="pr-ln long">${esc(name)}</span> Data: <span class="pr-ln"></span></div></header>`;
   const body = tasks.map((q, i) => `<section class="pr-task"><p><b>Zadanie ${i + 1}.</b> <span class="pr-pts">(…… / ${spts(q.pts)} p.)</span></p><div class="pr-q">${q.q}</div>
     <div class="pr-fields${q.grid ? ' grid' : ''}">${q.f.map(fd => `<div class="pr-f">${fd.l} ${fd.pre || ''} ${blank(fd)} ${fd.post || ''}</div>`).join('')}</div></section>`).join('');
   const ans = key ? `<section class="pr-key"><h3>Odpowiedzi (dla rodzica)</h3><ol>${tasks.map(q => `<li>${q.f.map(fd => `${fd.l} <b>${esc(ansText(fd))}</b>`).join(' · ')}</li>`).join('')}</ol></section>` : '';
   return `<div class="pr-sheet">${head}${body}<p class="pr-sum">Razem: …… / ${spts(max)} p.</p></div>${ans}`;
+}
+
+/** podgląd odpowiedzi w aplikacji: każde zadanie z treścią, poprawną odpowiedzią i wyjaśnieniem */
+export function keyHTML(t: MyTest | SchoolTest, variant: string, tasks: STask[]): string {
+  const vn = variant === 'orig' ? vName('variants' in t ? { names: groupNames(t) } : t, 'orig') : vName('variants' in t ? { names: groupNames(t) } : t, variant);
+  const max = Math.round(tasks.reduce((a, x) => a + x.pts, 0) * 10) / 10;
+  return `<div class="pr-sheet kv"><header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ''))}</b><small>Odpowiedzi · ${esc(vn)} · razem ${spts(max)} p.</small></div></header>
+    ${tasks.map((q, i) => `<section class="pr-task kv-task"><p><b>Zadanie ${i + 1}.</b> <span class="pr-pts">(${spts(q.pts)} p.)</span></p><div class="pr-q">${q.q}</div>
+      <ul class="kv-ans">${q.f.map(fd => `<li>${fd.l ? `<span class="kv-l">${fd.l}</span> ` : ''}${fd.pre ? `${fd.pre} ` : ''}<b class="kv-a">${esc(ansText(fd))}</b>${fd.post ? ` ${fd.post}` : ''}</li>`).join('')}</ul>
+      ${q.ex ? `<p class="kv-ex">💡 ${q.ex}</p>` : ''}</section>`).join('')}</div>`;
 }

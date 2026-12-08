@@ -186,6 +186,12 @@ for (const bn of BROWSERS) {
       await b.click(); await page.waitForTimeout(150);
       if (!/Grupa B/.test(await page.locator('#print-root .pr-head small').textContent())) throw new Error('wydruk bez „Grupa B”');
       await page.click('#print-root [data-act="print-close"]'); await page.waitForTimeout(80);
+      await page.locator('[data-fold="tests"] .mat-tw', { hasText: 'Kartkówka e2e' }).locator('[data-act="key"]').click(); await page.waitForTimeout(120);
+      if ((await page.locator('#print-root .kv-a').first().textContent()).trim() !== '4') throw new Error('podgląd odpowiedzi: zła odpowiedź');
+      await page.click('#print-root .kv-vs [data-v="v1"]'); await page.waitForTimeout(100);
+      if ((await page.locator('#print-root .kv-a').first().textContent()).trim() !== '6' || !/Grupa B/.test(await page.locator('#print-root .pr-head small').textContent())) throw new Error('podgląd odpowiedzi Grupy B');
+      if (await page.locator('#print-root .pr-ln').count()) throw new Error('podgląd odpowiedzi z pustymi liniami');
+      await page.click('#print-root [data-act="print-close"]'); await page.waitForTimeout(80);
       await page.evaluate(() => localStorage.removeItem('sprawdziany-mytests')); await page.reload(); await page.waitForTimeout(400);
     });
     await step('przyciski ≥ 40 px (telefon)', async () => {

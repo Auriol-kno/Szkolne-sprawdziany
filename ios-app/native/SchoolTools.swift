@@ -4,6 +4,7 @@ import UserNotifications
 import LocalAuthentication
 import PhotosUI
 import Vision
+import WebKit
 
 class SchoolController: CAPBridgeViewController, UNUserNotificationCenterDelegate {
     private var privacyCover: UIView?
@@ -46,8 +47,18 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "factoryReset", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "printHtml", returnType: CAPPluginReturnPromise)
     ]
+    /** „Drukuj / zapisz PDF”: arkusz drukuje osobny, niewidoczny WKWebView z gotowym dokumentem.
+        Drukowanie widoku aplikacji (printPage) przestawiało go na układ wydruku i po zamknięciu panelu ekran robił się czarny. */
+    @objc func printHtml(_ call: CAPPluginCall) {
+        guard let html = call.getString("html"), !html.isEmpty else { call.reject("Brak treści do druku"); return }
+        DispatchQueue.main.async {
+            guard let host = self.bridge?.viewController?.view else { call.reject("Brak widoku"); return }
+            PrintJob.current = PrintJob(html: html, title: call.getString("title") ?? "KlasaUp 4", call: call, host: host)
+        }
+    }
     /** „Drukuj / zapisz PDF”: WKWebView nie obsługuje window.print(), więc systemowy panel druku
         z bieżącą stroną (z regułami @media print – sam arkusz sprawdzianu). PDF: w panelu „Zapisz w Plikach” / gest powiększenia podglądu. */
     @objc func printPage(_ call: CAPPluginCall) {
@@ -174,5 +185,52 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
             }
             host.present(view, animated: true) { call.resolve() }
         }
+    }
+}
+
+/** jeden wydruk: niewidoczny WKWebView (poza ekranem) → systemowy panel druku → sprzątanie */
+final class PrintJob: NSObject, WKNavigationDelegate {
+    static var current: PrintJob?
+    private let web: WKWebView
+    private let call: CAPPluginCall
+    private let title: String
+    private var finished = false
+    init(html: String, title: String, call: CAPPluginCall, host: UIView) {
+        self.call = call
+        self.title = title
+        web = WKWebView(frame: CGRect(x: -3000, y: 0, width: 794, height: 1123), configuration: WKWebViewConfiguration())
+        web.isUserInteractionEnabled = false
+        web.isOpaque = false
+        super.init()
+        web.navigationDelegate = self
+        host.addSubview(web)
+        web.loadHTMLString(html, baseURL: nil)
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.present() }
+    }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { finish(error) }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { finish(error) }
+    private func present() {
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = title
+        let pc = UIPrintInteractionController.shared
+        pc.printInfo = info
+        pc.printFormatter = web.viewPrintFormatter()
+        let done: UIPrintInteractionController.CompletionHandler = { _, completed, error in self.finish(error, completed) }
+        if UIDevice.current.userInterfaceIdiom == .pad, let host = web.superview {
+            pc.present(from: CGRect(x: host.bounds.midX, y: 80, width: 1, height: 1), in: host, animated: true, completionHandler: done)
+        } else {
+            pc.present(animated: true, completionHandler: done)
+        }
+    }
+    private func finish(_ error: Error?, _ completed: Bool = false) {
+        if finished { return }
+        finished = true
+        web.navigationDelegate = nil
+        web.removeFromSuperview()
+        if let error = error { call.reject(error.localizedDescription) } else { call.resolve(["done": completed]) }
+        PrintJob.current = nil
     }
 }
