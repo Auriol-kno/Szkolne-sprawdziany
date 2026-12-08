@@ -1,4 +1,4 @@
-import { test, expect, beforeEach } from 'bun:test';
+import { test, expect, beforeEach, afterAll } from 'bun:test';
 import { MemoryKV, setKV } from '../src/infra/storage';
 import { aiPrompt, importAI, loadMy, toSchoolTest, printHTML } from '../src/core/mytests';
 import { vName } from '../src/core/school';
@@ -9,6 +9,7 @@ const reply = (b = 2) => '```json\n' + JSON.stringify({ title: 'Ułamki', info: 
   orig: [T(1, 10), T(2, 20)], v1: Array.from({ length: b }, (_, i) => T(i + 5, 30)), v2: [T(1, 40), T(2, 50)] } }) + '\n```';
 
 beforeEach(() => setKV(new MemoryKV()));
+afterAll(() => setKV(null));
 
 test('polecenie: tylko druk, bez pisma odręcznego, Grupa B jako v1', () => {
   const s = SUBJECTS[0], p = aiPrompt(s, s.dzialy[0], 'to grupa A');
