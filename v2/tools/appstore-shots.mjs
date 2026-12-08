@@ -42,7 +42,7 @@ const openAll = p => p.evaluate(() => { for (const d of document.querySelectorAl
 const subj = n => async p => { await openAll(p); await p.evaluate(n => [...document.querySelectorAll('#main [data-act]')].find(x => (x.textContent || '').includes(n) && /subj/.test(x.dataset.act || ''))?.click(), n); };
 const SCENES = [
   ['01-dzisiaj', 'hub', []],
-  ['02-plan', 'plan', []],
+  ['02-plan', 'plan', [p => p.locator('#main .les.lc.on').nth(1).click()]],
   ['03-kalendarz', 'hub', [p => p.click('[data-act="cal"]'), p => p.click('[data-act="cal-mode"][data-v="m"]'), p => p.click('[data-act="cal-day"][data-v="2026-12-09"]')]],
   ['04-komunikacja', 'hub', [p => p.locator('.np').evaluate(e => { e.scrollIntoView({ block: 'start' }); scrollBy(0, -110); })], true],
   ['05-matematyka', 'memory', [subj('Matematyka')]],
