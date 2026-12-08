@@ -21,7 +21,7 @@ import { gameItems, gameBoard, agoTxt, ptsTxt, type GItem } from './core/topGame
 import { vAdvMap, vAdvPlanet, AdvMap, AdvPlanet, planets as advPlanets, nextMission, bossDef, finalDef, advEmblem, type AdvCtx } from './adventure';
 import { daysTo, addExam, delExam, hwDone, hwPending, loadExams, toggleDone, upcoming, shortDate, whenTxt, ymd, todayYmd, type Exam } from './core/exams';
 import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial, deleteMaterial } from './core/custom';
-import { aiPrompt, attachMy, deleteMy, importAI, printHTML } from './core/mytests';
+import { aiPrompt, attachMy, deleteMy, importAI, printHTML, saveNew } from './core/mytests';
 import { putLn, delLn, loadLn, lnOf, lnOn, lnPairs, type LNote } from './core/lessonNotes';
 import { memAddPairs, memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
 import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
@@ -562,9 +562,7 @@ function vDzial(): string {
     <button class="mode" data-act="dtest"><span class="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
     ${sk.some(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8) ? `<button class="mode" data-act="dweak"><span class="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>${sk.filter(s => (acc(SUBJ.id, s.id) ?? 1) < 0.8).slice(0, 3).map(s => s.name).join(' · ')}</small></button>` : ''}</section>` : ''}
   ${d.legacy ? `<section class="card stack"><div class="row"><button class="primary" data-act="math" data-ch="${d.legacy.chapter}">Trening i sprawdzian z działu</button></div></section>` : ''}
-  ${tests.map(t => `<section class="card stack sq-card"><div class="sq-head"><span class="sym">📝</span><div><b>Sprawdzian powtórkowy: ${t.title}</b><small>${t.info} · ${new Date(t.date).toLocaleDateString('pl-PL')}</small></div></div>
-    ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ''}
-    <div class="sq-vers">${VARIANTS.map(k => `<button class="mode" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${vName(t, k)}${k === 'rand' ? ' 🎲' : ''}</span><b>${k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : t.names?.[k] ? 'Druga grupa – jak w szkole' : 'Inne liczby'}</b><small>${best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>`).join('')}</div></section>`).join('')}
+  ${tests.map(t => `<div class="sq-w">${sqCardHtml(t)}</div>`).join('')}
   ${d.lessons.map(l => `<section class="stack"><div class="row" style="justify-content:space-between"><h2>${l.name}</h2>${playable(l.skills).length && d.lessons.length > 1 ? `<button class="soft" data-act="quiz" data-v="${l.id}">Kartkówka z lekcji</button>` : ''}</div>
     <div class="tmap">${l.skills.map(s => skillChip(s, s.gens.length > 0)).join('')}</div></section>`).join('')}
   ${memoryPanel(SUBJ.id, d.id)}`;
@@ -951,8 +949,18 @@ function renderPrint() {
   if (PRINT) el.scrollTop = 0;
 }
 
+/** karta sprawdzianu powtórkowego w dziale: 3 główne wersje + „Więcej wariantów” zwinięte */
+function sqCardHtml(t: SchoolTest & { result?: { notes?: string } }): string {
+  const sub: Record<string, string> = { orig: 'te same pytania', rand: 'nowy za każdym razem' };
+  const tile = (k: string, sm = false) => { const b = S.school[`${t.id}/${k}`]; if (sm) return `<button class="mode sq-v sm" data-act="school" data-t="${t.id}" data-v="${k}" aria-label="${esc(vName(t, k))}${b != null ? `, najlepiej ${b}%` : ''}"><span class="eyebrow">Wariant</span><b class="sq-num">${k.slice(1)}</b><small class="sq-best${b != null ? ' on' : ''}">${b != null ? `${b}%` : '–'}</small></button>`; return `<button class="mode sq-v" data-act="school" data-t="${t.id}" data-v="${k}"><span class="eyebrow">${esc(k === 'orig' && !t.names?.orig ? 'Podstawowa' : vName(t, k))}${k === 'rand' ? ' 🎲' : ''}</span>${sm ? '' : `<small class="sq-sub">${sub[k] || (t.names?.[k] ? 'druga grupa, jak w szkole' : 'inne liczby')}</small>`}<small class="sq-best${b != null ? ' on' : ''}">${b != null ? `najlepiej: ${b}%` : 'jeszcze nie'}</small></button>`; };
+  const more = ['v2', 'v3', 'v4', 'v5'];
+  return `<section class="card stack sq-card"><div class="sq-head"><span class="sym">📝</span><div><span class="eyebrow">Sprawdzian powtórkowy</span><b>${esc(t.title)}</b><small>${esc(t.info)} · ${new Date(t.date).toLocaleDateString('pl-PL')}</small></div></div>
+    ${t.result?.notes ? `<p class="sq-was">${t.result.notes}</p>` : ''}
+    <div class="sq-vers">${['orig', 'v1', 'rand'].map(k => tile(k)).join('')}</div>
+    <details class="sq-more"><summary>Więcej wariantów (${more.length})</summary><div class="sq-vers sm">${more.map(k => tile(k, true)).join('')}</div></details></section>`;
+}
 /* ---------- nowy sprawdzian ze zdjęć: zdjęcia → AI (ręcznie, przez Udostępnij) → wklejona odpowiedź → czysty arkusz + Grupa B ---------- */
-const MYF0 = () => ({ open: false, s: '', d: '', note: '', paste: '', files: [] as File[], msg: '', err: '', ok: '' });
+const MYF0 = () => ({ open: false, s: '', d: '', note: '', paste: '', files: [] as File[], msg: '', err: '', ok: '', dup: '' });
 let MYF = MYF0();
 const mySubj = () => SUBJECTS.find(s => s.id === MYF.s) || SUBJECTS[0];
 const myDz = () => { const s = mySubj(); return s.dzialy.find(d => d.id === MYF.d) || s.dzialy[0]; };
@@ -969,7 +977,7 @@ function myFormHtml(): string {
         <input id="my-note" class="my-note" type="text" maxlength="200" placeholder="Uwagi dla AI (opcjonalnie), np. to grupa A" value="${esc(MYF.note)}" aria-label="Uwagi dla AI"></li>
       <li><b>Wyślij do AI</b><p class="note-s">Otworzy się „Udostępnij” – wybierz ChatGPT albo Claude. Polecenie jest też w schowku: jeśli się nie wkleiło, wklej je w czacie.</p><div class="row"><button class="primary" data-act="my-share"${n ? '' : ' disabled'}>🤖 Wyślij do AI</button><button class="soft" data-act="my-copy">📋 Kopiuj polecenie</button></div></li>
       <li><b>Wklej odpowiedź AI</b><textarea id="my-paste" class="my-paste" rows="4" placeholder="Skopiuj całą odpowiedź AI (blok z kodem) i wklej tutaj" aria-label="Odpowiedź AI">${esc(MYF.paste)}</textarea><div class="row"><button class="primary" data-act="my-save">✓ Zapisz sprawdzian</button></div></li>
-    </ol>${MYF.msg ? `<p class="okmsg" role="status">${esc(MYF.msg)}</p>` : ''}${MYF.err ? `<p class="sy-err" role="alert">${esc(MYF.err)}</p>` : ''}</div>`;
+    </ol>${MYF.dup ? `<div class="my-dup" role="alert"><b>W dziale „${esc(myDz().name)}” jest już sprawdzian „${esc(MYF.dup)}”.</b><p class="note-s">Jeśli to ten sam sprawdzian, nie zapisuj – będzie podwójnie. Zapisz tylko, gdy to inny sprawdzian (np. druga grupa).</p><div class="row"><button class="soft" data-act="my-save-force">Zapisz mimo to</button><button class="primary" data-act="my-close">Nie zapisuj</button></div></div>` : ''}${MYF.msg ? `<p class="okmsg" role="status">${esc(MYF.msg)}</p>` : ''}${MYF.err ? `<p class="sy-err" role="alert">${esc(MYF.err)}</p>` : ''}</div>`;
 }
 async function myCopy(text: string): Promise<boolean> { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } }
 async function myShare() {
@@ -982,13 +990,17 @@ async function myShare() {
   } catch (e: any) { if (e?.name !== 'AbortError') MYF.msg = copied ? 'Nie udało się udostępnić – polecenie jest w schowku: dodaj zdjęcia w ChatGPT albo Claude i wklej je.' : 'Nie udało się udostępnić.'; }
   renderSettings();
 }
-function mySave() {
-  myRead(); MYF.msg = ''; MYF.err = '';
+const normT = (x: string) => x.toLowerCase().replace(/^📸\s*/, '').replace(/[^0-9a-ząćęłńóśźż]+/g, ' ').trim();
+function mySave(force = false) {
+  myRead(); MYF.msg = ''; MYF.err = ''; MYF.dup = '';
   if (!MYF.paste.trim()) { MYF.err = 'Najpierw wklej odpowiedź AI.'; renderSettings(); return; }
   try {
-    const t = importAI(MYF.paste, mySubj(), myDz()); attachMy(SUBJECTS);
+    const t = importAI(MYF.paste, mySubj(), myDz(), false);
+    const dup = (myDz().schoolTests || []).find(x => normT(x.title) === normT(t.title));
+    if (dup && !force) { MYF.dup = dup.title; renderSettings(); return; }
+    saveNew(t); attachMy(SUBJECTS);
     const vs = Object.keys(t.variants).filter(k => k !== 'orig').length;
-    MYF = { ...MYF0(), ok: `Dodano „${t.title}”: czysty arkusz${t.variants.v1 ? ', Grupa B' : ''}${vs > 1 ? ` i ${vs - 1} ${plural(vs - 1, 'wariant', 'warianty', 'wariantów')} do ćwiczeń` : ''}. Jest na liście niżej i w dziale „${myDz().name}”.` };
+    MYF = { ...MYF0(), ok: `Dodano „${t.title}”: czysty arkusz${t.variants.v1 ? ', druga grupa' : ''}${vs > 1 ? ` i ${vs - 1} ${plural(vs - 1, 'wariant', 'warianty', 'wariantów')} do ćwiczeń` : ''}. Jest na liście niżej i w dziale „${myDz().name}”.` };
   } catch (e: any) { MYF.err = e?.message || 'Nie udało się odczytać odpowiedzi AI.'; }
   renderSettings(); render();
 }
@@ -1417,9 +1429,7 @@ function DzialView() {
       <button className="mode" data-act="dtest"><span className="eyebrow">Próbny sprawdzian</span><b>Z całego działu, ocena 1–6</b><small>Wynik dopiero po oddaniu – jak w szkole.</small></button>
       {weak.length ? <button className="mode" data-act="dweak"><span className="eyebrow">Słabe strony</span><b>Zadania z tego, co sprawia kłopot</b><small>{weak.slice(0, 3).map(s => s.name).join(' · ')}</small></button> : null}</section> : null}
     {d.legacy ? <section className="card stack"><div className="row"><button className="primary" data-act="math" data-ch={d.legacy.chapter}>Trening i sprawdzian z działu</button></div></section> : null}
-    {tests.map(t => <section className="card stack sq-card" key={t.id}><div className="sq-head"><span className="sym">📝</span><div><b>{`Sprawdzian powtórkowy: ${t.title}`}</b><small>{`${t.info} · ${new Date(t.date).toLocaleDateString('pl-PL')}`}</small></div></div>
-      {t.result?.notes ? <p className="sq-was">{t.result.notes}</p> : null}
-      <div className="sq-vers">{VARIANTS.map(k => <button key={k} className="mode" data-act="school" data-t={t.id} data-v={k}><span className="eyebrow">{vName(t, k) + (k === 'rand' ? ' 🎲' : '')}</span><b>{k === 'orig' ? 'Te same pytania' : k === 'rand' ? 'Za każdym razem nowy' : t.names?.[k] ? 'Druga grupa – jak w szkole' : 'Inne liczby'}</b><small>{best(t, k) != null ? `najlepiej: ${best(t, k)}%` : 'jeszcze nie'}</small></button>)}</div></section>)}
+    {tests.map(t => <div className="sq-w" key={t.id} dangerouslySetInnerHTML={{ __html: sqCardHtml(t) }} />)}
     {d.lessons.map(l => <section className="stack" key={l.id}><div className="row" style={{ justifyContent: 'space-between' }}><h2>{l.name}</h2>{playable(l.skills).length && d.lessons.length > 1 ? <button className="soft" data-act="quiz" data-v={l.id}>Kartkówka z lekcji</button> : null}</div>
       <div className="tmap">{l.skills.map(s => <SkillChip key={s.id} sk={s} act={s.gens.length > 0} />)}</div></section>)}
     <MemoryPanel subject={SUBJ.id as any} deck={d.id} /></>;
@@ -1902,6 +1912,7 @@ function act(a: string, el: HTMLElement) {
     case 'my-copy': myRead(); myCopy(aiPrompt(mySubj(), myDz(), MYF.note.trim())).then(ok => { MYF.err = ''; MYF.msg = ok ? 'Polecenie skopiowane. Otwórz ChatGPT albo Claude, dodaj zdjęcia sprawdzianu i wklej polecenie.' : 'Nie udało się skopiować – spróbuj jeszcze raz.'; renderSettings(); }); break;
     case 'my-share': myShare(); break;
     case 'my-save': mySave(); break;
+    case 'my-save-force': mySave(true); break;
     case 'my-del': if (pendingTestDeletion === el.dataset.t) { deleteMy(el.dataset.t!); attachMy(SUBJECTS); pendingTestDeletion = '';  } else { pendingTestDeletion = el.dataset.t!; alert('Stuknij kosz jeszcze raz, aby potwierdzić usunięcie.'); } renderSettings(); break;
     case 'print': openPrint(el.dataset.t!, v); break;
     case 'print-go': { const n = androidNative(); if (n) n.nativePromise('AndroidFiles', 'print', { title: 'KlasaUp 4' }).catch(() => alert('Nie udało się otworzyć drukowania.')); else print(); break; }

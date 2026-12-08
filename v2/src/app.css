@@ -1630,3 +1630,24 @@ html body details.subj-panel[open]{padding:12px 14px 14px}
 .my-pick-r{align-items:center;gap:10px}
 .my-pick{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;cursor:pointer}
 .my-n{font-weight:800;color:var(--ink)}
+/* sprawdzian powtórkowy w dziale: 3 główne wersje, reszta zwinięta */
+.sq-w{display:contents}
+.sq-head .eyebrow{display:block;margin-bottom:2px}
+.sq-head b{font-size:1.15rem;line-height:1.2}
+html body .sq-vers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body .sq-vers .mode.sq-v{min-height:0;padding:10px;gap:2px;justify-content:flex-start}
+.sq-v .eyebrow{font-size:.72rem;line-height:1.2;white-space:normal}
+.sq-v .sq-sub{font-size:.78rem;font-weight:700;color:var(--fg);line-height:1.2}
+.sq-v .sq-best{font-size:.74rem;font-weight:600;color:var(--muted)}
+.sq-v .sq-best.on{color:var(--ink);font-weight:800}
+html body .sq-vers.sm{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+html body .sq-vers.sm .mode.sq-v{padding:8px 6px;text-align:center;align-items:center}
+.sq-more>summary{cursor:pointer;font-weight:800;font-size:.9rem;color:var(--muted);min-height:40px;display:flex;align-items:center;list-style:none}
+.sq-more>summary::-webkit-details-marker{display:none}
+.sq-more>summary::after{content:'›';margin-left:8px;font-size:1.3rem;transition:transform .15s}
+.sq-more[open]>summary::after{transform:rotate(90deg)}
+@media (max-width:360px){html body .sq-vers.sm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.my-dup{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--hl);border:2px solid var(--fg)}
+.my-dup p{margin:0}
+.sq-v .eyebrow{letter-spacing:0}
+.sq-v.sm .sq-num{font-size:1.3rem;line-height:1.1;color:var(--ink)}

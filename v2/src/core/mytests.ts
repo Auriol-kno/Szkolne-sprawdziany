@@ -13,6 +13,8 @@ export interface MyTest {
   variants: Record<string, STask[]>;
   /** własne nazwy wariantów: nowe sprawdziany ze zdjęć mają v1 = „Grupa B” */
   names?: Record<string, string>;
+  /** grupa sprawdzianu ze zdjęcia (A/B), gdy AI ją odczytała */
+  group?: string;
 }
 
 export function loadMy(): MyTest[] { try { const a = JSON.parse(kv.getItem(MY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
@@ -54,8 +56,8 @@ function cleanTasks(raw: any, where: string, skills: Set<string>): STask[] {
   });
 }
 
-/** wyciąga JSON z odpowiedzi AI (także z bloku ```json), sprawdza i zapisuje */
-export function importAI(text: string, subj: Subject, dz: Dzial): MyTest {
+/** wyciąga JSON z odpowiedzi AI (także z bloku ```json), sprawdza i (domyślnie) zapisuje */
+export function importAI(text: string, subj: Subject, dz: Dzial, save = true): MyTest {
   const m = text.match(/```(?:json)?\s*([\s\S]*?)```/); const src = (m ? m[1] : text).trim();
   const s = src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1);
   let j: any; try { j = JSON.parse(s); } catch { throw new Error('To nie jest poprawny JSON. Skopiuj całą odpowiedź AI (blok z kodem).'); }
@@ -66,7 +68,15 @@ export function importAI(text: string, subj: Subject, dz: Dzial): MyTest {
   for (const k of ['v1', 'v2', 'v3', 'v4', 'v5']) if (v[k]) variants[k] = cleanTasks(v[k], names[k] || variantName(k), skills);
   if (variants.v1 && variants.v1.length !== variants.orig.length) throw new Error(`Grupa B ma ${variants.v1.length} zadań, a wersja podstawowa ${variants.orig.length} – poproś AI o poprawienie.`);
   const t: MyTest = { id: 'my-' + Date.now().toString(36), subj: subj.id, dzial: dz.id, title: String(j.title || 'Sprawdzian ze zdjęcia'), info: String(j.info || ''), date: String(j.date || new Date().toISOString().slice(0, 10)), added: new Date().toISOString(), variants, ...(variants.v1 ? { names } : {}) };
-  const all = loadMy(); all.push(t); saveMy(all); return t;
+  const g = String(j.grupa || j.group || '').trim().toUpperCase(); if (g === 'A' || g === 'B') t.group = g;
+  if (save) saveNew(t); return t;
+}
+export function saveNew(t: MyTest) { const all = loadMy(); all.push(t); saveMy(all); }
+/** nazwy wariantów: oryginał ze zdjęcia to grupa A albo B, v1 to druga grupa */
+export function groupNames(t: MyTest): Record<string, string> | undefined {
+  if (!t.names || !t.variants.v1) return t.names;
+  const g = (t.group || /\bgrup[aąy]\s*([AB])\b/i.exec(`${t.info} ${t.title}`)?.[1] || '').toUpperCase();
+  return g === 'B' ? { orig: 'Grupa B (oryginał)', v1: 'Grupa A' } : g === 'A' ? { orig: 'Grupa A (oryginał)', v1: 'Grupa B' } : { v1: 'Grupa B' };
 }
 
 /** zestaw zadań dla wariantu: brakujący wariant → kolejny dostępny; „rand” → każde zadanie z losowego wariantu */
@@ -79,7 +89,8 @@ export function tasksOf(t: MyTest, variant: string): STask[] {
 }
 
 export function toSchoolTest(t: MyTest): SchoolTest {
-  return { id: t.id, title: '📸 ' + t.title, info: t.info || 'dodany ze zdjęcia', date: t.date, max: maxOf(t.variants.orig), ...(t.names ? { names: t.names } : {}), build: (v: string) => ({ tasks: tasksOf(t, v) }) };
+  const n = t.variants.orig.length, max = maxOf(t.variants.orig), names = groupNames(t);
+  return { id: t.id, title: t.title, info: `${n} ${n === 1 ? 'zadanie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'zadania' : 'zadań'}, ${String(max).replace('.', ',')} p. · ze zdjęć`, date: t.date, max, ...(names ? { names } : {}), build: (v: string) => ({ tasks: tasksOf(t, v) }) };
 }
 
 /** dołącza zapisane sprawdziany do działów (przy starcie i po imporcie) */
@@ -99,14 +110,15 @@ Zadanie:
    Całkowicie pomiń pismo odręczne: odpowiedzi i obliczenia ucznia, poprawki, skreślenia, zaznaczenia, oceny, punkty, podpisy i komentarze nauczyciela. Chodzi o czysty arkusz, jak przed rozwiązaniem.
    Jeśli pismo zasłania kawałek drukowanego tekstu, odtwórz go z kontekstu.
 2. Ustal poprawne odpowiedzi do każdego zadania.
-3. Ułóż GRUPĘ B jako "v1" – drugą grupę tego samego sprawdzianu, jak w szkole: te same zadania co do rodzaju, kolejności, liczby podpunktów, punktacji i trudności, ale inne liczby, przykłady lub pytania z tego samego zakresu.
+3. Ułóż DRUGĄ GRUPĘ jako "v1" (gdy oryginał to grupa A – grupa B, gdy oryginał to grupa B – grupa A) – jak w szkole: te same zadania co do rodzaju, kolejności, liczby podpunktów, punktacji i trudności, ale inne liczby, przykłady lub pytania z tego samego zakresu.
 4. Ułóż jeszcze 4 warianty do ćwiczeń (v2–v5) według tych samych zasad.
 5. Zwróć WYŁĄCZNIE jeden blok \`\`\`json w formacie poniżej, bez komentarzy.
 
 Format:
 {
   "title": "krótki tytuł sprawdzianu",
-  "info": "np. grupa A, 12 zadań",
+  "grupa": "A albo B – grupa widoczna na sprawdzianie (pusto, jeśli nie widać)",
+  "info": "krótko, np. 12 zadań",
   "date": "RRRR-MM-DD (data ze sprawdzianu, jeśli widać)",
   "variants": {
     "orig": [ZADANIE, ...],
@@ -136,7 +148,7 @@ function blank(fd: SField): string {
 export function printHTML(t: MyTest | SchoolTest, variant: string, key: boolean, name: string): string {
   const tasks = 'variants' in t ? tasksOf(t, variant) : t.build(variant).tasks;
   const max = Math.round(tasks.reduce((a, x) => a + x.pts, 0) * 10) / 10;
-  const head = `<header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ''))}</b><small>${variant === 'orig' ? 'Arkusz do poprawy' : vName(t, variant)}</small></div><div class="pr-who">Imię i nazwisko: <span class="pr-ln long">${esc(name)}</span> Data: <span class="pr-ln"></span></div></header>`;
+  const head = `<header class="pr-head"><div><b>${esc(t.title.replace(/^📸 /, ''))}</b><small>${variant === 'orig' ? 'Arkusz do poprawy' : vName('variants' in t ? { names: groupNames(t) } : t, variant)}</small></div><div class="pr-who">Imię i nazwisko: <span class="pr-ln long">${esc(name)}</span> Data: <span class="pr-ln"></span></div></header>`;
   const body = tasks.map((q, i) => `<section class="pr-task"><p><b>Zadanie ${i + 1}.</b> <span class="pr-pts">(…… / ${spts(q.pts)} p.)</span></p><div class="pr-q">${q.q}</div>
     <div class="pr-fields${q.grid ? ' grid' : ''}">${q.f.map(fd => `<div class="pr-f">${fd.l} ${fd.pre || ''} ${blank(fd)} ${fd.post || ''}</div>`).join('')}</div></section>`).join('');
   const ans = key ? `<section class="pr-key"><h3>Odpowiedzi (dla rodzica)</h3><ol>${tasks.map(q => `<li>${q.f.map(fd => `${fd.l} <b>${esc(ansText(fd))}</b>`).join(' · ')}</li>`).join('')}</ol></section>` : '';

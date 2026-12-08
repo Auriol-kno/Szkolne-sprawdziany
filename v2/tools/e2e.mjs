@@ -177,7 +177,10 @@ for (const bn of BROWSERS) {
       const json = '```json\n' + JSON.stringify({ title: 'Kartkówka e2e', info: 'grupa A', date: '2026-12-08', variants: { orig: [T('2 + 2', 4)], v1: [T('3 + 3', 6)], v2: [T('4 + 4', 8)] } }) + '\n```';
       await page.fill('#my-paste', json); await shot('sprawdzian-ze-zdjec');
       await page.click('[data-act="my-save"]'); await page.waitForTimeout(150);
-      if (!/Grupa B/.test(await page.locator('[data-fold="tests"] .okmsg').textContent())) throw new Error('brak potwierdzenia');
+      if (!/druga grupa/.test(await page.locator('[data-fold="tests"] .okmsg').textContent())) throw new Error('brak potwierdzenia');
+      await page.click('[data-act="my-open"]'); await page.fill('#my-paste', json); await page.click('[data-act="my-save"]'); await page.waitForTimeout(120);
+      if (!(await page.locator('.my-dup').count())) throw new Error('brak ostrzeżenia o duplikacie'); await page.click('.my-dup [data-act="my-close"]'); await page.waitForTimeout(80);
+      if ((await page.locator('[data-fold="tests"] .mat-tw', { hasText: 'Kartkówka e2e' }).count()) !== 1) throw new Error('duplikat zapisany');
       const b = page.locator('[data-fold="tests"] .mat-tw', { hasText: 'Kartkówka e2e' }).locator('[data-v="v1"]');
       if ((await b.textContent()).trim() !== '🖨 Grupa B') throw new Error('przycisk druku: ' + await b.textContent());
       await b.click(); await page.waitForTimeout(150);
