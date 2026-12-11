@@ -58,7 +58,7 @@ export interface Dzial {
 }
 
 export interface Subject {
-  id: 'math' | 'hist' | 'przyroda' | 'english';
+  id: 'math' | 'hist' | 'przyroda' | 'english' | 'polski';
   name: string;
   icon: string;
   desc: string;

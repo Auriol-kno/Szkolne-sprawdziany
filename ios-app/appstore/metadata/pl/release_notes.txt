@@ -1,12 +1,4 @@
-Nowości w tej wersji:
-• Nowy, zwarty plan lekcji – dotknij lekcji, aby zobaczyć: Ćwicz, Praca domowa, Karteczka, Notatka
-• Praca domowa oznaczona ikoną domku w planie, kalendarzu i przy przedmiotach
-• Wszystkie przedmioty z planu w Nauce (np. polski, muzyka) – z notatkami z lekcji, sprawdzianami i pracami domowymi
-• Zwijane sekcje: Sprawdziany, Praca domowa i Notatki z lekcji
-• Kafelki przedmiotów można przestawiać – przytrzymaj i przeciągnij
-• Math Lab – nauka tabliczki mnożenia – na pierwszym miejscu wśród gier
-• Zaproszenie do rodziny kodem QR: drugi rodzic, telefon dziecka albo tylko podgląd
-• Sprawdzian ze zdjęć: czysty arkusz bez pisma odręcznego i druga grupa
-• Sprawdziany powtórkowe w grupach A i B oraz podgląd odpowiedzi dla rodzica
-• Drukowanie i zapis do PDF na iPhonie – arkusz mieści się na 2 stronach
-• Bardziej zwarta komunikacja rodzinna i niższe zwijane panele
+Nowość w wersji 1.0.3:
+• Język polski – nowy przedmiot: siedem działów i lektury (wiersz, części mowy, ortografia ó/u, rz/ż, ch/h, pisownia „nie”, typy zdań, opowiadanie, podziękowanie), ćwiczenia na trzech poziomach i gry.
+• Strona startowa – szybkie przejście do Nauki, Gier, Mojego dnia, Postępów i Planera. Wraca po dotknięciu logo.
+• Konto rodzica prosto ze strony startowej – logowanie lub założenie rodziny.

@@ -27,7 +27,7 @@ export const PSUBJ: Record<string, { name: string; icon: string; subj?: string }
   his: { name: 'Historia', icon: ICONS.hist, subj: 'hist' },
   prz: { name: 'Przyroda', icon: ICONS.przyroda, subj: 'przyroda' },
   ang: { name: 'Angielski', icon: ICONS.english, subj: 'english' },
-  pol: { name: 'Język polski', icon: ICONS.pol },
+  pol: { name: 'Język polski', icon: ICONS.pol, subj: 'polski' },
   wf: { name: 'W-F', icon: ICONS.wf },
   muz: { name: 'Muzyka', icon: ICONS.muz },
   pla: { name: 'Plastyka', icon: ICONS.pla },

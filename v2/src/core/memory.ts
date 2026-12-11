@@ -6,8 +6,8 @@ import { kv } from '../infra/storage';
 export type { Rating } from './fsrs';
 
 /** cztery przedmioty z treścią + własne przedmioty użytkownika (id „c-…”) */
-export type SubjId = 'math' | 'hist' | 'przyroda' | 'english' | `c-${string}`;
-export const BASE_SUBJ: SubjId[] = ['math', 'english', 'hist', 'przyroda'];
+export type SubjId = 'math' | 'hist' | 'przyroda' | 'english' | 'polski' | `c-${string}`;
+export const BASE_SUBJ: SubjId[] = ['math', 'english', 'hist', 'przyroda', 'polski'];
 export const SUBJ_IDS: SubjId[] = [...BASE_SUBJ];
 /** rejestruje własne przedmioty (przed wczytaniem fiszek) */
 export function setCustomSubjects(ids: string[]) { SUBJ_IDS.splice(0, SUBJ_IDS.length, ...BASE_SUBJ, ...ids.filter(i => /^c-/.test(i)) as SubjId[]); }

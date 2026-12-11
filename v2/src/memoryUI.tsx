@@ -287,7 +287,7 @@ function doImport(text: string, name = '') {
   persist(); C.render(); C.settings();
 }
 const stamp = () => new Date().toISOString().slice(0, 10);
-const SLUG: Record<string, string> = { math: 'matematyka', english: 'angielski', hist: 'historia', przyroda: 'przyroda' };
+const SLUG: Record<string, string> = { math: 'matematyka', english: 'angielski', hist: 'historia', przyroda: 'przyroda', polski: 'polski' };
 function exportFile(how: 'share' | 'save') {
   const notes = mem().notes.filter(x => !IO.exp || x.subject === IO.exp), kind = IO.fmt; let blob: Blob, skipped = 0;
   const base = `fiszki-${IO.exp ? (SLUG[IO.exp] || 'wlasny-' + sName(IO.exp).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')) : 'wszystkie'}-${stamp()}`;

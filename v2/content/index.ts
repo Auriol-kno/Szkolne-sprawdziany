@@ -8,6 +8,8 @@ import hist from './hist/data.js';
 import przyroda from './przyroda/data.js';
 // @ts-ignore
 import english from './english/data.js';
+// @ts-ignore
+import polski from './polski/data.js';
 import { mathDzialy } from './math/index';
 import { attachGames } from './games';
 
@@ -53,6 +55,16 @@ export const SUBJECTS: Subject[] = [
     { id: 'prz-d4', name: 'IV. Planeta Ziemia', chapters: [18, 19, 20, 21, 22, 23] },
     { id: 'prz-d5', name: 'V. Środowisko życia organizmów', chapters: [24, 25, 26, 27] },
     { id: 'prz-d6', name: 'VI. Człowiek w środowisku', chapters: [28, 29, 30, 31] },
+  ]) },
+  { id: 'polski', name: 'Język polski', icon: '📖', desc: 'Działy I–VII i lektury: wiersz, części mowy, ortografia, opowiadanie', book: 'Język polski kl. 4 – zeszyt i lekcje', dzialy: dzialy('pol', polski, [
+    { id: 'pol-d1', name: 'I. Dom i rodzina', chapters: [1, 2, 3] },
+    { id: 'pol-d2', name: 'II. Szkoła', chapters: [4, 5, 6, 7] },
+    { id: 'pol-d3', name: 'III. O sobie, o nas', chapters: [8, 9, 10, 11] },
+    { id: 'pol-d4', name: 'IV. Opisać Polskę', chapters: [12, 13, 14, 15, 16] },
+    { id: 'pol-d5', name: 'V. Baśniowe krainy', chapters: [17, 18, 19, 20] },
+    { id: 'pol-d6', name: 'VI. Co jest w życiu ważne?', chapters: [21, 22, 23, 24, 25] },
+    { id: 'pol-d7', name: 'VII. Urok i siła marzeń', chapters: [26, 27, 28] },
+    { id: 'pol-lek', name: 'Lektury', chapters: [30, 31, 32, 33] },
   ]) },
 ];
 

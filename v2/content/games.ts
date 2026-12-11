@@ -107,6 +107,10 @@ export function attachGames(subjects: Subject[]) {
   add('przyroda', 'prz-d2', G('tropiciel', '🐾', 'Tropiciel', 'Po śladach i tropach odgadnij, jakie to zwierzę.', 'quiz', { items: TRACKS, n: 9 }));
   add('przyroda', 'prz-d3', G('termometr', '🌡️', 'Termometr', 'Temperatura zmienia wodę: lód, woda, para. Co się dzieje?', 'quiz', { skin: 'thermo', items: THERMO, n: 10 }),
     G('obieg', '💧', 'Obieg wody', 'Ułóż etapy obiegu wody i przemian w kółko.', 'order', { cycles: CYCLES, n: 3 }));
+  /* polski: sortownia i wyścig w każdym dziale */
+  for (const d of subjects.find(s => s.id === 'polski')?.dzialy || []) {
+    add('polski', d.id, G('sortownia', '🗂️', 'Sortownia', 'Przyporządkuj wyrazy do właściwych grup.', 'sort', {}), G('wyscig', '⏱️', 'Wyścig z czasem', 'Minuta na jak najwięcej dobrych odpowiedzi z tego działu.', 'quiz', { skin: 'race', sec: 60 }));
+  }
   /* angielski: każdy Unit */
   (subjects.find(s => s.id === 'english')?.dzialy || []).forEach((d, u) => {
     const voc = VOC[u] || [];
