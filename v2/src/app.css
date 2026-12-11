@@ -1671,3 +1671,16 @@ html body .sq-vers.sm .mode.sq-v{padding:8px 6px;text-align:center;align-items:c
 .kv-ex{margin:4px 0 0;font-size:.9em;color:#333}
 @media print{.kv-ans{background:none;padding:0 0 0 12px}.kv-a{color:#000}}
 html body .sq-vers.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* STRONA STARTOWA (11.12.2026) – grafiki z projektu rodzica, logo w nagłówku wraca tutaj */
+html .top .brand[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.home{display:flex;flex-direction:column;gap:clamp(8px,2.4vw,14px);max-width:560px;margin:0 auto}
+.home-hero{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 10px 28px rgba(69,16,184,.25)}
+.home-r1,.home-r2{display:grid;gap:clamp(8px,2.4vw,14px)}
+.home-r1{grid-template-columns:488fr 451fr}
+.home-r2{grid-template-columns:314fr 294fr 309fr}
+.home-t{display:block;padding:0;margin:0;border:0;background:none;border-radius:clamp(14px,4vw,22px);cursor:pointer;box-shadow:0 8px 22px rgba(69,16,184,.22);transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;min-height:0}
+.home-t img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-select:none}
+.home-t:active{transform:scale(.97);box-shadow:0 4px 12px rgba(69,16,184,.2)}
+.home-t:focus-visible{outline:3px solid var(--lime,#D4FF1F);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

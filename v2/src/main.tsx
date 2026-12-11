@@ -1,6 +1,7 @@
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
+import { HOME_HERO, HOME_NAUKA, HOME_GRY, HOME_DZIEN, HOME_POSTEPY, HOME_PLANER } from './homeArt';
 import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, NMETA, NOTE_COLORS, dayNoteKeys, newDayNoteKey, isDayNote, noteColor, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH, ENDS, endMin, setBells } from '../content/plan';
 import { parseShot, mergeShots, buildBells, toMin as tMin, hm as hmm } from './core/planOcr';
 import { SHOTS, loadShots, addFiles, setPick, delShot, ocrAvailable, readShots } from './planShots';
@@ -39,9 +40,9 @@ import { defaultName, isNewInstall } from './infra/install';
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw';
+type View = 'home' | 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw';
 let GAME: GameDef | null = null;
-let VIEW: View = 'hub';
+let VIEW: View = 'home'; /* strona startowa po uruchomieniu (logo w lewym górnym rogu wraca na nią) */
 let MFROM: View = 'hub';
 let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
@@ -1079,7 +1080,7 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory' };
+const PARENT: Record<View, View> = { home: 'home', custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory' };
 /* ---------- fragmenty w React (dawne funkcje zwracające HTML zostają jako wzorzec testu zgodności) ---------- */
 const Mini = ({ p }: { p: number | null }) => <div className="mini"><i className={`c-${status(p == null ? null : p / 100)[0]}`} style={{ width: `${p ?? 0}%` }} /></div>;
 function QBody({ q, ns, v, locked, show }: { q: Question; ns: number; v: any[]; locked: boolean; show: boolean }) {
@@ -1360,6 +1361,20 @@ function Homework() {
   return <section className="card hw-card"><div className="row sec-row"><h2 className="sec-h">Prace domowe</h2><button className="soft" data-act="cal">＋ Dodaj</button></div><div className="hw-l">{list.slice(0, 5).map(e => { const si = sInfo(e.subj), n = daysTo(e.date);
     return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true" {...raw(HW_IC)} /><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
 }
+/** STRONA STARTOWA (projekt rodzica 11.12.2026): szybkie przejście do sekcji; pokazuje się po uruchomieniu i po dotknięciu logo */
+const HOME_TILES: { v: View; art: { src: string; w: number; h: number }; label: string }[] = [
+  { v: 'memory', art: HOME_NAUKA, label: 'Nauka przedmiotów' }, { v: 'games', art: HOME_GRY, label: 'Gry tematyczne' },
+  { v: 'hub', art: HOME_DZIEN, label: 'Mój dzień' }, { v: 'progress', art: HOME_POSTEPY, label: 'Postępy' }, { v: 'plan', art: HOME_PLANER, label: 'Planer' }];
+function Home() {
+  const tile = (t: typeof HOME_TILES[number]) => <button key={t.v} className="home-t" data-act="home-go" data-v={t.v} aria-label={t.label} style={{ aspectRatio: `${t.art.w} / ${t.art.h}` }}><img src={t.art.src} alt="" width={t.art.w} height={t.art.h} draggable={false} /></button>;
+  return <section className="home" aria-label="Strona startowa">
+    <h1 className="sr-only">Czas na naukę!</h1>
+    <img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} />
+    <div className="home-r1">{HOME_TILES.slice(0, 2).map(tile)}</div>
+    <div className="home-r2">{HOME_TILES.slice(2).map(tile)}</div>
+  </section>;
+}
+
 function Hub() {
   const hc = hubCtx(), { now, we, di } = hc, today = hc.lessons;
   const nowMin = hc.other ? -1 : now.getHours() * 60 + now.getMinutes();
@@ -1698,25 +1713,25 @@ function Settings() {
   </aside></>;
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
-const REACT_VIEWS: Partial<Record<View, () => any>> = { hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
+const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
   adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
 let RSEQ = 0, OBWK = 0;
 function render() {
-  const inSubj = VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
+  const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
-  const ROOT: View[] = ['hub', 'plan', 'progress', 'memory'];
+  const ROOT: View[] = ['home', 'hub', 'plan', 'progress', 'memory'];
   $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
   const now = new Date();
   showReact($('#brand'), isAdv() ? <><span className="ic" aria-hidden="true" {...raw(advEmblem(28, 'top'))} /> Misje</> : inSubj ? <><span className="ic" {...raw(SUBJ.icon)} />{` ${SUBJ.name} `}<small>kl. 4</small></> : <><span className="ic" aria-hidden="true"><img className="brand-logo" src="icon-512.png?v=9" alt="" width={32} height={32} /></span> KlasaUp 4</>);
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
-  const tabOf: View = VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
+  const tabOf: View = VIEW === 'home' ? 'hub' : VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
+  const V: Record<View, () => string> = { home: () => '', hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
   RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
   /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
@@ -1751,6 +1766,8 @@ function act(a: string, el: HTMLElement) {
   if (syncAct(a, el)) return;
   if (memAct(a, el)) return;
   switch (a) {
+    case 'home': tabGo('home'); break;
+    case 'home-go': tabGo(v as View); break;
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; LOPEN = ''; render(); break;
     case 'les-open': LOPEN = LOPEN === v ? '' : v; if (!LOPEN && NEDIT === v) NEDIT = null; render(); break;
