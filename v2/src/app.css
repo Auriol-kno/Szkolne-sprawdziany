@@ -1688,3 +1688,60 @@ html .top .brand[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparen
 .home-foot{display:flex;justify-content:flex-start;margin-top:4px}
 .home-acc{min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(69,16,184,.25);background:#fff;color:#3B1A8F;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(69,16,184,.15);cursor:pointer}
 html[data-scheme="dark"] .home-acc{background:#2A1B55;color:#EDE6FF;border-color:rgba(212,255,31,.35)}
+
+/* ---------- KONSTELACJA – mapa wiedzy (neo-brutalizm, jasne palety przedmiotów; tekst zawsze #111) ---------- */
+.kst{--k-ink:#111;color:#111;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:14px}
+.kst-home{padding:16px;margin:0 -4px;border:3px solid #111;border-radius:18px;background:radial-gradient(circle at 1px 1px,rgba(17,17,17,.16) 1px,transparent 1.4px) 0 0/22px 22px,#fffaf0}
+.kst-play{padding:16px;margin:0 -4px;border:3px solid #111;border-radius:18px;background:var(--k-bg)}
+.kst h1{margin:2px 0 0;font:900 clamp(24px,6.4vw,32px)/1.1 "Space Grotesk",system-ui,sans-serif;color:#111;letter-spacing:-.01em}
+.kst h2{margin:0 0 8px;font-size:17px;font-weight:800;color:#111}
+.kst-eye{margin:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#333}
+.kst-lead{margin:6px 0 0;font-weight:600;color:#222}
+.kst-total{display:inline-block;margin-top:10px;padding:6px 12px;background:#fff;border:3px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111;font-weight:700;color:#111}
+.kst-total b{font-size:20px}
+.kst button{font:inherit;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kst button:focus-visible,.kst-node:focus-visible{outline:4px solid #3d5afe;outline-offset:3px}
+.kst-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 8px}
+.kst-chip{flex:0 0 auto;min-height:46px;padding:8px 14px;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111;font-weight:800;color:#111}
+.kst-chip small{font-weight:700;margin-left:4px}
+.kst-chip[aria-pressed=true]{box-shadow:5px 5px 0 #111;transform:translate(-1px,-1px)}
+.kst-mapwrap{position:relative}
+.kst-map{display:block;width:100%;height:min(66vh,620px);background:#fffdf7;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;touch-action:none;user-select:none;-webkit-user-select:none}
+.kst-node{cursor:pointer;outline:none}
+.kst-zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.kst-zoom button{min-width:44px;min-height:44px;padding:0 12px;background:#fff;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111;font-size:20px;font-weight:900}
+.kst-zoom .kst-all{font-size:14px}
+.kst-status{margin:0;min-height:48px;padding:11px 13px;background:#fff;border:3px solid #111;border-radius:12px;font-weight:600;color:#111}
+.kst-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;font-weight:700;color:#222}
+.kst-legend span{display:inline-flex;align-items:center;gap:6px}
+.kst-legend i{display:inline-block;width:18px;height:18px;border:3px solid #111;border-radius:5px}
+.kst-legend .lg-done{background:#ffd23f}.kst-legend .lg-open{background:#fff;border-style:dashed}.kst-legend .lg-lock{background:#efece4;border-color:#8f8a80;border-style:dashed}
+.kst-legend .lg-path{height:0;width:26px;border-width:0;border-top:7px solid #3d5afe;border-radius:4px}
+.kst-next-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kst-nb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:9px 11px;text-align:left;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111}
+.kst-nb small{font-size:12px;font-weight:700;color:#222}.kst-nb b{font-size:16px;color:#111}
+.kst-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kst-back,.kst-pill{min-height:44px;padding:8px 12px;background:#fff;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111;font-weight:800;color:#111}
+.kst-pill{display:inline-flex;align-items:center;font-size:14px}
+.kst-board{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
+.kst-board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kst-center{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;padding:6px;text-align:center;background:var(--k-center);border:3px solid #111;border-radius:50%;box-shadow:5px 5px 0 #111;font:900 clamp(16px,5vw,28px)/1.05 "Space Grotesk",system-ui,sans-serif;color:#111;overflow-wrap:anywhere}
+.kst-slot{position:absolute;width:29%;min-height:58px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center;background:#fff;border:3px dashed #111;border-radius:12px;font-weight:800;line-height:1.15;color:#111}
+.kst-slot small{font-size:clamp(10.5px,2.7vw,12px);text-transform:uppercase;letter-spacing:.03em}
+.kst-slot strong{font-size:clamp(14px,4vw,18px)}
+.kst-slot.ready{border-style:solid;box-shadow:3px 3px 0 #111}
+.kst-slot.done{background:var(--k-filled);border-style:solid;box-shadow:3px 3px 0 #111;opacity:1}
+.kst-slot.bad{background:#ffd0d0;border-style:solid}
+.kst-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kst-card{min-height:52px;padding:8px 10px;background:#fff;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111;font-weight:800;font-size:clamp(15px,4.2vw,18px)}
+.kst-card[aria-pressed=true]{background:var(--k-hot);box-shadow:5px 5px 0 #111;transform:translate(-1px,-1px)}
+.kst-actions{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.kst-actions button{min-height:52px;background:#fff;border:3px solid #111;border-radius:12px;box-shadow:3px 3px 0 #111;font-weight:800}
+.kst-actions .kst-primary{background:var(--k-primary);color:#fff}
+.kst-actions .kst-wide{grid-column:1/-1}
+.kst-entry{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;background:#fff1c9;color:#111;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;font-family:"Space Grotesk",system-ui,sans-serif}
+.kst-entry svg{flex:none}
+.kst-entry span{display:flex;flex-direction:column;gap:2px}
+.kst-entry small{font-size:11px;font-weight:800;letter-spacing:.08em;color:#333}.kst-entry b{font-size:19px;font-weight:900;color:#111}.kst-entry em{font-style:normal;font-size:14px;font-weight:600;color:#222}
+.kst-entry:focus-visible{outline:4px solid #3d5afe;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.kst *{transition:none!important}}
