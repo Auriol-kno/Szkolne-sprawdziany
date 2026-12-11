@@ -1684,3 +1684,7 @@ html .top .brand[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparen
 .home-t:active{transform:scale(.97);box-shadow:0 4px 12px rgba(69,16,184,.2)}
 .home-t:focus-visible{outline:3px solid var(--lime,#D4FF1F);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.home-hero-b{border-radius:22px}.home-hero-b .home-hero{box-shadow:none}
+.home-foot{display:flex;justify-content:flex-start;margin-top:4px}
+.home-acc{min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(69,16,184,.25);background:#fff;color:#3B1A8F;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(69,16,184,.15);cursor:pointer}
+html[data-scheme="dark"] .home-acc{background:#2A1B55;color:#EDE6FF;border-color:rgba(212,255,31,.35)}

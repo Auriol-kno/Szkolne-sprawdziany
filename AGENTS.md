@@ -111,6 +111,7 @@ Kopia w Ustawieniach eksportuje/importuje te klucze (format `{app:'szkolne-spraw
 
 ## Stan prac (dziennik)
 
+- 2026-12-11: **Strona startowa: konto rodzica i baner.** Przycisk „🔐 Zaloguj do konta rodzica” (lewy dół strony startowej, `home-acc`) otwiera Ustawienia → Synchronizacja (`openSyncPanel`): logowanie / zakładanie konta e-mail + hasło (nowe konto → `create_family`, RLS w `supabase/schema.sql` – rodzina widzi tylko swoje dane), kod rodzinny / QR dla dziecka bez zmian. Po połączeniu napis „👪 Konto rodzica · połączone”. Baner „Czas na naukę!” = przycisk jak „Nauka przedmiotów”; oba otwierają Naukę z rozwiniętą sekcją „Moje przedmioty” (`lvl4-fold-open`.subj).
 - 2026-12-11: **Strona startowa (projekt rodzica).** Nowy widok `home` (`Home` w `src/main.tsx`) – pokazuje się po uruchomieniu (`VIEW = 'home'`; wznowione ćwiczenie/sprawdzian ze szkicu ma pierwszeństwo) i po dotknięciu logo/nazwy w nagłówku (`#brand`, `data-act="home"`, też Enter/spacja). Baner „Czas na naukę!” + kafelki: Nauka przedmiotów → `memory`, Gry tematyczne → `games`, Mój dzień → `hub`, Postępy → `progress`, Planer → `plan` (`home-go` = `tabGo`). Grafiki wycięte z projektu i wbudowane jako WebP w `src/homeArt.ts` (działają w web, iOS, Androidzie bez kopiowania plików). Na stronie startowej podświetlona zakładka Dzisiaj. Style `.home*` na końcu `src/app.css`.
 
 - 2026-11-26: Matematyka – zakładka „Szkolne”: sprawdzian „Systemy zapisywania liczb” (23.11, wynik w szkole 18,5/25) + 5 wariantów + losowy. Matematyka pierwsza na liście.

@@ -25,7 +25,7 @@ import { CUSTOM, CUSTOM_ICON, customById, addSubject, deleteSubject, addMaterial
 import { aiPrompt, attachMy, deleteMy, importAI, keyHTML, loadMy, printHTML, saveNew } from './core/mytests';
 import { putLn, delLn, loadLn, lnOf, lnOn, lnPairs, type LNote } from './core/lessonNotes';
 import { memAddPairs, memRefreshSubjects, memSubject, memSettings, initMemory, memoryPanel, vMemory, memAct, memInput, memChange, mountMemory, memVisible, calMemory, memMistakes, openMemory, foldSec, memBusy, MemoryPanel, memoryReact, MemSettings, CalMemory } from './memoryUI';
-import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer } from './syncUI';
+import { vSync, Sync, syncAct, initSync, syncIdleCheck, isViewer, syncOn } from './syncUI';
 import type { Dzial, Gen, Level, Question, SchoolTest, Skill, STask, Subject } from './core/types';
 import { kv } from './infra/storage';
 import { mountMathModule, type MathModule } from './mathHost';
@@ -1369,9 +1369,10 @@ function Home() {
   const tile = (t: typeof HOME_TILES[number]) => <button key={t.v} className="home-t" data-act="home-go" data-v={t.v} aria-label={t.label} style={{ aspectRatio: `${t.art.w} / ${t.art.h}` }}><img src={t.art.src} alt="" width={t.art.w} height={t.art.h} draggable={false} /></button>;
   return <section className="home" aria-label="Strona startowa">
     <h1 className="sr-only">Czas na naukę!</h1>
-    <img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} />
+    <button className="home-t home-hero-b" data-act="home-go" data-v="memory" aria-label="Czas na naukę – Nauka przedmiotów" style={{ aspectRatio: `${HOME_HERO.w} / ${HOME_HERO.h}` }}><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} /></button>
     <div className="home-r1">{HOME_TILES.slice(0, 2).map(tile)}</div>
     <div className="home-r2">{HOME_TILES.slice(2).map(tile)}</div>
+    <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button></div>
   </section>;
 }
 
@@ -1767,7 +1768,8 @@ function act(a: string, el: HTMLElement) {
   if (memAct(a, el)) return;
   switch (a) {
     case 'home': tabGo('home'); break;
-    case 'home-go': tabGo(v as View); break;
+    case 'home-go': if (v === 'memory') { try { const o = JSON.parse(sessionStorage.getItem(HOME_FOLD) || '{}'); o.subj = true; sessionStorage.setItem(HOME_FOLD, JSON.stringify(o)); } catch { /* */ } } tabGo(v as View); break;
+    case 'home-acc': openSyncPanel(); break;
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; LOPEN = ''; render(); break;
     case 'les-open': LOPEN = LOPEN === v ? '' : v; if (!LOPEN && NEDIT === v) NEDIT = null; render(); break;
@@ -2091,4 +2093,6 @@ try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string 
 applyAll();
 loadDraft();
 render();
-initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math', 'obw'].includes(VIEW) && !memBusy(), openSync: () => { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); } });
+initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math', 'obw'].includes(VIEW) && !memBusy(), openSync: openSyncPanel });
+/** Ustawienia → Synchronizacja rozwinięta (logowanie / zakładanie konta rodzica, kod rodziny) */
+function openSyncPanel() { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); requestAnimationFrame(() => document.querySelector('details[data-fold="sync"]')?.scrollIntoView({ block: 'start' })); }
