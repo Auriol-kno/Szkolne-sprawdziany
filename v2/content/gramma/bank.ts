@@ -2,6 +2,7 @@
    Zapis skrócony, parsowany przy ładowaniu działu. Status `ai` = dwa przejścia kontroli merytorycznej przez AI
    + walidator automatyczny; NIE oznacza kontroli człowieka (ta jest do zrobienia – patrz docs/GRAMMA_RAPORT.md). */
 import type { DzId, GTask, Lvl, TType } from './types';
+import { XCHOICE, XGAP, XFIX, XSORT, XPAIRS, XBUILD, XCASE, XPICK, XMAP } from './extras';
 import { CASES, CASE_Q, POS, POS_CODE, PARTS, PART_CODE } from './dzialy';
 
 export const SRC = 'Opracowanie AI wg szkolnej gramatyki opisowej (normy jak w WSJP PAN, SGJP, poradni PWN); do kontroli polonisty';
@@ -38,6 +39,7 @@ function mk<T extends GTask>(t: TType, e: Ex, body: Record<string, unknown>): T 
   return { id: `${e.d}-${t}-${hash(key)}`, v: 1, t, d: e.d, sd: e.sd, lvl: e.lvl, kl: e.kl || KL[e.d], cmd: e.cmd, ex: e.ex, err: e.err || ERR[e.d], lesson: lessonFor(e.d, e.sd), src: SRC, st: 'ai', ...(e.ext ? { ext: true } : {}), ...body } as unknown as T;
 }
 const L = (n: string) => +n as Lvl;
+const lines = (s: string) => s.split('\n').filter(l => l.trim());
 /** „sd@7-8” → poddział + zakres klas */
 const sdKl = (s: string): [string, [number, number] | undefined] => { const [a, b] = s.split('@'); return [a, b ? b.split('-').map(Number) as [number, number] : undefined]; };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -131,7 +133,7 @@ export function parsePos(line: string) {
   const toks = s.trim().split(/\s+/).map(w => { const [a, c] = w.split('/'); return { w: a, c: c || '' }; });
   return { lvl: L(lv), target, toks };
 }
-const pickTasks = () => PICK.split('\n').map(line => {
+const pickTasks = () => lines(PICK + '\n' + XPICK).map(line => {
   const { lvl, target, toks } = parsePos(line);
   const ok = toks.map((t, i) => t.c === target ? i : -1).filter(i => i >= 0);
   const found = ok.map(i => `„${toks[i].w}”`).join(', ');
@@ -204,7 +206,7 @@ const CASE = `1|[Kot] śpi na kanapie.|0|Kto śpi? – kot. To podmiot w mianown
 5|Mimo [deszczu] poszliśmy na spacer.|1|Mimo czego? – dopełniacz.
 5|Dzięki [tobie] zdążyłem.|2|Dzięki komu? – celownik.
 5|Wbrew [prognozom] było słonecznie.|2|Wbrew czemu? – celownik.`;
-const caseTasks = () => CASE.split('\n').map(line => {
+const caseTasks = () => lines(CASE + '\n' + XCASE).map(line => {
   const [lv, text, c, ex] = line.split('|');
   const lvl = L(lv), sd = lvl === 1 ? 'pyt' : 'kont';
   return mk('choice', { d: 'prz', sd, lvl, cmd: 'W jakim przypadku jest wyróżniony wyraz?', ex: `${ex} (${CASES[+c]}: ${CASE_Q[+c]})` }, { text, opts: CASES, ok: [+c] });
@@ -261,7 +263,7 @@ zm|form|2|Idziemy ___ (ta) drogą.|tą|Idziemy czym? – narzędnik: tą drogą.
 zm|form|3|To prezent dla ___ (on).|niego|Po przyimku: dla niego.
 zm|form|3|Poszłam z ___ (ona) do kina.|nią|Z kim? – narzędnik po przyimku: z nią.
 zm|form|4|___ (ja, forma z naciskiem) nikt nie pytał o zdanie.|Mnie|Na początku zdania, z naciskiem: mnie.`;
-const gapTasks = () => GAP.split('\n').map(line => {
+const gapTasks = () => lines(GAP + '\n' + XGAP).map(line => {
   const [d, sd0, lv, text, ok, ex] = line.split('|'); const [sd, kl] = sdKl(sd0);
   return mk('gap', { d: d as DzId, sd, lvl: L(lv), kl, cmd: 'Wpisz poprawną formę wyrazu z nawiasu.', ex }, { text, ok: ok.split(';') });
 });
@@ -302,7 +304,7 @@ zm|form|2|*Ten* zadanie jest trudne.|To;Ta;Tego|Zadanie – r. nijaki: to zadani
 cz|tryb|4|Gdybym wiedział, *pomógł_by* ci.|pomógłbym;pomógłby;pomogłem|1. os. (ja) + -by, pisane łącznie: pomógłbym.
 cz|os|1|Ten pies *szczekają*.|szczeka;szczekam;szczekasz|Pies – 3. os. lp.: szczeka.
 cz|os|2|My *idą* do kina.|idziemy;idziecie;idę|My – 1. os. lm.: idziemy.`;
-const fixTasks = () => FIX.split('\n').map(line => {
+const fixTasks = () => lines(FIX + '\n' + XFIX).map(line => {
   const [d, sd0, lv, s, opts, ex] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const words = s.split(/\s+/); const bad = words.findIndex(w => w.includes('*'));
   const clean = words.map(w => w.replace(/\*/g, '').replace(/_/g, ' '));
@@ -532,7 +534,7 @@ fo|upod@7-8|4|Jak wymawiamy wyraz „chleb”?|[chlep]*;[chleb];[chleba]|Na koń
 fo|upod@7-8|4|Jakie upodobnienie zachodzi w wyrazie „łódka”?|wsteczne (d → t przed k)*;postępowe;nie zachodzi|„d” upodabnia się do następnego, bezdźwięcznego „k”: [łutka].
 fo|upod@7-8|5|Jakie upodobnienie zachodzi w wyrazie „twój”?|postępowe*;wsteczne;nie zachodzi|„w” po bezdźwięcznym „t” brzmi jak [f]: [tfuj].
 fo|upod@7-8|5|Co zachodzi w wyrazie „prośba”?|udźwięcznienie wsteczne (ś → ź)*;ubezdźwięcznienie postępowe;nic – wymawiamy tak, jak piszemy|„ś” przed dźwięcznym „b” brzmi jak [ź]: [proźba].`;
-const choiceTasks = () => CHOICE.split('\n').map(line => {
+const choiceTasks = () => lines(CHOICE + '\n' + XCHOICE).map(line => {
   const [d, sd0, lv, text, opts, ex, err] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const o = opts.split(';'); const ok = o.map((x, i) => x.endsWith('*') ? i : -1).filter(i => i >= 0);
   return mk('choice', { d: d as DzId, sd, lvl: L(lv), kl, cmd: 'Wybierz poprawną odpowiedź.', ex, err }, { text, opts: o.map(x => x.replace(/\*$/, '')), ok });
@@ -557,7 +559,7 @@ cz|str|3|Strona czynna czy bierna?|czynna;bierna|Kot złapał mysz.:0;Mysz zosta
 cz|tryb|3|Przyporządkuj formy do trybów.|oznajmujący;rozkazujący;przypuszczający|czytam:0;czytaj:1;czytałbym:2;niech czyta:1;czytałem:0;przeczytałabyś:2|Fakt / polecenie / -by.
 cz|im@7-8|5|Przyporządkuj imiesłowy.|przymiotnikowy czynny;przymiotnikowy bierny;przysłówkowy współczesny;przysłówkowy uprzedni|czytający:0;czytany:1;czytając:2;przeczytawszy:3;śpiewający:0;zrobiony:1|-ący / -ny, -ony, -ty / -ąc / -łszy, -wszy.
 sk|zl|4|Złożone współrzędnie czy podrzędnie?|współrzędnie;podrzędnie|Wiem, że przyjdziesz.:1;Ola śpiewa, a Ala tańczy.:0;Wróciłem, bo padało.:1;Padało, więc zostałem.:0;Mam psa, który lubi pływać.:1;Zjem obiad i pójdę na spacer.:0|Podrzędne odpowiada na pytanie zadane od zdania nadrzędnego.`;
-const sortTasks = () => SORT.split('\n').map(line => {
+const sortTasks = () => lines(SORT + '\n' + XSORT).map(line => {
   const [d, sd0, lv, cmd, cats, items, ex] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const it = items.split(';').map(x => { const k = x.lastIndexOf(':'); return [x.slice(0, k), +x.slice(k + 1)] as const; });
   return mk('sort', { d: d as DzId, sd, lvl: L(lv), kl, cmd, ex }, { items: it.map(x => x[0]), cats: cats.split(';'), ok: it.map(x => x[1]) });
@@ -580,7 +582,7 @@ fo|gl|2|Połącz pojęcie z wyjaśnieniem lub przykładem.|głoska=najmniejszy s
 zm|rodz|3|Połącz rodzaj zaimka z przykładem.|osobowy=ty;dzierżawczy=nasz;wskazujący=tamten;pytający=czyj?;przeczący=nic
 cz|im@7-8|4|Połącz zakończenie z rodzajem imiesłowu.|-ący=przymiotnikowy czynny;-ny / -ony / -ty=przymiotnikowy bierny;-ąc=przysłówkowy współczesny;-wszy=przysłówkowy uprzedni
 fo|upod@7-8|5|Połącz wyraz z tym, co w nim zachodzi.|łódka=upodobnienie wsteczne;kwiat=upodobnienie postępowe;grzyb=ubezdźwięcznienie na końcu wyrazu`;
-const pairTasks = () => PAIRS.split('\n').map(line => {
+const pairTasks = () => lines(PAIRS + '\n' + XPAIRS).map(line => {
   const [d, sd0, lv, cmd, ps] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const pairs = ps.split(';').map(p => p.split('=') as [string, string]);
   return mk('pairs', { d: d as DzId, sd, lvl: L(lv), kl, cmd, ex: pairs.map(p => `${p[0]} – ${p[1]}`).join('; ') }, { pairs });
@@ -613,7 +615,7 @@ prz|kont|4|nie lubię;zimnej herbaty|zimną herbatę;zimna herbata|.
 cz|str|5|most;został zbudowany;przez robotników|przez robotnikami;zbudował|.
 cz|str|5|ciasto;zostało upieczone;przez babcię|przez babcią;upiekło|.
 cz|tryb|5|czy;pojechałbyś;ze mną;nad morze|pojechał byś;nad morzem|?|czy`;
-const buildTasks = () => BUILD.split('\n').map(line => {
+const buildTasks = () => lines(BUILD + '\n' + XBUILD).map(line => {
   const [d, sd0, lv, parts, wrong, end, first] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const p = parts.split(';'); const model = cap(p.join(' ')) + end;
   return mk('build', { d: d as DzId, sd, lvl: L(lv), kl, cmd: 'Wybierz właściwe cząstki i ułóż z nich zdanie. Szyk w polszczyźnie jest swobodny – liczy się poprawna forma.', ex: `Przykładowy szyk neutralny: „${model}”. Każdy inny szyk z tymi samymi cząstkami też jest poprawny.` },
@@ -645,7 +647,7 @@ const MAP = `2|Mały:przyd kot:pod pije:orz mleko:dop
 5|Wczoraj:ok mój:przyd młodszy:przyd brat:pod zgubił:orz w_szkole:ok nowy:przyd piórnik:dop
 5|Nad_jeziorem:ok wędkarze:pod łowili:orz cierpliwie:ok duże:przyd ryby:dop
 5|Po_lekcjach:ok uczniowie:pod naszej:przyd klasy:przyd poszli:orz do_kina:ok`;
-const mapTasks = () => MAP.split('\n').map(line => {
+const mapTasks = () => lines(MAP + '\n' + XMAP).map(line => {
   const [lv, s] = line.split('|');
   const u = s.split(/\s+/).map(x => { const k = x.lastIndexOf(':'); return [x.slice(0, k).replace(/_/g, ' '), x.slice(k + 1)] as const; });
   const labels = u.map(x => x[1] === '-' ? -1 : PART_CODE.indexOf(x[1]));

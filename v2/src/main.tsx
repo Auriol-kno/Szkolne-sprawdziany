@@ -813,7 +813,7 @@ function sendTo(kind: 'mail' | 'sms') {
 let REP: RDraft = { ...R_BLANK }, REPMSG: { t: 'ok' | 'warn'; m: string } | null = null;
 const repTo = () => (REPORT_TO || rLoad().to || CONTACT.mail || '').trim();
 const repCtx = () => ({ build: document.getElementById('build')?.textContent || '', view: VIEW, ua: navigator.userAgent || '' });
-/** otwiera Ustawienia na końcu, z wypełnionym zgłoszeniem (np. z przycisku „Zgłoś błąd w zadaniu”) */
+/** otwiera Ustawienia na końcu, z wypełnionym zgłoszeniem (np. z innego miejsca aplikacji) */
 export function openReport(kind: RKind, ref = '') { REP = { ...R_BLANK, kind, ref }; REPMSG = null; SETTINGS = true; renderSettings(); setTimeout(() => { const d = document.querySelector<HTMLDetailsElement>('details[data-fold="report"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }, 0); }
 function sendReport() {
   const to = repTo(), er = rCheck(REP, to);
@@ -1755,7 +1755,7 @@ function Settings() {
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} onBack={() => go('games')} onReport={id => openReport('task', id)} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} onBack={() => go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 

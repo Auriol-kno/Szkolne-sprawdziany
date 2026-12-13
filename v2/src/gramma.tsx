@@ -16,8 +16,7 @@ const minsOf = (sec: number) => sec < 90 ? `${sec} s` : `${Math.round(sec / 60)}
 const shuf = <T,>(a: T[], seed: number) => { const r = [...a]; let x = seed || 1; for (let i = r.length - 1; i > 0; i--) { x = (x * 1664525 + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-/** onReport: przekazuje zgłoszenie błędu zadania do formularza w Ustawieniach (główny plik aplikacji) */
-export function Gramma({ onBack, onReport }: { onBack: () => void; onReport: (taskId: string) => void }) {
+export function Gramma({ onBack }: { onBack: () => void }) {
   const [save, setSaveS] = useState<GSave>(() => gLoad());
   const [scr, setScr] = useState<Scr>('home');
   const [lvl, setLvl] = useState<Lvl>(() => suggestLevel(gLoad()));
@@ -49,7 +48,6 @@ export function Gramma({ onBack, onReport }: { onBack: () => void; onReport: (ta
   if (scr === 'play' && run && !run.done) return shell('GRAMMA', () => setScr('home'), <Play key={run.tasks[run.i].id} t={run.tasks[run.i]} idx={run.i} n={run.tasks.length} timer={save.timer} dzName={DZ[run.tasks[run.i].d].short}
     onAnswer={(ok, sec, picked) => { const t = run.tasks[run.i]; const nr = { ...run }; sv(s => { nr.xp += answer(s, t, ok, run.mode, sec, picked); refreshBadges(s, bank); }); if (ok) nr.ok++; else nr.wrongIds = [...nr.wrongIds, t.id]; setRun(nr); }}
     onNext={() => { if (run.i + 1 >= run.tasks.length) finish(run); else setRun({ ...run, i: run.i + 1 }); }}
-    onReport={() => { const t = run.tasks[run.i]; sv(s => { if (!s.reports.some(x => x.id === t.id)) s.reports.push({ id: t.id, v: t.v, at: Date.now(), note: '' }); }); onReport(t.id); }}
     onLesson={id => { setLid(id); setScr('lesson'); }} />);
 
   if (scr === 'sum' && run) {
@@ -130,7 +128,7 @@ function LessonView({ l, saved, onSave, onVisit, onPractice }: { l: (typeof LESS
 }
 
 /* ---- jedno zadanie: wszystkie typy rozwiązywane dotykiem */
-function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onReport, onLesson }: { t: GTask; idx: number; n: number; timer: boolean; dzName: string; onAnswer: (ok: boolean, sec: number, picked?: string) => void; onNext: () => void; onReport: () => void; onLesson: (id: string) => void }) {
+function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTask; idx: number; n: number; timer: boolean; dzName: string; onAnswer: (ok: boolean, sec: number, picked?: string) => void; onNext: () => void; onLesson: (id: string) => void }) {
   const t0 = useRef(Date.now()); const [A, setA] = useState<Answer>({}); const [res, setRes] = useState<boolean | null>(null); const [tick, setTick] = useState(0);
   const seed = hash(t.id);
   const poolB = useMemo(() => t.t === 'build' ? shuf([...t.parts, ...t.wrong], seed) : [], [t.id]);
@@ -160,6 +158,6 @@ function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onReport, onLesson }
     <div className="gr-prog" role="progressbar" aria-valuemin={1} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
     <p className="gr-meta">{`${idx + 1}/${n} · ${dzName} · ${MECHS.find(m => m.id === mechOf(t, 'train'))!.name}`}{timer ? ` · ⏱ ${Math.round((Date.now() - t0.current) / 1000) + 0 * tick} s` : ''}<span className="gr-kl">{`poziom ${t.lvl} · kl. ${t.kl[0]}–${t.kl[1]}`}{t.ext ? ' · rozszerzenie' : ''}</span></p>
     <h3 className="gr-cmd">{t.cmd}</h3>{body}
-    {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>📖 Zobacz lekcję</button><button className="soft" onClick={onReport}>⚠ Zgłoś błąd w zadaniu</button></div></div> : null}
+    {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>📖 Zobacz lekcję</button></div></div> : null}
     <div className="row">{lock ? <button className="primary" onClick={onNext}>{idx + 1 >= n ? 'Zakończ' : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>Sprawdź</button>}</div></div>;
 }
