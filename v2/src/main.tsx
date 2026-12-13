@@ -14,6 +14,8 @@ import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { Obwod, obwBack, obwOpen } from './obwod';
 import { Konst } from './konstelacja';
+import { Gramma } from './gramma';
+import { R_KINDS, R_BLANK, R_MAX, REPORT_TO, rLoad, rStore, rCheck, rBody, rSubject, rMailto, type RDraft, type RKind } from './core/report';
 import { load as obwLoad, type Circ } from './core/obwod';
 import type { Ws } from './core/warsztat';
 import { dayOff, loadOwn, setOwnOff, OWN, SCHOOL, OFFCFG, VOIVS, ferieOf, ranges, setOffCfg, setSchoolDays, offWithoutSchool } from './core/holidays';
@@ -41,7 +43,7 @@ import { defaultName, isNewInstall } from './infra/install';
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'home' | 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw' | 'konst';
+type View = 'home' | 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw' | 'konst' | 'gramma';
 let GAME: GameDef | null = null;
 let VIEW: View = 'home'; /* strona startowa po uruchomieniu (logo w lewym górnym rogu wraca na nią) */
 let MFROM: View = 'hub';
@@ -807,6 +809,19 @@ function sendTo(kind: 'mail' | 'sms') {
   SEND.msg = ''; const t = telDigits();
   window.open(kind === 'mail' ? `mailto:${CONTACT.mail.trim()}?subject=${encodeURIComponent('Wyniki: ' + S.name)}&body=${encodeURIComponent(summaryText())}` : `sms:${t.startsWith('+') ? t : '+48' + t}?&body=${encodeURIComponent(smsText())}`, '_blank');
 }
+/* ---- Zgłoszenia (błąd aplikacji / zadania / pomysł) – wysyłka do właściciela przez pocztę ---- */
+let REP: RDraft = { ...R_BLANK }, REPMSG: { t: 'ok' | 'warn'; m: string } | null = null;
+const repTo = () => (REPORT_TO || rLoad().to || CONTACT.mail || '').trim();
+const repCtx = () => ({ build: document.getElementById('build')?.textContent || '', view: VIEW, ua: navigator.userAgent || '' });
+/** otwiera Ustawienia na końcu, z wypełnionym zgłoszeniem (np. z przycisku „Zgłoś błąd w zadaniu”) */
+export function openReport(kind: RKind, ref = '') { REP = { ...R_BLANK, kind, ref }; REPMSG = null; SETTINGS = true; renderSettings(); setTimeout(() => { const d = document.querySelector<HTMLDetailsElement>('details[data-fold="report"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }, 0); }
+function sendReport() {
+  const to = repTo(), er = rCheck(REP, to);
+  if (er.length) { REPMSG = { t: 'warn', m: er[0] }; renderSettings(); return; }
+  rStore({ ...rLoad(), to, sent: rLoad().sent + 1, last: { at: Date.now(), kind: REP.kind } });
+  window.open(rMailto(to, rSubject(REP), rBody(REP, repCtx())), '_blank');
+  REPMSG = { t: 'ok', m: 'Otworzyłem pocztę z gotową wiadomością – naciśnij „Wyślij” w programie pocztowym.' }; renderSettings();
+}
 /** imię jest wspólne dla całej aplikacji – zapisujemy je też w module matematyki */
 function setName(v: string) {
   S.name = v.trim() || defaultName(); save();
@@ -1084,7 +1099,7 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { home: 'home', custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory', konst: 'games' };
+const PARENT: Record<View, View> = { home: 'home', custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory', konst: 'games', gramma: 'games' };
 /* ---------- fragmenty w React (dawne funkcje zwracające HTML zostają jako wzorzec testu zgodności) ---------- */
 const Mini = ({ p }: { p: number | null }) => <div className="mini"><i className={`c-${status(p == null ? null : p / 100)[0]}`} style={{ width: `${p ?? 0}%` }} /></div>;
 function QBody({ q, ns, v, locked, show }: { q: Question; ns: number; v: any[]; locked: boolean; show: boolean }) {
@@ -1123,6 +1138,9 @@ function DzExam({ dz, long = false }: { dz: string; long?: boolean }) {
 }
 function ObwEntry() {
   return <button className="obw-entry" data-act="obw" aria-label="Nowość: Math Lab – naucz się tabliczki mnożenia; potęgi, bramki logiczne, systemy 0/1 i gry Warsztatu"><span className="obw-entry-art" aria-hidden="true" {...raw(OBW_CHIP)} /><span className="adv-entry-t"><small>{OBW_T[0]}</small><b>{OBW_T[1]}</b><span>{OBW_T[2]}</span></span><span className="obw-new">NOWOŚĆ</span></button>;
+}
+function GrEntry() {
+  return <button className="gr-entry" data-act="gramma" aria-label="GRAMMA – gramatyka polska: nauka i gry"><span className="gr-entry-ic" aria-hidden="true">Aa</span><span><b>GRAMMA</b><small>Gramatyka polska: NAUKA i GRA</small></span></button>;
 }
 function KstEntry() {
   return <button className="kst-entry" data-act="konst" aria-label={KST_LBL} {...raw(KST_IN)} />;
@@ -1432,7 +1450,7 @@ function AllGames() {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
-    <div className="ent-row"><KstEntry /><ObwEntry /><AdvEntry /></div>
+    <div className="ent-row"><GrEntry /><KstEntry /><ObwEntry /><AdvEntry /></div>
     <div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
     {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
 }
@@ -1546,7 +1564,7 @@ function PSubjectView() {
 function GamesPanel() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><KstEntry /><ObwEntry /><AdvEntry /></div>
+  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><GrEntry /><KstEntry /><ObwEntry /><AdvEntry /></div>
     <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
     <div className="gtop" {...raw(gamesTopHtml())} /></Fold>;
 }
@@ -1668,6 +1686,20 @@ function SetSec({ fold, ic, title, c, children }: { fold: string; ic: string; ti
   return <details data-fold={fold} className="stack set-sec" style={c ? { '--sc': `var(--c-${c})`, '--scs': `var(--cs-${c})` } : undefined}><summary className="set-h"><span className="set-ic" aria-hidden="true">{ic}</span>{title}</summary>{children}</details>;
 }
 const BkAct = ({ act, ic, t, s, main }: { act: string; ic: string; t: string; s: string; main?: boolean }) => <button className={'bk-act' + (main ? ' main' : '')} data-act={act}><span className="bk-ic" aria-hidden="true">{ic}</span><span className="bk-t"><b>{t}</b><small>{s}</small></span></button>;
+function ReportSec() {
+  const k = R_KINDS.find(x => x.id === REP.kind)!, to = repTo(), left = R_MAX - REP.text.length;
+  return <SetSec fold="report" ic="📣" title="Zgłoś błąd lub pomysł" c="english">
+    <p className="note">Znalazłeś błąd w aplikacji albo w zadaniu? Masz pomysł? Wybierz rodzaj, opisz i wyślij. Wiadomość nie zawiera imienia ucznia ani wyników – tylko Twój opis, wersję aplikacji i rodzaj telefonu.</p>
+    <div className="seg rep-kinds" role="group" aria-label="Rodzaj zgłoszenia">{R_KINDS.map(x => <button key={x.id} className={REP.kind === x.id ? 'on' : ''} data-act="rep-kind" data-v={x.id} aria-pressed={String(REP.kind === x.id)}><span aria-hidden="true">{x.ic}</span>{' ' + x.name}</button>)}</div>
+    {REP.kind === 'task' || REP.ref ? <label className="fld-s"><span className="lbl">{REP.kind === 'task' ? 'Które zadanie? (kod pojawia się przy zgłaszaniu z gry)' : 'Dotyczy (opcjonalnie)'}</span><input key={'rr' + RSEQ} data-rp="ref" type="text" maxLength={120} autoComplete="off" defaultValue={REP.ref} placeholder="np. przypadki – zadanie z lekcji" /></label> : null}
+    <label className="fld-s"><span className="lbl">{k.hint}</span><textarea key={'rt' + RSEQ} className="bk-in rep-in" data-rp="text" rows={5} maxLength={R_MAX} defaultValue={REP.text} placeholder="Napisz tutaj…" /></label>
+    <small className="rep-left">{`Zostało znaków: ${left}`}</small>
+    {REPORT_TO ? null : <label className="fld-s"><span className="lbl">Na jaki adres wysłać</span><input key={'rm' + RSEQ} data-rp="to" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="imie@gmail.com" defaultValue={to} /></label>}
+    <div className="row"><button className="primary" data-act="rep-send">✉ Wyślij zgłoszenie</button><button className="ghost" data-act="rep-copy">Kopiuj treść</button></div>
+    {REPMSG ? <p className={REPMSG.t === 'ok' ? 'okmsg' : 'warn'} role="status">{REPMSG.m}</p> : null}
+    <p className="note">Przycisk otwiera pocztę z gotową wiadomością. Zgłoszenie dochodzi dopiero po jej wysłaniu.</p>
+  </SetSec>;
+}
 function Settings() {
   const cur = getLook(), mode = getMode();
   const tests = SUBJECTS.flatMap(s => s.dzialy.flatMap(d => (d.schoolTests || []).map(t => ({ s, d, t }))));
@@ -1717,18 +1749,19 @@ function Settings() {
           : <button className="soft" data-act="freset">⚠️ Przywróć ustawienia fabryczne…</button>}</div></details>
       <Sync seq={RSEQ} />
     </SetSec>
+    <ReportSec />
     <p className="drawer-build">{document.getElementById('build')?.textContent || ''}</p>
   </aside></>;
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} onBack={() => go('games')} onReport={id => openReport('task', id)} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
-let RSEQ = 0, OBWK = 0, KSTK = 0;
+let RSEQ = 0, OBWK = 0, KSTK = 0, GRK = 0;
 function render() {
-  const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && VIEW !== 'konst' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
+  const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && VIEW !== 'konst' && VIEW !== 'gramma' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
@@ -1739,7 +1772,7 @@ function render() {
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'home' ? 'hub' : VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { home: () => '', hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', konst: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
+  const V: Record<View, () => string> = { home: () => '', hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', konst: () => '', gramma: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
   RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
   /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
@@ -1857,12 +1890,16 @@ function act(a: string, el: HTMLElement) {
     case 'freset-no': FRESET = false; FRMSG = ''; renderSettings(); break;
     case 'freset-ok': FRMSG = 'Czyszczę…'; renderSettings(); factoryReset().then(err => { if (err) { FRMSG = err; renderSettings(); } else location.reload(); }); break;
     case 'rconf-no': RCONF = false; renderSettings(); break;
+    case 'rep-kind': REP = { ...REP, kind: el.dataset.v as RKind }; REPMSG = null; renderSettings(); break;
+    case 'rep-send': sendReport(); break;
+    case 'rep-copy': { const t = rBody(REP, repCtx()); const done = (ok: boolean) => { REPMSG = ok ? { t: 'ok', m: 'Skopiowano – wklej w wiadomości.' } : { t: 'warn', m: 'Nie udało się skopiować – zaznacz tekst ręcznie.' }; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'smail': sendTo('mail'); break;
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': CONFIRM = false; reset(); location.reload(); break;
     case 'obw': OBWK++; go('obw'); break;
     case 'konst': KSTK++; go('konst'); break;
+    case 'gramma': GRK++; go('gramma'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
     case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
     case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;
@@ -2009,6 +2046,7 @@ document.addEventListener('input', e => {
   if (memInput(el)) return;
   if (el.id === 'ln-q') { const q = el.value.trim().toLowerCase(); document.querySelectorAll<HTMLElement>('.ln-card .ln-i').forEach(li => { li.hidden = !!q && !(li.dataset.txt || '').includes(q); }); return; }
   if (el.id === 'name-in') { setName(el.value); if (VIEW === 'hub') { const h = document.querySelector('.hello h1'); if (h) h.textContent = `Cześć, ${S.name}!`; } return; }
+  if (el.dataset.rp) { const f = el.dataset.rp; if (f === 'to') rStore({ ...rLoad(), to: el.value }); else (REP as any)[f] = el.value; if (f === 'text') { const l = document.querySelector('.rep-left'); if (l) l.textContent = `Zostało znaków: ${R_MAX - REP.text.length}`; } return; }
   if (el.dataset.ct === 'mail' || el.dataset.ct === 'tel') { CONTACT[el.dataset.ct] = el.value; saveContact(); return; }
   if (el.dataset.pe && el.tagName === 'INPUT') { planField(el, false); return; }
   if (el.dataset.sf != null && SCH) SCH.vals[el.dataset.sf] = el.value;
