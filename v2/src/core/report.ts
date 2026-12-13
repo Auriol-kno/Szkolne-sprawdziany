@@ -16,7 +16,7 @@ export interface RSave { to: string; sent: number; last?: { at: number; kind: RK
 export const R_BLANK: RDraft = { kind: 'app', text: '', ref: '', to: '' };
 
 /** adres docelowy wpisany na stałe przy kompilacji (puste = użytkownik podaje własny, domyślnie e-mail rodzica) */
-export const REPORT_TO = '';
+export const REPORT_TO = 'tomek.kno@gmail.com';
 export const validMail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
 export function rLoad(): RSave { try { return Object.assign({ to: '', sent: 0 }, JSON.parse(kv.getItem(R_KEY) || '{}')); } catch { return { to: '', sent: 0 }; } }
