@@ -1,3 +1,4 @@
+import { MemoryKV } from '../infra/storage';
 /* Opcjonalna synchronizacja przez Supabase (web + iPhone, rodzina).
    Dane dalej żyją w localStorage – baza to tylko wspólna kopia jednej rodziny (wiersz app_state).
    Łączenie: klucz zmieniony tylko po jednej stronie → ta strona wygrywa; po obu → fiszki i wyniki łączone
@@ -59,7 +60,16 @@ export function mergeStore(a: any, b: any): any {
   const school: Record<string, number> = { ...(b.school || {}) }; for (const [k, v] of Object.entries<number>(a.school || {})) school[k] = Math.max(school[k] ?? -1, v);
   const games: Record<string, any> = { ...(b.games || {}) };
   for (const [k, g] of Object.entries<any>(a.games || {})) { const o = games[k]; games[k] = !o ? g : { plays: Math.max(g.plays, o.plays), best: Math.max(g.best, o.best), last: (g.d || 0) >= (o.d || 0) ? g.last : o.last, d: Math.max(g.d || 0, o.d || 0), ...(g.sum != null || o.sum != null ? { sum: Math.max(g.sum ?? g.best, o.sum ?? o.best) } : {}) }; }
-  return { ...b, ...a, sessions, skills, school, games, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
+  // Wynik sprzed resetu nie może wrócić przy konflikcie dwóch urządzeń.
+  const gameResets: Record<string, number> = {};
+  for (const k of new Set([...Object.keys(a.gameResets || {}), ...Object.keys(b.gameResets || {})])) {
+    const at = gameResets[k] = Math.max(a.gameResets?.[k] || 0, b.gameResets?.[k] || 0);
+    const left = a.gameResets?.[k] === at, right = b.gameResets?.[k] === at;
+    if (left && right) continue;
+    const fresh = (left ? a : b).games?.[k];
+    if (fresh) games[k] = fresh; else delete games[k];
+  }
+  return { ...b, ...a, ...(Object.keys(gameResets).length ? { gameResets } : {}), sessions, skills, school, games, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
 }
 export const mergeable = (k: string) => k === MEM_KEY || k === STORE_KEY;
 export function mergeValue(k: string, local: string, remote: string): string {
@@ -163,6 +173,20 @@ export class Cloud {
   }
   /** konto rodzica: e-mail + hasło – działa w aplikacji iOS i w przeglądarce, bez wysyłania e-maili przy logowaniu */
   async signInPassword(email: string, password: string) { return this.take(await this.req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email.trim(), password }, auth: false })); }
+  /** Jednorazowe potwierdzenie. Tokeny rodzica nigdy nie trafiają do pamięci urządzenia. */
+  async verifyParent(email: string, password: string) {
+    const { fam, role } = this.meta, user = this.session?.user, sv = this.server;
+    if (!fam || !user || !role || role === 'viewer' || !email.trim() || !password || !validServer(sv.url, sv.key)) return false;
+    const auth = new Cloud(new MemoryKV(), this.f, sv);
+    const parent = await auth.signInPassword(email, password);
+    if (parent.anon || !parent.email || parent.email.toLowerCase() !== email.trim().toLowerCase()) return false;
+    const confirmed = await auth.myRole(fam);
+    if (confirmed !== 'owner' && confirmed !== 'parent') return false;
+    if (this.server.url !== sv.url || this.meta.fam !== fam || this.session?.user !== user) return false;
+    const device = await this.myRole(fam);
+    return ['owner','parent','child'].includes(device) && this.meta.fam === fam && this.meta.role === role
+      && this.session?.user === user && this.server.url === sv.url;
+  }
   /** nowe konto; 'confirm' = Supabase wymaga potwierdzenia adresu (link w e-mailu), potem logowanie hasłem */
   async signUpPassword(email: string, password: string): Promise<'ok' | 'confirm'> {
     const d = await this.req('/auth/v1/signup', { method: 'POST', body: { email: email.trim(), password }, auth: false });

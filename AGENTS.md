@@ -337,3 +337,12 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - 2026-12-13 (wieczór): zgłoszenia z Ustawień idą na stały adres tomek.kno@gmail.com (`REPORT_TO` w `core/report.ts`). Bank GRAMMA 1599 zadań (partia 10: poziom 5, cienkie działy, pary/sortowanie/konstruktor), nadal tylko status `ai`. `bun test` 781 pass, tsc czysty, build OK. Bez pusha.
 - 2026-12-13 (wieczór): iOS wersja podniesiona do 1.0.5 (`ios-app/VERSION`) – 1.0.4 była już zatwierdzona w App Store Connect, więc wysyłka na TestFlight była odrzucana (błąd 90062). Zawiera moduł GRAMMA.
 - 2026-12-13 (wieczór): dodano `docs/GRAMMA-handoff.md` (przekazanie pracy nad GRAMMA: zasady, stan, format zadań, lista do dokończenia). iOS 1.0.5 wysłany na TestFlight.
+- 2026-12-13 – GRAMMA, partia 11 i osobna lekcja Wielkiego testu. Status ai. Liczby w docs/GRAMMA.md.
+- 2026-12-13 – GRAMMA, kontrast i grupy dostępności, zgodność widoków, ikona polskiego i diagnostyka E2E.
+- 2026-12-13 – Panel rodzica, hasło powiązanej rodziny przed resetem, archiwa gier i obsługa konfliktów Adventure.
+- 2026-12-13 – Audyt kluczy i duplikatów, 10 naprawionych map, rotacja opcji, testy resetu i dostępności. Wykryte błędy pierwszej kompilacji panelu poprawiono.
+- 2026-12-13 – GRAMMA, work/gramma od a4191a6. Aktywne 1615 ai, 0 human, 43 wycofane. Testy regresji map, powtórzeń, resetów oraz czytnika wirtualnego. Wyniki w docs/GRAMMA.md. Bez wysyłki.
+- 2026-12-13 – GRAMMA, partia 12 na work/gramma. Nowe zadania we wszystkich ośmiu mechanikach. Kontrola odmiany Morfeusz 2, porównanie treści i kluczy, opis w docs/GRAMMA.md. Bez publikacji.
+- 2026-12-13 – Drugi przebieg kontroli partii 12. Poprawiono niejednoznaczne przykłady i dopisano testy negatywne całego banku, liczby liter, sylab i unikalności materiału.
+- 2026-12-13 – Wynik partii 12. 3615 aktywnych zadań ai, 0 human, do celu brakuje 1385. TypeScript, 792 testy Bun i kompilacja OK. Chromium 320/390 px, w obu trybach 8/8 nowych przykładów.
+- 2026-12-13 – Za zgodą właściciela przygotowano scalenie GRAMMA z 3615 zadaniami oraz iOS 1.0.6. Wysyłkę do TestFlight potwierdza wynik workflow.

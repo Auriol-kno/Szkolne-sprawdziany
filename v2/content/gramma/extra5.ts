@@ -54,23 +54,23 @@ cs|po|3|Uczniowie;piszą;sprawdzian|uczeń;sprawdzianu|.
 cs|ok|3|Rano;babcia;piecze;ciasto|piekł;ciasta|.
 `;
 export const X5_MAP = `1|Ola:pod czyta:orz książkę:dop
-1|Kot:pod śpi:orz na kanapie:ok
-1|Dzieci:pod grają:orz w piłkę:dop
+1|Kot:pod śpi:orz na_kanapie:ok
+1|Dzieci:pod grają:orz w_piłkę:dop
 1|Dziś:ok świeci:orz słońce:pod
-2|Czerwony:przyd samochód:pod stoi:orz przed domem:ok
+2|Czerwony:przyd samochód:pod stoi:orz przed_domem:ok
 2|Mama:pod kupiła:orz świeży:przyd chleb:dop
 2|Wczoraj:ok uczniowie:pod pisali:orz sprawdzian:dop
 3|Nasz:przyd nowy:przyd sąsiad:pod kupił:orz duży:przyd dom:dop
 3|Rano:ok babcia:pod piecze:orz pyszne:przyd ciasto:dop
-3|Po lekcjach:ok dzieci:pod pobiegły:orz na boisko:ok
+3|Po_lekcjach:ok dzieci:pod pobiegły:orz na_boisko:ok
 3|Chłopiec:pod pomaga:orz starszej:przyd pani:dop
-3|Uczniowie:pod odpowiadają:orz na pytania:dop
-4|Mój:przyd młodszy:przyd brat:pod często:ok gra:orz w szachy:dop
-4|W ogrodzie:ok kwitną:orz piękne:przyd róże:pod
-4|Z radości:ok Ola:pod podskoczyła:orz do góry:ok
-4|Ewa:pod jest_zmęczona:orz po całym:przyd dniu:ok
+3|Uczniowie:pod odpowiadają:orz na_pytania:dop
+4|Mój:przyd młodszy:przyd brat:pod często:ok gra:orz w_szachy:dop
+4|W_ogrodzie:ok kwitną:orz piękne:przyd róże:pod
+4|Z_radości:ok Ola:pod podskoczyła:orz do_góry:ok
+4|Ewa:pod jest_zmęczona:orz po_treningu:ok
 4|Moja:przyd mama:pod jest_lekarzem:orz
-5|Dwa:przyd małe:przyd koty:pod śpią:orz na kanapie:ok
+5|Dwa:przyd małe:przyd koty:pod śpią:orz na_kanapie:ok
 5|Wczoraj:ok wieczorem:ok Tomek:pod czytał:orz ciekawą:przyd książkę:dop
 `;
 export const X5_CASE = `1|[Pies] szczeka na podwórku.|0|Kto szczeka? – pies. To podmiot w mianowniku.

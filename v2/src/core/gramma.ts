@@ -23,12 +23,12 @@ export function validateTask(t: GTask): string[] {
       if (t.codes) need(t.codes.length === t.words.length && t.codes.every((c, i) => c || /^[.,!?]$/.test(t.words[i])), 'pick: każdy wyraz ma kod'); break;
     case 'sort': need(t.items.length >= 4 && t.items.length === t.ok.length && t.ok.every(c => c >= 0 && c < t.cats.length) && uniq(t.items), 'sort');
       need(t.cats.every((_, c) => t.ok.includes(c)), 'sort: pusta kategoria'); break;
-    case 'choice': need(t.opts.length >= 2 && new Set(t.opts).size === t.opts.length && t.ok.length >= 1 && t.ok.every(i => i >= 0 && i < t.opts.length), 'choice'); break;
+    case 'choice': need(t.opts.length >= 2 && new Set(t.opts).size === t.opts.length && t.ok.length === 1 && t.ok.every(i => i >= 0 && i < t.opts.length), 'choice'); break;
     case 'build': need(t.parts.length >= 2 && t.wrong.length >= 1 && uniq([...t.parts, ...t.wrong]), 'build');
       need(!t.first || t.parts.includes(t.first), 'build: first'); break;
     case 'fix': need(t.bad >= 0 && t.bad < t.words.length && uniq(t.opts) && t.ok.length >= 1, 'fix');
       need(!t.ok.some(i => norm(t.opts[i]) === norm(t.words[t.bad])), 'fix: poprawka = błąd'); break;
-    case 'map': need(t.units.length === t.labels.length && t.labels.every(l => l >= -1 && l < t.cats.length) && t.labels.some(l => l === 1), 'map: brak orzeczenia'); break;
+    case 'map': need(t.units.every(u => u.trim()) && t.units.length === t.labels.length && t.labels.every(l => l >= -1 && l < t.cats.length) && t.labels.some(l => l === 1), 'map: brak orzeczenia'); break;
     case 'pairs': need(t.pairs.length >= 3 && uniq(t.pairs.map(p => p[0])) && uniq(t.pairs.map(p => p[1])), 'pairs'); break;
     case 'gap': need(t.text.includes('___') && t.ok.length >= 1, 'gap'); break;
   }
@@ -60,7 +60,7 @@ export type Mech = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J';
 export const MECHS: { id: Mech; name: string; desc: string; types?: TType[] }[] = [
   { id: 'A', name: 'Rozkoduj zdanie', desc: 'Dotknij wskazanych wyrazów w zdaniu.', types: ['pick'] },
   { id: 'B', name: 'Sortowanie wyrazów', desc: 'Przypisz wyrazy do grup – dotykiem.', types: ['sort'] },
-  { id: 'C', name: 'Laboratorium przypadków', desc: 'Przypadki w kontekście i poprawne formy.' },
+  { id: 'C', name: 'Wybór odpowiedzi i przypadki', desc: 'Przypadki w kontekście i poprawne formy.' },
   { id: 'D', name: 'Konstruktor zdań', desc: 'Wybierz poprawne cząstki i ułóż zdanie.', types: ['build'] },
   { id: 'E', name: 'Detektyw gramatyczny', desc: 'Znajdź błąd i popraw go.', types: ['fix'] },
   { id: 'F', name: 'Pojedynek', desc: 'Seria o rosnącej trudności, opcjonalny czasomierz.' },
@@ -188,7 +188,7 @@ export function pickTasks(bank: GTask[], s: GSave, o: Pick, now = Date.now(), se
 }
 /** codzienne wyzwanie: 5 zadań wylosowanych stałym ziarnem dnia */
 export function daily(bank: GTask[], s: GSave, now = Date.now()) {
-  const day = ymd(now); if (s.daily?.day === day) return s.daily;
+  const day = ymd(now); if (s.daily?.day === day && (s.daily.done || s.daily.ids.every(id => bank.some(t => t.id === id)))) return s.daily;
   const seed = +day.replace(/-/g, ''); const ids = pickTasks(bank, { ...s, recent: [] }, { lvl: suggestLevel(s), d: 'mix', n: 5, mode: 'daily' }, now, seed).map(t => t.id);
   s.daily = { day, ids, done: false }; return s.daily;
 }

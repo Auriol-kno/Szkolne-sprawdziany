@@ -1,3 +1,4 @@
+import { ParentConfirm } from './parentGames';
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
@@ -414,7 +415,7 @@ function gamesTopHtml(): string {
 function vGamesPanel(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `<div class="ent-row">${kstEntry()}${obwEntry()}${advEntry()}</div>
+  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `<div class="ent-row">${grEntry()}${kstEntry()}${obwEntry()}${advEntry()}</div>
     <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
     <div class="gtop">${gamesTopHtml()}</div>`, '', 'games-panel');
 }
@@ -423,7 +424,7 @@ function vAllGames(): string {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return `<section class="hello"><h1>🎮 Gry</h1><p class="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
-  <div class="ent-row">${kstEntry()}${obwEntry()}${advEntry()}</div>
+  <div class="ent-row">${grEntry()}${kstEntry()}${obwEntry()}${advEntry()}</div>
   <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map(s => `<button class="subj sq gsub-b${cur?.id === s.id ? ' on' : ''}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
   ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter(d => d.games?.length).map(d => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join('')}</section>` : ''}`;
 }
@@ -446,6 +447,7 @@ function advLaunch(d: Dzial, g: GameDef, from: View) { SUBJ = MATH(); DZ = d; GA
 const isAdv = () => VIEW === 'adv' || VIEW === 'advp' || (VIEW === 'game' && (GAME_FROM === 'adv' || GAME_FROM === 'advp'));
 const KST_IN = `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 32 12 14M32 32l20-18M32 32v24" stroke="#111" stroke-width="3"/><path d="M32 22l9 5v10l-9 5-9-5V27z" fill="#ffd23f" stroke="#111" stroke-width="3"/><path d="M12 6l6 3.5v7L12 20l-6-3.5v-7z" fill="#a7f3d0" stroke="#111" stroke-width="3"/><path d="M52 6l6 3.5v7L52 20l-6-3.5v-7z" fill="#c4b5fd" stroke="#111" stroke-width="3"/><path d="M32 50l6 3.5v7L32 64l-6-3.5v-7z" fill="#93c5fd" stroke="#111" stroke-width="3"/></svg><span><small>KLASAUP 4 · WSZYSTKIE PRZEDMIOTY</small><b>Konstelacja wiedzy</b><em>5 przedmiotów × 15 gwiazd – przejdź całą mapę</em></span>`;
 const KST_LBL = 'Nowość: Konstelacja wiedzy – mapa 75 gwiazd z pięciu przedmiotów';
+const grEntry = () => `<button class="gr-entry" data-act="gramma" aria-label="GRAMMA – gramatyka polska: nauka i gry"><span class="gr-entry-ic" aria-hidden="true">Aa</span><span><b>GRAMMA</b><small>Gramatyka polska: NAUKA i GRA</small></span></button>`;
 const kstEntry = () => `<button class="kst-entry" data-act="konst" aria-label="${KST_LBL}">${KST_IN}</button>`;
 /** baner wejścia do Math Adventure w sekcji gier */
 const OBW_CHIP = '<svg width="56" height="56" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#05010D" stroke="#00F0FF" stroke-width="3"/><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="#00F0FF" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="17" font-weight="700" fill="#FFE500" font-family="ui-monospace, monospace">×</text></svg>';
@@ -668,7 +670,7 @@ function gradeSchoolNow() {
 function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-    <div><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
+    <div><button class="soft" data-act="parent-games">Panel rodzica · GRAMMA i reset gier</button><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
   ${memoryPanel(undefined, undefined, 'pg-mem')}
   ${SUBJECTS.map(s => foldSec('pg-' + s.id, `${s.icon} ${s.name}`, '', s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join(''))).join('')}
@@ -1432,7 +1434,7 @@ function Hub() {
 function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-      <div><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
+      <div><button className="soft" data-act="parent-games">Panel rodzica · GRAMMA i reset gier</button><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
     <MemoryPanel fold="pg-mem" />
     {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
@@ -1737,7 +1739,7 @@ function Settings() {
         <input type="file" id="bk-file" accept=".json,application/json,text/plain" hidden={true} />
         <p className="bk-warn">{`${hasNativeArchive() ? 'Archiwum zdjęć zablokowane Face ID – telefon poprosi o potwierdzenie. ' : 'Zdjęcia sprawdzianów są tylko w aplikacji na iPhonie – kopia z przeglądarki ich nie zawiera. '}Plik zawiera dane dziecka – wysyłaj go tylko sobie lub zaufanej osobie.`}</p>
         {BK ? <p className="okmsg">{BK}</p> : null}
-        <div className="reset-box bk-reset">{RCONF ? <div className="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p><button className="primary danger" data-act="resetok">Tak, wyczyść</button><button className="ghost" data-act="rconf-no">Anuluj</button></div> : <button className="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>}</div>
+        <div className="reset-box bk-reset">{RCONF ? <div className="confirm"><p>Wyczyścić wszystkie wyniki (bez matematyki)? Najpierw warto pobrać kopię.</p>{syncOn() ? <ParentConfirm label="Wyczyść wyniki" commit={() => act("resetok", document.body, true)} cancel={() => act("rconf-no", document.body)} /> : <><button className="primary danger" data-act="resetok">Tak, wyczyść</button><button className="ghost" data-act="rconf-no">Anuluj</button></>}</div> : <button className="soft" data-act="rconf">🗑 Wyczyść wyniki…</button>}</div>
         <div className="reset-box fr-box">{FRESET ? <div className="confirm fr-confirm" role="alertdialog" aria-labelledby="fr-h">
           <p id="fr-h"><b>⚠️ Ustawienia fabryczne</b></p>
           <p>{`Aplikacja wróci do stanu jak po instalacji. Znikną: postępy i historia, plan lekcji, karteczki, sprawdziany i prace domowe, fiszki, własne przedmioty, wygląd i imię ucznia${hasNativeArchive() ? ', a na iPhonie także archiwum zdjęć sprawdzianów i alarmy' : ''}. Tego nie da się cofnąć.`}</p>
@@ -1745,7 +1747,7 @@ function Settings() {
           <p><b>Zapisać najpierw kopię wszystkiego do pliku?</b> Z kopii można później odtworzyć dane („Wczytaj kopię z pliku”).</p>
           <div className="row"><button className="primary" data-act="bk-file">💾 Zapisz kopię do pliku</button></div>
           {BK ? <p className="okmsg">{BK}</p> : null}{FRMSG ? <p className="warn">{FRMSG}</p> : null}
-          <div className="row"><button className="primary danger" data-act="freset-ok">🗑 Wyczyść wszystko</button><button className="ghost" data-act="freset-no">Anuluj</button></div></div>
+          <div className="row">{syncOn() ? <ParentConfirm label="Wyczyść wszystko" commit={() => act("freset-ok", document.body, true)} cancel={() => act("freset-no", document.body)} /> : <><button className="primary danger" data-act="freset-ok">🗑 Wyczyść wszystko</button><button className="ghost" data-act="freset-no">Anuluj</button></>}</div></div>
           : <button className="soft" data-act="freset">⚠️ Przywróć ustawienia fabryczne…</button>}</div></details>
       <Sync seq={RSEQ} />
     </SetSec>
@@ -1755,10 +1757,11 @@ function Settings() {
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} onBack={() => go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} parent={parentGames} onBack={() => go(parentGames ? 'progress' : 'games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
+let parentGames = false;
 let RSEQ = 0, OBWK = 0, KSTK = 0, GRK = 0;
 function render() {
   const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && VIEW !== 'konst' && VIEW !== 'gramma' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
@@ -1800,7 +1803,7 @@ function tabGo(v: View) {
 /** mapa misji: przewiń do bieżącej planety (start jest na dole, przy statku) */
 function advScroll() { requestAnimationFrame(() => (document.querySelector('.adv-planet.cur') || document.querySelector('.adv-launch'))?.scrollIntoView({ block: 'center' })); }
 
-function act(a: string, el: HTMLElement) {
+function act(a: string, el: HTMLElement, confirmed = false) {
   if (RUN) RUN.warn = false;
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
@@ -1888,7 +1891,7 @@ function act(a: string, el: HTMLElement) {
     case 'rconf': RCONF = true; renderSettings(); break;
     case 'freset': FRESET = true; FRMSG = ''; BK = ''; renderSettings(); break;
     case 'freset-no': FRESET = false; FRMSG = ''; renderSettings(); break;
-    case 'freset-ok': FRMSG = 'Czyszczę…'; renderSettings(); factoryReset().then(err => { if (err) { FRMSG = err; renderSettings(); } else location.reload(); }); break;
+    case 'freset-ok': if (syncOn() && !confirmed) break; FRMSG = 'Czyszczę…'; renderSettings(); factoryReset().then(err => { if (err) { FRMSG = err; renderSettings(); } else location.reload(); }); break;
     case 'rconf-no': RCONF = false; renderSettings(); break;
     case 'rep-kind': REP = { ...REP, kind: el.dataset.v as RKind }; REPMSG = null; renderSettings(); break;
     case 'rep-send': sendReport(); break;
@@ -1896,10 +1899,10 @@ function act(a: string, el: HTMLElement) {
     case 'smail': sendTo('mail'); break;
     case 'ssms': sendTo('sms'); break;
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
-    case 'resetok': CONFIRM = false; reset(); location.reload(); break;
+    case 'resetok': if (syncOn() && !confirmed) break; CONFIRM = false; reset(); location.reload(); break;
     case 'obw': OBWK++; go('obw'); break;
     case 'konst': KSTK++; go('konst'); break;
-    case 'gramma': GRK++; go('gramma'); break;
+    case 'parent-games': case 'gramma': parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
     case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
     case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;
@@ -2139,6 +2142,6 @@ try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string 
 applyAll();
 loadDraft();
 render();
-initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math', 'obw'].includes(VIEW) && !memBusy(), openSync: openSyncPanel });
+initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math', 'obw', 'gramma', 'konst'].includes(VIEW) && !memBusy(), openSync: openSyncPanel });
 /** Ustawienia → Synchronizacja rozwinięta (logowanie / zakładanie konta rodzica, kod rodziny) */
 function openSyncPanel() { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); requestAnimationFrame(() => document.querySelector('details[data-fold="sync"]')?.scrollIntoView({ block: 'start' })); }
