@@ -9,7 +9,7 @@ export const SRC = 'Opracowanie AI wg szkolnej gramatyki opisowej (normy jak w W
 const KL: Record<DzId, [number, number]> = { cm: [4, 6], prz: [4, 6], rz: [4, 6], cz: [4, 6], pm: [4, 6], ps: [4, 6], lb: [4, 6], zm: [4, 6], nd: [4, 6], cs: [4, 6], sk: [4, 6], zw: [4, 6], sl: [7, 8], fo: [4, 6], test: [4, 8] };
 /** lekcja domyślna dla działu / poddziału */
 const LES: Record<string, string> = {
-  cm: 'cm-mapa', 'cm/kont': 'cm-kontekst', prz: 'prz-siedem', 'prz/kont': 'prz-bd', 'prz/temat': 'prz-temat', rz: 'rz-cechy', cz: 'cz-osoba', 'cz/tryb': 'cz-tryby', 'cz/asp': 'cz-aspekt',
+  test: 'cm-mapa', cm: 'cm-mapa', 'cm/kont': 'cm-kontekst', prz: 'prz-siedem', 'prz/kont': 'prz-bd', 'prz/temat': 'prz-temat', rz: 'rz-cechy', cz: 'cz-osoba', 'cz/tryb': 'cz-tryby', 'cz/asp': 'cz-aspekt',
   'cz/str': 'cz-strona', 'cz/nieos': 'cz-nieos', 'cz/im': 'cz-imieslowy', pm: 'pm-przymiotnik', ps: 'ps-przyslowek', lb: 'lb-liczebnik', zm: 'zm-zaimek', nd: 'nd-nieodmienne',
   cs: 'cs-okreslenia', 'cs/po': 'cs-podmiot', 'cs/mapa': 'cs-mowy-vs-zdania', sk: 'sk-wypowiedzenia', 'sk/zl': 'sk-zlozone', zw: 'zw-zwiazki', sl: 'sl-budowa', fo: 'fo-gloski', 'fo/upod': 'fo-upod',
 };

@@ -4,11 +4,13 @@ import * as E2 from './extra2';
 import * as E3 from './extra3';
 import * as E4 from './extra4';
 import * as E5 from './extra5';
+import * as E6 from './extra6';
+import * as E7 from './extra7';
 
 const J = (...a: (string | undefined)[]) => a.filter(Boolean).join('\n');
-export const XCHOICE = J(E1.X1_CHOICE, E2.X2_CHOICE, E3.X3_CHOICE);
-export const XGAP = J(E4.X4_GAP);
-export const XFIX = J(E4.X4_FIX);
+export const XCHOICE = J(E1.X1_CHOICE, E2.X2_CHOICE, E3.X3_CHOICE, E6.X6_CHOICE, E7.X7_CHOICE);
+export const XGAP = J(E4.X4_GAP, E7.X7_GAP);
+export const XFIX = J(E4.X4_FIX, E7.X7_FIX);
 export const XSORT = J(E5.X5_SORT);
 export const XPAIRS = J(E5.X5_PAIRS);
 export const XBUILD = J(E5.X5_BUILD);
