@@ -32,9 +32,9 @@ const today = new Date(); const ymd = d => d.toISOString().slice(0, 10);
 const inAWeek = new Date(today.getTime() + 5 * 864e5);
 const SEED = {
   'sprawdziany-exams': JSON.stringify([{ id: 'e2e1', subj: 'math', dz: 'c5', date: ymd(inAWeek), note: 'test e2e' }]),
-  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e', '0-2-pol': 'przynieść lekturę e2e' } }),
-  // notatka z lekcji przedmiotu bez ćwiczeń (Język polski) – widoczna w „Inne przedmioty z planu”
-  'sprawdziany-lessnotes': JSON.stringify({ v: 1, n: [{ id: 'lne2e', s: 'p:pol', date: ymd(today), dz: '', title: 'Rzeczownik e2e', t: 'rzeczownik – nazwa osoby, rzeczy', d: 1 }] }),
+  'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-01-01': 'karteczka e2e', '1-4-muz': 'przynieść flet e2e' } }),
+  // notatka z lekcji przedmiotu bez ćwiczeń (Muzyka) – widoczna w „Inne przedmioty z planu”
+  'sprawdziany-lessnotes': JSON.stringify({ v: 1, n: [{ id: 'lne2e', s: 'p:muz', date: ymd(today), dz: '', title: 'Rytm e2e', t: 'rytm', d: 1 }] }),
   'klasaup-install-v1': 'old', // istniejące urządzenie; nową instalację sprawdza osobny krok
   // przykładowy plan (domyślny plan w aplikacji jest pusty od 2026-12-07) – bez prawdziwych nazwisk
   'sprawdziany-plan': JSON.stringify({ v: 1, hours: ['7:10', '7:45', '8:40', '9:35', '10:30', '11:35', '12:40', '13:45', '14:35', '15:25'], plan: [
@@ -53,7 +53,7 @@ const fail = (b, m) => { failures++; (result.browsers[b].fail ||= []).push(m); c
 
 for (const bn of BROWSERS) {
   result.browsers[bn] = { checks: 0 };
-  let browser; try { browser = await pw[bn].launch(); } catch (e) { result.browsers[bn].skipped = String(e.message).split('\n')[0]; console.error(`(pominięto ${bn}: ${result.browsers[bn].skipped})`); continue; }
+  let browser; try { browser = await pw[bn].launch({ executablePath: bn === 'chromium' ? process.env.CHROMIUM_PATH : undefined }); } catch (e) { result.browsers[bn].skipped = String(e.message).split('\n')[0]; fail(bn, `(pominięto ${bn}: ${result.browsers[bn].skipped})`); continue; }
   for (const scheme of ['light', 'dark']) for (const w of WIDTHS) {
     const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, colorScheme: scheme, hasTouch: w < 700, deviceScaleFactor: 1, locale: 'pl-PL' });
     await ctx.addInitScript(seed => { if (!localStorage.getItem('e2e-seeded')) { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); localStorage.setItem('e2e-seeded', '1'); } }, SEED);
@@ -62,7 +62,7 @@ for (const bn of BROWSERS) {
     page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|ERR_INTERNET|net::|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
     page.on('response', r => { const u = r.url(); if (u.startsWith(BASE) && r.status() >= 400) errs.push(`HTTP ${r.status()} ${u}`); });
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-    const tag = `${scheme} ${w}px`;
+    const tag = `${scheme} ${w}px`; console.error(bn, tag);
     const step = async (name, fn) => { try { await fn(); result.browsers[bn].checks++; } catch (e) { fail(bn, `${tag} ${name}: ${/różnica DOM/.test(e.message) ? String(e.message).split('Call log')[0] : String(e.message).split('\n')[0]}`); } };
     const shot = async name => { if (SHOTS && (w === 390 || w === 1280)) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${bn}-${scheme}-${w}-${name}.png`), timeout: 20000, animations: 'disabled' }); } };
     await step('start', async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 }); });
@@ -123,23 +123,23 @@ for (const bn of BROWSERS) {
       ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="v1"]'); }],
       ['memory', async () => { await openSubj('Matematyka'); await page.locator('#main .dz', { hasText: 'Systemy' }).click(); await page.click('#main [data-act="school"][data-v="orig"]'); await page.click('#main [data-act="scheck"]'); }],
       ['memory', async () => { await page.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; }); await page.locator('#main [data-act]', { hasText: 'Szachy e2e' }).first().click(); }],
-      ['memory', async () => { await openAll(); await page.click('#main [data-act="psubj"][data-v="pol"]'); }],
-      ['memory', async () => { await openAll(); await page.click('#main [data-act="psubj"][data-v="pol"]'); await page.evaluate(() => { const d = document.querySelector('#main details[data-home-fold="subj-hw"]'); if (d) d.open = true; }); await page.waitForTimeout(60); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }]];
+      ['memory', async () => { await openAll(); await page.click('#main [data-act="psubj"][data-v="muz"]'); }],
+      ['memory', async () => { await openAll(); await page.click('#main [data-act="psubj"][data-v="muz"]'); await page.evaluate(() => { const d = document.querySelector('#main details[data-home-fold="subj-hw"]'); if (d) d.open = true; }); await page.waitForTimeout(60); await page.click('#main [data-act="ex-open"][data-k="hw"]'); }]];
     if (MIG) for (const [v, pre] of PAR) await step(`zgodność React ${v}${pre ? ' + akcja' : ''}`, async () => {
       await page.click(`#tabbar [data-v="${v}"]`); await page.waitForTimeout(100);
       if (pre) { await pre(); await page.waitForTimeout(150); }
       await parity();
       await page.keyboard.press('Escape').catch(() => {});
     });
-    await step('inne przedmioty z planu: notatki z polskiego', async () => {
+    await step('inne przedmioty z planu: notatki z muzyki', async () => {
       await page.click('#tabbar [data-v="memory"]'); await openAll();
-      const tile = page.locator('#main [data-act="psubj"][data-v="pol"]');
-      if (!(await tile.count())) throw new Error('brak kafelka Język polski');
+      const tile = page.locator('#main [data-act="psubj"][data-v="muz"]');
+      if (!(await tile.count())) throw new Error('brak kafelka Muzyka');
       if (await page.locator('#main [data-act="psubj"][data-v="mat"]').count()) throw new Error('przedmiot z ćwiczeniami na liście „inne”');
       await tile.click(); await page.waitForTimeout(120);
       const txt = await page.$eval('#main', m => m.textContent);
-      for (const t of ['Język polski', 'Rzeczownik e2e', 'przynieść lekturę e2e']) if (!txt.includes(t)) throw new Error('brak: ' + t);
-      await shot('przedmiot-polski');
+      for (const t of ['Muzyka', 'Rytm e2e', 'przynieść flet e2e']) if (!txt.includes(t)) throw new Error('brak: ' + t);
+      await shot('przedmiot-muzyka');
       await page.click('#back'); await page.waitForTimeout(100);
       if (!(await page.locator('#main [data-act="psubj"]').count())) throw new Error('Wstecz nie wraca do Nauki');
     });
@@ -370,6 +370,7 @@ for (const bn of BROWSERS) {
     const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     try {
       await page.goto(BASE); await page.waitForFunction(() => document.querySelector('#main')?.children.length > 0, null, { timeout: 15000 });
+      await page.click('#tabbar [data-v="hub"]');
       // pierwsze uruchomienie: karta „Zacznij od planu lekcji” na stronie Dzisiaj (ta sama w React i w dawnym widoku)
       if (!(await page.locator('#main .plan-welcome').count())) throw new Error('brak karty startowej planu');
       const par = await page.evaluate(() => { const n = s => s.replace(/\s+/g, ' ').replace(/> </g, '><'); const p = window.__klasaupParity(); const a = document.querySelector('#main .plan-welcome')?.outerHTML || '', m = /<section class="card plan-welcome">[\s\S]*?<\/section>/.exec(p.legacy); return m && n(m[0]) === n(a); });
@@ -403,6 +404,7 @@ for (const bn of BROWSERS) {
         await page.evaluate(() => { for (const f of ['syncbk', 'backup']) document.querySelector(`#settings-root details[data-fold="${f}"]`).open = true; });
         await page.click('[data-act="freset"]'); await page.waitForSelector('.fr-confirm');
         await page.click('[data-act="freset-ok"]'); await page.waitForLoadState('load'); await page.waitForTimeout(800);
+        await page.click('#tabbar [data-v="hub"]');
         const r = await page.evaluate(() => ({ keys: Object.keys(localStorage).filter(k => k !== 'e2e-seeded').sort(), inst: localStorage.getItem('klasaup-install-v1'), welcome: !!document.querySelector('#main .plan-welcome') }));
         if (r.inst !== 'new' || r.keys.some(k => /^(sprawdziany-(exams|lnotes|custom|plan|v2|memory-v2)|lid4-v1|kontakt-v1)$/.test(k)) || !r.keys.includes('inna-strona') || !r.welcome) throw new Error(JSON.stringify(r).slice(0, 240));
         result.browsers[bn].checks++;

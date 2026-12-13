@@ -1,3 +1,7 @@
+import { ParentConfirm, OtherGames } from './parentGames';
+import { reviewGroups } from './core/parentGames';
+import { kv } from './infra/storage';
+import { G_KEY } from './core/gramma';
 /* GRAMMA – moduł gramatyki polskiej (interfejs). Treść: content/gramma/, silnik: core/gramma.ts.
    Wszystko da się zrobić dotykiem (bez przeciągania). Czasomierz jest opcjonalny, błędna odpowiedź nie odbiera punktów. */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -16,14 +20,14 @@ const minsOf = (sec: number) => sec < 90 ? `${sec} s` : `${Math.round(sec / 60)}
 const shuf = <T,>(a: T[], seed: number) => { const r = [...a]; let x = seed || 1; for (let i = r.length - 1; i > 0; i--) { x = (x * 1664525 + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-export function Gramma({ onBack }: { onBack: () => void }) {
+export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => void }) {
   const [save, setSaveS] = useState<GSave>(() => gLoad());
-  const [scr, setScr] = useState<Scr>('home');
+  const [scr, setScr] = useState<Scr>(parent ? 'stats' : 'home');
   const [lvl, setLvl] = useState<Lvl>(() => suggestLevel(gLoad()));
   const [lid, setLid] = useState<string>('');
   const [run, setRun] = useState<Run | null>(null);
   const [q, setQ] = useState('');
-  const [rs, setRs] = useState<{ sc: ResetScope; label: string; op: string } | null>(null);
+  const [rs, setRs] = useState<{ sc: ResetScope; label: string; snapshot: string | null; op: string } | null>(null);
   const bank = useMemo(() => getBank(), []);
   const pool = useMemo(() => playable(bank, save), [bank, save.reports]);
   const sv = (f: (s: GSave) => void) => { const n = structuredClone(save); f(n); gStore(n); setSaveS(n); return n; };
@@ -83,18 +87,22 @@ export function Gramma({ onBack }: { onBack: () => void }) {
       <h3><span className="gr-ic">{d.icon}</span>{d.name}{d.ext ? <small className="gr-ext">rozszerzenie</small> : null}<small>{`kl. ${d.kl[0]}–${d.kl[1]}`}</small></h3>
       <div className="gr-bar2" role="img" aria-label={`Opanowanie ${m.pct}%`}><i style={{ width: `${m.pct}%` }} /></div><small>{`Opanowanie ${m.pct}% · ${dp.length} zadań${m.due ? ` · do powtórki: ${m.due}` : ''}`}</small>
       <div className="gr-chips">{[5, 10, 20].map(n => <button key={n} className="primary" onClick={() => start({ d: d.id, n, mode: 'train' })}>{n}</button>)}</div></div>; })}
-    <div className="gr-card"><h3>Mechaniki</h3><div className="gr-chips">{MECHS.filter(m => m.types).map(m => <button key={m.id} className="soft" onClick={() => start({ d: 'mix', mech: m.id, n: 10, mode: 'train' })} title={m.desc}>{m.name}</button>)}<button className="soft" onClick={() => start({ d: 'mix', mech: 'C', n: 10, mode: 'train' })}>Laboratorium przypadków</button></div></div></div>);
+    <div className="gr-card"><h3>Mechaniki</h3><div className="gr-chips">{MECHS.filter(m => m.types).map(m => <button key={m.id} className="soft" onClick={() => start({ d: 'mix', mech: m.id, n: 10, mode: 'train' })} title={m.desc}>{m.name}</button>)}<button className="soft" onClick={() => start({ d: 'mix', mech: 'C', n: 10, mode: 'train' })}>Wybór odpowiedzi i przypadki</button></div></div></div>);
 
-  if (scr === 'stats') return <Stats save={save} bank={bank} onBack={() => setScr('home')} onReset={(sc, label) => setRs({ sc, label, op: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` })} rs={rs} cancel={() => setRs(null)} confirm={() => { if (rs) { sv(s => { doReset(s, rs.sc, bank, rs.label, rs.op); }); setRs(null); } }} />;
+  if (scr === 'stats') return <Stats save={save} bank={bank} onBack={parent ? onBack : () => setScr('home')} onReset={(sc, label) => setRs({ sc, label, snapshot: kv.getItem(G_KEY), op: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` })} rs={rs} cancel={() => setRs(null)} confirm={() => { if (rs) { const next = structuredClone(save);
+      if (kv.getItem(G_KEY) !== rs.snapshot || (rs.snapshot !== null && JSON.stringify(gLoad()) !== JSON.stringify(save))) throw Error();
+      if (!doReset(next, rs.sc, bank, rs.label, rs.op)) throw Error();
+      kv.setItem(G_KEY, JSON.stringify(next)); setSaveS(next); setRs(null); } }} />;
 
   /* ---- ekran główny */
-  const m = mastery(save, pool), dd = daily(bank, structuredClone(save)), last = save.last; const due = Object.values(save.tasks).filter(x => x.due <= Date.now() && x.box > 0).length;
+  const m = mastery(save, pool), dd = daily(bank, structuredClone(save)), last = save.last; const due = pool.filter(t => save.tasks[t.id]?.due <= Date.now() && save.tasks[t.id].box > 0).length;
+  const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
     <div className="gr-card gr-hero"><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
     <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>NAUKA</b><small>Encyklopedia gramatyki</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>GRA</b><small>Ćwicz i zdobywaj XP</small></button></div>
     <div className="gr-card"><div className="gr-chips">
       {last?.lesson && LESSON[last.lesson] ? <button className="soft" onClick={() => { setLid(last.lesson!); setScr('lesson'); }}>{`▶ Wróć do: ${LESSON[last.lesson].title}`}</button> : last ? <button className="soft" onClick={() => start({ d: last.d, n: 10, mode: 'train' })}>{`▶ Kontynuuj: ${DZ[last.d].short}`}</button> : null}
-      <button className="soft" disabled={!save.wrong.length} onClick={() => start({ d: 'mix', n: 10, mode: 'wrong' })}>{`🔁 Błędy (${save.wrong.length})`}</button>
+      <button className="soft" disabled={!wrongCount} onClick={() => start({ d: 'mix', n: 10, mode: 'wrong' })}>{`🔁 Błędy (${wrongCount})`}</button>
       <button className="soft" disabled={!due} onClick={() => start({ d: 'mix', n: 10, mode: 'review' })}>{`⏰ Powtórki (${due})`}</button>
       <button className="soft" disabled={!!dd.done} onClick={() => start({ d: 'mix', n: 5, mode: 'daily' })}>{dd.done ? '✅ Wyzwanie dnia zrobione' : '🔥 Wyzwanie dnia (+50 XP)'}</button></div></div>
     <div className="gr-card"><h3>Odznaki</h3><div className="gr-chips">{BADGES.map(b => <span key={b.id} className={'gr-badge' + (save.badges[b.id] ? ' on' : '')} title={b.desc}>{(save.badges[b.id] ? '🏅 ' : '🔒 ') + b.name}</span>)}</div></div>
@@ -102,15 +110,26 @@ export function Gramma({ onBack }: { onBack: () => void }) {
     <p className="gr-note">{`Zadań w grze: ${pool.length}. Wszystkie sprawdzone merytorycznie przez AI, jeszcze bez kontroli polonisty. Błąd? Zgłoś go przyciskiem przy zadaniu.`}</p></div>);
 }
 
-function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string } | null; cancel: () => void; confirm: () => void }) {
+function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string; snapshot: string | null; op: string } | null; cancel: () => void; confirm: () => void }) {
+  const due = reviewGroups(save);
   const pv = rs ? resetPreview(save, rs.sc, bank) : null; const acc = (n: number, ok: number) => n ? Math.round(100 * ok / n) + '%' : '–';
-  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Statystyki GRAMMA</b></div><div className="gr-stack">
+  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica · GRAMMA</b></div><div className="gr-stack">
     <div className="gr-card"><h3>Ogółem</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
-    <div className="gr-card"><h3>Mechaniki</h3><table className="gr-tab"><thead><tr><th>Mechanika</th><th>Zadań</th><th>Poprawnie</th><th /></tr></thead><tbody>{MECHS.map(m => { const s = save.mech[m.id]; return <tr key={m.id}><td>{`${m.id}. ${m.name}`}</td><td>{s?.n || 0}</td><td>{acc(s?.n || 0, s?.ok || 0)}</td><td><button className="soft" disabled={!s} onClick={() => onReset({ kind: 'mech', m: m.id }, `Mechanika: ${m.name}`)}>Reset</button></td></tr>; })}</tbody></table></div>
-    <div className="gr-card"><h3>Reset (dla rodzica)</h3><p className="gr-note">Reset nie kasuje historii: dane trafiają do archiwum, a postęp zaczyna się od nowa. Najpierw zobaczysz, czego dotyczy.</p>
+    <section className="gr-card"><h3>Do powtórki</h3>
+      <p>Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.</p>
+      {due.length ? <ul>{due.map(r => <li key={r.d + r.lvl}>{DZ[r.d as DzId]?.name || r.d} · poziom {r.lvl} · zadania: {r.n}</li>)}</ul> : <p>Brak zaległych powtórek.</p>}
+    </section>
+    <section className="gr-card"><h3>Mechaniki w tym cyklu</h3><p>Czas do odpowiedzi, maksymalnie 120 s na próbę. Reset działu lub poziomu pozostawia te statystyki.</p>
+      {MECHS.map(m => { const s = save.mech[m.id]; return <div className="gr-line" key={m.id}><b>{m.name}</b>
+        {s?.n ? <><p>{s.ok} z {s.n} poprawnie · {acc(s.n,s.ok)} · {s.sec} s</p>
+        <button className="soft" aria-label={'Reset – ' + m.name} onClick={() => onReset({ kind: 'mech', m: m.id }, 'Mechanika – ' + m.name)}>Reset</button></> : <p>Brak prób</p>}</div>; })}
+    </section>
+    <div className="gr-card"><h3>Reset (dla rodzica)</h3><p className="gr-note">Archiwum zawiera 30 ostatnich resetów GRAMMA. Historia we wspólnych statystykach zostaje. Najpierw zobaczysz, czego dotyczy.</p>
       <div className="gr-chips"><button className="soft" onClick={() => onReset({ kind: 'cycle' }, 'Nowy cykl nauki GRAMMA')}>Nowy cykl nauki (cały moduł)</button>{DZIALY.filter(d => Object.values(save.tasks).some(x => x.d === d.id)).map(d => <button key={d.id} className="soft" onClick={() => onReset({ kind: 'dzial', d: d.id }, `Dział: ${d.name}`)}>{d.short}</button>)}{[1, 2, 3, 4, 5].map(l => <button key={l} className="soft" onClick={() => onReset({ kind: 'level', lvl: l as Lvl }, `Poziom ${l}`)}>{`Poziom ${l}`}</button>)}</div>
-      {rs && pv ? <div className="confirm" role="alertdialog" aria-labelledby="gr-rs"><p id="gr-rs"><b>{rs.label}</b></p><p>{`Zostanie zarchiwizowane: zadań ${pv.tasks}, rozwiązanych ${pv.solved}, błędów w banku ${pv.wrong}${pv.sessions ? `, sesji ${pv.sessions}` : ''}, XP ${pv.xp}.`}</p><div className="row"><button className="primary danger" onClick={confirm} disabled={!pv.tasks && rs.sc.kind !== 'cycle'}>Zarchiwizuj i zacznij od nowa</button><button className="ghost" onClick={cancel}>Anuluj</button></div></div> : null}
-      {save.history.length ? <><h4>Archiwum</h4><ul>{save.history.map((h, i) => <li key={i}>{`${new Date(h.at).toLocaleDateString('pl-PL')} · ${h.label} · ${h.solved} rozw. · ${h.acc}% · ${h.xp} XP`}</li>)}</ul></> : null}</div></div></div>;
+      {rs && pv ? <div className="confirm" role="alertdialog" aria-labelledby="gr-rs"><p id="gr-rs"><b>{rs.label}</b></p><p>{`Zostanie zarchiwizowane: zadań ${pv.tasks}, rozwiązanych ${pv.solved}, błędów w banku ${pv.wrong}${pv.sessions ? `, sesji ${pv.sessions}` : ''}, XP ${pv.xp}.`}</p>{pv.tasks || rs.sc.kind === 'cycle' || rs.sc.kind === 'mech'
+        ? <ParentConfirm key={rs.op} commit={confirm} label="Zarchiwizuj i zacznij od nowa" cancel={cancel} />
+        : <button className="ghost" onClick={cancel}>Brak wyników · zamknij</button>}</div> : null}
+      {save.history.length ? <><h4>Archiwum</h4><ul>{save.history.map((h, i) => <li key={i}>{`${new Date(h.at).toLocaleDateString('pl-PL')} · ${h.label} · ${h.solved} rozw. · ${h.acc}% · ${h.xp} XP`}</li>)}</ul></> : null}</div><OtherGames /></div></div>;
 }
 
 function LessonView({ l, saved, onSave, onVisit, onPractice }: { l: (typeof LESSONS)[number]; saved: boolean; onSave: () => void; onVisit: () => void; onPractice: () => void }) {
@@ -131,10 +150,13 @@ function LessonView({ l, saved, onSave, onVisit, onPractice }: { l: (typeof LESS
 function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTask; idx: number; n: number; timer: boolean; dzName: string; onAnswer: (ok: boolean, sec: number, picked?: string) => void; onNext: () => void; onLesson: (id: string) => void }) {
   const t0 = useRef(Date.now()); const [A, setA] = useState<Answer>({}); const [res, setRes] = useState<boolean | null>(null); const [tick, setTick] = useState(0);
   const seed = hash(t.id);
+  // Mieszamy tylko prezentację. Indeksy klucza i identyfikatory zadań są stałe.
+  const options = useMemo(() => t.t === 'choice' || t.t === 'fix'
+    ? shuf(t.opts.map((o, i) => ({o, i})), seed) : [], [t.id]);
   const poolB = useMemo(() => t.t === 'build' ? shuf([...t.parts, ...t.wrong], seed) : [], [t.id]);
   const rightP = useMemo(() => t.t === 'pairs' ? shuf(t.pairs.map((p, i) => [p[1], i] as [string, number]), seed) : [], [t.id]);
   useEffect(() => { if (!timer || res !== null) return; const h = setInterval(() => setTick(x => x + 1), 1000); return () => clearInterval(h); }, [t.id, timer, res]);
-  const ready = (() => { switch (t.t) { case 'pick': return (A.pick?.length || 0) > 0; case 'sort': return (A.sort?.filter(x => x != null).length || 0) === t.items.length; case 'choice': return A.choice != null; case 'build': return (A.build?.length || 0) >= 2; case 'fix': return !!A.fix; case 'map': return (A.map?.filter(x => x != null).length || 0) === t.units.length; case 'pairs': return (A.pairs?.filter(x => x != null).length || 0) === t.pairs.length; case 'gap': return !!A.gap?.trim(); } })();
+  const ready = (() => { switch (t.t) { case 'pick': return (A.pick?.length || 0) > 0; case 'sort': return (A.sort?.filter(x => x != null).length || 0) === t.items.length; case 'choice': return A.choice != null; case 'build': return (A.build?.length || 0) >= 2; case 'fix': return !!A.fix && A.fix.opt >= 0; case 'map': return t.labels.every((l,i) => l < 0 || A.map?.[i] != null); case 'pairs': return (A.pairs?.filter(x => x != null).length || 0) === t.pairs.length; case 'gap': return !!A.gap?.trim(); } })();
   const submit = () => { const ok = check(t, A); setRes(ok); onAnswer(ok, Math.round((Date.now() - t0.current) / 1000), t.t === 'choice' && A.choice != null ? t.opts[A.choice] : undefined); };
   const tog = (arr: number[] | undefined, i: number) => (arr || []).includes(i) ? (arr || []).filter(x => x !== i) : [...(arr || []), i];
   const set = (key: 'sort' | 'map' | 'pairs', len: number, i: number, v: number) => { const a = [...(A[key] || Array(len).fill(undefined))]; a[i] = v; setA({ ...A, [key]: a as number[] }); };
@@ -142,22 +164,22 @@ function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTa
   const body = (() => {
     switch (t.t) {
       case 'pick': return <div className="gr-chips">{t.words.map((w, i) => <button key={i} disabled={lock} aria-pressed={String(!!A.pick?.includes(i))} className={'gr-w' + (A.pick?.includes(i) ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '') + (lock && A.pick?.includes(i) && !t.ok.includes(i) ? ' bad' : '')} onClick={() => setA({ pick: tog(A.pick, i) })}>{w}</button>)}</div>;
-      case 'sort': return <div className="gr-stack">{t.items.map((it, i) => <div key={i} className="gr-line"><b>{it}</b><div className="gr-chips">{t.cats.map((c, k) => <button key={k} disabled={lock} aria-pressed={String(A.sort?.[i] === k)} className={'gr-opt' + (A.sort?.[i] === k ? ' on' : '') + (lock && t.ok[i] === k ? ' good' : '') + (lock && A.sort?.[i] === k && t.ok[i] !== k ? ' bad' : '')} onClick={() => set('sort', t.items.length, i, k)}>{c}</button>)}</div></div>)}</div>;
-      case 'choice': return <><p className="gr-text">{mark(t.text)}</p><div className="gr-opts">{t.opts.map((o, i) => <button key={i} disabled={lock} aria-pressed={String(A.choice === i)} className={'gr-opt' + (A.choice === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '') + (lock && A.choice === i && !t.ok.includes(i) ? ' bad' : '')} onClick={() => setA({ choice: i })}>{o}</button>)}</div></>;
+      case 'sort': return <div className="gr-stack">{t.items.map((it, i) => <div key={i} className="gr-line" role="group" aria-label={it}><b>{it}</b><div className="gr-chips">{t.cats.map((c, k) => <button key={k} disabled={lock} aria-pressed={String(A.sort?.[i] === k)} className={'gr-opt' + (A.sort?.[i] === k ? ' on' : '') + (lock && t.ok[i] === k ? ' good' : '') + (lock && A.sort?.[i] === k && t.ok[i] !== k ? ' bad' : '')} onClick={() => set('sort', t.items.length, i, k)}>{c}</button>)}</div></div>)}</div>;
+      case 'choice': return <><p className="gr-text">{mark(t.text)}</p><div className="gr-opts">{options.map(({o, i}) => <button key={i} disabled={lock} aria-pressed={String(A.choice === i)} className={'gr-opt' + (A.choice === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '') + (lock && A.choice === i && !t.ok.includes(i) ? ' bad' : '')} onClick={() => setA({ choice: i })}>{o}</button>)}</div></>;
       case 'build': return <><p className="gr-text gr-built" aria-live="polite">{A.build?.length ? A.build.join(' ') + t.end : 'Stuknij cząstki w wybranej kolejności (szyk jest dowolny).'}</p>
         <div className="gr-chips">{poolB.map((p, i) => { const used = (A.build || []).includes(p); return <button key={i} disabled={lock} className={'gr-w' + (used ? ' on' : '')} onClick={() => setA({ build: used ? (A.build || []).filter(x => x !== p) : [...(A.build || []), p] })}>{p}</button>; })}</div>
         {lock ? <p className="gr-expl">{`Przykład: ${t.model}`}</p> : <button className="ghost" onClick={() => setA({ build: [] })}>Wyczyść</button>}</>;
       case 'fix': return <><div className="gr-chips">{t.words.map((w, i) => <button key={i} disabled={lock} className={'gr-w' + (A.fix?.word === i ? ' on' : '') + (lock && i === t.bad ? ' good' : '')} onClick={() => setA({ fix: { word: i, opt: -1 } })}>{w}</button>)}</div>
-        {A.fix ? <><p>Jak powinno być?</p><div className="gr-opts">{t.opts.map((o, i) => <button key={i} disabled={lock} className={'gr-opt' + (A.fix!.opt === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '')} onClick={() => setA({ fix: { word: A.fix!.word, opt: i } })}>{o}</button>)}</div></> : <p className="gr-note">Najpierw dotknij błędnego wyrazu.</p>}</>;
-      case 'map': return <div className="gr-stack">{t.units.map((u, i) => <div key={i} className="gr-line"><b>{u}</b><div className="gr-chips">{t.cats.map((c, k) => <button key={k} disabled={lock} aria-pressed={String(A.map?.[i] === k)} className={'gr-opt' + (A.map?.[i] === k ? ' on' : '') + (lock && t.labels[i] === k ? ' good' : '') + (lock && A.map?.[i] === k && t.labels[i] !== k ? ' bad' : '')} onClick={() => set('map', t.units.length, i, k)}>{c}</button>)}</div></div>)}</div>;
-      case 'pairs': return <div className="gr-stack">{t.pairs.map((p, i) => <div key={i} className="gr-line"><b>{p[0]}</b><div className="gr-chips">{rightP.map(([txt, orig]) => <button key={orig} disabled={lock} aria-pressed={String(A.pairs?.[i] === orig)} className={'gr-opt' + (A.pairs?.[i] === orig ? ' on' : '') + (lock && orig === i ? ' good' : '') + (lock && A.pairs?.[i] === orig && orig !== i ? ' bad' : '')} onClick={() => set('pairs', t.pairs.length, i, orig)}>{txt}</button>)}</div></div>)}</div>;
+        {A.fix ? <><p>Jak powinno być?</p><div className="gr-opts">{options.map(({o, i}) => <button key={i} disabled={lock} className={'gr-opt' + (A.fix!.opt === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '')} onClick={() => setA({ fix: { word: A.fix!.word, opt: i } })}>{o}</button>)}</div></> : <p className="gr-note">Najpierw dotknij błędnego wyrazu.</p>}</>;
+      case 'map': return <div className="gr-stack">{t.units.map((u, i) => t.labels[i] < 0 ? <span key={i}>{u}</span> : <div key={i} className="gr-line" role="group" aria-label={u}><b>{u}</b><div className="gr-chips">{t.cats.map((c, k) => <button key={k} disabled={lock} aria-pressed={String(A.map?.[i] === k)} className={'gr-opt' + (A.map?.[i] === k ? ' on' : '') + (lock && t.labels[i] === k ? ' good' : '') + (lock && A.map?.[i] === k && t.labels[i] !== k ? ' bad' : '')} onClick={() => set('map', t.units.length, i, k)}>{c}</button>)}</div></div>)}</div>;
+      case 'pairs': return <div className="gr-stack">{t.pairs.map((p, i) => <div key={i} className="gr-line" role="group" aria-label={p[0]}><b>{p[0]}</b><div className="gr-chips">{rightP.map(([txt, orig]) => <button key={orig} disabled={lock} aria-pressed={String(A.pairs?.[i] === orig)} className={'gr-opt' + (A.pairs?.[i] === orig ? ' on' : '') + (lock && orig === i ? ' good' : '') + (lock && A.pairs?.[i] === orig && orig !== i ? ' bad' : '')} onClick={() => set('pairs', t.pairs.length, i, orig)}>{txt}</button>)}</div></div>)}</div>;
       case 'gap': return <><p className="gr-text">{t.text.split('___').map((x, i, a) => <span key={i}>{x}{i < a.length - 1 ? <input className="gr-gap" disabled={lock} value={A.gap || ''} onChange={(e: any) => setA({ gap: e.target.value })} aria-label="Brakująca forma" autoCapitalize="none" autoComplete="off" /> : null}</span>)}</p>{t.hint ? <p className="gr-note">{`Podpowiedź: ${t.hint}`}</p> : null}{lock ? <p className="gr-expl">{`Poprawnie: ${t.ok.join(' / ')}`}</p> : null}</>;
     }
   })();
   return <div className="gr-card gr-play" style={{ '--gc': `var(--gr-${DZ[t.d].color})` } as any}>
-    <div className="gr-prog" role="progressbar" aria-valuemin={1} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
+    <div className="gr-prog" role="progressbar" aria-label="Postęp rundy" aria-valuemin={0} aria-valuetext={`Zadanie ${idx + 1} z ${n}`} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
     <p className="gr-meta">{`${idx + 1}/${n} · ${dzName} · ${MECHS.find(m => m.id === mechOf(t, 'train'))!.name}`}{timer ? ` · ⏱ ${Math.round((Date.now() - t0.current) / 1000) + 0 * tick} s` : ''}<span className="gr-kl">{`poziom ${t.lvl} · kl. ${t.kl[0]}–${t.kl[1]}`}{t.ext ? ' · rozszerzenie' : ''}</span></p>
-    <h3 className="gr-cmd">{t.cmd}</h3>{body}
+    <h3 className="gr-cmd">{t.cmd}</h3>{t.t === 'build' && t.first ? <p>Zacznij od „{t.first}”.</p> : null}{body}
     {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>📖 Zobacz lekcję</button></div></div> : null}
     <div className="row">{lock ? <button className="primary" onClick={onNext}>{idx + 1 >= n ? 'Zakończ' : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>Sprawdź</button>}</div></div>;
 }

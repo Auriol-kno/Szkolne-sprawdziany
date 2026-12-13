@@ -1,0 +1,60 @@
+import { retired } from '../../content/gramma/retired';
+import { MemoryKV, type KV } from '../infra/storage';
+import { KEY, load } from './obwod';
+import { K_KEY } from './konst';
+import { STORE_KEY } from './sync';
+import type { GSave } from './gramma';
+
+export const games = { lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure' };
+export type Other = keyof typeof games;
+const keys = { lab: KEY, stars: K_KEY, adventure: STORE_KEY };
+const archive = 'sprawdziany-game-archive';
+export function previewGame(store: KV, game: Other) {
+  const key = keys[game], raw = store.getItem(key);
+  if (!raw) return null;
+  const old = JSON.parse(raw);
+  if (old?.v !== (game === 'adventure' ? 2 : 1)) throw Error('Nieznana wersja zapisu.');
+  if (game === 'stars') {
+    const n = Object.keys(old.done).length;
+    return n ? { key, raw, data: old.done, next: { ...old, done: {} }, text: 'Ukończone gwiazdy: ' + n + '. Mapa wróci do początku.' } : null;
+  }
+  if (game === 'lab') {
+    const { nick, ...data } = old;
+    const n = Object.keys(old.stars).length;
+    const records = Object.values(old.lb as Record<string, unknown[]>).reduce((a,b) => a+b.length, 0);
+    if (!n && !records && !['best','pl','pairs','gates','bin','pw'].some(k => Object.keys(old[k] || {}).length)) return null;
+    return { key, raw, data, next: { ...load(new MemoryKV()), nick }, text: `Poziomy z gwiazdkami: ${n}. Wpisy w rankingu: ${records}. Wyzerujesz również rekordy, liczniki gier i opanowanie działań. Pseudonim zostanie.` };
+  }
+  const ids = Object.keys(old.games).filter(k => /^mat-c[1-8]\//.test(k));
+  if (!ids.length) return null;
+  const next = structuredClone(old);
+  const at = Date.now();
+  next.gameResets = { ...old.gameResets };
+  for (const id of ids) { delete next.games[id]; next.gameResets[id] = at; }
+  return { key, raw, data: Object.fromEntries(ids.map(k => [k, old.games[k]])), next,
+    text: `Wyniki gier do wyzerowania: ${ids.length}. Mapa i gry działowe matematyki korzystają z tych samych wyników. Historia sesji zostanie.` };
+}
+
+// Najpierw archiwum. Brak miejsca lub zmiana od podglądu nie może wyzerować wyników.
+export function archiveGame(store: KV, game: Other, preview: NonNullable<ReturnType<typeof previewGame>>, op: string) {
+  const history = JSON.parse(store.getItem(archive) || '[]');
+  if (history.some((h: { op: string }) => h.op === op)) return false;
+  if (preview.key !== keys[game] || store.getItem(preview.key) !== preview.raw) throw Error('Wyniki się zmieniły. Otwórz ponownie podgląd.');
+  const saved = store.getItem(archive);
+  store.setItem(archive, JSON.stringify([{ at: Date.now(), op, game, data: preview.data, text: preview.text }, ...history].slice(0,30)));
+  try { store.setItem(preview.key, JSON.stringify(preview.next)); }
+  catch (e) { if (saved === null) store.removeItem(archive); else store.setItem(archive, saved); throw e; }
+  return true;
+}
+
+export function reviewGroups(s: GSave, now = Date.now()) {
+  const groups = new Map<string, { d: string; lvl: number; n: number }>();
+  const wrong = new Set(s.wrong);
+  for (const [id, t] of Object.entries(s.tasks)) {
+    if (retired[id] || (!wrong.has(id) && t.due > now)) continue;
+    const key = t.d + '/' + t.lvl;
+    const row = groups.get(key) || { d: t.d, lvl: t.lvl, n: 0 };
+    row.n++; groups.set(key, row);
+  }
+  return [...groups.values()].sort((a,b) => b.n - a.n);
+}

@@ -3,6 +3,17 @@
 import type { Lesson } from './types';
 
 export const LESSONS: Lesson[] = [
+  { id: 'test-mix', d: 'test', sd: 'mix', title: 'Wielki test – jak rozłożyć zdanie na części?', kl: [4, 8],
+    terms: ['powtórka', 'części mowy', 'części zdania', 'przypadki'],
+    def: 'W Wielkim teście przyglądasz się temu samemu słowu z różnych stron. Najpierw sprawdź, o co pyta polecenie.',
+    why: 'Słowo „lis” nadal jest rzeczownikiem, nawet gdy w zdaniu przestaje być podmiotem.',
+    qs: ['Co robi? Znajdź orzeczenie.', 'Kto wykonuje czynność? Poszukaj podmiotu.', 'O jaki przypadek chodzi? Zadaj pytanie od wyrazu, który wymaga tej formy.'],
+    examples: ['[Lis] obserwuje sowę. Kto obserwuje? Lis – podmiot w mianowniku.', 'Sowa obserwuje [lisa]. Kogo obserwuje? Lisa – dopełnienie w bierniku.'],
+    sentences: ['Lis|rz obserwuje|cz sowę|rz .', 'Sowa|rz obserwuje|cz lisa|rz .'],
+    mistakes: ['Pierwszy wyraz nie zawsze jest podmiotem. W zdaniu „Lisa obserwuje sowa” to sowa patrzy.'],
+    exceptions: ['Forma „lisa” pasuje też do dopełniacza, na przykład w zdaniu „Nie ma lisa”.'],
+    tips: ['Podstaw wyraz „sowa”. Widzę sowę, ale nie ma sowy. Różne końcówki pomagają rozpoznać przypadek.'],
+    check: { q: 'Jaką funkcję pełni „sowę” w zdaniu „Lis obserwuje sowę”?', opts: ['Podmiot', 'Dopełnienie', 'Orzeczenie'], ok: 1, ex: 'Lis obserwuje kogo? Sowę. To dopełnienie w bierniku.' } },
   /* ---------- 1. CZĘŚCI MOWY ---------- */
   { id: 'cm-mapa', d: 'cm', title: 'Dziesięć części mowy', kl: [4, 6], sd: 'odm', terms: ['część mowy', 'odmienna', 'nieodmienna', 'odmiana'],
     def: 'Części mowy to grupy wyrazów, które mają podobne znaczenie i podobnie się zachowują – na przykład tak samo się odmieniają.',

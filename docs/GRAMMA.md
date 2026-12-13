@@ -1,37 +1,103 @@
-# GRAMMA – moduł gramatyki polskiej (stan na 2026-12-13, gałąź `feature/gramma-polish-language`, NIE scalone, NIE na TestFlight)
+# GRAMMA · 13 grudnia 2026
 
-## Co jest
-- **Treść** (`v2/content/gramma/`): `types.ts` (schemat), `dzialy.ts` (15 działów, 5 poziomów, słownik analizy), `lessons.ts` (26 lekcji, 11 elementów każda), `bank.ts` (generatory) oraz `extras.ts` + `extra1…extra10.ts` (dodatkowe partie zadań, dopisywane wierszami), całość składana leniwie przez `getBank()`.
-- **Silnik** (`v2/src/core/gramma.ts`): walidator struktury, sprawdzanie odpowiedzi (szyk swobodny w konstruktorze), powtórki w pudełkach Leitnera, XP bez podwójnego liczenia, opanowanie ≠ XP, dobór bez powtórzeń, wyzwanie dnia, odznaki, reset logiczny z archiwum (idempotentny po `opId`).
-- **Interfejs** (`v2/src/gramma.tsx`): ekran główny (NAUKA / GRA), encyklopedia z wyszukiwarką, lekcje, wybór poziomu i działu, 8 typów zadań rozwiązywanych dotykiem, podsumowanie, statystyki mechanik, reset z podglądem skutków, czasomierz opcjonalny.
-- **Zgłoszenia** (`v2/src/core/report.ts` + sekcja „Zgłoś błąd lub pomysł” na końcu Ustawień): błąd aplikacji / błąd w zadaniu / pomysł → gotowa wiadomość e-mail (bez imienia ucznia i wyników). Przycisku „Zgłoś błąd w zadaniu” przy zadaniu w grze NIE ma (zrezygnowano); błąd w zadaniu zgłasza się z Ustawień.
-- Zapis: klucz `sprawdziany-gramma` (kopia zapasowa i synchronizacja rodziny działają bez zmian). Wyniki sesji trafiają też do `recordGame('gramma')` i `addSession` (przedmiot „polski”), więc widać je w statystykach gier i raporcie dla rodzica.
+Lokalna gałąź `work/gramma` od `a4191a6`. Wersja iOS 1.0.6 przygotowana do wydania. Wynik wysyłki potwierdza osobny przebieg GitHub Actions.
 
-## Stan zadań (uczciwie)
-| | |
-|---|---|
-| Zadań w banku | **1599** (minimum na pierwsze wydanie: 1500 – spełnione; cel: 5000 – NIE osiągnięty, ok. 32%) |
-| Zweryfikowane przez człowieka | **0** – wszystkie mają status `ai` (sprawdzone przez AI, do kontroli polonisty) |
-| Dział „Wielki test” | **126 zadań** (mieszane, wszystkie poziomy) |
-| Poziomy 1–5 | 239 / 421 / 466 / 286 / 113 |
-| Typy | choice 1003, gap 198, fix 97, pick 79, map 42, sort 39, build 38, pairs 29 |
-| Działy | prz 284, cz 166, cm 152, test 126, cs 114, zm 94, lb 80, ps 75, pm 74, rz 72, sk 68, nd 68, fo 65, zw 45, sl 42 |
+## Bank i kontrola treści
 
-Zadania nie są powielane (test sprawdza duplikaty treści i identyfikatorów), ale różnorodność jest nierówna: najwięcej jest wyboru jednokrotnego, mało zadań typu para, sortowanie i konstruktor, a poziom 5 i działy zw, sl, fo, nd są cienkie. „Komplet” w sensie celu 5000 zadań to jeszcze dużo pracy.
+Bank ma **3615 aktywnych zadań z 5000 (72,3%)**. Do celu brakuje 1385. W partii 12 przybyło 2000 zadań. Porównanie z wersją 941af20 potwierdziło zachowanie wszystkich 1615 wcześniejszych identyfikatorów, treści i kluczy.
 
-Weryfikacja: każde zadanie przeszło walidator struktury i przegląd AI (część pozycji niejednoznacznych usunięto lub przepisano w trakcie). To NIE jest kontrola polonisty ani nauczyciela. Podsumowanie: 1599 sprawdzonych strukturalnie i przeglądem AI, 0 zatwierdzonych przez człowieka; odrzucone w przeglądzie: kilkadziesiąt pozycji (niejednoznaczne lub błędne), bez rejestru poszczególnych odrzuceń.
+| Zakres | Aktywny bank | Dodane w partii 12 |
+|---|---:|---:|
+| Poziom 1 | 311 | 83 |
+| Poziom 2 | 549 | 142 |
+| Poziom 3 | 1008 | 521 |
+| Poziom 4 | 952 | 638 |
+| Poziom 5 | 795 | 616 |
+| Razem | **3615** | **2000** |
 
-## Czego jeszcze NIE ma (nie deklarujemy jako zrobione)
-1. Bank osiągnął minimum 1500, ale nie cel 5000; brak kontroli polonisty; drugie, niezależne sprawdzenie merytoryczne nie zostało przeprowadzone.
-2. **Ochrona resetu zgodą rodzica**: jest ekran potwierdzenia z podglądem skutków, ale brak prawdziwej blokady (aplikacja nie ma PIN-u; rola rodzica istnieje tylko w synchronizacji). Do ustalenia z właścicielem.
-3. Reset innych gier (Math Lab, Konstelacja, Math Adventure) z jednego miejsca – nie dodany.
-4. Panel rodzica: wyniki GRAMMA wchodzą do wspólnych statystyk, ale nie ma osobnego widoku z czasem i dokładnością per mechanika (są w ekranie „Statystyki i reset” modułu).
-5. Wysyłka zgłoszeń to `mailto:` – użytkownik musi nacisnąć „Wyślij” w poczcie; adres docelowy to e-mail rodzica z urządzenia albo wpisany ręcznie (stała `REPORT_TO` w `core/report.ts` = tomek.kno@gmail.com, więc zgłoszenia idą na ten adres).
-6. E2E (`tools/e2e.mjs`) zawiesza się w środowisku sandboxowym – nie uruchomiony do końca. Zamiast tego własny test dymny w Chromium (ciemny i jasny tryb): wejście do GRAMMA, lekcja, sesja, podsumowanie, formularz zgłoszeń, zero błędów JS.
-7. Brak testów dostępności czytnikiem ekranu; kontrola kontrastu własnych klas `.gr-*` tylko wzrokowa (test `contrast.test.ts` dotyczy motywów).
+| Typ | Aktywny bank | Nowe |
+|---|---:|---:|
+| Dopasowywanie par | 596 | 535 |
+| Sortowanie | 513 | 445 |
+| Wybór odpowiedzi | 1365 | 370 |
+| Luki | 548 | 350 |
+| Wskazywanie wyrazów | 187 | 100 |
+| Mapa zdania | 150 | 100 |
+| Detektyw | 147 | 50 |
+| Konstruktor | 109 | 50 |
 
-## Testy (2026-12-13)
-`bun test` – 781 testów przechodzi (24 pliki), `tsc --noEmit` czysty, `bun run build.ts` OK. Nowe: `tests/report.test.ts`, `tests/gramma-bank.test.ts`, `tests/gramma-engine.test.ts`.
+| Dział | Aktywny bank | Nowe |
+|---|---:|---:|
+| Części mowy | 359 | 200 |
+| Przypadki | 536 | 250 |
+| Rzeczownik | 222 | 150 |
+| Czasownik | 467 | 300 |
+| Przymiotnik | 194 | 120 |
+| Przysłówek | 136 | 60 |
+| Liczebnik | 160 | 80 |
+| Zaimek | 135 | 40 |
+| Nieodmienne części mowy | 180 | 100 |
+| Części zdania | 233 | 100 |
+| Składnia | 186 | 100 |
+| Związki wyrazowe | 161 | 100 |
+| Słowotwórstwo | 157 | 100 |
+| Fonetyka | 274 | 200 |
+| Wielki test | 215 | 100 |
 
-## Jak dodać zadania
-Dopisz wiersze w `bank.ts` (generatory `pickTasks`, `caseTasks`, `gapTasks`, `fixTasks`, `choiceTasks`, `sortTasks`, `pairTasks`, `buildTasks`, `mapTasks`); status `ai` tylko po sprawdzeniu, `human` wyłącznie po prawdziwej kontroli polonisty. `tests/gramma-bank.test.ts` waliduje 100% banku.
+### Zakres sprawdzenia partii 12
+
+Wszystkie nowe pozycje są zapisane z góry. Ćwiczenia odmiany i klasyfikacji wykorzystują wspólne formaty poleceń, z innymi zestawami wyrazów i form. Przed włączeniem porównano materiał po uproszczeniu interpunkcji i wielkości liter. Pary i zestawy sortowania w partii porównano też niezależnie od kolejności. Liczba zadań nie oznacza liczby różnych reguł gramatycznych.
+
+Podczas przygotowania materiału użyto Morfeusza 2 ze słownikiem SGJP (pl.sgjp.sgjp-2026.11.16). W drugim przebiegu porównano klucze z analizą form w złożonym banku. Z 24 wskazań część dotyczyła niejednoznacznych słów, część ograniczeń rozpoznawania form bez kontekstu. Zmieniono m.in. „rozpoznają” i „piekli” w zadaniach o czasie oraz „płytka” w klasyfikacji przymiotników. Dopisano liczbę przy rzeczownikach w sortowaniu przypadków. Po poprawkach nie pozostały rozbieżności w zastosowanych kontrolach. Słownik służył do weryfikacji form, nie rozstrzyga znaczenia ani całej składni zdania.
+
+| Wynik przeglądu | Liczba | Znaczenie |
+|---|---:|---|
+| Poprawne technicznie | 3615 | Walidator, unikalność ID, zgodność klucza z silnikiem oraz odrzucanie pustej odpowiedzi. |
+| Wycofane wcześniej w partii 11 | 43 | 41 powtórzeń pytania i klucza, w tym warianty cyfr i słów. Dwie pozycje o wymowie „ząb” i „dzięki” wymagają ponownego opracowania. |
+| Do sprawdzenia przez niezależnego recenzenta | 3615 | Wszystkie aktywne mają status `ai`. W partii 12 po korektach przyjęto 2000 i nie usuwano wcześniejszych zadań. |
+| Poprawne po kontroli nauczyciela | 0 | Brak niezależnej akceptacji. |
+
+Wiersze kontroli technicznej i merytorycznej dotyczą tego samego zbioru. Testy nie wykrywają wszystkich podobieństw znaczeniowych ani błędnych interpretacji gramatycznych. Do przekazania poloniście służy arkusz GRAMMA-recenzja-3615.xlsx (kolumna L oznacza nową partię). Warto rozwiązać zadania przed odsłonięciem klucza i uzasadnienia, zaznaczyć decyzję oraz zapisać poprawkę przy ID. Arkusz nie zmienia statusu w aplikacji.
+
+Katalog `v2/content/gramma/` zawiera definicje, 27 lekcji, generatory w `bank.ts`, partie `extra1.ts` do `extra12.ts` i ich łączenie w `extras.ts`. W `retired.ts` są ID wycofanych pytań i powiązania z zachowanymi zadaniami lub powód wyłączenia. Dawne zapisy wyników pozostają na urządzeniu. Nowe pytania wymagają kontroli merytorycznej przed dodaniem. W trakcie gry treść pochodzi z banku.
+
+W dziesięciu mapach poprawiono zapis wyrażeń przyimkowych i zachowano dawne ID w wersji zadania 2. Błędne cząstki bez kodu zatrzymują tworzenie banku. Jawny kod „-” oznacza element bez wyboru, np. spójnik. Wybór i Detektyw mieszają położenie opcji, zachowując klucz. Konstruktor ocenia zestaw cząstek i ewentualny pierwszy wyraz, nie ocenia naturalności całego szyku. Wielki test ma własną lekcję `test-mix`, przykłady, pytanie kontrolne i przejście do ćwiczeń.
+
+## Panel rodzica i reset
+
+W Postępach wybierz „Panel rodzica · GRAMMA i reset gier”. Widok pokazuje poprawne odpowiedzi, liczbę prób, odsetek i sumę sekund na mechanikę w bieżącym cyklu. Silnik ogranicza czas do 120 sekund na odpowiedź. Lista powtórek grupuje błędy i zadania z osiągniętym terminem według działu i poziomu, bez podwójnego liczenia. Podgląd statystyk jest dostępny bez hasła.
+
+Każdy reset gry wymaga połączenia z rodziną i weryfikacji online e-maila oraz hasła rodzica na skonfigurowanym serwerze Supabase. Na urządzeniu dziecka rodzic wpisuje oba pola. Osobna sesja w pamięci sprawdza aktualną rolę owner lub parent w tej samej rodzinie oraz uprawnienia urządzenia. Hasło i token rodzica z potwierdzenia nie są zapisywane w lokalnym magazynie. Brak konta, niedostępna sieć i tryb podglądu blokują operację. Na połączonych urządzeniach potwierdzenie obejmuje też ogólne czyszczenie wyników i przywracanie ustawień fabrycznych. Na urządzeniach niepołączonych ogólne czyszczenie aplikacji działa jak dotychczas. Ochrona dotyczy interfejsu aplikacji. Nie zabezpiecza przed usunięciem danych w systemie ani zmianą lokalnego magazynu poza aplikacją.
+
+- GRAMMA używa `sprawdziany-gramma`, zachowuje 30 ostatnich resetów i sprawdza opId. Cykl zeruje postęp całego modułu. Dział i poziom pozostawiają zbiorcze statystyki mechanik. Wspólna historia sesji i wyniki `recordGame('gramma')` pozostają.
+- Math Lab zeruje treningi, odblokowania, rankingi i rekordy w `sprawdziany-obwod`, zachowuje pseudonim. Konstelacja zeruje ukończone gwiazdy w `sprawdziany-konstelacja`.
+- Math Adventure korzysta z wyników gier działowych matematyki w `sprawdziany-v2`. Reset obejmuje je razem z mapą. Zachowuje sesje i inne przedmioty. Znaczniki `gameResets` zapobiegają przywróceniu dawnych wyników w konflikcie dwóch nowych klientów. Starszy klient może nie rozumieć tego pola.
+- Trzy pozostałe gry mają wspólne archiwum 30 operacji w `sprawdziany-game-archive`. Brak osobnego interfejsu przywracania pojedynczego resetu. Zmiana wyników w trakcie potwierdzania wymaga nowego podglądu.
+
+Zgłoszenia są nadal w Ustawieniach i używają `mailto:` ze stałym adresem z `core/report.ts`. Użytkownik wysyła wiadomość sam. Brak przycisku zgłoszenia w grze.
+
+## Jak odtworzyć testy
+
+W katalogu `v2/` z zależnościami projektu, TypeScript, Bun i Playwright uruchom:
+
+```sh
+npx tsc --noEmit
+bun test
+bun run build.ts
+node tools/e2e.mjs --root .. --widths 390
+node tools/gramma-e2e.mjs
+```
+
+Zmienna CHROMIUM_PATH pozwala wskazać działający Chromium. W tym środowisku brakowało binarnego pliku Playwright, a systemowy skrypt startowy wskazywał nieistniejący plik. Wcześniej pominięta przeglądarka dawała mylące 0 błędów przy 0 kontrolach. Po uruchomieniu Chromium wystąpiło 16 błędów na szerokości 390 px. Test wielokrotnie czekał na dawny kafelek polskiego, który jest już pełnym przedmiotem. Test notatek przedmiotu bez ćwiczeń używa teraz muzyki. Uzgodniono też wejścia GRAMMA w starym widoku i React, ikonę polskiego oraz nawigację do karty planu. Skrypt wypisuje szerokość i tryb przy każdej iteracji. Nie potwierdzono jednej przyczyny wcześniejszego zawieszenia.
+
+Test GRAMMA używa przechwyconych żądań i danych syntetycznych. Obejmuje nową lekcję, 10 odpowiedzi, panel, blokadę bez konta, złe i poprawne hasło, nowy cykl, reset Konstelacji oraz kontrolę sesji dziecka. Wirtualny czytnik uruchamia się po wskazaniu w SCREEN_READER pliku JS z pakietem @guidepup/virtual-screen-reader udostępniającym obiekt virtual jako window.reader.
+
+## Otwarte przed wydaniem
+
+Kontrola polonisty, rozwój banku, rzeczywiste konto testowe i synchronizacja dwóch urządzeń, VoiceOver na iPhonie i pełna macierz motywów oraz rozmiarów ekranu. Publikacja iOS wymaga osobnego uruchomienia workflow LEVEL 4 TestFlight.
+
+## Wynik lokalny z 13 grudnia
+
+Po partii 12 przeszły 792 testy w 26 plikach, bez błędów. TypeScript i kompilacja poprawne. Testy obejmują cały bank, w tym odrzucanie niepoprawnych wariantów odpowiedzi i przeliczenie liter oraz sylab w nowej partii.
+
+W Chromium sprawdzono 10 pytań Wielkiego testu, panel, symulowane potwierdzenie resetu i wirtualny czytnik. Osobna runda z wybranymi nowymi pozycjami objęła osiem typów zadań, w obu wariantach wynik 8/8. Szerokość 320 px w trybie jasnym i 390 px w ciemnym. Kontrast wyłączonego „Sprawdź” odpowiednio 7,47:1 i 11,12:1. Pełny wcześniejszy przebieg 106 kontroli całej aplikacji dotyczył partii 11.

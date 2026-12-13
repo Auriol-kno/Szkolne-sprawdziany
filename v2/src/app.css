@@ -1802,3 +1802,12 @@ html[data-scheme="light"] .gr .primary{color:#fff}
 .gr-entry-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#10162b;color:#2ee6c8;font-weight:800;font-size:1.2rem}
 @media (max-width:360px){.gr-big2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.gr *{transition:none!important;animation:none!important}}
+.gr button:disabled,.gr .gr-lv:disabled{opacity:1;cursor:default}
+html .gr .primary:disabled,html[data-scheme="light"] .gr .primary:disabled{background:var(--g-bg);color:var(--g-mut);border:2px dashed currentColor;box-shadow:none}
+.gr .gr-tab{table-layout:fixed;overflow-wrap:anywhere}
+.gr .gr-tab button{padding:4px;max-width:100%}
+.gr .gr-line,.gr .gr-opt,.gr .gr-w{overflow-wrap:anywhere;max-width:100%}
+.parent-confirm{display:grid;gap:10px;overflow-wrap:anywhere;min-width:0}
+.parent-confirm label{display:grid;gap:4px;min-width:0}
+.parent-confirm input,.parent-confirm button{font:inherit;min-height:44px;width:100%;min-width:0;box-sizing:border-box}
+.parent-confirm input{background:var(--g-bg,#fff);color:var(--g-fg,#15203b);border:1px solid currentColor;border-radius:10px;padding:8px}

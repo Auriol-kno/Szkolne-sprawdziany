@@ -1,3 +1,4 @@
+import { retired } from './retired';
 /* GRAMMA – bank zadań. Treści napisane ręcznie (bez losowych podmian wyrazów i imion).
    Zapis skrócony, parsowany przy ładowaniu działu. Status `ai` = dwa przejścia kontroli merytorycznej przez AI
    + walidator automatyczny; NIE oznacza kontroli człowieka (ta jest do zrobienia – patrz docs/GRAMMA_RAPORT.md). */
@@ -9,7 +10,7 @@ export const SRC = 'Opracowanie AI wg szkolnej gramatyki opisowej (normy jak w W
 const KL: Record<DzId, [number, number]> = { cm: [4, 6], prz: [4, 6], rz: [4, 6], cz: [4, 6], pm: [4, 6], ps: [4, 6], lb: [4, 6], zm: [4, 6], nd: [4, 6], cs: [4, 6], sk: [4, 6], zw: [4, 6], sl: [7, 8], fo: [4, 6], test: [4, 8] };
 /** lekcja domyślna dla działu / poddziału */
 const LES: Record<string, string> = {
-  test: 'cm-mapa', cm: 'cm-mapa', 'cm/kont': 'cm-kontekst', prz: 'prz-siedem', 'prz/kont': 'prz-bd', 'prz/temat': 'prz-temat', rz: 'rz-cechy', cz: 'cz-osoba', 'cz/tryb': 'cz-tryby', 'cz/asp': 'cz-aspekt',
+  test: 'test-mix', cm: 'cm-mapa', 'cm/kont': 'cm-kontekst', prz: 'prz-siedem', 'prz/kont': 'prz-bd', 'prz/temat': 'prz-temat', rz: 'rz-cechy', cz: 'cz-osoba', 'cz/tryb': 'cz-tryby', 'cz/asp': 'cz-aspekt',
   'cz/str': 'cz-strona', 'cz/nieos': 'cz-nieos', 'cz/im': 'cz-imieslowy', pm: 'pm-przymiotnik', ps: 'ps-przyslowek', lb: 'lb-liczebnik', zm: 'zm-zaimek', nd: 'nd-nieodmienne',
   cs: 'cs-okreslenia', 'cs/po': 'cs-podmiot', 'cs/mapa': 'cs-mowy-vs-zdania', sk: 'sk-wypowiedzenia', 'sk/zl': 'sk-zlozone', zw: 'zw-zwiazki', sl: 'sl-budowa', fo: 'fo-gloski', 'fo/upod': 'fo-upod',
 };
@@ -618,7 +619,7 @@ cz|tryb|5|czy;pojechałbyś;ze mną;nad morze|pojechał byś;nad morzem|?|czy`;
 const buildTasks = () => lines(BUILD + '\n' + XBUILD).map(line => {
   const [d, sd0, lv, parts, wrong, end, first] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const p = parts.split(';'); const model = cap(p.join(' ')) + end;
-  return mk('build', { d: d as DzId, sd, lvl: L(lv), kl, cmd: 'Wybierz właściwe cząstki i ułóż z nich zdanie. Szyk w polszczyźnie jest swobodny – liczy się poprawna forma.', ex: `Przykładowy szyk neutralny: „${model}”. Każdy inny szyk z tymi samymi cząstkami też jest poprawny.` },
+  return mk('build', { d: d as DzId, sd, lvl: L(lv), kl, cmd: 'Wybierz właściwe cząstki i ułóż z nich zdanie. Szyk w polszczyźnie jest swobodny – liczy się poprawna forma.', ex: `Przykładowy szyk neutralny: „${model}”. Gra sprawdza dobór cząstek. Porównaj ich kolejność z przykładem.` },
     { parts: p, wrong: wrong.split(';'), end, model, ...(first ? { first } : {}) });
 });
 
@@ -647,15 +648,31 @@ const MAP = `2|Mały:przyd kot:pod pije:orz mleko:dop
 5|Wczoraj:ok mój:przyd młodszy:przyd brat:pod zgubił:orz w_szkole:ok nowy:przyd piórnik:dop
 5|Nad_jeziorem:ok wędkarze:pod łowili:orz cierpliwie:ok duże:przyd ryby:dop
 5|Po_lekcjach:ok uczniowie:pod naszej:przyd klasy:przyd poszli:orz do_kina:ok`;
+// Zachowaj postępy z wersji 1 po naprawie podziału wyrażeń przyimkowych.
+const priorMapIds: Record<string, string> = {
+  "1|Kot:pod śpi:orz na_kanapie:ok": "cs-map-1apvt6f",
+  "1|Dzieci:pod grają:orz w_piłkę:dop": "cs-map-16k8fgd",
+  "2|Czerwony:przyd samochód:pod stoi:orz przed_domem:ok": "cs-map-1mwamfx",
+  "3|Po_lekcjach:ok dzieci:pod pobiegły:orz na_boisko:ok": "cs-map-ysdjkp",
+  "3|Uczniowie:pod odpowiadają:orz na_pytania:dop": "cs-map-1rqfj5b",
+  "4|Mój:przyd młodszy:przyd brat:pod często:ok gra:orz w_szachy:dop": "cs-map-u2s1xk",
+  "4|W_ogrodzie:ok kwitną:orz piękne:przyd róże:pod": "cs-map-s1wi6f",
+  "4|Z_radości:ok Ola:pod podskoczyła:orz do_góry:ok": "cs-map-1fxl16b",
+  "4|Ewa:pod jest_zmęczona:orz po_treningu:ok": "cs-map-1hhr5ki",
+  "5|Dwa:przyd małe:przyd koty:pod śpią:orz na_kanapie:ok": "cs-map-1geow8w"
+};
 const mapTasks = () => lines(MAP + '\n' + XMAP).map(line => {
   const [lv, s] = line.split('|');
-  const u = s.split(/\s+/).map(x => { const k = x.lastIndexOf(':'); return [x.slice(0, k).replace(/_/g, ' '), x.slice(k + 1)] as const; });
+  const u = s.split(/\s+/).map(x => { const k = x.lastIndexOf(':');
+    if (k < 1 || (x.slice(k + 1) !== '-' && !PART_CODE.includes(x.slice(k + 1)))) throw Error('Niepoprawna cząstka mapy: ' + x);
+    return [x.slice(0, k).replace(/_/g, ' '), x.slice(k + 1)] as const; });
   const labels = u.map(x => x[1] === '-' ? -1 : PART_CODE.indexOf(x[1]));
   const ex = u.filter(x => x[1] !== '-').map(x => `${x[0]} – ${PARTS[PART_CODE.indexOf(x[1])]}`).join('; ');
-  return mk('map', { d: 'cs', sd: 'mapa', lvl: L(lv), cmd: 'Nazwij części zdania: wybierz etykietę i dotknij cząstki zdania.', ex }, { units: u.map(x => x[0]), cats: PARTS, labels });
+  const task = mk('map', { d: 'cs', sd: 'mapa', lvl: L(lv), cmd: 'Nazwij części zdania: wybierz etykietę i dotknij cząstki zdania.', ex }, { units: u.map(x => x[0]), cats: PARTS, labels });
+  return priorMapIds[line] ? { ...task, id: priorMapIds[line], v: 2 } : task;
 });
 
 /** bank budowany przy pierwszym wejściu do GRAMMA (nie przy starcie aplikacji) */
 let _bank: GTask[] | null = null;
-export function getBank(): GTask[] { return _bank ||= [...pickTasks(), ...caseTasks(), ...gapTasks(), ...fixTasks(), ...choiceTasks(), ...sortTasks(), ...pairTasks(), ...buildTasks(), ...mapTasks()]; }
+export function getBank(): GTask[] { return _bank ||= [...pickTasks(), ...caseTasks(), ...gapTasks(), ...fixTasks(), ...choiceTasks(), ...sortTasks(), ...pairTasks(), ...buildTasks(), ...mapTasks()].filter(t => !retired[t.id]); }
 export { POS, POS_CODE };
