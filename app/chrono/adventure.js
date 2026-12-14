@@ -5,7 +5,10 @@ try{Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'))}catch{saved=
 let level,entry,blocks,finds,gates,finish,base,stages,extraJump,drops=0,sceneTime=0
 const have=()=>finds.filter(a=>a[4]).length
 const total=()=>data.loot.flat().filter(Boolean).length
-const solved=(l,i)=>data.done.includes(l*3+i)
+// Nie zmieniaj identyfikatorów 0–20 zapisanych w wersji 1.0.7.
+const puzzleId=(l,i)=>(i%2?0:21)+l*3+Math.floor(i/2)
+const questionAt=(l,i)=>i%2?chapters[l][7+(i-1)/2]:missions[l][i/2]
+const solved=(l,i)=>data.done.includes(puzzleId(l,i))
 const chapterDone=l=>l===6?data.won:data.best>l
 const word=()=>[...letters].map((s,i)=>chapterDone(i)?s:'·').join(' ')
 function save(){
@@ -43,7 +46,7 @@ function say(s,d=2.1){notice=s;until=now+d}
 function respawn(){
  let x=checkpoint<0?132:gates[checkpoint],b=checkpoint<0?blocks[0]:base[checkpoint]
  hero={x,y:b[2],vx:0,vy:0,face:1,floor:b};age=0;walk=fall=buffer=flash=0;coyote=.1
- cam=clamp(x-W*.29,0,Math.max(0,finish+345-W));particles=[];held.clear();extraJump=true
+ cam=clamp(x-W*.29,0,Math.max(0,finish+345-W));particles=[];held.clear();releasePad();extraJump=true
  for(let b of blocks)b.broken=0
 }
 function start(l=data.level,replay=false){
@@ -61,7 +64,7 @@ function start(l=data.level,replay=false){
  $('bar').value=0
  save()
  if(data.won&&l===6&&!replay&&(!r||r.finished))ending()
- else if(checkpoint>=0&&checkpoint%2===1&&!solved(level,(checkpoint-1)/2))resume()
+ else if(checkpoint>=0&&!solved(level,checkpoint))resume()
  else if(r&&elapsed>0&&!r.finished)pause()
  else if(r?.finished)complete()
  else if(checkpoint>=0&&!chapterDone(l))resume()
@@ -69,7 +72,7 @@ function start(l=data.level,replay=false){
 }
 const article=document.querySelector('article')
 function modal(kind,tag,title,body,buttons){
- mode=kind;buffer=0;held.clear();$('panel').hidden=false
+ mode=kind;buffer=0;held.clear();releasePad();$('panel').hidden=false
  article.innerHTML='<div class="tag">'+tag+'</div><h1>'+title+'</h1><p>'+body+'</p><div id="actions"></div>'
  if(embedded)buttons.push(['Wyjdź do gier',leave])
  for(let [label,fn,style] of buttons){
@@ -78,7 +81,7 @@ function modal(kind,tag,title,body,buttons){
  article.scrollTop=0;article.dataset.view=kind
 }
 function intro(){
- modal('intro','CHRONO / IMPULS  ·  '+(level+1)+' / 7  ·  '+(entry[0]||'FINAŁ'),entry[1],entry[3]+'<br>⚡ Przytrzymaj impuls przy strażniku. W wyścigu każda pozostała sekunda daje 10 pkt.<br><span class="fact">'+entry[4]+'</span>',[[data.race?'Start na czas →':'Ruszaj →',()=>{save();resume()},'primary'],['Wyścig '+(data.race?'✓':'○')+' · '+limit+' s',()=>{data.race=!data.race;save();intro()}],['Mapa',map],['Ranking',()=>board(intro)],['Sterowanie',()=>help(intro)]])
+ modal('intro','CHRONO / IMPULS  ·  '+(level+1)+' / 7  ·  '+(entry[0]||'FINAŁ'),entry[1],entry[3]+'<br><em>'+goal(level).label+'</em><br>Przesuń kciuk w bok, w górę lub w dół. Przy strażniku przytrzymaj ⚡. W wyścigu każda pozostała sekunda daje 10 pkt.<br><span class="fact">'+entry[4]+'</span>',[[data.race?'Start na czas →':'Ruszaj →',()=>{save();resume()},'primary'],['Wyścig '+(data.race?'✓':'○')+' · '+limit+' s',()=>{data.race=!data.race;save();intro()}],['Mapa',map],['Ranking',()=>board(intro)],['Sterowanie',()=>help(intro)]])
 }
 function map(){
  modal('map','Kronika  ·  ◆ '+total()+' / 42','Szlak czasu',word()+atlas()+'Umowna trasa gry · '+(saved?'Postęp na tym urządzeniu':'Brak dostępu do zapisu'),[
@@ -87,23 +90,23 @@ function map(){
  article.querySelectorAll('.locked').forEach(b=>b.disabled=true)
 }
 function help(back){
- modal('help','Poradnik podróżnika','Sterowanie','◀ ▶ lub A / D — biegnij. ↑ lub spacja — skocz. Możesz skoczyć drugi raz w powietrzu.<br><br>⌛ lub E zmienia epokę. Przerywany most stanie się solidny. Pomarańczowe deski pękają, zielone wybijają w górę.<br><br>Przytrzymaj ⚡ lub F, aby naprawić roboty. Na małe możesz też wskoczyć. Przeskakuj różowe pułapki. Każdy strażnik bramy wymaga kilku impulsów.<br><br>P — pauza. R — wróć do flagi. Po trzech upadkach w pauzie czeka pomoc kruka. Złote znaleziska są dodatkowe. Graj poziomo.',[['Wróć',back,'primary']])
+ modal('help','Poradnik podróżnika','Sterowanie','Lewy panel steruje biegiem. Im dalej w bok, tym szybciej. Ruch w górę to skok, w dół to szybkie opadanie lub zejście z górnej półki. Na klawiaturze użyj strzałek lub A / D, W / S i spacji. Możesz skoczyć drugi raz w powietrzu.<br><br>⌛ lub E zmienia epokę. Przerywany most stanie się solidny. Pomarańczowe deski pękają, zielone wybijają w górę.<br><br>Przytrzymaj ⚡ lub F, aby naprawić roboty. Na małe możesz też wskoczyć. Przeskakuj różowe pułapki. Każdy strażnik bramy wymaga kilku impulsów.<br><br>P — pauza. R — wróć do flagi. Po trzech upadkach w pauzie czeka pomoc kruka. Misja dodatkowa daje 300 punktów za komplet wskazanych pamiątek lub naprawionych robotów. Jeśli widzisz oba cele, wykonaj oba. Strażnicy liczą się osobno. Graj poziomo.',[['Wróć',back,'primary']])
 }
 function pause(){
  if(mode==='puzzle')return
  save()
- modal('pause',entry[1]+' · '+(checkpoint+1)+'/6 flag','Pauza',entry[4]+'<br><br>'+(saved?'Runda zapisana · '+score()+' pkt':'Zapis niedostępny')+' · ◆ '+have()+'/6',[
+ modal('pause',entry[1]+' · '+(checkpoint+1)+'/6 flag','Pauza',entry[4]+'<br><em>'+goal(level).label+'</em><br>'+(saved?'Runda zapisana · '+score()+' pkt':'Zapis niedostępny')+' · ◆ '+have()+'/6',[
  ['Wznów',resume,'primary'],['Zapisz rundę',b=>{save();b.textContent=saved?'Zapisano ✓':'Brak miejsca'}],['Ranking',()=>board(pause)],['Do flagi',()=>{respawn();resume()}],['Mapa',map],['Sterowanie',()=>help(pause)],['Ułatwienia '+(data.easy?'✓':'○'),()=>{data.easy=!data.easy;save();pause()}],['Album',album],...(drops>=3&&checkpoint<5?[['Pomoc kruka →',()=>{checkpoint++;drops=0;respawn();save();resume()},'primary']]:[])])
 }
 function album(){
  modal('album','Zebrano ◆ '+total()+'/42','Pamiątki',chapters.map((e,i)=>'<b>'+(e[0]||'Finał')+'</b> · '+(e[5].split('|').filter((s,j)=>data.loot[i]?.[j]).join(', ')||'—')).join('<br>'),[['Wróć',pause,'primary']])
 }
 function resume(){
- mode='play';$('panel').hidden=true;held.clear();buffer=0
- if(checkpoint>=0&&checkpoint%2===1&&!solved(level,(checkpoint-1)/2))puzzle((checkpoint-1)/2)
+ mode='play';$('panel').hidden=true;held.clear();releasePad();buffer=0
+ if(checkpoint>=0&&!solved(level,checkpoint))puzzle(checkpoint)
 }
 function puzzle(i){
- const [name,question,options,hint,order]=entry[7+i],items=options.split('|')
+ const [name,question,options,hint,order]=questionAt(level,i),items=options.split('|')
  let seq=items.slice(1).concat(items[0]),at=0
  for(let j=seq.length-1;j>0;j--){let a=Math.floor(Math.random()*(j+1));[seq[a],seq[j]]=[seq[j],seq[a]]}
  if(seq.every((v,k)=>v===items[k]))seq.reverse()
@@ -113,20 +116,20 @@ function puzzle(i){
   $('answer').textContent=items.slice(0,at).join(' → ')
   $('feedback').textContent=''
   if(!order||at===items.length){
-   data.done.push(level*3+i);save()
-   modal('result','Zagadka '+(i+1)+'/3  ·  rozwiązana','Przejście otwarte',items.slice(0,at).join(order?' → ':'')+'<br><br>'+hint,[['Dalej →',resume,'primary']])
+   data.done.push(puzzleId(level,i));save()
+   modal('result','Zagadka '+(i+1)+'/6  ·  rozwiązana','Przejście otwarte',items.slice(0,at).join(order?' → ':'')+'<br><br>'+hint,[['Dalej →',resume,'primary']])
   }
  }
- modal('puzzle',(entry[0]||'Finał')+'  ·  Zagadka '+(i+1)+'/3',name,question+'<br><em id="answer">'+(order?'Dotykaj po kolei':'Wybierz odpowiedź')+'</em><br><span id="feedback" aria-live="polite"></span>',
+ modal('puzzle',(entry[0]||'Finał')+'  ·  Zagadka '+(i+1)+'/6',name,question+'<br><em id="answer">'+(order?'Dotykaj po kolei':'Wybierz odpowiedź')+'</em><br><span id="feedback" aria-live="polite"></span>',
  [...seq.map(s=>[s,pick,'option']),['Wskazówka',()=>{$('feedback').textContent=hint},'hint']])
 }
 function complete(){
  tone(440,.7,1760);data.best=Math.max(data.best,Math.min(6,level+1));save()
  if(data.race){data.bonus[level]=Math.max(data.bonus[level]||0,Math.max(0,Math.ceil(limit-elapsed))*10);save()}
  if(level===6){ending();return}
- modal('clear','Pieczęć '+(level+1)+' / 6 · ◆ '+have()+'/6','Litera '+letters[level]+' · '+score()+' pkt','<em>'+word()+'</em><br><br>'+entry[4]+'<br><br>Dalej · '+chapters[level+1][1],[['Kolejna wyprawa →',()=>start(level+1),'primary'],['Mapa',map]])
+ modal('clear','Pieczęć '+(level+1)+' / 6 · ◆ '+have()+'/6','Litera '+letters[level]+' · '+score()+' pkt','<em>'+word()+'<br>'+goal(level).label+'</em><br><br>'+entry[4]+'<br><br>Dalej · '+chapters[level+1][1],[['Kolejna wyprawa →',()=>start(level+1),'primary'],['Mapa',map]])
 }
 function ending(){
  data.won=true;save();sceneTime=0;cam=Math.max(0,finish-W*.82)
- modal('end','CHRONO  /  FINAŁ   ·   21 zagadek','Czas znów płynie · '+score()+' pkt','Mira wyskakuje z bramy. Zegar rusza, a Atrament kradnie wam ostatnią kanapkę. „Chciałam zatrzymać tamten dzień” – mówi Mira. „To zróbmy sobie następny!”<br><br><em>POWRÓT  ·  ◆ '+total()+'/42</em><br>'+(total()===42?'Komplet! Zdobywasz tytuł Strażnika Czasu.':'W kronice pozostały miejsca na ukryte pamiątki.')+(data.recorded?'':'<br><label>Pseudonim do rankingu na tym urządzeniu<input id="nick" autocomplete="off" maxlength="14" placeholder="np. Sokół"></label>'),[...(data.recorded?[]:[['Zapisz wynik',record,'primary']]),['Ranking',()=>board(ending)],['Mapa wypraw',map,'primary'],['Album',album],['Nowa wyprawa',()=>modal('again','Nowa gra','Zacząć od nowa?','Ranking zostanie. Nowa wyprawa zastąpi dotychczasową.',[['Anuluj',ending],['Zaczynam',()=>{data={...fresh(),rank:data.rank};start(0,true)}]])]])
+ modal('end','CHRONO  /  FINAŁ   ·   Zagadki '+data.done.length+'/42','Czas znów płynie · '+score()+' pkt','Mira wyskakuje z bramy. Zegar rusza, a Atrament kradnie wam ostatnią kanapkę. „Chciałam zatrzymać tamten dzień” – mówi Mira. „To zróbmy sobie następny!”<br><br><em>POWRÓT  ·  ◆ '+total()+'/42</em><br>'+(total()===42?'Komplet! Zdobywasz tytuł Strażnika Czasu.':'W kronice pozostały miejsca na ukryte pamiątki.')+(data.recorded?'':'<br><label>Pseudonim do rankingu na tym urządzeniu<input id="nick" autocomplete="off" maxlength="14" placeholder="np. Sokół"></label>'),[...(data.recorded?[]:[['Zapisz wynik',record,'primary']]),['Ranking',()=>board(ending)],['Mapa wypraw',map,'primary'],['Album',album],['Nowa wyprawa',()=>modal('again','Nowa gra','Zacząć od nowa?','Ranking zostanie. Nowa wyprawa zastąpi dotychczasową.',[['Anuluj',ending],['Zaczynam',()=>{data={...fresh(),rank:data.rank};start(0,true)}]])]])
 }

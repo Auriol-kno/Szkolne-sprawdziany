@@ -8,31 +8,35 @@ function step(dt){
  }
  if(mode!=='play')return
  now+=dt;elapsed+=dt;flash=Math.max(0,flash-dt)
- const p=hero,dir=+down('right')-down('left')
+ const p=hero,dir=axis||(+down('right')-down('left'))
  for(let b of stages){
   if(b[3]===4){let y=b.base+(data.easy?0:32*sin(now*2+b[0]));if(p.floor===b)p.y=y;b[2]=y}
   if(b.broken){b.broken+=dt;if(b.broken>3)b.broken=0}
  }
- p.vx+=clamp(dir*325-p.vx,-dt*2400,dt*2400);if(dir)p.face=dir
+ p.vx+=clamp(dir*325-p.vx,-dt*2400,dt*2400);if(dir)p.face=Math.sign(dir)
  if(p.floor&&!active(p.floor))p.floor=null
  if(p.floor){coyote=.115;extraJump=true}else coyote-=dt
  if(buffer>0&&(coyote>0||extraJump)){
    if(coyote<=0){extraJump=false;burst(p.x,p.y,cyan)}
    p.vy=-735;p.floor=null;coyote=buffer=0;tone(320,.15,745)
  }
+ if(dive||down('down')){
+  if(p.floor?.[4]==='secret'){p.floor=null;p.y+=2;coyote=0}
+  if(!p.floor)p.vy=Math.max(485,p.vy)
+ }
  buffer-=dt;let old=p.y;p.vy+=1770*dt;p.y+=p.vy*dt;p.x=clamp(p.x+dt*p.vx,25,finish);p.floor=null
  for(let b of blocks)if(active(b)&&p.x>b[0]-10&&p.x<b[1]+10&&old<=b[2]&&p.y>=b[2]&&p.vy>=0){p.y=b[2];p.vy=0;p.floor=b}
  if(p.floor)walk+=dt*Math.abs(p.vx)*.059
  if(p.floor?.[3]===2&&!p.floor.broken&&!data.easy){p.floor.broken=.001;tone(150)}
- if(p.floor?.[3]===3&&dir===1&&p.x>p.floor[1]-62&&!data.easy){burst(p.x,p.y,'#72ff99');p.vy=-850;extraJump=true;p.floor=null;tone(440,.2,990)}
+ if(p.floor?.[3]===3&&dir>0&&p.x>p.floor[1]-62&&!data.easy){burst(p.x,p.y,'#72ff99');p.vy=-850;extraJump=true;p.floor=null;tone(440,.2,990)}
  encounter(dt)
  if(p.y>560){
   respawn();drops++;say(drops>=3?'Pauza → Pomoc kruka lub Ułatwienia':'Jeszcze raz! Spróbuj podwójnego skoku.',2);return
  }
  for(let a of finds)if(!a[4]&&Math.abs(p.x-a[0])<35&&Math.abs(p.y-40-a[1])<58){a[4]=true;burst(a[0],a[1],gold);tone(850,.25,1600);say('◆ '+a[2]+' · '+have()+'/6',1.45);save()}
  for(let i=checkpoint+1;i<gates.length&&p.x>=gates[i];i++){
-  checkpoint=i;drops=0;tone(550,.2,1100);save();say(saved?'Zapisano · flaga '+(i+1)+'/6':'Flaga '+(i+1)+'/6',1.2)
-  if(i%2===1&&!solved(level,(i-1)/2)){respawn();puzzle((i-1)/2);return}
+  checkpoint=i;drops=0;tone(550,.2,1100);save();say(goal(level).label,2)
+  if(!solved(level,i)){respawn();puzzle(i);return}
  }
  if(p.x>=finish-5&&p.floor){complete();return}
  cam+=(clamp(p.x-W*.29,0,Math.max(0,finish+345-W))-cam)*(1-Math.exp(-7*dt))
@@ -45,7 +49,7 @@ function guidance(x){
  if(x>finish-320&&bots.at(-1).hp)return 'Strażnik bramy · przytrzymaj ⚡ lub F'
  if(until>now)return notice
  if(innerHeight>innerWidth&&x<240)return 'Obróć ekran poziomo dla szerszego widoku'
- if(x<350)return level===0?'Biegnij → · skok ↑ · drugi skok w locie':entry[1]+' · '+(entry[0]||'Finał')
+ if(x<350)return level===0?'Przesuń kciuk w bok · w górę skok · w dół opadanie':entry[1]+' · '+(entry[0]||'Finał')
  let a=bots.find(a=>a.hp&&a.x>x&&a.x<x+300)
  if(a)return a.kind===2||a.kind===3?'Przeskocz różową przeszkodę ↑':'Skocz na robota lub przytrzymaj ⚡ / F'
  let b=stages.find(b=>b[1]>x&&b[0]<x+350)

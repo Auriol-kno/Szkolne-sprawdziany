@@ -123,3 +123,7 @@ Kafel CHRONO otwiera app/chrono/index.html. Gra ma 7 etapów, 21 zagadek, 42 pam
 Pauza, wyjście i flagi zapisują rundę. Lokalny klucz impuls-campaign-v1 zawiera też 10 najlepszych wyników z pseudonimami. W KlasaUP reset w panelu rodzica korzysta z istniejącego potwierdzenia hasłem i archiwum. Osobny prywatny adres ma własny zapis, bez połączenia z kontem rodzica. Mapa przedstawia umowny szlak. Bank GRAMMA bez zmian.
 
 Test kampanii uruchamia się przez `node v2/tools/chrono.cjs`. Sprawdza oba tryby trudności, zagadki po wczytaniu, strażników, finał, wpis do rankingu i powrót do rundy. Testy automatyczne nie zastępują oceny gry przez dzieci.
+
+### 2026-12-14 – CHRONO w LEVEL 4 1.0.8
+
+Wspólna lista gier i reset rodzica pozostają bez zmian. CHRONO używa analogowego panelu pod lewym kciukiem. Ruch w górę wywołuje skok, ruch w dół przyspiesza opadanie i pozwala zejść z górnej półki. Powiększono osobny przycisk skoku. Dodano 21 zagadek przy flagach 1, 3 i 5, razem 42. Dotychczasowe zagadki zachowują numery 0–20. Nowe cele poboczne nagradzają zbieranie przedmiotów i naprawę robotów po 300 pkt za etap. Testy obejmują kampanię, punktację i wznawianie. Bez zmian w banku GRAMMA.

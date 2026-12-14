@@ -28,3 +28,18 @@ body:has(#panel:not([hidden])) :is(header,footer,#era,#tip){visibility:hidden}
 #nick{display:block;font:16px system-ui;padding:12px;border-radius:10px;width:100%;margin-top:5px;user-select:text;-webkit-user-select:text}
 @media(max-width:540px){footer{gap:3px;left:5px;right:5px}footer button,#jump{width:17vw}.brand{display:none}.count{margin-left:0}header{justify-content:space-between}#era{bottom:25vw}}
 @media(max-height:440px){footer button,#jump{width:14vh;min-width:44px}}
+
+/* Lewy kciuk prowadzi, prawy obsługuje akcje. */
+footer{align-items:flex-end;pointer-events:none}
+footer button{pointer-events:auto;flex-shrink:0;padding:0}
+#pad{width:clamp(104px,min(32vh,32vw),166px);border:2px solid #92f7ffad;
+ background:radial-gradient(circle,#26ecff47 0 34%,#101834ab 36% 63%,#54ffff40 64% 66%,#101431b8 67%);box-shadow:0 0 18px #3fffea24;transform:none}
+#pad:before,#pad:after{content:"";position:absolute;background:#d3fbff66;width:84%;height:2px}
+#pad:after{transform:rotate(90deg)}
+#thumb{position:relative;z-index:1;display:block;width:40%;aspect-ratio:1;border-radius:50%;border:2px solid #e8feff;background:radial-gradient(circle at 38% 30%,#bbffff,#20adc9 65%,#05617e);box-shadow:0 3px 14px #000a}
+#jump{width:clamp(88px,min(27vh,25vw),136px);background:linear-gradient(145deg,#97ffff,#36dce9);color:#09183c;border:3px solid #d5ffff;box-shadow:0 0 22px #00eaff66,inset 0 -6px #08698d61}
+#jump svg{width:52%}
+#shift,#pulse{width:clamp(48px,min(16vh,14vw),78px)}
+@media(max-width:540px){footer{bottom:max(10px,env(safe-area-inset-bottom))}#era{bottom:calc(34vw + env(safe-area-inset-bottom))}}
+@media(max-width:345px){#pad{width:94px}#jump{width:80px}}
+@media(orientation:landscape) and (max-width:740px){#era{left:43%}}
