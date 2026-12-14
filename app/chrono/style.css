@@ -43,3 +43,12 @@ footer button{pointer-events:auto;flex-shrink:0;padding:0}
 @media(max-width:540px){footer{bottom:max(10px,env(safe-area-inset-bottom))}#era{bottom:calc(34vw + env(safe-area-inset-bottom))}}
 @media(max-width:345px){#pad{width:94px}#jump{width:80px}}
 @media(orientation:landscape) and (max-width:740px){#era{left:43%}}
+#life{display:flex;gap:3px;padding:6px;border:1px solid #fff6;border-radius:20px;background:#100e30}
+#life i{width:clamp(8px,2.2vw,24px);height:12px;border-radius:3px;background:#453f67}
+#life .full{background:linear-gradient(#ffbdde,#ff4781);box-shadow:0 0 6px #ff5189aa}
+#life.protect{border-color:cyan}
+.legend{display:block;color:#9df7ff;font-size:14px}
+article[data-view=map] .atlas{width:min(100%,390px)}
+@media(orientation:landscape) and (min-width:660px){article[data-view=map]{width:min(92vw,900px);display:grid;grid-template-columns:47% 53%;column-gap:8px}article[data-view=map] p{grid-column:1;grid-row:3}article[data-view=map] #actions{grid-column:2;grid-row:1/4;max-height:80dvh;overflow:auto}article[data-view=map] .atlas{max-height:49dvh}}
+@media(max-width:370px){header{left:5px;right:5px}#clock,.count{font-size:12px}}
+#jump.on,#jump:active{transform:none;box-shadow:0 0 24px #fff,inset 0 4px #08698d61;background:#e4ffff}

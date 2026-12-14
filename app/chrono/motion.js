@@ -29,11 +29,11 @@ function step(dt){
  if(p.floor)walk+=dt*Math.abs(p.vx)*.059
  if(p.floor?.[3]===2&&!p.floor.broken&&!data.easy){p.floor.broken=.001;tone(150)}
  if(p.floor?.[3]===3&&dir>0&&p.x>p.floor[1]-62&&!data.easy){burst(p.x,p.y,'#72ff99');p.vy=-850;extraJump=true;p.floor=null;tone(440,.2,990)}
- encounter(dt)
+ if(encounter(dt))return
  if(p.y>560){
-  respawn();drops++;say(drops>=3?'Pauza → Pomoc kruka lub Ułatwienia':'Jeszcze raz! Spróbuj podwójnego skoku.',2);return
+  respawn();shield=3.5;drops++;say(drops>=3?'Pauza → Pomoc kruka lub Ułatwienia':'Jeszcze raz! Spróbuj podwójnego skoku.',2);return
  }
- for(let a of finds)if(!a[4]&&Math.abs(p.x-a[0])<35&&Math.abs(p.y-40-a[1])<58){a[4]=true;burst(a[0],a[1],gold);tone(850,.25,1600);say('◆ '+a[2]+' · '+have()+'/6',1.45);save()}
+ for(let a of finds)if(!a[4]&&Math.abs(p.x-a[0])<35&&Math.abs(p.y-40-a[1])<58){a[4]=true;burst(a[0],a[1],gold);tone(850,.25,1600);say('◆ '+a[2]+' · '+have()+'/'+gates.length,1.45);save()}
  for(let i=checkpoint+1;i<gates.length&&p.x>=gates[i];i++){
   checkpoint=i;drops=0;tone(550,.2,1100);save();say(goal(level).label,2)
   if(!solved(level,i)){respawn();puzzle(i);return}
@@ -46,7 +46,7 @@ function sparks(dt){
  for(let q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=450*dt;q.life-=dt}particles=particles.filter(q=>q.life>0)
 }
 function guidance(x){
- if(x>finish-320&&bots.at(-1).hp)return 'Strażnik bramy · przytrzymaj ⚡ lub F'
+ if(x>finish-365&&bots.at(-1).hp)return guardHint()
  if(until>now)return notice
  if(innerHeight>innerWidth&&x<240)return 'Obróć ekran poziomo dla szerszego widoku'
  if(x<350)return level===0?'Przesuń kciuk w bok · w górę skok · w dół opadanie':entry[1]+' · '+(entry[0]||'Finał')
@@ -58,7 +58,7 @@ function guidance(x){
  if(b?.[3]===3&&!data.easy)return 'Zielona platforma wybija w górę'
  if(b?.[3]===4&&!data.easy)return 'Ruchoma platforma · wyczuj rytm'
  if(x>finish-500)return 'Wejdź do bramy'
- return '⚑ '+(checkpoint+1)+'/6   ·   '+(entry[0]||'Finał')+'   /   '+entry[1]
+ return '⚑ '+(checkpoint+1)+'/'+gates.length+'   ·   '+(entry[0]||'Finał')+'   /   '+entry[1]
 }
 // Atrament leci nieco przed graczem i sygnalizuje brakujący most.
 function raven(){

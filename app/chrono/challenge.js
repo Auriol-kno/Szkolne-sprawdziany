@@ -10,7 +10,7 @@ function setup(){
   bots.push({b,kind,id:level+'-'+i})
  })
  bots.push({b:blocks.at(-1),kind:4,id:level+'-gate'})
- for(let a of bots)a.hp=data.friends.includes(a.id)?0:a.kind===4?2+Math.floor(level/3):1
+ for(let a of bots)a.hp=data.friends.includes(a.id)?0:a.kind===4?(mainBoss(level)?4:classic||level%2?2:1):1
  locate()
 }
 function locate(){
@@ -26,8 +26,71 @@ function convert(a){
   say(a.kind===4?'Strażnik po twojej stronie! +250':'Odzyskany czas! +50',.85)
  }else{burst(a.x,a.y,gold);tone(440)}
 }
+function wound(){
+ if(shield>0)return false
+ shield=data.easy?3:2
+ hearts--
+ burst(hero.x,hero.y-40,pink);tone(260,.16,110)
+ if(hearts>0)return false
+ losses++;hearts=5;duel=0;shield=3
+ respawn();save();say('Energia wróciła! Zachowujesz punkty i postęp.',2)
+ return true
+}
+function wave(){
+ const duration=data.easy||losses?4.8:mainBoss(level)?3.2:3.8
+ const phase=duel%duration
+ const t=phase/duration
+ return {x:finish-53-(t-.34)*1000,open:t>=.64,t,cycle:Math.floor(duel/duration)}
+}
+function bossStep(dt,g){
+ if(!g.hp||hero.x<finish-365)return false
+ duel+=dt
+ const w=wave()
+ if(w.t>.34&&w.t<.66&&Math.abs(hero.x-w.x)<29&&hero.y<=310)g.evaded=true
+ if(w.t>.34&&w.t<.66&&Math.abs(hero.x-w.x)<29&&hero.y>310&&!shield){
+  g.misses=(g.misses||0)+1
+  if(wound())return true
+ }
+ if(w.open&&g.checked!==w.cycle){
+  g.checked=w.cycle
+  if(g.misses>=3||data.easy||losses)g.evaded=true
+ }
+ return false
+}
+function guardHint(){
+ const a=bots.at(-1),w=wave()
+ if(w.open&&!a.evaded&&!data.easy&&!losses&&a.hit!==w.cycle)return 'Przeskocz kolejną falę, żeby odsłonić strażnika'
+ if(w.open)return 'Teraz ⚡ · '+a.hp+' '+(a.hp===1?'impuls':'do końca')
+ if(w.t<.24)return 'Uwaga, nadchodzi fala…'
+ return 'Skocz teraz! ↑'
+}
+function renderWave(){
+ const g=bots.at(-1)
+ if(!g.hp||hero.x<finish-365)return
+ const w=wave()
+ c.save()
+ if(!w.open){
+  c.strokeStyle=pink;c.lineWidth=5;c.beginPath();c.arc(g.x,g.y,54,0,Math.PI*2);c.stroke()
+  if(w.t<.34)rect('#ff539888',finish-365,338,312*w.t/.34,8)
+  else{
+   glow(pink,14);circ(pink,w.x,330,18);circ('white',w.x,330,10)
+   line(pink,6,w.x,330,w.x+30,322,w.x+50,330)
+  }
+ }else{glow(cyan,14);line(cyan,4,g.x-28,g.y-74,g.x+28,g.y-74)}
+ c.restore()
+}
+function renderEnergy(){
+ const el=$('life')
+ if(el.dataset.n!==String(hearts)){
+  el.dataset.n=String(hearts);el.setAttribute('aria-valuenow',hearts)
+  el.innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<hearts?'full':'')+'"></i>').join('')
+ }
+ el.classList.toggle('protect',shield>0)
+}
 function encounter(dt){
  locate();cool=Math.max(0,cool-dt);shield=Math.max(0,shield-dt)
+ const g=bots.at(-1)
+ if(bossStep(dt,g))return true
  let pulse=(tapped||down('pulse'))&&cool===0;tapped=false
  if(pulse){cool=.88;tone(790,.16,280)}
  let guard=bots.at(-1)
@@ -36,13 +99,21 @@ function encounter(dt){
   if(!a.hp||!active(a.b)||Math.abs(a.x-hero.x)>210)continue
   let dx=Math.abs(a.x-hero.x),dy=hero.y-a.y
   if(a.kind!==2&&a.kind!==3){
-   if(pulse&&Math.hypot(dx,dy-46)<205){convert(a);continue}
+   if(pulse&&Math.hypot(dx,dy-46)<205){
+    if(a.kind===4){
+     const w=wave()
+     if(!w.open||a.hit===w.cycle)continue
+     if(!a.evaded&&!data.easy&&!losses&&!(a.misses>=3))continue
+     a.hit=w.cycle;a.evaded=false
+    }
+    convert(a);continue
+   }
    if(a.kind!==4&&dx<34&&hero.vy>0&&dy>=-25&&dy<-12){
     convert(a);hero.vy=-540;hero.floor=null;extraJump=true;continue
    }
   }
   if(!shield&&dx<33&&dy>-18&&dy<105){
-   shield=1.6;burst(hero.x,hero.y-40,pink);tone(260,.16,110)
+   if(wound())return true
    hero.vx=data.easy?0:-340;hero.vy=-320;hero.floor=null;extraJump=true
    say(a.kind===2||a.kind===3?'Przeskocz różową przeszkodę!':'Przytrzymaj ⚡ lub F blisko robota',1)
   }
@@ -50,6 +121,7 @@ function encounter(dt){
  if(data.race&&elapsed>=limit&&elapsed-dt<limit)say('Czas minął. Graj dalej bez premii!')
 }
 function drawBots(){
+ renderEnergy();renderWave()
  for(let a of bots){
   let k=a.kind,x=a.x,y=a.y
   if(!active(a.b)||x<cam-90||x>cam+W+90)continue
@@ -64,8 +136,14 @@ function drawBots(){
    if(!a.hp){c.translate(0,-39);c.scale(.65,.65)}
    let col=a.hp?k===4?gold:k? '#ffa852':'#cb99ff':cyan
    if(k===4&&a.hp){
+    if(mainBoss(level)){
+     const z=zone(level)
+     c.save();c.rotate(now*.5)
+     for(let i=0;i<5+z;i++){c.rotate(Math.PI*2/(5+z));poly([cyan,gold,'#ff9348','#c897ff','#ff5588'][z],-9,-44,0,-66,9,-44)}
+     c.restore()
+    }
     for(let i=0;i<a.hp;i++)rect(gold,i*18-a.hp*9,-71,14,7)
-    c.scale(1.7,1.7);poly(gold,-19,-19,-23,-36,-8,-28,0,-40,8,-28,23,-36,19,-19)
+    c.scale(mainBoss(level)?2:1.55,mainBoss(level)?2:1.55);poly(gold,-19,-19,-23,-36,-8,-28,0,-40,8,-28,23,-36,19,-19)
    }
    for(let s of [-1,1]){
     c.save();c.scale(s,1)
@@ -85,7 +163,7 @@ function drawBots(){
  $('clock').textContent=(data.race?'◷ '+Math.max(0,Math.ceil(limit-elapsed))+' s':'')
 }
 function score(){
- return goals.filter((_,l)=>goal(l).done).length*300+total()*100+data.done.length*150+data.friends.reduce((n,id)=>n+(id.endsWith('gate')?250:50),0)+data.bonus.reduce((a,b)=>a+b,0)
+ return list.filter((_,l)=>goal(l).done).length*300+total()*100+data.done.length*150+data.friends.reduce((n,id)=>n+(id.endsWith('gate')?250:50),0)+data.bonus.reduce((a,b)=>a+b,0)
 }
 function board(back){
  modal('board','Na tym urządzeniu','Najlepsze wyprawy',data.rank.map(([name,n],i)=> (i+1)+'. '+nickname(name)+' · <em>'+Number(n)+' pkt</em>').join('<br>')||'Ukończ wyprawę, aby dodać wynik.',[['Wróć',back,'primary']])
@@ -99,19 +177,15 @@ function record(){
  }
  board(ending)
 }
-function atlas(){
- const pins=[[92,115],[133,100],[168,222],[161,66],[218,130],[190,165],[84,176]]
- return '<svg class="atlas" viewBox="0 0 320 275" aria-label="Polska, umowny szlak przygody"><path fill="#343577" stroke="#80eaff" stroke-width="2" d="M22 64L61 49 108 24 139 18 153 34 174 31 246 34 258 26 272 41 288 87 266 109 282 121 278 148 303 188 269 223 280 258 239 242 215 235 198 245 177 239 163 252 137 226 116 207 98 218 75 198 62 202 51 185 30 180 34 158 18 135 26 111 13 96Z"/><path fill="none" stroke="#54f8fb" stroke-dasharray="4 4" stroke-width="2" d="M'+pins.join(' L')+'"/>'+pins.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="16" stroke="#bceaff" fill="'+(i===level?'#ffd145':chapterDone(i)?'#54f8fb':'#171335')+'"/><text y="6" text-anchor="middle" fill="'+(i===level||chapterDone(i)?'#111434':'white')+'">'+(i+1)+'</text></g>').join('')+'</svg>'
-}
 if(embedded)addEventListener('message',e=>{
  if(e.source!==window.parent||e.data!=='chrono-back')return
  if(mode==='play')pause();else leave()
 })
 
 // Cele liczone z unikalnych znalezisk i robotów, także po wznowieniu gry.
-const goals=[[2,0],[0,5],[3,3],[0,9],[4,4],[3,10],[5,12]]
+const goals=rounds.map((_,l)=>l%2?[3,4+zone(l)]:[2+Math.floor(zone(l)/2),0])
 function goal(l){
- const [items,botsNeeded]=goals[l]
+ const [items,botsNeeded]=classic?[[2,0],[0,5],[3,3],[0,9],[4,4],[3,10],[5,12]][l]:goals[l]
  const loot=(data.loot[l]||[]).filter(Boolean).length
  const repairs=data.friends.filter(id=>id.startsWith(l+'-')&&!id.endsWith('gate')).length
  const done=loot>=items&&repairs>=botsNeeded
