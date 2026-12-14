@@ -38,7 +38,7 @@ article button{padding:9px 16px;font-size:16px;margin:4px}#play{background:#52fb
 <button id="pulse" aria-label="Impuls">⚡︎</button><button id="shift" aria-label="Zmień epokę"><svg viewBox="0 0 32 32"><path d="M5 2h22v3h-2v4q0 3-6 7 6 4 6 7v4h2v3H5v-3h2v-4q0-3 6-7-6-4-6-7V5H5zm5 3v4q0 2 6 6 6-4 6-6V5zm6 12q-6 4-6 7v3h12v-3q0-3-6-7"/></svg></button>
 <button id="jump" aria-label="Skok"><svg viewBox="0 0 32 32" style="transform:rotate(0deg)"><path d="M16 2 31 18H21V30H11V18H1Z"/></svg></button></footer>
 <div id="panel" hidden><article><h1 id="title"></h1><p id="info"></p><button id="play">Graj dalej</button><button id="reset">Od początku</button></article></div>
-<noscript>Otwórz grę w przeglądarce z obsługą JavaScript.</noscript><progress id="bar" max="1" value="0" aria-label="Trasa"></progress><script src="history.js"></script><script src="journey.js"></script><script src="story.js"></script><script src="adventure.js"></script><script src="challenge.js"></script><script src="motion.js"></script><script>
+<noscript>Otwórz grę w przeglądarce z obsługą JavaScript.</noscript><progress id="bar" max="1" value="0" aria-label="Trasa"></progress><script src="history.js"></script><script src="journey.js"></script><script src="story.js"></script><script src="adventure.js"></script><script src="challenge.js"></script><script src="expeditions.js"></script><script src="motion.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d'),bg=new Image(),cyan='#4affff',pink='#ff5eda',ink='#090b2b',gold='#ffd145',sin=Math.sin,cos=Math.cos,clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 bg.src='castle.png';const worlds=new Image();worlds.src='worlds.png';
@@ -57,7 +57,7 @@ function press(k){
  if(mode!=='play')return;
  if(k==='pulse')tapped=true;
  if(k==='jump')buffer=.15;
- if(k==='shift'){age=1-age;flash=.4;burst(hero.x,hero.y-40,age?pink:cyan);tone(age?290:840,.32,age?900:240)}
+ if(k==='shift'&&!mission){age=1-age;flash=.4;burst(hero.x,hero.y-40,age?pink:cyan);tone(age?290:840,.32,age?900:240)}
 }
 $('pause').onclick=()=>pause();
 $('sound').onclick=()=>{wake();muted=!muted;$('sound').textContent=muted?'×♫':'♫';tone(700)}
@@ -68,7 +68,7 @@ for(const k of ['jump','shift','pulse']){
 const pad=$('pad'),thumb=$('thumb')
 let padId=null,axis=0,lift=false,dive=false
 function releasePad(){
- padId=null;axis=0;lift=dive=false
+ padId=null;axis=vertical=0;lift=dive=false
  thumb.style.transform='translate(0,0)'
 }
 function steer(e){
@@ -78,6 +78,7 @@ function steer(e){
  const size=Math.max(1,Math.hypot(x,y))
  thumb.style.transform='translate('+x/size*r*.56+'px,'+y/size*r*.56+'px)'
  axis=Math.sign(x)*clamp((Math.abs(x)-.15)/.5,0,1)
+ if(mission){vertical=Math.sign(y)*clamp((Math.abs(y)-.15)/.5,0,1);return}
  if(y<-.55&&!lift){press('jump');lift=true}
  if(y>-.26)lift=false
  dive=y>.48
@@ -91,9 +92,9 @@ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
  if(e.pointerId===padId)releasePad()
 }
 const keys={KeyS:'down',ArrowDown:'down',KeyF:'pulse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyW:'jump',ArrowUp:'jump',Space:'jump',ShiftLeft:'shift',ShiftRight:'shift',KeyE:'shift'};
-onkeydown=e=>{if(mode!=='play'&&e.code!=='Escape'&&e.code!=='KeyP'||e.target?.tagName==='INPUT')return;let k=keys[e.code];if(k)e.preventDefault();if(e.repeat)return;wake();
+onkeydown=e=>{if(mode!=='play'&&e.code!=='Escape'&&e.code!=='KeyP'||e.target?.tagName==='INPUT')return;let k=mission&&['ArrowUp','KeyW'].includes(e.code)?'up':keys[e.code];if(k)e.preventDefault();if(e.repeat)return;wake();
  if(['Escape','KeyP'].includes(e.code)){if(mode==='play')pause();else if(mode==='pause')resume();return}
- if(mode!=='play')return;if(e.code==='KeyR'){respawn();return}if(k){held.set(e.code,k);press(k)}};
+ if(mode!=='play')return;if(e.code==='KeyR'){if(mission)resetRoom();else respawn();return}if(k){held.set(e.code,k);press(k)}};
 onkeyup=e=>held.delete(e.code);onblur=()=>{if(mode==='play')pause()};document.onvisibilitychange=()=>{if(document.hidden&&mode==='play')pause()};
 function rect(f,x,y,w,h){c.fillStyle=f;c.fillRect(x,y,w,h)}
 function path(a){c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1])}
@@ -174,6 +175,7 @@ function frame(){
  c.drawImage(worlds,0,scene*341+3,1536,336,-(wide-W)*cam/finish,offset,wide,540)
  }
  if(!classic)landscape();else if(level===1||level===4)rect(level===1?'#6816c34a':'#ff751c38',0,0,W,H)
+ if(mission){roomDraw();return}
  c.save();c.translate(0,offset);
  if(age)rect('#ff258c2b',0,0,W,540);
  for(let i=0;i<64;i++){let x=(i*179+now*8)%W,y=(i*103+now*9)%510;rect(i%2?cyan:pink,x,y,2,2)}
