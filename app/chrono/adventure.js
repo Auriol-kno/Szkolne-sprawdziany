@@ -29,7 +29,7 @@ const word=()=>[...letters].map((s,i)=>chapterDone(i)?s:'·').join(' ')
 function save(){
  data.level=level;data.cp[level]=checkpoint;data.loot[level]=finds.map(a=>!!a[4])
  if(!hero)return
- data.rounds[level]={x:hero.x,y:hero.y,vx:hero.vx,vy:hero.vy,face:hero.face,floor:blocks.indexOf(hero.floor),age,elapsed,extraJump,drops,cool,shield,hearts,losses,duel,hp:bots.at(-1)?.hp,broken:stages.map(b=>b.broken),race:!!data.race,finished:hero.x>=finish-5&&!!hero.floor}
+ data.rounds[level]={x:hero.x,y:hero.y,vx:hero.vx,vy:hero.vy,face:hero.face,floor:blocks.indexOf(hero.floor),age,elapsed,extraJump,drops,cool,shield,hearts,losses,duel,hp:bots.at(-1)?.hp,broken:stages.map(b=>b.broken),race:!!data.race,mission,finished:mission?!!mission.finished:hero.x>=finish-5&&!!hero.floor}
  try{localStorage.setItem(key,JSON.stringify({...data,alternate}));saved=true}catch{saved=false}
 }
 function course(l){
@@ -78,13 +78,14 @@ function start(l=data.level,replay=false){
   if(hero.floor)hero.y=hero.floor[2]
   cam=clamp(r.x-W*.29,0,Math.max(0,finish+345-W));locate()
  }
+ prepareMission(r);tapped=false
  $('brand').textContent='CHRONO / '+(classic?l+1:(1+(l>>1))+'.'+(1+l%2))
  $('maxloot').textContent=' / '+gates.length
  $('bar').value=0
  save()
  if(data.won&&l===lastRound()&&!replay&&(!r||r.finished))ending()
  else if(checkpoint>=0&&!solved(level,checkpoint))resume()
- else if(r&&elapsed>0&&!r.finished)pause()
+ else if(r&&(elapsed>0||mission?.started)&&!r.finished)pause()
  else if(r?.finished)complete()
  else if(checkpoint>=0&&!chapterDone(l))resume()
  else intro()
@@ -94,6 +95,7 @@ function modal(kind,tag,title,body,buttons){
  mode=kind;buffer=0;held.clear();releasePad();$('panel').hidden=false
  article.innerHTML='<div class="tag">'+tag+'</div><h1>'+title+'</h1><p>'+body+'</p><div id="actions"></div>'
  if(!classic&&['intro','pause','clear'].includes(kind))buttons.splice(1,0,['Notatnik Miry',()=>notes(kind==='intro'?intro:kind==='clear'?complete:pause)])
+ if(!classic&&['intro','pause','clear','end'].includes(kind))buttons.push(['Muzeum',()=>museum(({intro,pause,clear:complete,end:ending})[kind])])
  if(alternate&&['intro','pause','end','clear','map'].includes(kind))buttons.push([classic?'Nowy szlak · 30 poziomów':'Pierwsza wyprawa · 7 etapów',switchCampaign])
  if(embedded)buttons.push(['Wyjdź do gier',leave])
  for(let [label,fn,style] of buttons){
@@ -102,16 +104,19 @@ function modal(kind,tag,title,body,buttons){
  article.scrollTop=0;article.dataset.view=kind
 }
 function intro(){
- modal('intro','CHRONO / IMPULS  ·  '+caption(level)+' · '+(entry[0]||'FINAŁ'),entry[1],entry[3]+'<br><em>'+goal(level).label+'</em><br>Przesuń kciuk w bok, w górę lub w dół. Przytrzymaj ⚡ przy strażniku. Gdy zobaczysz różową falę, skocz. W wyścigu każda pozostała sekunda daje 10 pkt.<br><span class="fact">'+entry[4]+'</span>',[[data.race?'Start na czas →':'Ruszaj →',()=>{save();resume()},'primary'],['Wyścig '+(data.race?'✓':'○')+' · '+limit+' s',()=>{data.race=!data.race;save();intro()}],['Mapa',map],['Ranking',()=>board(intro)],['Sterowanie',()=>help(intro)]])
+ const info=mission?tips[mission.type]:
+ 'Przesuń kciuk w bok, w górę lub w dół. Przytrzymaj ⚡ przy strażniku. Gdy zobaczysz różową falę, skocz. W wyścigu każda pozostała sekunda daje 10 pkt.'
+ modal('intro','CHRONO / IMPULS · '+caption(level)+' · '+entry[0],entry[1],entry[3]+'<br><em>'+campaignGoal()+'</em><br>'+info+'<br><span class="fact">'+entry[4]+'</span>'+skillInfo(),[[data.race?'Start na czas →':'Ruszaj →',()=>{save();resume()},'primary'],['Wyścig '+(data.race?'✓':'○')+' · '+limit+' s',()=>{data.race=!data.race;save();intro()}],['Mapa',map],['Ranking',()=>board(intro)],['Sterowanie',()=>help(intro)]])
 }
 function help(back){
+ if(mission){modal('help','Poradnik',names[mission.type],tips[mission.type]+'<br>Panel dotykowy lub strzałki · spacja to skok, F to impuls. P wstrzymuje grę.',[['Wróć',back,'primary']]);return}
  modal('help','Poradnik podróżnika','Sterowanie','Lewy panel steruje biegiem. Im dalej w bok, tym szybciej. Ruch w górę to skok, w dół to szybkie opadanie lub zejście z górnej półki. Na klawiaturze użyj strzałek lub A / D, W / S i spacji. Możesz skoczyć drugi raz w powietrzu.<br><br>⌛ lub E zmienia epokę. Przerywany most stanie się solidny. Pomarańczowe deski pękają, zielone wybijają w górę.<br><br>Przytrzymaj ⚡ lub F, aby naprawić roboty. Na małe możesz też wskoczyć. Przeskakuj różowe pułapki. Strażnik wysyła różową falę. Przeskocz ją i użyj impulsu, gdy zniknie osłona. Rozwiązanie zagadki przywraca jeden segment energii. Po utracie pięciu segmentów wracasz do flagi, zachowując odpowiedzi i postęp starcia.<br><br>P — pauza. R — wróć do flagi. Po trzech upadkach w pauzie czeka pomoc kruka. Misja dodatkowa daje 300 punktów za komplet wskazanych pamiątek lub naprawionych robotów. Jeśli widzisz oba cele, wykonaj oba. Strażnicy liczą się osobno. Graj poziomo.',[['Wróć',back,'primary']])
 }
 function pause(){
  if(mode==='puzzle')return
  save()
- modal('pause',entry[1]+' · '+(checkpoint+1)+'/'+gates.length+' flag','Pauza',entry[4]+'<br><em>'+goal(level).label+'</em><br>'+(saved?'Runda zapisana · '+score()+' pkt':'Zapis niedostępny')+' · ◆ '+have()+'/'+gates.length,[
- ['Wznów',resume,'primary'],['Zapisz rundę',b=>{save();b.textContent=saved?'Zapisano ✓':'Brak miejsca'}],['Ranking',()=>board(pause)],['Do flagi',()=>{respawn();resume()}],['Mapa',map],['Sterowanie',()=>help(pause)],['Ułatwienia '+(data.easy?'✓':'○'),()=>{data.easy=!data.easy;save();pause()}],['Album',album],...(drops>=3&&checkpoint<gates.length-1?[['Pomoc kruka →',()=>{checkpoint++;drops=0;respawn();save();resume()},'primary']]:[])])
+ modal('pause',entry[1]+' · '+(checkpoint+1)+'/'+gates.length+' flag','Pauza',entry[4]+'<br><em>'+campaignGoal()+'</em><br>'+(saved?'Runda zapisana · '+score()+' pkt':'Zapis niedostępny')+' · ◆ '+have()+'/'+gates.length,[
+ ['Wznów',resume,'primary'],['Zapisz rundę',b=>{save();b.textContent=saved?'Zapisano ✓':'Brak miejsca'}],['Ranking',()=>board(pause)],...(!mission?[['Do flagi',()=>{respawn();resume()}]]:[]),['Mapa',map],['Sterowanie',()=>help(pause)],['Ułatwienia '+(data.easy?'✓':'○'),()=>{data.easy=!data.easy;save();pause()}],['Album',album],...(!mission&&drops>=3&&checkpoint<gates.length-1?[['Pomoc kruka →',()=>{checkpoint++;drops=0;respawn();save();resume()},'primary']]:[])])
 }
 function album(){
  modal('album','Zebrano ◆ '+total()+'/'+maxLoot(),'Pamiątki',list.map((e,i)=>'<b>'+(e[0]||'Finał')+'</b> · '+(e[5].split('|').filter((s,j)=>data.loot[i]?.[j]).join(', ')||'—')).join('<br>'),[['Wróć',pause,'primary']])
@@ -119,6 +124,7 @@ function album(){
 function resume(){
  mode='play';$('panel').hidden=true;held.clear();releasePad();buffer=0
  if(checkpoint>=0&&!solved(level,checkpoint))puzzle(checkpoint)
+ else if(mission)nextRoom()
 }
 function puzzle(i){
  const [name,question,options,hint,order]=questionAt(level,i),items=options.split('|')
@@ -137,8 +143,8 @@ function puzzle(i){
    data.missed=false
    if(data.pending?.[level])data.pending[level]=data.pending[level].filter(k=>k!==i)
    if(!data.done.includes(puzzleId(level,i)))data.done.push(puzzleId(level,i))
-   hearts=Math.min(5,hearts+1);save()
-   modal('result','Zagadka '+(i+1)+'/'+gates.length+' · rozwiązana','Przejście otwarte',items.slice(0,at).join(order?' → ':'')+'<br><br>'+hint,[['Dalej →',resume,'primary']])
+   hearts=Math.min(5,hearts+(!classic&&data.best>=48?2:1));save()
+   modal('result','Zagadka '+(i+1)+'/'+gates.length+' · rozwiązana',mission?.type===4?'Materiał zdobyty!':'Przejście otwarte',items.slice(0,at).join(order?' → ':'')+'<br><br>'+hint,[['Dalej →',resume,'primary']])
   }
  }
  modal('puzzle',(['Trop Miry','Trzy zamki','Rozsypanka','Szyfr kruka'].includes(name)?'Słowniczek · ':'')+(entry[0]||'Finał')+'  ·  Zagadka '+(i+1)+'/'+gates.length,name,question+'<br><em id="answer">'+(order?'Dotykaj po kolei':'Wybierz odpowiedź')+'</em><br><span id="feedback" aria-live="polite"></span>',
@@ -148,8 +154,8 @@ function complete(){
  tone(440,.7,1760);data.best=Math.max(data.best,Math.min(lastRound(),level+1));save()
  if(data.race){data.bonus[level]=Math.max(data.bonus[level]||0,Math.max(0,Math.ceil(limit-elapsed))*10);save()}
  if(level===lastRound()){ending();return}
- const title=classic?'Litera '+letters[level]:mainBoss(level)?'Pieczęć zdobyta!':level%2?'Poziom ukończony!':'Czas na wyzwanie!'
- modal('clear',caption(level)+' · ◆ '+have()+'/'+gates.length,title+' · '+score()+' pkt','<em>'+goal(level).label+'</em><br>'+list[level+1][1],[['Dalej →',()=>start(level+1),'primary'],['Mapa',map]])
+ const title=mission?.type===4?'Osada gotowa! Wygrywasz!':classic?'Litera '+letters[level]:mainBoss(level)?'Pieczęć zdobyta!':level%2?'Poziom ukończony!':'Czas na wyzwanie!'
+ modal('clear',caption(level)+' · ◆ '+have()+'/'+gates.length,title+' · '+score()+' pkt',(mission?.type===4?skyline(mission.buildings):'')+'<em>'+campaignGoal()+'</em><br>'+list[level+1][1]+' · '+names[routeType(level+1)],[['Dalej →',()=>travel(level+1),'primary'],['Mapa',map]])
 }
 function ending(){
  data.won=true;save();sceneTime=0;cam=Math.max(0,finish-W*.82)

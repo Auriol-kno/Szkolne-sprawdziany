@@ -52,3 +52,4 @@ article[data-view=map] .atlas{width:min(100%,390px)}
 @media(orientation:landscape) and (min-width:660px){article[data-view=map]{width:min(92vw,900px);display:grid;grid-template-columns:47% 53%;column-gap:8px}article[data-view=map] p{grid-column:1;grid-row:3}article[data-view=map] #actions{grid-column:2;grid-row:1/4;max-height:80dvh;overflow:auto}article[data-view=map] .atlas{max-height:49dvh}}
 @media(max-width:370px){header{left:5px;right:5px}#clock,.count{font-size:12px}}
 #jump.on,#jump:active{transform:none;box-shadow:0 0 24px #fff,inset 0 4px #08698d61;background:#e4ffff}
+.skyline{width:100%;display:block;background:linear-gradient(#553b97,#d78184);border-radius:14px;margin:12px 0}article[data-view=echo] p{font-size:23px;color:#ffdd7d}

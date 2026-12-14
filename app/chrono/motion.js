@@ -8,6 +8,7 @@ function step(dt){
  }
  if(mode!=='play')return
  now+=dt;elapsed+=dt;flash=Math.max(0,flash-dt)
+ if(mission){roomStep(dt);return}
  const p=hero,dir=axis||(+down('right')-down('left'))
  for(let b of stages){
   if(b[3]===4){let y=b.base+(data.easy?0:32*sin(now*2+b[0]));if(p.floor===b)p.y=y;b[2]=y}

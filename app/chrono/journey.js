@@ -54,11 +54,11 @@ function map(){
  const rows=[]
  for(let i=0;i<list.length;i++){
   const locked=i>data.best,done=chapterDone(i)
-  rows.push([(locked?'🔒 ':done?'✓ ':i===level?'▶ ':'')+(classic?i+1:1+(i>>1)+'.'+(1+i%2))+' · '+list[i][1]+' · '+(classic?list[i][0]||'Finał':i%2?'Wyzwanie':'Eksploracja'),()=>{
-   if(!locked)start(i,done&&data.rounds[i]?.finished)
+  rows.push([(locked?'🔒 ':done?'✓ ':i===level?'▶ ':'')+(classic?i+1:1+(i>>1)+'.'+(1+i%2))+' · '+list[i][1]+' · '+(classic?list[i][0]||'Finał':canChoose(i)?'Wybór drogi':names[routeType(i)]),()=>{
+   if(canChoose(i))fork(i);else if(!locked)start(i,done&&data.rounds[i]?.finished)
   },locked?'locked':'row'])
  }
- modal('map',classic?'Pierwsza wyprawa':'Polska · umowna trasa · '+(data.won?60:data.best)+'/60 rund','Szlak czasu',classic?'Pierwsza wyprawa':atlas()+'Dwie kropki oznaczają rundy. Złota obwódka oznacza bossa. Turkus oznacza ukończenie.<br>'+worldsInfo.map((a,i)=>'<span class="legend">'+(i?ends[i-1]/2+1.5:1)+'–'+(ends[i]+1)/2+' · '+a[0]+'</span>').join(''),[['Wróć',back,'primary'],['Kontynuuj szlak',()=>start(data.best)],...rows])
+ modal('map',classic?'Pierwsza wyprawa':'Polska · umowna trasa · '+(data.won?60:data.best)+'/60 rund','Szlak czasu',classic?'Pierwsza wyprawa':atlas()+'Dwie kropki oznaczają rundy. Złota obwódka oznacza bossa. Turkus oznacza ukończenie.<br>'+worldsInfo.map((a,i)=>'<span class="legend">'+(i?ends[i-1]/2+1.5:1)+'–'+(ends[i]+1)/2+' · '+a[0]+'</span>').join(''),[['Wróć',back,'primary'],['Kontynuuj szlak',()=>travel(data.best)],...rows])
  article.querySelectorAll('.locked').forEach(b=>b.disabled=true)
 }
 // Warstwa panoramy za trasą.

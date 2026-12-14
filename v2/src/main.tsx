@@ -490,9 +490,6 @@ function openChrono() {
   frame.focus();
 }
 const gameEntries = [
-  { act:'chrono', cls:'chrono-entry', label:'CHRONO Impuls – przygoda z historią Polski',
-    html:`<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#52ffff" stroke-width="4"><circle cx="40" cy="40" r="31" fill="#121339"/><path d="M40 11v7m29 22h-7M40 69v-7M11 40h7"/><path fill="#ffe369" stroke="none" d="M50 13 24 44h13l-6 23 25-32H43Z"/></svg></i><span><b>CHRONO <em>/ Impuls</em></b><small>Historia · podróż w czasie</small></span>` },
-
   { act:'gramma', cls:'gr-entry', label:grEntryLabel, html:grEntryArt },
   { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 75 gwiazd z pięciu przedmiotów',
     html:`${constellation}<span><b>Konstelacja wiedzy</b><small>5 przedmiotów × 15 gwiazd</small></span><i class="planet" aria-hidden="true"></i>` },
@@ -500,6 +497,8 @@ const gameEntries = [
     html:`<i aria-hidden="true">${OBW_CHIP}</i><span><b>Math Lab</b><small>Mnożenie, potęgi i logika</small></span><i aria-hidden="true">${circuit}</i><strong class="obw-new">NOWOŚĆ</strong>` },
   { act:'adv', cls:'adv-entry', label:'Math Adventure – misje z matematyki w KlasaUp 4',
     html:`<i aria-hidden="true">${advEmblem(72, 'ent', true)}</i><span><b>Math Adventure</b><small>Matematyczne misje klasy 4</small></span><i aria-hidden="true">${trail}</i>` },
+  { act:'chrono', cls:'chrono-entry', label:'CHRONO Impuls – sześć rodzajów przygód z historią',
+    html:`<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#52ffff" stroke-width="4"><circle cx="40" cy="40" r="31" fill="#121339"/><path d="M40 11v7m29 22h-7M40 69v-7M11 40h7"/><path fill="#ffe369" stroke="none" d="M50 13 24 44h13l-6 23 25-32H43Z"/></svg></i><span><b>CHRONO <em>/ Impuls</em></b><small>Historia · 6 trybów przygody</small></span>` },
 ];
 const gameButtons = () => gameEntries.map(e => `<button class="${e.cls}" data-act="${e.act}" aria-label="${e.label}">${e.html}</button>`).join('');
 
