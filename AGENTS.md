@@ -346,3 +346,8 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - 2026-12-13 – Drugi przebieg kontroli partii 12. Poprawiono niejednoznaczne przykłady i dopisano testy negatywne całego banku, liczby liter, sylab i unikalności materiału.
 - 2026-12-13 – Wynik partii 12. 3615 aktywnych zadań ai, 0 human, do celu brakuje 1385. TypeScript, 792 testy Bun i kompilacja OK. Chromium 320/390 px, w obu trybach 8/8 nowych przykładów.
 - 2026-12-13 – Za zgodą właściciela przygotowano scalenie GRAMMA z 3615 zadaniami oraz iOS 1.0.6. Wysyłkę do TestFlight potwierdza wynik workflow.
+
+- 2026-12-13 – Poziome kafle gier. GRAMMA w żółtym wariancie 1, kosmiczna Konstelacja, elektroniczny Math Lab i szlak Math Adventure. TypeScript, build i 792 testy OK. Po korekcie pierścienia planety sprawdzono 16 wejść w Chromium.
+- 2026-12-14 – Na kaflach Math Lab i Math Adventure powiększono i wycentrowano × i π (SVG). Po pobraniu zmian automatyczne przeładowanie czeka na widoczny start bez ustawień, kalendarza i trwającej synchronizacji. Ponowna kontrola po 400 ms. Chromium z symulacją pobrania, TypeScript, 792 testy i build OK. Bez testu na fizycznym iOS.
+- 2026-12-14 – Przygotowano LEVEL 4 1.0.7 do TestFlight. Zakres obejmuje kafle i zabezpieczenie przed powrotem do startu po synchronizacji.
+- 2026-12-14 – Dodano CHRONO / Impuls do listy gier i panelu rodzica. Kampania, zapis, ranking lokalny, kafel oraz pakowanie iOS i Android. TypeScript, 793 testy Bun, build, dwie symulacje kampanii i test powrotu do rundy w Chromium przeszły. Bez kontroli na fizycznym iPhonie.

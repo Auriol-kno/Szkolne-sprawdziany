@@ -1,0 +1,30 @@
+#panel{background:linear-gradient(90deg,#050522e6,#090b2588 53%,transparent);backdrop-filter:none;justify-items:start;padding-left:max(4vw,env(safe-area-inset-left))}
+article{background:linear-gradient(130deg,#0b0c2efc,#20154dec);width:min(92vw,510px);text-align:left;padding:clamp(16px,3vw,30px);box-shadow:0 12px 70px #08032088;border:1px solid #9396f9aa}
+.tag{color:#61faff;font:800 12px system-ui;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:clamp(23px,5.6vh,36px);letter-spacing:-.04em;line-height:1.1}
+p{margin:12px 0;font-weight:500;line-height:1.42}
+.fact{color:#ffe49e}
+#actions{display:flex;flex-wrap:wrap;gap:7px}
+article button{margin:0;font-size:15px;line-height:1.2;background:#343064;border-color:#938cf6;padding:10px 13px}
+.primary{background:#54f8fb;color:#081138;border:0}
+.option{background:#513799}
+.option:disabled{background:#147467}
+.hint{background:transparent}
+.row,.locked{width:100%;text-align:left}
+.locked{background:#242047;color:#c6c5e8}
+#feedback{color:#ffe091}
+#answer{display:inline-block;margin-top:8px}
+#bar{position:fixed;left:0;top:0;width:100%;height:4px;appearance:none;background:#171435;border:0}
+progress::-webkit-progress-bar{background:#171435}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#ff42e1,#40f6ff)}
+body:has(#panel:not([hidden])) :is(header,footer,#era,#tip){visibility:hidden}
+@media(max-height:500px){article{padding:14px 20px;max-height:94dvh}p{font-size:14px;margin:9px 0}.tag{margin-bottom:5px}}
+@media(orientation:portrait){#panel{align-items:end;padding-bottom:7vh}article{max-height:77dvh}}
+@media(orientation:landscape){article[data-view=end]{width:min(54vw,490px)}}
+@media(orientation:portrait){#panel:has([data-view=end]){align-items:start;padding-top:5vh}article[data-view=end]{max-height:46dvh}}
+#pulse{margin-left:auto;color:gold;border-color:currentColor}#shift{margin-left:0}
+#clock{color:#ffdc7f;font-weight:900;background:#101033}
+.atlas{display:block;width:min(100%,310px);margin:auto;font:bold 17px system-ui}
+#nick{display:block;font:16px system-ui;padding:12px;border-radius:10px;width:100%;margin-top:5px;user-select:text;-webkit-user-select:text}
+@media(max-width:540px){footer{gap:3px;left:5px;right:5px}footer button,#jump{width:17vw}.brand{display:none}.count{margin-left:0}header{justify-content:space-between}#era{bottom:25vw}}
+@media(max-height:440px){footer button,#jump{width:14vh;min-width:44px}}

@@ -1,9 +1,10 @@
 /* Kopiuje zbudowaną aplikację (app/index.html) do www/ i dopisuje numer kompilacji Androida w stopce. */
-import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const dest = new URL('./www/', import.meta.url);
 await mkdir(dest, { recursive: true });
+await cp(new URL('app/chrono/', root), new URL('chrono/', dest), { recursive: true });
 for (const name of ['index.html', 'icon-512.png', 'apple-touch-icon.png']) {
   // aplikacja web jest w /app/ (od 2026-12-07; strona główna to strona KlasaUp 4), ikony w katalogu głównym
   await copyFile(fileURLToPath(new URL(name === 'index.html' ? 'app/index.html' : name, root)), fileURLToPath(new URL(name, dest)));
