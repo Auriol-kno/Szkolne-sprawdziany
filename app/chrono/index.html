@@ -34,7 +34,7 @@ article button{padding:9px 16px;font-size:16px;margin:4px}#play{background:#52fb
 <header><div id="brand" class="brand">CHRONO <span>/ IMPULS</span></div><span id="clock"></span><div class="count">◆ <span id="score">0</span> / 6</div><button id="sound" aria-label="Dźwięk">♫</button><button id="pause" aria-label="Pauza">Ⅱ</button></header>
 <div id="tip" class="tip"></div><div id="era"></div>
 <footer>
-<button id="left" aria-label="W lewo"><svg viewBox="0 0 32 32" style="transform:rotate(-90deg)"><path d="M16 2 31 18H21V30H11V18H1Z"/></svg></button><button id="right" aria-label="W prawo"><svg viewBox="0 0 32 32" style="transform:rotate(90deg)"><path d="M16 2 31 18H21V30H11V18H1Z"/></svg></button>
+<button id="pad" aria-label="Panel ruchu. W bok biegniesz, w górę skaczesz, w dół opadasz"><span id="thumb"></span></button>
 <button id="pulse" aria-label="Impuls">⚡︎</button><button id="shift" aria-label="Zmień epokę"><svg viewBox="0 0 32 32"><path d="M5 2h22v3h-2v4q0 3-6 7 6 4 6 7v4h2v3H5v-3h2v-4q0-3 6-7-6-4-6-7V5H5zm5 3v4q0 2 6 6 6-4 6-6V5zm6 12q-6 4-6 7v3h12v-3q0-3-6-7"/></svg></button>
 <button id="jump" aria-label="Skok"><svg viewBox="0 0 32 32" style="transform:rotate(0deg)"><path d="M16 2 31 18H21V30H11V18H1Z"/></svg></button></footer>
 <div id="panel" hidden><article><h1 id="title"></h1><p id="info"></p><button id="play">Graj dalej</button><button id="reset">Od początku</button></article></div>
@@ -61,11 +61,36 @@ function press(k){
 }
 $('pause').onclick=()=>pause();
 $('sound').onclick=()=>{wake();muted=!muted;$('sound').textContent=muted?'×♫':'♫';tone(700)}
-for(const k of ['left','right','jump','shift','pulse']){
+for(const k of ['jump','shift','pulse']){
  let btn=$(k);btn.onpointerdown=e=>{e.preventDefault();wake();btn.setPointerCapture(e.pointerId);held.set(e.pointerId,k);press(k)};
  btn.onlostpointercapture=btn.onpointerup=btn.onpointercancel=e=>held.delete(e.pointerId)
 }
-const keys={KeyF:'pulse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyW:'jump',ArrowUp:'jump',Space:'jump',ShiftLeft:'shift',ShiftRight:'shift',KeyE:'shift'};
+const pad=$('pad'),thumb=$('thumb')
+let padId=null,axis=0,lift=false,dive=false
+function releasePad(){
+ padId=null;axis=0;lift=dive=false
+ thumb.style.transform='translate(0,0)'
+}
+function steer(e){
+ if(e.pointerId!==padId)return
+ const b=pad.getBoundingClientRect(),r=b.width/2
+ const x=(e.clientX-b.left-r)/r,y=(e.clientY-b.top-r)/r
+ const size=Math.max(1,Math.hypot(x,y))
+ thumb.style.transform='translate('+x/size*r*.56+'px,'+y/size*r*.56+'px)'
+ axis=Math.sign(x)*clamp((Math.abs(x)-.15)/.5,0,1)
+ if(y<-.55&&!lift){press('jump');lift=true}
+ if(y>-.26)lift=false
+ dive=y>.48
+}
+pad.onpointerdown=e=>{
+ if(mode!=='play'||padId!==null)return
+ e.preventDefault();wake();pad.setPointerCapture(e.pointerId);padId=e.pointerId;steer(e)
+}
+pad.onpointermove=steer
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+ if(e.pointerId===padId)releasePad()
+}
+const keys={KeyS:'down',ArrowDown:'down',KeyF:'pulse',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyW:'jump',ArrowUp:'jump',Space:'jump',ShiftLeft:'shift',ShiftRight:'shift',KeyE:'shift'};
 onkeydown=e=>{if(mode!=='play'&&e.code!=='Escape'&&e.code!=='KeyP'||e.target?.tagName==='INPUT')return;let k=keys[e.code];if(k)e.preventDefault();if(e.repeat)return;wake();
  if(['Escape','KeyP'].includes(e.code)){if(mode==='play')pause();else if(mode==='pause')resume();return}
  if(mode!=='play')return;if(e.code==='KeyR'){respawn();return}if(k){held.set(e.code,k);press(k)}};
@@ -176,7 +201,7 @@ function frame(){
  let text=guidance(x);$('bar').value=x/finish;
  if($('tip').textContent!==text)$('tip').textContent=text;
  $('score').textContent=have();$('era').textContent=age?(entry[0]||'WCZORAJ'):'DZIŚ';$('era').style.color=age?'#ffafe9':cyan;
- for(let k of ['left','right','jump','shift','pulse'])$(k).classList.toggle('on',down(k))
+ for(let k of ['jump','shift','pulse'])$(k).classList.toggle('on',down(k))
 }
 let last=0,acc=0;
 function loop(t){acc+=Math.min(.06,(t-last)/1000);last=t;while(acc>=1/120){step(1/120);acc-=1/120}frame();requestAnimationFrame(loop)}

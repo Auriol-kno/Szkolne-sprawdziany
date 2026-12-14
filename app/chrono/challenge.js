@@ -85,7 +85,7 @@ function drawBots(){
  $('clock').textContent=(data.race?'◷ '+Math.max(0,Math.ceil(limit-elapsed))+' s':'')
 }
 function score(){
- return total()*100+data.done.length*150+data.friends.reduce((n,id)=>n+(id.endsWith('gate')?250:50),0)+data.bonus.reduce((a,b)=>a+b,0)
+ return goals.filter((_,l)=>goal(l).done).length*300+total()*100+data.done.length*150+data.friends.reduce((n,id)=>n+(id.endsWith('gate')?250:50),0)+data.bonus.reduce((a,b)=>a+b,0)
 }
 function board(back){
  modal('board','Na tym urządzeniu','Najlepsze wyprawy',data.rank.map(([name,n],i)=> (i+1)+'. '+nickname(name)+' · <em>'+Number(n)+' pkt</em>').join('<br>')||'Ukończ wyprawę, aby dodać wynik.',[['Wróć',back,'primary']])
@@ -107,3 +107,16 @@ if(embedded)addEventListener('message',e=>{
  if(e.source!==window.parent||e.data!=='chrono-back')return
  if(mode==='play')pause();else leave()
 })
+
+// Cele liczone z unikalnych znalezisk i robotów, także po wznowieniu gry.
+const goals=[[2,0],[0,5],[3,3],[0,9],[4,4],[3,10],[5,12]]
+function goal(l){
+ const [items,botsNeeded]=goals[l]
+ const loot=(data.loot[l]||[]).filter(Boolean).length
+ const repairs=data.friends.filter(id=>id.startsWith(l+'-')&&!id.endsWith('gate')).length
+ const done=loot>=items&&repairs>=botsNeeded
+ const counts=[]
+ if(items)counts.push('pamiątki '+Math.min(items,loot)+'/'+items)
+ if(botsNeeded)counts.push('roboty '+Math.min(botsNeeded,repairs)+'/'+botsNeeded)
+ return {done,label:(done?'✓ +300 pkt':'Misja za 300 pkt')+' · '+counts.join(' · ')}
+}

@@ -37,3 +37,35 @@ const chapters=[
 ['Druga wskazówka','Ułóż drugą połowę osi czasu.','Dzieło Kopernika|Konstytucja 3 maja|Odzyskanie niepodległości','1543, 1791, 1918. Astronomia, ustawa, niepodległość.',1],
 ['Ostatnie hasło','Wpisz literami z pieczęci słowo, które otworzy drogę do domu.','P|O|W|R|Ó|T','P jak Piastowie. Dalej O, W, R, Ó i T.',1]]
 ];
+
+// Dodatkowe zadania przy flagach 1, 3 i 5. Pierwsza opcja lub pełna kolejność.
+const missions=[
+[
+ ['Skrzynia w grodzie','Archeolog szuka przedmiotu sprzed tysiąca lat. Który z nich mógł należeć do mieszkańca grodu Mieszka?','Gliniane naczynie|Plastikowy kubek|Zegarek elektroniczny','W grodzie garncarze lepili naczynia z gliny.'],
+ ['Tajemnica kroniki','Rok 966 ukrył się w jednym ze stuleci. Otwórz właściwy tom.','X wiek|IX wiek|XI wiek','Dziesiąty wiek obejmuje lata od 901 do 1000.'],
+ ['Trop zwiadowcy','Stań twarzą na północ. Skręć w prawo, a potem jeszcze raz w prawo. Dokąd patrzysz?','Na południe|Na zachód|Na wschód','Pierwszy obrót prowadzi na wschód. Drugi odwraca cię plecami do północy.']
+],[
+ ['Wizyta w Gnieźnie','W 1000 roku spotkali się Bolesław i cesarz Otton III. Ile lat później Bolesław został królem?','25|15|35','Porównaj datę spotkania z rokiem koronacji 1025.'],
+ ['Królewski skarbiec','Ułóż oznaczenia szkatuł od największej liczby do najmniejszej.','XIX|XIV|IX|IV','Odczytaj kolejno 19, 14, 9 i 4.',1],
+ ['Posłaniec','Co potwierdzi, że list wysłała królewska kancelaria? Wybierz najsilniejszą wskazówkę.','Oryginalna pieczęć króla|Długość listu|Kolor sznurka','Pieczęć służyła do uwierzytelniania dokumentu.']
+],[
+ ['Sala wykładowa','W roku 1364 Kazimierz Wielki założył uczelnię. Ile pełnych stuleci minęło od roku 1000?','3|4|13','364 lata to trzy pełne stulecia i jeszcze 64 lata.'],
+ ['Księga bez numerów','Skryba pomieszał karty. Ułóż je rosnąco według rzymskiej numeracji.','VIII|XI|XV|XX','Karty mają numery 8, 11, 15 i 20.',1],
+ ['Biblioteka','W którym źródle szukać nazwisk osób uczących się na dawnej uczelni?','W spisie studentów|Na planie ulic|W wykazie cen zboża','Spis studentów zawiera wpisy osób przyjętych na uczelnię.']
+],[
+ ['Nocna obserwacja','W dzienniku są cztery fazy Księżyca. Zacznij od nowiu i ułóż je zgodnie z upływem czasu.','Nów|Pierwsza kwadra|Pełnia|Ostatnia kwadra','Od nowiu oświetlona część widocznej tarczy rośnie aż do pełni, potem maleje.',1],
+ ['Złamany szyfr','Każda liczba to pozycja litery w alfabecie A–Z bez polskich znaków. Odczytaj 13 · 1 · 18 · 19.','MARS|MASK|MAKI','M to 13, A to 1, R to 18, S to 19.'],
+ ['Cień wieży','Na dachu widać cień skierowany na wschód. Po której stronie nieba jest Słońce?','Zachodniej|Wschodniej|Północnej','Cień pada w stronę przeciwną do źródła światła.']
+],[
+ ['Wiadomość z drukarni','Wybierz zapis miesiąca uchwalenia Konstytucji 3 maja cyfrą rzymską.','V|III|IV','Maj jest piątym miesiącem. Trójka oznacza dzień.'],
+ ['Rozsypane czcionki','Odtwórz słowo oznaczające najważniejszy akt prawny państwa.','KON|STY|TU|CJA','Połącz fragmenty słowa KONSTYTUCJA.',1],
+ ['Kolportaż','Masz 36 egzemplarzy. Połowę dostaje rynek, a resztę dzielisz równo między trzy ulice. Ile trafi na jedną ulicę?','6|9|12','Po dostawie na rynek zostaje 18 sztuk. Podziel je na trzy części.']
+],[
+ ['Zaginiony rozkład','Ułóż odjazdy od najwcześniejszego. Wszystkie są tego samego dnia.','07.55|08.05|08.50|09.00','Najpierw porównaj godziny, potem minuty.',1],
+ ['Telegram','Odczytaj depeszę. Kropka to E, kreska to T, a kropka z kreską to A. Znaki rozdzielają ukośniki. Co znaczy · / – / ·– / – ?','ETAT|TETA|TEAT','Podstaw po jednej literze za każdą grupę znaków.'],
+ ['Kalendarz podróżnika','W którym roku przypadła setna rocznica odzyskania niepodległości przez Polskę w 1918 roku?','2018|2008|2028','Stulecie to sto lat. Dodaj 100 do 1918.']
+],[
+ ['Mechanizm pamięci','Wpisz do mechanizmu wieki odpowiadające kolejno datom 966, 1364, 1791 i 1918.','X|XIV|XVIII|XX','Rok 966 należy do X wieku, a rok 1918 do XX. Między nimi są XIV i XVIII.',1],
+ ['Fałszywa pamiątka','W skrzyni z 1025 roku jest przedmiot z przyszłości. Wskaż go.','Bilet kolejowy|Gliniany dzban|Drewniana łyżka','W czasach Chrobrego kolej jeszcze nie istniała.'],
+ ['Ostatni obrót','Zegar stoi na 11.50. Przesuń wskazówki o trzy kwadranse do przodu. Którą godzinę pokażą?','12.35|12.15|12.45','Trzy kwadranse to 45 minut. Po 10 minutach jest południe, zostaje 35 minut.']
+]]

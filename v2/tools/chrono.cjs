@@ -7,6 +7,8 @@ let env={assert,console,localStorage,devicePixelRatio:1,innerWidth:812,innerHeig
 env.window=env;env.parent=env;vm.createContext(env)
 for(const src of [read('story.js'),read('adventure.js'),read('challenge.js'),read('motion.js'),read('index.html').split('<script>')[1].split('</script>')[0]])vm.runInContext(src,env)
 vm.runInContext(`
+for(let l=0;l<7;l++)for(let i=0;i<6;i++){assert.equal(puzzleId(l,i),l*3+Math.floor(i/2)+(i%2?0:21));let opts=questionAt(l,i)[2].split("|");assert.equal(new Set(opts).size,opts.length)}
+data.loot[0]=[true,true];assert.equal(score(),500);data.loot=[];data.friends=["1-1","1-2","1-3","1-4","1-gate"];assert.equal(goal(1).done,false);data.friends.push("1-5");assert.equal(score(),800);data.friends=[]
 data.easy=easy;data.race=easy
 for(let l=0;l<7;l++){
  start(l);resume();frame();console.log('robots',bots.filter(a=>a.kind<2).length,'hazards',bots.filter(a=>[2,3].includes(a.kind)).length)
@@ -14,9 +16,9 @@ for(let l=0;l<7;l++){
  const route=blocks.filter(b=>!b[4])
  for(let t=0;t<40000;t++){
   if(mode==='puzzle'){
-    const i=(checkpoint-1)/2
+    const i=checkpoint
     data=JSON.parse(localStorage.getItem(key));start();assert.equal(mode,'puzzle')
-    const q=entry[7+i],items=q[2].split('|'),bs=$('actions').children.slice(-items.length-1)
+    const q=questionAt(level,i),items=q[2].split('|'),bs=$('actions').children.slice(-items.length-1)
     bs.find(b=>b.textContent===items[1]).onclick()
     assert.equal(mode,'puzzle')
     for(let s of q[4]?items:[items[0]])bs.find(b=>b.textContent===s).onclick()
@@ -34,7 +36,7 @@ for(let l=0;l<7;l++){
  frame();console.log(l,finish,jumps,mode,hero.x);assert.ok(mode==='end'||mode==='clear')
 }
 assert.equal(data.friends.filter(a=>a.endsWith('gate')).length,7)
-assert.equal(data.done.length,21)
+assert.equal(data.done.length,42)
 assert.equal(new Set(data.friends).size,data.friends.length)
 $('nick').value='Kot<script>';record();assert.equal(data.rank[0][0],'Kotscript')
 start();assert.equal(mode,'end');assert.equal(data.rank.length,1)
