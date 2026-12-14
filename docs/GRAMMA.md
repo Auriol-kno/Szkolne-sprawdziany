@@ -139,3 +139,7 @@ Kampania historii korzysta z 30 tematów CHAPTERS w kolejności z v2/content/his
 W menu gier CHRONO znajduje się po Math Lab i Math Adventure. Bez zmian w bankach GRAMMA i historii. Nowe rundy szlaku przeplatają platformy z pościgiem, podziemiami, areną, budową i rejsem. Przy wyborze drogi temat pozostaje ten sam. Każde dwie rozwiązane zagadki dają materiały na jeden budynek. Po 4 lub 5 budynkach następuje zwycięstwo i odblokowanie dalszej trasy. Osady zostają w muzeum bieżącej kampanii. Kolejność budowy jest wyborem gracza, bez oddzielnej symulacji gospodarki.
 
 Zapis w impuls-campaign-v1 zachowuje starsze rozpoczęte platformówki. W nowych rundach zawiera stan misji, wybór drogi, moce, osady i odkryte komnaty. Reset rodzica nadal obejmuje całą kampanię. Test node v2/tools/chrono.cjs obejmuje oba poziomy ułatwień, stary zapis, sekrety, wybór drogi i warunek zwycięstwa osady.
+
+### 2026-12-14 – LEVEL 4 1.0.10
+
+Przygotowanie wersji iOS do TestFlight z sześcioma trybami CHRONO. Bez zmian w GRAMMA.
