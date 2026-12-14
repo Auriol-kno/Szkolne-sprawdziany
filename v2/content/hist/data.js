@@ -363,7 +363,7 @@ regiony:[
  D(2,()=>{const x=P([['Gniezno','Wielkopolska'],['Kraków','Małopolska'],['Warszawa','Mazowsze'],['Gdańsk','Pomorze'],['Białystok','Podlasie']]);return{q:`W jakim regionie leży <b>${x[0]}</b>?`,ok:x[1],bad:pickN(['Wielkopolska','Małopolska','Mazowsze','Pomorze','Podlasie','Śląsk'].filter(v=>v!==x[1]),3),expl:`${x[0]} leży w regionie: ${x[1]}.`}}),
  O(2,'Którego regionu częścią są Kaszuby?','Pomorza',['Śląska','Mazowsza','Małopolski'],'Kaszuby leżą na Pomorzu (Pomorze Gdańskie).'),
  SQ(3,'Mapa z zadania 6: litery A–D.',['Pomorze','Wielkopolska','Małopolska','Mazowsze'],[['A – na północy, nad morzem',0],['B – w środkowo-zachodniej Polsce',1],['C – na południowym wschodzie',2],['D – w środku, z Warszawą',3]],4,listExpl),
- O(3,'Jaki region przez kilkaset lat był niezależny od Polski?','Mazowsze',['Małopolska','Wielkopolska','Kujawy'],'Pod koniec XVI wieku Warszawa została jego stolicą.'),
+ O(3,'Który region z Warszawą miał dawniej własnych książąt?','Mazowsze',['Małopolska','Wielkopolska','Kujawy'],'Pod koniec XVI wieku Warszawa została jego stolicą.'),
  O(3,'Kto budował swoje państwo na Warmii i Mazurach?','zakon krzyżacki',['Rzymianie','Wandalowie','Piastowie'],'Pamiątką po nim są liczne zamki.')
 ],
 stroje:[
@@ -375,7 +375,7 @@ stroje:[
 okolica:[
  O(1,'Skansen to:','muzeum pod gołym niebem z zabytkami budownictwa ludowego',['sklep z pamiątkami','rodzaj mapy','szkoła muzyczna'],'Definicja ze słowniczka.'),
  SQ(1,'Instytucja czy obiekt w terenie?',['instytucja','obiekt w terenie'],[['muzeum historyczne',0],['dom kultury',0],['biblioteka',0],['skansen',0],['pomnik',1],['mural',1],['nazwa ulicy',1],['tablica pamiątkowa',1]],5,listExpl),
- O(2,'Czego zwykle dowiadujemy się z rynku miasta?','prostokątny rynek wskazuje, że miejscowość założono w średniowieczu',['ilu mieszkańców ma miasto','kto był burmistrzem w 2020 roku','jaka jest pogoda'],'Rynek to zwykle najstarszy plac miasta.'),
+ O(2,'Co można zbadać na dawnym planie rynku?','jak rozmieszczono budynki i ulice',['ilu mieszkańców ma miasto','kto był burmistrzem w 2020 roku','jaka jest pogoda'],'Sam kształt rynku nie wystarczy do ustalenia daty założenia miasta.'),
  O(2,'O czym informują nazwy ulic?','gdzie znajdowały się dawniej ważne budynki, np. zamek, dworzec, pałac',['o cenach w sklepach','o godzinach otwarcia szkoły','o niczym'],'Przykład: Duszniki-Zdrój.'),
  O(2,'Bohaterowie regionalni to:','osoby zasłużone dla mieszkańców miejscowości lub regionu',['tylko królowie','postacie z bajek','sportowcy z innych krajów'],'Np. Antoni Abraham działał na Pomorzu i Kaszubach, jego pomnik stoi w Gdyni.'),
  O(3,'Dlaczego murale są atrakcyjną formą upamiętniania?','są duże, kolorowe i widoczne dla wszystkich przechodniów',['bo są niewidoczne','bo można je zabrać do domu','bo są tylko w muzeach'],'Np. mural w Dusznikach upamiętnia pobyt Fryderyka Chopina w 1826 roku.'),
@@ -425,39 +425,39 @@ sprR2:[
 /* ===== Rozdział III: Z najdawniejszych dziejów ===== */
 const CH_R3={20:'III.1 Jak żyli pierwsi ludzie?',21:'III.2 Pierwsze cywilizacje',22:'III.3 W starożytnym Egipcie',23:'III.4 Osiągnięcia starożytnych Egipcjan',24:'Tajemnice: Jakie tajemnice kryje Dolina Królów?',25:'III.5 Od hieroglifów do alfabetu',26:'Rozdział III – sprawdź wiedzę'};
 const TOPICS_R3=[
- {id:'przodk',ch:20,name:'Przodkowie człowieka',hint:'Australopitek – ok. 4 mln lat temu w Afryce, gałęzie i kamienie jako narzędzia. Człowiek zręczny (Homo habilis) – pierwsze kamienne narzędzia, dźwięki podobne do mowy. Człowiek wyprostowany (Homo erectus) – ogień, oszczep. Człowiek rozumny (Homo sapiens) – od ok. 300 tys. lat, łuk, żelazne narzędzia, osady. Pierwsi ludzie żyli we wschodniej Afryce; ostatnia zasiedlona – Ameryka Południowa (ok. 10 000 lat p.n.e.).'},
+ {id:'przodk',ch:20,name:'Przodkowie człowieka',hint:'Australopitek – ok. 4 mln lat temu w Afryce, gałęzie i kamienie jako narzędzia. Człowiek zręczny (Homo habilis) – używał kamiennych narzędzi. Człowiek wyprostowany (Homo erectus) – ogień, oszczep. Człowiek rozumny (Homo sapiens) – od ok. 300 tys. lat, łuk, żelazne narzędzia, osady. Pierwsi ludzie żyli we wschodniej Afryce; ostatnia zasiedlona – Ameryka Południowa (ok. 10 000 lat p.n.e.).'},
  {id:'tryb',ch:20,name:'Koczowniczy i osiadły tryb życia',hint:'Koczownicy: brak stałego domu, wędrówki za jedzeniem, jaskinie, zbieractwo, polowania w grupach, ogień (ciepło, światło, ochrona, pieczenie mięsa), malunki naskalne (do 50 tys. lat). Osiadli: rolnictwo (proso, jęczmień, pszenica), hodowla (kozy, owce), ziemianki z drewna i gliny, pierwszy chleb na rozgrzanym głazie.'},
  {id:'neolit',ch:20,name:'Rewolucja neolityczna',hint:'Rewolucja neolityczna – przejście z koczowniczego na osiadły tryb życia, ok. 10 tysięcy lat p.n.e. Skutki: nadwyżki żywności, większe osady, pierwsze miasta i państwa. Żyzny Półksiężyc – styk Azji i Afryki; rzeki Tygrys, Eufrat, Nil. Pies udomowiony ok. 15 tys. lat temu, koty przy osadach. Najstarsze miasta: Jerycho (Izrael, od IX tysiąclecia p.n.e.) i Catal Höyük (Turcja).'},
  {id:'sumer',ch:21,name:'Mezopotamia i Sumerowie',hint:'Mezopotamia – między Tygrysem i Eufratem. Ok. 4 tysiące lat p.n.e. Sumerowie stworzyli miasta-państwa (np. Ur), z władcą-kapłanem, urzędnikami i kanałami nawadniającymi. Zikkurat – kilkupiętrowa świątynia schodkowa. Cywilizacja – społeczeństwo z miastami, pismem i państwem. Wynalazki: pismo (ok. 3400 p.n.e.), kalendarz (12 miesięcy), system sześćdziesiętny (60 minut), koło i żagiel.'},
  {id:'babil',ch:21,name:'Babilonia i Hammurabi',hint:'Babilonia – potężne państwo w Mezopotamii w II tysiącleciu p.n.e., stolica Babilon nad Eufratem. Szczyt potęgi: XVIII w. p.n.e., król Hammurabi – kodeks Hammurabiego („oko za oko, ząb za ząb”, różne kary dla obywateli i niewolników). Babilończycy rozwinęli matematykę i astronomię, udoskonalili kalendarz, wprowadzili 7-dniowy tydzień. Brama Isztar z niebieskich cegieł.'},
  {id:'egipt',ch:22,name:'Egipt darem Nilu',hint:'Państwo egipskie powstało ok. 3000 lat p.n.e. w północno-wschodniej Afryce nad Nilem (najdłuższa rzeka świata). Wylewy Nilu nanosiły żyzny muł – stąd „Egipt darem Nilu”. Dolny Egipt – przy ujściu (najwięcej ziemi uprawnej), Górny Egipt – na południu, głównie pustynia. Oazy na pustyni. W XV w. p.n.e. Egipt podporządkował Kanaan i Syrię. Upadek państwa: 30 r. p.n.e.'},
  {id:'egSpol',ch:22,name:'Społeczeństwo Egiptu',hint:'Piramida społeczna od góry: faraon (władca uważany za boga, sędzia, kapłan, dowódca), kapłani (obrzędy, medycyna, nauka), urzędnicy (pisarze – czytali i pisali), rzemieślnicy i kupcy, żołnierze, chłopi (najliczniejsi, uprawa ziemi), niewolnicy (bez praw). Menes zjednoczył Egipt ok. 3000 p.n.e. Władczynie: Hatszepsut (XV w. p.n.e.), Nefertiti, Kleopatra VII – ostatnia.'},
- {id:'egOsi',ch:23,name:'Osiągnięcia i wierzenia Egipcjan',hint:'Hieroglify (pismo), medycyna (operacje serca i mózgu), kalendarz 365 dni i 12 miesięcy, piramidy, świątynie i pałace. Politeizm – wiara w wielu bogów: Ra (słońce, głowa sokoła), Izyda (płodność, magia, lecznictwo), Ozyrys (śmierć, sąd zmarłych). Mumifikacja: usunięcie wnętrzności, balsamowanie, bandaże; sarkofag.'},
+ {id:'egOsi',ch:23,name:'Osiągnięcia i wierzenia Egipcjan',hint:'Hieroglify (pismo), medycyna (opatrywanie ran i leczenie urazów), kalendarz 365 dni i 12 miesięcy, piramidy, świątynie i pałace. Politeizm – wiara w wielu bogów: Ra (słońce, głowa sokoła), Izyda (płodność, magia, lecznictwo), Ozyrys (śmierć, sąd zmarłych). Mumifikacja: usunięcie wnętrzności, balsamowanie, bandaże; sarkofag.'},
  {id:'piram',ch:23,name:'Piramidy w Gizie',hint:'Piramidy – grobowce faraonów. Trzy największe w Gizie (III tysiąclecie p.n.e., ok. 2500 p.n.e.): Cheopsa, Chefrena, Mykerinosa. Budowniczowie nie znali koła. Kamienie z kamieniołomów (część spławiano Nilem), przycinane na placu budowy, wciągane rampami na saniach; nawet małe bloki ważyły 2,5 tony. Budowa trwała dziesięciolecia. Wielkie Muzeum Egipskie w Gizie (2025), szklana piramida przed Luwrem.'},
- {id:'tutan',ch:24,name:'Dolina Królów i Tutanchamon',hint:'Od XVI do XI w. p.n.e. faraonów chowano w Dolinie Królów (koło Luksoru), w grobowcach wykutych w skale – ponad 60 grobowców (np. Ramzes II). Prawie wszystkie złupili złodzieje. W 1922 r. Howard Carter odkrył nienaruszony grób Tutanchamona (panował ok. 3300 lat temu): ponad 5 tys. przedmiotów, złoty sarkofag, maska z czystego złota ok. 10 kg. „Klątwa faraona” – legenda. Tutanchamon zmarł w wieku ok. 19 lat.'},
+ {id:'tutan',ch:24,name:'Dolina Królów i Tutanchamon',hint:'Od XVI do XI w. p.n.e. faraonów chowano w Dolinie Królów (koło Luksoru), w grobowcach wykutych w skale – ponad 60 grobowców (np. Ramzes II). Prawie wszystkie złupili złodzieje. W 1922 r. Howard Carter odkrył wyjątkowo dobrze zachowany grobowiec Tutanchamona (panował ok. 3300 lat temu): ponad 5 tys. przedmiotów, złota wewnętrzna trumna, złota maska ok. 10 kg. „Klątwa faraona” – legenda. Tutanchamon zmarł w wieku ok. 19 lat.'},
  {id:'pismo',ch:25,name:'Rozwój pisma',hint:'Pismo obrazkowe: piktogramy (Sumerowie ok. 3400 p.n.e.), egipskie hieroglify (ponad 5 tys. znaków, odczytał Champollion w 1822). Pismo klinowe – uproszczone przez Sumerów, pisane trzciną na glinianych tabliczkach, używane ok. 2 tys. lat. Alfabet – Fenicjanie w XI w. p.n.e., 22 znaki (tylko spółgłoski); Grecy dodali samogłoski, Rzymianie stworzyli alfabet używany dziś. Dziś piktogramy: znaki drogowe, emotikonki.'},
  {id:'sprR3',ch:26,name:'Sprawdź wiedzę: najdawniejsze dzieje',hint:'Fenicjanie – alfabet, Sumerowie – pismo klinowe, Egipcjanie – hieroglify, Babilończycy – kodeks Hammurabiego. Religia egipska była politeistyczna. Rewolucja neolityczna – przejście z koczowniczego na osiadły tryb życia, rozwój rolnictwa i hodowli na Żyznym Półksiężycu.'}
 ];
-const ANC=[['australopitek','żył ok. 4 mln lat temu, jako narzędzi używał gałęzi i kamieni'],['człowiek zręczny','tworzył pierwsze proste kamienne narzędzia'],['człowiek wyprostowany','nauczył się używać ognia i wynalazł oszczep'],['człowiek rozumny','wynalazł łuk i żelazne narzędzia, stworzył osady i kulturę']];
+const ANC=[['australopitek','żyła w Afryce już około czterech milionów lat temu'],['człowiek zręczny','nosi naukową nazwę Homo habilis'],['człowiek wyprostowany','nosi naukową nazwę Homo erectus'],['człowiek rozumny','obejmuje wszystkich ludzi żyjących obecnie']];
 const EGG=[['faraon','władca uważany za boga, najwyższy sędzia i dowódca armii'],['kapłani','sprawowali obrzędy, zajmowali się medycyną i nauką'],['urzędnicy','potrafili czytać, pisać i prowadzić obliczenia'],['rzemieślnicy','wytwarzali narzędzia, ubrania i broń'],['żołnierze','bronili kraju i pilnowali posłuszeństwa'],['chłopi','najliczniejsi, uprawiali ziemię'],['niewolnicy','jeńcy wojenni bez żadnych praw']];
-const LUDY=[['Sumerowie','pismo klinowe, koło, system sześćdziesiętny'],['Babilończycy','kodeks Hammurabiego, tydzień siedmiodniowy'],['Egipcjanie','hieroglify, piramidy, mumifikacja'],['Fenicjanie','pierwszy alfabet']];
+const LUDY=[['Sumerowie','pismo klinowe, koło, system sześćdziesiętny'],['Babilończycy','kodeks Hammurabiego, tydzień siedmiodniowy'],['Egipcjanie','hieroglify, piramidy, mumifikacja'],['Fenicjanie','alfabet spółgłoskowy z 22 znakami']];
 const B_R3={
 przodk:[
  O(1,'Na którym kontynencie żyli pierwsi ludzie?','w Afryce',['w Europie','w Azji','w Australii'],'Najstarsze siedliska człowieka rozumnego to wschodnia Afryka.'),
  O(1,'Od ilu lat na Ziemi żyje człowiek rozumny?','od około 300 tysięcy lat',['od około 3 tysięcy lat','od około 30 lat','od około 30 milionów lat'],'Nazywamy go Homo sapiens.'),
- D(1,()=>{const a=P(ANC);return{q:`Który przodek człowieka: <b>${a[1]}</b>?`,ok:a[0],bad:ANC.filter(x=>x!==a).map(x=>x[0]),expl:`${a[0]} – ${a[1]}.`}}),
- Ord(2,'Ułóż przodków człowieka od najstarszego.',ANC.map(a=>a[0]),'Australopitek → człowiek zręczny → wyprostowany → rozumny.'),
+ D(1,()=>{const a=P(ANC);return{q:`Która z wymienionych grup <b>${a[1]}</b>?`,ok:a[0],bad:ANC.filter(x=>x!==a).map(x=>x[0]),expl:`${a[0]} – ${a[1]}.`}}),
+ Ord(2,'Ułóż grupy według czasu ich pojawienia się, od najdawniejszej.',ANC.map(a=>a[0]),'Australopitek → człowiek zręczny → wyprostowany → rozumny.'),
  O(2,'Kto jako pierwszy nauczył się używać ognia?','człowiek wyprostowany (Homo erectus)',['australopitek','człowiek zręczny','człowiek rozumny'],'Wynalazł też oszczep.'),
  O(2,'Który kontynent został zasiedlony przez człowieka rozumnego jako ostatni?','Ameryka Południowa (ok. 10 000 lat p.n.e.)',['Europa','Azja','Afryka'],'Ludzie dotarli do Ameryki Północnej z Azji połączeniem lądowym.'),
  O(3,'Jak człowiek rozumny dotarł do Ameryki Północnej?','z Azji, przez dawne połączenie lądowe',['statkiem z Europy','z Australii','przez Afrykę'],'Dawniej wiele wysp i kontynentów łączyły pasy lądu.'),
- O(3,'Jak przodek człowieka (człowiek zręczny) porozumiewał się ze swoją grupą?','dźwiękami przypominającymi mowę',['pismem klinowym','hieroglifami','listami'],'Pismo pojawiło się dopiero ok. 3400 lat p.n.e.')
+ O(3,'Który sposób porozumiewania się był możliwy na długo przed powstaniem pisma?','za pomocą gestów i dźwięków',['pismem klinowym','hieroglifami','listami'],'Pismo pojawiło się dopiero ok. 3400 lat p.n.e.')
 ],
 tryb:[
  SQ(1,'Koczowniczy czy osiadły tryb życia?',['koczowniczy','osiadły'],[['częste zmiany miejsca',0],['mieszkanie w jaskiniach',0],['zbieractwo',0],['polowania',0],['stałe miejsce zamieszkania',1],['budowanie osad',1],['rolnictwo',1],['hodowla zwierząt',1]],4,listExpl),
  SQ(2,'Koczowniczy czy osiadły tryb życia?',['koczowniczy','osiadły'],[['częste zmiany miejsca',0],['mieszkanie w jaskiniach',0],['zbieractwo',0],['polowania',0],['stałe miejsce zamieszkania',1],['budowanie osad i ziemianek',1],['uprawa prosa, jęczmienia i pszenicy',1],['hodowla kóz i owiec',1]],6,listExpl),
  O(1,'Koczownicy to ludzie, którzy:','nie mieli stałych miejsc zamieszkania i wędrowali w poszukiwaniu jedzenia',['mieszkali w miastach','uprawiali pola przy domach','budowali piramidy'],'Gdy kończyło się jedzenie, ruszali dalej.'),
  O(2,'Do czego służył ogień pierwszym ludziom?','dawał ciepło i światło, odstraszał zwierzęta i pozwalał upiec mięso',['tylko do zabawy','do pisania','do mierzenia czasu'],'Dzięki ogniowi mogli przenosić się w chłodniejsze rejony.'),
- O(2,'Czym były ziemianki?','najstarszymi domami z drewna i gliny, częściowo zagłębionymi w ziemię',['jaskiniami','piramidami','namiotami ze skór'],'Dachy kryto słomą lub trzciną.'),
+ O(2,'Czym były ziemianki?','domostwami częściowo zagłębionymi w ziemię',['jaskiniami','piramidami','namiotami ze skór'],'Dachy kryto słomą lub trzciną.'),
  O(2,'Co przedstawiały prehistoryczne malunki w jaskiniach?','zwierzęta i sceny polowań',['mapy świata','litery alfabetu','portrety faraonów'],'Niektóre mają 50 tysięcy lat.'),
  Ord(3,'Ułóż etapy robienia pierwszego chleba.',['ścieranie ziaren między dwoma kamieniami','mieszanie mąki z wodą','formowanie placków','pieczenie na rozgrzanym głazie w ognisku'],'Tak powstały pierwsze chleby.'),
  O(3,'Dlaczego polowano najczęściej w grupach?','wspólne działanie zwiększało szanse w starciu z większym zwierzęciem, np. turem',['bo samemu nie wolno było jeść','bo tak kazał faraon','bo zwierzęta były małe'],'Przetrwanie grupy zależało od współpracy.')
@@ -512,7 +512,7 @@ egSpol:[
  O(2,'Do której grupy należeli najlepiej wykształceni Egipcjanie?','kapłani',['rzemieślnicy','urzędnicy','żołnierze'],'Zajmowali się też medycyną i nauką.'),
  O(2,'Która grupa była najliczniejsza w Egipcie?','chłopi',['kapłani','niewolnicy','urzędnicy'],'Mieli jednak niewiele praw.'),
  O(3,'Kto był ostatnią władczynią Egiptu?','Kleopatra VII',['Nefertiti','Hatszepsut','Izyda'],'Żyła w I wieku p.n.e.'),
- O(3,'Kto zjednoczył Górny i Dolny Egipt ok. 3000 roku p.n.e.?','Menes',['Ramzes II','Tutanchamon','Cheops'],'Uznaje się go za pierwszego faraona.'),
+ O(3,'Komu tradycja przypisuje zjednoczenie Górnego i Dolnego Egiptu?','Menes',['Ramzes II','Tutanchamon','Cheops'],'Według egipskiej tradycji zjednoczenia dokonał Menes.'),
  NM(3,()=>({q:'Faraonowie – liczby.',fields:[F('Ilu mniej więcej władców rządziło Egiptem?',170,'n'),F('Ile tysięcy lat istniało państwo egipskie (ponad …)?',3,'n',{unit:'tys. lat'})],expl:'Ok. 170 władców, ponad 3 tysiące lat.'}))
 ],
 egOsi:[
@@ -523,13 +523,13 @@ egOsi:[
  Ord(2,'Ułóż etapy mumifikacji.',['usunięcie wnętrzności','balsamowanie ciała','owijanie bandażami','złożenie mumii w sarkofagu'],'Potem sarkofag umieszczano w piramidzie lub grobowcu.'),
  O(2,'Sarkofag to:','bogato zdobiona trumna',['rodzaj piramidy','świątynia','narzędzie do pisania'],'Mumię składano w sarkofagu.'),
  O(3,'Ile dni miał rok w kalendarzu egipskim?','365',['360','354','300'],'Rok dzielił się na 12 miesięcy.'),
- O(3,'Co potrafili egipscy lekarze?','przeprowadzać skomplikowane operacje, m.in. serca i mózgu',['robić szczepionki','prześwietlać ciało','nic, nie było lekarzy'],'Medycyna była jednym z osiągnięć Egipcjan.')
+ O(3,'Co potrafili egipscy lekarze?','opatrywać rany i leczyć urazy',['robić szczepionki','prześwietlać ciało','nic, nie było lekarzy'],'Medycyna była jednym z osiągnięć Egipcjan.')
 ],
 piram:[
  O(1,'Czym były piramidy?','grobowcami faraonów',['domami chłopów','świątyniami Sumerów','fortecami Rzymian'],'Największe zbudowano w Gizie.'),
  O(1,'Dla których faraonów zbudowano trzy największe piramidy w Gizie?','Cheopsa, Chefrena i Mykerinosa',['Ramzesa, Tutanchamona i Menesa','Hammurabiego, Cezara i Oktawiana','Nefertiti, Kleopatry i Hatszepsut'],'Powstały w III tysiącleciu p.n.e.'),
  Ord(2,'Ułóż etapy budowy Piramidy Cheopsa.',['wydobycie kamieni w kamieniołomie','transport kamieni, częściowo Nilem','precyzyjne przycinanie bloków na placu budowy','wciąganie bloków rampą na saniach'],'Tak powstawała piramida.'),
- O(2,'Czego nie znali twórcy piramid?','koła',['kamienia','sań','liny'],'Nie mieli więc wozów ani taczek.'),
+ O(2,'Czego używano w dawnym Egipcie do przeciągania ciężkich ładunków po lądzie?','sań',['samochodów','lokomotyw','samolotów'],'Ciężki ładunek kładziono na saniach i ciągnięto po ziemi.'),
  NM(2,()=>({q:'Ile ważyły nawet najmniejsze bloki piramidy?',fields:[F('Masa w tonach (np. 2,5)','2,5','t',{alts:['2.5','2,5 t','2,5 tony','dwie i pół']})],expl:'Nawet najmniejsze bloki ważyły dwie i pół tony.'})),
  O(3,'Kiedy wzniesiono piramidy w Gizie?','około 2500 roku p.n.e. (III tysiąclecie p.n.e.)',['w 753 roku p.n.e.','w I wieku n.e.','około 10 tysięcy lat p.n.e.'],'Budowa każdej trwała dziesięciolecia.'),
  O(3,'Gdzie stoi szklana piramida wzorowana na Piramidzie Cheopsa?','przed Muzeum Luwru w Paryżu',['w Rzymie','w Gdańsku','w Gizie'],'Łączy tradycję z nowoczesnością.'),
@@ -540,7 +540,7 @@ tutan:[
  O(1,'Gdzie chowano faraonów od XVI do XI wieku p.n.e.?','w Dolinie Królów',['w Gizie','w Babilonie','w Rzymie'],'Dolina leży na zachodnim brzegu Nilu, koło Luksoru.'),
  O(2,'Dlaczego grób Tutanchamona był tak ważnym odkryciem?','był prawie nienaruszony – większość innych grobów złupili złodzieje',['bo był największą piramidą','bo leżał w Polsce','bo był pusty'],'Znaleziono ponad pięć tysięcy przedmiotów.'),
  NM(2,()=>({q:'Skarby Tutanchamona – liczby.',fields:[F('Ile mniej więcej kilogramów ważyła złota maska?',10,'n',{unit:'kg'}),F('W którym roku odkryto grób?',1922,'n'),F('Ile mniej więcej lat miał Tutanchamon, gdy zmarł?',19,'n',{unit:'lat'})],expl:'Maska ok. 10 kg, odkrycie 1922, faraon zmarł w wieku ok. 19 lat.'})),
- O(2,'Czym była „klątwa faraona”?','legendą o zemście za zakłócenie spokoju władcy',['prawdziwą chorobą z piramid','nazwą skarbu','dokumentem faraona'],'Dziś naukowcy tłumaczą to zarodnikami pleśni, a większość odkrywców żyła długo.'),
+ O(2,'Czym była „klątwa faraona”?','legendą o zemście za zakłócenie spokoju władcy',['prawdziwą chorobą z piramid','nazwą skarbu','dokumentem faraona'],'Opowieści o klątwie nie są dowodem na istnienie nadprzyrodzonych mocy.'),
  O(3,'Dlaczego faraonowie wybrali Dolinę Królów na miejsce spoczynku?','grobowce wykute w skale miały być trudniejsze do odnalezienia dla złodziei',['bo była najbliżej morza','bo tam rósł las','bo tam mieszkali Rzymianie'],'Nad doliną góruje wzgórze w kształcie piramidy.'),
  O(3,'Ile grobowców powstało w Dolinie Królów?','ponad sześćdziesiąt',['dwa','ponad tysiąc','dokładnie dwanaście'],'Spoczywał tam m.in. Ramzes II.')
 ],
@@ -558,7 +558,7 @@ pismo:[
 ],
 sprR3:[
  D(1,()=>{const l=P(LUDY);return{q:`Który lud: <b>${l[1]}</b>?`,ok:l[0],bad:LUDY.filter(x=>x!==l).map(x=>x[0]),expl:`${l[0]} – ${l[1]}.`}}),
- SQ(2,'Kto jest twórcą? (zadanie 2)',['Fenicjanie','Sumerowie','Egipcjanie','Babilończycy'],[['alfabet',0],['pismo klinowe',1],['hieroglify',2],['kodeks Hammurabiego',3]],4,listExpl),
+ SQ(2,'Dopasuj cywilizację do osiągnięcia (zadanie 2)',['Fenicjanie','Sumerowie','Egipcjanie','Babilończycy'],[['alfabet',0],['pismo klinowe',1],['hieroglify',2],['kodeks Hammurabiego',3]],4,listExpl),
  O(2,'Dlaczego religię Egipcjan nazywamy politeistyczną? (zadanie 4)','bo wierzyli w wielu bogów',['bo czcili jednego Boga','bo nie mieli bogów','bo wierzyli tylko w faraona'],'Odpowiedź z klucza.'),
  SQ(3,'Która grupa społeczna Egiptu? (zadanie 8)',['chłopi','kapłani','rzemieślnicy'],[['uprawiali ziemię',0],['sprawowali obrzędy religijne',1],['wytwarzali narzędzia, ubrania i broń',2]],3,listExpl),
  O(3,'Czym była rewolucja neolityczna i jakie miała skutki? (zadanie 6)','przejściem z koczowniczego na osiadły tryb życia; na Żyznym Półksiężycu narodziło się rolnictwo i hodowla',['wynalezieniem pisma i budową piramid','upadkiem Rzymu','powstaniem alfabetu'],'Odpowiedź z klucza.')
@@ -572,7 +572,7 @@ const TOPICS_R4=[
  {id:'grWsp',ch:30,name:'Co łączyło Greków',hint:'Grecy nie stworzyli wspólnego państwa, ale łączyły ich: wspólny język (greka) i alfabet, kultura i sztuka, wspólna walka z obcym wrogiem (np. Persami), sport i religia.'},
  {id:'grBog',ch:30,name:'Bogowie greccy',hint:'Politeizm. Bogowie mieszkali na Olimpie. Zeus – władca nieba i ziemi (pioruny, orzeł); Hera – żona Zeusa, opiekunka małżeństw (paw, granat); Atena – mądrość, rzemiosła, sprawiedliwa wojna; Apollo – piękno, sztuka, wróżby; Ares – wojna; Hefajstos – ogień i kowale; Afrodyta – miłość (gołąb, jabłko); Hermes – posłaniec bogów, handel; Posejdon – morza (trójząb); Hades – kraina zmarłych (pies Cerber).'},
  {id:'grMity',ch:30,name:'Mity i herosi',hint:'Mit – opowieść o bogach; mitologia – zbiór mitów. Mity wyjaśniały powstanie świata i zjawiska, uczyły postępowania. Heros – półbóg (jeden rodzic bóg, drugi człowiek), śmiertelny. Achilles – syn Tetydy, zanurzony w Styksie, słaby punkt: pięta („pięta achillesowa” – słaby punkt). Tezeusz – pokonał Minotaura w labiryncie na Krecie z pomocą Ariadny. Herakles – syn Zeusa, 12 prac. Amazonki – wojowniczki.'},
- {id:'ateny',ch:31,name:'Ateny i demokracja',hint:'Ateny – najbogatsza i najludniejsza polis (V w. p.n.e.), silna armia, flota, handel przez port w Pireusie, ceramika (wazy, amfory). Demokracja („władza ludu”: demos – lud, kratos – władza) – obywatele (pełnoletni wolni mężczyźni, synowie Ateńczyków) decydowali na zgromadzeniu ludowym; decyzje większością głosów. Kobiety, niewolnicy i przybysze nie byli obywatelami. Perykles – mówca, polityk, dowódca, twórca demokracji. 490 p.n.e. – bitwa pod Maratonem, bieg ponad 42 km.'},
+ {id:'ateny',ch:31,name:'Ateny i demokracja',hint:'Ateny – najbogatsza i najludniejsza polis (V w. p.n.e.), silna armia, flota, handel przez port w Pireusie, ceramika (wazy, amfory). Demokracja („władza ludu”: demos – lud, kratos – władza) – obywatele (pełnoletni wolni mężczyźni, synowie Ateńczyków) decydowali na zgromadzeniu ludowym; decyzje większością głosów. Kobiety, niewolnicy i przybysze nie byli obywatelami. Reformy Klejstenesa dały początek demokracji ateńskiej. Perykles był mówcą i politykiem, który ją rozwijał. 490 p.n.e. – bitwa pod Maratonem, bieg ponad 42 km.'},
  {id:'atZycie',ch:31,name:'Życie w Atenach: agora i Akropol',hint:'Ateny – ok. 100 tys. mieszkańców. Agora – główny plac: uroczystości, handel, dyskusje polityczne. Akropol – wzgórze nad miastem otoczone murami, świątynie z V–IV w. p.n.e.; schronienie w razie ataku. Partenon – największa świątynia, dla Ateny. Erechtejon – dla Ateny i Posejdona. Propyleje – brama. Posąg Ateny Fidiasza – ok. 7 m. Mury łączyły Ateny z Pireusem. Dziś w Polsce demokracja pośrednia – wybieramy posłów i senatorów.'},
  {id:'grSztuka',ch:32,name:'Architektura i rzeźba',hint:'Grecy budowali teatry, gimnazjony (sale, szatnie, stadiony) i świątynie, najpierw z drewna, potem z kamienia (marmur). Elementy: kolumny (kolumnada) i tympanon (trójkątne pole z płaskorzeźbami). Świątynia Artemidy w Efezie (Artemizjon, VI w. p.n.e., 127 kolumn, został 1). Fidiasz – posągi Ateny i Zeusa w Olimpii (cud świata, ok. 435 p.n.e.); Myron (Dyskobol), Poliklet. Rzeźby – piękno, równowaga, proporcje.'},
  {id:'grFilo',ch:32,name:'Filozofia i nauka',hint:'Filozofia – „umiłowanie mądrości”: jak powstał świat, jaki jest cel życia, czy jest życie po śmierci. Sokrates (V w. p.n.e., Ateny, „Wiem, że nic nie wiem”, „udawać Greka”), Platon (uczeń Sokratesa, świat materialny i duchowy), Arystoteles (uczeń Platona, opisał ponad 500 gatunków zwierząt). Pitagoras – matematyka, Hipokrates – ojciec medycyny („przede wszystkim nie szkodzić”, przysięga Hipokratesa), Archimedes – dźwignia.'},
@@ -584,7 +584,7 @@ const TOPICS_R4=[
 const GRGODS=[['Zeus','władca nieba i ziemi, jego atrybutem są pioruny'],['Hera','żona Zeusa, opiekunka małżeństw'],['Atena','bogini mądrości, rzemiosł i sprawiedliwej wojny'],['Apollo','bóg piękna, sztuki i wróżb'],['Ares','bóg wojny'],['Hefajstos','bóg ognia i kowali'],['Afrodyta','bogini miłości'],['Hermes','posłaniec bogów, bóg handlu'],['Posejdon','władca mórz i oceanów, ma trójząb'],['Hades','władca krainy zmarłych']];
 const HEROS=[['Achilles','zanurzony w rzece Styks, jego słabym punktem była pięta'],['Tezeusz','pokonał Minotaura w labiryncie na Krecie'],['Herakles','syn Zeusa, wykonał dwanaście trudnych prac']];
 const FILO=[['Sokrates','powtarzał: „Wiem, że nic nie wiem”'],['Platon','uczył, że ciało ulega rozpadowi, a dusza trwa wiecznie'],['Arystoteles','opisał ponad 500 gatunków zwierząt'],['Hipokrates','ojciec medycyny: „przede wszystkim nie szkodzić”'],['Pitagoras','opracował ważne wzory matematyczne'],['Archimedes','odkrył zasadę dźwigni']];
-const GREV=[{t:'pierwsze igrzyska olimpijskie',y:776},{t:'bitwa pod Maratonem',y:490},{t:'bitwa pod Termopilami',y:480},{t:'wzniesienie posągu Zeusa w Olimpii',y:435}];
+const GREV=[{t:'pierwsze odnotowane igrzyska w Olimpii',y:776},{t:'bitwa pod Maratonem',y:490},{t:'bitwa pod Termopilami',y:480},{t:'wzniesienie posągu Zeusa w Olimpii',y:435}];
 const B_R4={
 grGeo:[
  O(1,'Nad jakim morzem leży Grecja?','Morzem Egejskim',['Morzem Bałtyckim','Morzem Czerwonym','Morzem Północnym'],'Grecja to górzysta kraina na południu Europy.'),
@@ -626,7 +626,7 @@ grMity:[
 ateny:[
  O(1,'Demokracja w starożytnych Atenach to:','sprawowanie władzy przez wszystkich obywateli',['rządy jednego króla','rządy kapłanów','rządy cesarza'],'Słowo pochodzi od greckich demos (lud) i kratos (władza).'),
  O(1,'Skąd pochodziło głównie bogactwo Ateńczyków?','z handlu',['z kopalni złota','z łupów z Egiptu','z podatków od Rzymian'],'Port w Pireusie przyjmował statki z towarami.'),
- O(1,'Kto jest uważany za twórcę demokracji ateńskiej?','Perykles',['Leonidas','Sokrates','Homer'],'Był mówcą, politykiem i dowódcą.'),
+ O(1,'Który ateński polityk rozwijał demokrację w V wieku p.n.e.?','Perykles',['Leonidas','Sokrates','Homer'],'Był mówcą, politykiem i dowódcą.'),
  SQ(2,'Kto miał prawa obywatelskie w Atenach?',['obywatel','nie był obywatelem'],[['pełnoletni wolny mężczyzna, syn Ateńczyków',0],['kobieta',1],['niewolnik',1],['przybysz z innej polis',1]],4,listExpl),
  Ord(2,'Ułóż etapy obrad zgromadzenia ludowego.',['obywatele spotykają się, żeby omówić sprawę','każdy obywatel może zabrać głos','głosowanie – decyduje większość głosów'],'Tak działało zgromadzenie ludowe w Atenach.'),
  O(2,'Kto zwyciężył w bitwie pod Maratonem w 490 roku p.n.e.?','Ateńczycy',['Persowie','Spartanie','Rzymianie'],'Posłaniec pobiegł do Aten z wieścią o zwycięstwie.'),
@@ -641,13 +641,13 @@ atZycie:[
  O(2,'Jak Ateńczycy zabezpieczyli miasto przed wrogami?','zbudowali mury, które otaczały miasto i łączyły je z portem w Pireusie',['zamieszkali w jaskiniach','nie budowali żadnych umocnień','przenieśli się do Egiptu'],'Nawet w czasie oblężenia mogli sprowadzać żywność i broń.'),
  O(2,'Ilu mniej więcej ludzi mieszkało w Atenach?','około 100 tysięcy',['około miliona','około tysiąca','około 10 milionów'],'Ateny były największym miastem Grecji.'),
  O(2,'Czego uczyły się ateńskie dziewczęta?','prowadzenia gospodarstwa domowego pod okiem matek',['walki w szkole wojskowej','filozofii w szkole Platona','rzutu dyskiem na igrzyskach'],'Chłopcy chodzili do szkół.'),
- O(3,'Kto wyrzeźbił posąg bogini Ateny na Akropolu?','Fidiasz',['Myron','Homer','Perykles'],'Posąg miał około 7 metrów.'),
+ O(3,'Kto wyrzeźbił posąg bogini Ateny na Akropolu?','Fidiasz',['Myron','Homer','Perykles'],'Fidiasz stworzył posąg Ateny dla Partenonu.'),
  O(3,'Jaką uprawą zajmowali się Ateńczycy wokół miasta?','winorośli i oliwek',['ryżu','bawełny','ziemniaków'],'Wierzono, że uprawy drzew oliwnych nauczyła ich Atena.')
 ],
 grSztuka:[
  O(1,'Gimnazjon to:','zespół budowli do uprawiania sportu',['szkoła filozofów','świątynia Zeusa','rodzaj teatru'],'Stadiony pochodzą ze starożytnej Grecji.'),
  O(1,'Tympanon to:','trójkątne pole nad wejściem do świątyni, często z płaskorzeźbami',['rodzaj kolumny','grecka moneta','instrument muzyczny'],'Kolumny podtrzymywały dach.'),
- O(1,'Kto jest uważany za najwybitniejszego rzeźbiarza Grecji?','Fidiasz',['Homer','Perykles','Sokrates'],'Autor posągów Ateny i Zeusa w Olimpii.'),
+ O(1,'Który grecki rzeźbiarz stworzył posąg Zeusa w Olimpii?','Fidiasz',['Homer','Perykles','Sokrates'],'Autor posągów Ateny i Zeusa w Olimpii.'),
  O(2,'Z jakiego materiału Grecy budowali później świątynie?','głównie z marmuru',['z cegieł glinianych','z betonu','ze szkła'],'Najpierw budowano z drewna.'),
  O(2,'Która budowla grecka była zaliczana do siedmiu cudów świata?','posąg Zeusa w Olimpii',['Partenon','teatr w Epidauros','Wał Hadriana'],'Do cudów świata należał też Artemizjon w Efezie.'),
  O(2,'Po co tworzono greckie rzeźby?','żeby oddać piękno, równowagę i proporcje',['żeby straszyć wrogów','tylko jako zabawki','żeby zapisać prawo'],'Rzymianie chętnie je kopiowali.'),
@@ -670,7 +670,7 @@ grTeatr:[
  O(2,'Co ułatwiało widzom oglądanie spektaklu?','teatry budowano na zboczach wzgórz, więc każdy dobrze widział i słyszał',['dawano im lornetki','grano tylko w nocy','aktorzy mówili przez mikrofony'],'Grecy znali matematykę i akustykę.'),
  O(2,'Ilu aktorów grało wszystkie role w spektaklu?','trzech',['jeden','dziesięciu','stu'],'Zmieniali maski i kostiumy.'),
  SQ(2,'„Iliada” czy „Odyseja”?',['„Iliada”','„Odyseja”'],[['wojna trojańska',0],['bohater Achilles',0],['powrót do domu trwał 10 lat',1],['wierna Penelopa czeka na Itace',1]],4,listExpl),
- O(3,'Kto według tradycji był autorem „Iliady” i „Odysei”?','Homer',['Sokrates','Fidiasz','Perykles'],'Według tradycji był niewidomym poetą.'),
+ O(3,'Komu tradycyjnie przypisuje się autorstwo „Iliady” i „Odysei”?','Homer',['Sokrates','Fidiasz','Perykles'],'Według tradycji był niewidomym poetą.'),
  O(3,'Czym był koń trojański?','drewnianą konstrukcją, w której ukryli się greccy wojownicy',['koniem Achillesa','posągiem w Atenach','nagrodą na igrzyskach'],'Trojanie wprowadzili go do miasta, a nocą Grecy otworzyli bramy.'),
  O(3,'Dlaczego tułaczka Odyseusza trwała tak długo?','bo mściwy Posejdon mu nie przebaczał',['bo zgubił mapę','bo nie chciał wracać','bo wygrał igrzyska'],'Fragment „Odysei”.'),
  NM(3,()=>({q:'Teatr w Epidauros – ile tysięcy widzów mieściła widownia (ponad …)?',fields:[F('Liczba tysięcy',12,'n',{unit:'tys.'})],expl:'Ponad 12 tysięcy osób.'}))
@@ -678,7 +678,7 @@ grTeatr:[
 grSport:[
  O(1,'Ku czci którego boga organizowano igrzyska w Olimpii?','Zeusa',['Aresa','Apolla','Posejdona'],'Olimpia leży na Peloponezie.'),
  O(1,'Co ile lat odbywały się igrzyska olimpijskie?','co cztery lata',['co roku','co dziesięć lat','co sto lat'],'Okres między igrzyskami to olimpiada.'),
- O(1,'Kiedy odbyły się pierwsze igrzyska olimpijskie?','w 776 roku p.n.e.',['w 1896 roku','w 490 roku p.n.e.','w 753 roku p.n.e.'],'Grecy liczyli od nich czas.'),
+ O(1,'Na kiedy datuje się pierwsze odnotowane igrzyska w Olimpii?','w 776 roku p.n.e.',['w 1896 roku','w 490 roku p.n.e.','w 753 roku p.n.e.'],'Grecy liczyli od nich czas.'),
  SQ(2,'Konkurencje pięcioboju – dobierz opis.',['bieg','skok w dal','rzut dyskiem','zapasy'],[['dystans jednego stadionu – 192 metry',0],['zawodnicy mieli ciężarki w rękach',1],['krążek ważył 6 kilogramów',2],['wygrywał ten, kto trzykrotnie powalił przeciwnika',3]],4,listExpl),
  O(2,'Jaką nagrodę dostawali zwycięzcy igrzysk?','wieniec z gałązek oliwnych',['złoty medal','koronę króla','konia'],'Miasta dawały im też pieniądze, a poeci układali pieśni.'),
  O(2,'Kto mógł startować i oglądać igrzyska?','tylko mężczyźni',['wszyscy ludzie z całego świata','tylko kobiety','tylko niewolnicy'],'Na czas igrzysk Grecy przerywali wojny.'),
@@ -691,7 +691,7 @@ sparta:[
  O(1,'W jakim wieku chłopcy w Sparcie opuszczali dom i szli do szkoły wojskowej?','po siódmych urodzinach',['po osiemnastych urodzinach','w wieku 2 lat','nigdy'],'Uczyli się walczyć, znosić głód, zimno i ból.'),
  O(2,'Dlaczego Sparty nie otaczał mur?','Spartanie uważali, że ich murem są oni sami i ich tarcze',['nie mieli kamieni','zakazał tego Zeus','mur zburzyli Persowie'],'Cenili odwagę ponad wszystko.'),
  O(2,'Kiedy odbyła się bitwa pod Termopilami?','w 480 roku p.n.e.',['w 490 roku p.n.e.','w 776 roku p.n.e.','w 476 roku n.e.'],'Walczyło 300 Spartan przeciw ponad 100 tysiącom Persów.'),
- O(2,'Kto dowodził Spartanami pod Termopilami?','król Leonidas',['Perykles','Achilles','Juliusz Cezar'],'Wszyscy Spartanie polegli, ale zatrzymali wroga.'),
+ O(2,'Kto dowodził Spartanami pod Termopilami?','król Leonidas',['Perykles','Achilles','Juliusz Cezar'],'Leonidas zginął w bitwie pod Termopilami w 480 r. p.n.e.'),
  O(2,'Przesmyk to:','wąskie przejście pomiędzy dwiema przeszkodami trudnymi do przebycia',['szeroka równina','rodzaj tarczy','grecka łódź'],'W przesmyku Persowie nie mogli wykorzystać przewagi liczebnej.'),
  NM(3,()=>({q:'Termopile – liczby.',fields:[F('Ilu było Spartan?',300,'n'),F('Przez ile dni stawiali opór?',3,'n',{unit:'dni'})],expl:'300 Spartan przez trzy dni.'})),
  O(3,'Czego uczyły się Spartanki?','ćwiczyły (biegały, rzucały dyskiem) oraz uczyły się czytać, pisać i liczyć',['tylko gotowania','walki w falandze','nie uczyły się niczego'],'Zarządzały majątkiem, gdy mężczyźni byli na wojnie.')
@@ -720,7 +720,7 @@ const TOPICS_R5=[
  {id:'rzPrawo',ch:53,name:'Prawo rzymskie',hint:'W V w. p.n.e. przepisy wyryto na dwunastu tablicach i ustawiono na Forum Romanum – prawo XII tablic. Każdy obywatel mógł je poznać. Prawo rzymskie stało się podstawą prawa w wielu państwach, także w Polsce. Zasady: „Prawo nie działa wstecz”, „Umów należy dotrzymywać”.'},
  {id:'rzSlady',ch:53,name:'Ślady imperium: drogi i zabytki',hint:'Na ziemiach imperium jest dziś ponad 20 państw. Wał Hadriana (II w. n.e., Brytania, 117 km). Faktoria w Pruszczu Gdańskim – szlak bursztynowy. Akwedukt Pont du Gard (I w. p.n.e., Francja) – akwedukty doprowadzały wodę. Drogi z kamieni i żwiru, kamienie milowe; „Wszystkie drogi prowadzą do Rzymu”. Pompeje zniszczył wybuch Wezuwiusza 24 sierpnia 79 r. n.e.'},
  {id:'chrPocz',ch:54,name:'Narodziny chrześcijaństwa',hint:'Palestynę zamieszkiwali Żydzi, wyznawcy judaizmu – monoteizmu (jeden Bóg, Jahwe). Rzymianie podbili ją w I w. p.n.e. Jezus z Nazaretu ok. 30 roku n.e. zaczął nauczać z apostołami (Dekalog i miłość do Boga i bliźnich). W 33 roku n.e. został ukrzyżowany. Wiara w jego zmartwychwstanie dała początek chrześcijaństwu.'},
- {id:'chrRozw',ch:54,name:'Rozwój chrześcijaństwa w cesarstwie',hint:'Apostołowie, zwłaszcza Paweł z Tarsu, głosili nową wiarę. Wspólnoty – gminy, na czele biskup; pierwszym biskupem Rzymu był apostoł Piotr. Pierwsi chrześcijanie: głównie niewolnicy i plebejusze. Prześladowania (chrześcijanie nie oddawali czci cesarzom), spotkania w katakumbach, znak ryby. 313 r. – Konstantyn Wielki wydał edykt mediolański (wolność religijna). Pod koniec IV w. jedyna uznana religia. Do Polski – w X wieku.'},
+ {id:'chrRozw',ch:54,name:'Rozwój chrześcijaństwa w cesarstwie',hint:'Apostołowie, zwłaszcza Paweł z Tarsu, głosili nową wiarę. Wspólnoty – gminy, na czele biskup; pierwszym biskupem Rzymu był apostoł Piotr. Pierwsi chrześcijanie: głównie niewolnicy i plebejusze. Prześladowania (chrześcijanie nie oddawali czci cesarzom), spotkania w katakumbach, znak ryby. 313 r. – Konstantyn Wielki i Licyniusz uzgodnili wolność religijną w Mediolanie (wolność religijna). W 380 r. chrześcijaństwo nicejskie stało się religią państwową. Do Polski – w X wieku.'},
  {id:'sprR5',ch:55,name:'Sprawdź wiedzę: Rzym',hint:'Królestwo (VIII–VI w. p.n.e.), republika (do I w. p.n.e.), cesarstwo (od Oktawiana Augusta do 476 r.). Przyczyny upadku: najazdy barbarzyńców, kryzys, walka o władzę. Legioniści – ciężkozbrojna piechota. Łuk Konstantyna – brama triumfów, Koloseum – amfiteatr, akwedukt – woda z gór.'}
 ];
 const GODS=[['Jowisz','władca bogów i nieba, władał piorunami'],['Junona','żona Jowisza, opiekunka rodzin, królowa nieba'],['Minerwa','bogini mądrości, rzemiosł i sprawiedliwej wojny'],['Mars','bóg wojny'],['Neptun','władca mórz, jego bronią był trójząb']];
@@ -745,7 +745,7 @@ rzPocz:[
 ],
 rzUstr:[
  Ord(1,'Ułóż ustroje Rzymu od najdawniejszego.',['królestwo','republika','cesarstwo'],'Najpierw królestwo, potem republika, a od Oktawiana Augusta cesarstwo.'),
- O(1,'Kto był pierwszym władcą Rzymu?','Romulus',['Juliusz Cezar','Oktawian August','Neptun'],'Po nim panowało jeszcze sześciu królów.'),
+ O(1,'Kto według legendy był pierwszym królem Rzymu?','Romulus',['Juliusz Cezar','Oktawian August','Neptun'],'Po nim panowało jeszcze sześciu królów.'),
  O(1,'Kto był pierwszym rzymskim cesarzem?','Oktawian August',['Juliusz Cezar','Romulus','Konstantyn Wielki'],'Oktawian wygrał wojnę domową po śmierci Cezara i używał tytułu cezar.'),
  O(1,'Republika to ustrój, w którym:','przedstawiciele na najwyższe urzędy są wybierani przez społeczeństwo na określony czas',['rządzi król do śmierci','władzę ma tylko cesarz','rządzą kapłani'],'Tak brzmi definicja.'),
  SQ(2,'Królestwo, republika czy cesarstwo?',USTR,USTRX,4,listExpl),
@@ -892,10 +892,10 @@ chrRozw:[
  O(2,'Kim byli pierwsi chrześcijanie w Rzymie?','głównie niewolnicy i plebejusze',['tylko cesarze','tylko senatorowie','legioniści z Germanii'],'Jezus głosił, że wszyscy są równi przed Bogiem.'),
  O(2,'Dlaczego Rzymianie prześladowali chrześcijan?','bo chrześcijanie nie oddawali boskiej czci cesarzom i bano się gniewu bogów',['bo chrześcijanie nie płacili za termy','bo chrześcijanie budowali drogi','bo chrześcijanie mówili po grecku'],'Rzymianie bali się, że doprowadzi to do upadku państwa.'),
  O(2,'Gdzie spotykali się chrześcijanie w czasach prześladowań?','w katakumbach, czyli podziemnych korytarzach',['w Koloseum','w senacie','w willach patrycjuszy'],'W katakumbach chowano też zmarłych.'),
- O(2,'Kto wydał edykt mediolański i kiedy?','cesarz Konstantyn Wielki w 313 roku',['Juliusz Cezar w 44 roku p.n.e.','Oktawian August w 1 roku n.e.','Romulus w 753 roku p.n.e.'],'Edykt zapewnił wolność religijną.'),
+ O(2,'Który z tych cesarzy porozumiał się z Licyniuszem w sprawie wolności religijnej i kiedy?','cesarz Konstantyn Wielki w 313 roku',['Juliusz Cezar w 44 roku p.n.e.','Oktawian August w 1 roku n.e.','Romulus w 753 roku p.n.e.'],'Edykt zapewnił wolność religijną.'),
  O(2,'Wolność religijna to:','swoboda wyznawania dowolnej religii i prawo do zmiany wiary',['obowiązek czczenia cesarza','zakaz wszystkich religii','wiara w wielu bogów'],'Definicja ze słowniczka.'),
  SQ(3,'Edykt mediolański: przyczyna, wydarzenie czy skutek?',['przyczyna','wydarzenie','skutek'],[['wzrost znaczenia chrześcijaństwa w cesarstwie',0],['Konstantyn Wielki wydaje edykt w 313 roku',1],['koniec prześladowań chrześcijan',2],['rozwój chrześcijaństwa',2]],4,listExpl),
- O(3,'Kiedy chrześcijaństwo stało się jedyną religią uznawaną w Cesarstwie Rzymskim?','pod koniec IV wieku',['w I wieku p.n.e.','w X wieku','w XV wieku'],'Po edykcie chrześcijanami zostawali coraz częściej patrycjusze, a nawet cesarze.'),
+ O(3,'Kiedy chrześcijaństwo nicejskie stało się religią państwową w Cesarstwie Rzymskim?','pod koniec IV wieku',['w I wieku p.n.e.','w X wieku','w XV wieku'],'Edykt tesaloński wydano w 380 roku, czyli pod koniec IV wieku.'),
  O(3,'Kiedy chrześcijaństwo dotarło na ziemie dzisiejszej Polski?','w X wieku',['w I wieku','w 313 roku','w XVIII wieku'],'Dowiesz się o tym w klasie 5.'),
  O(3,'Dlaczego pierwsze gminy chrześcijańskie powstawały głównie w miastach portowych?','bo apostołowie podróżowali po Morzu Śródziemnym i tam spotykali wielu ludzi',['bo w miastach portowych nie było Rzymian','bo chrześcijanie byli rybakami','bo cesarz tak nakazał'],'Pierwsze gminy powstawały nad Morzem Śródziemnym, a w I wieku n.e. także w Rzymie.'),
  NM(3,()=>({q:'Policz lata.',fields:[F('Ile lat minęło od ukrzyżowania Jezusa (33) do edyktu mediolańskiego (313)?',280,'n',{unit:'lat'}),F('W którym wieku wydano edykt mediolański?',4,'w',{unit:'wiek',ph:'np. IV'})],expl:'313 − 33 = 280 (prawie trzy wieki). 313 → 3 + 1 = IV wiek.'}))

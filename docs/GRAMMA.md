@@ -127,3 +127,9 @@ Test kampanii uruchamia się przez `node v2/tools/chrono.cjs`. Sprawdza oba tryb
 ### 2026-12-14 – CHRONO w LEVEL 4 1.0.8
 
 Wspólna lista gier i reset rodzica pozostają bez zmian. CHRONO używa analogowego panelu pod lewym kciukiem. Ruch w górę wywołuje skok, ruch w dół przyspiesza opadanie i pozwala zejść z górnej półki. Powiększono osobny przycisk skoku. Dodano 21 zagadek przy flagach 1, 3 i 5, razem 42. Dotychczasowe zagadki zachowują numery 0–20. Nowe cele poboczne nagradzają zbieranie przedmiotów i naprawę robotów po 300 pkt za etap. Testy obejmują kampanię, punktację i wznawianie. Bez zmian w banku GRAMMA.
+
+### 2026-12-14 – CHRONO w LEVEL 4 1.0.9
+
+Bez zmian w zadaniach GRAMMA. Wspólny panel rodzica uwzględnia obie kampanie CHRONO. Stary zapis można kontynuować. Mapa Polski pokazuje postęp gry i nie przedstawia miejsc wydarzeń antycznych.
+
+Kampania historii korzysta z 30 tematów CHAPTERS w kolejności z v2/content/hist/data.js, w tym z tematów dodatkowych i powtórek. Każdy ma 50 kart. Wśród 1500 różnych poleceń 794 pochodzą z ćwiczeń aplikacji, w tym pojedynczych elementów klasyfikacji, a 706 to zagadki dodatkowe. Część zagadek utrwala to samo pojęcie na różne sposoby. Słowniczek w Notatniku Miry obejmuje też terminy wykraczające poza bazę ćwiczeń. Dwie rundy po 8 i 10 kart dają 540 zadań na przejście. Test porównuje tytuły i liczebność, nie poprawność każdego faktu. Przegląd AI, bez kontroli nauczyciela i porównania z konkretnym podręcznikiem.
