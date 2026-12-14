@@ -5,14 +5,20 @@ import { K_KEY } from './konst';
 import { STORE_KEY } from './sync';
 import type { GSave } from './gramma';
 
-export const games = { lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure' };
+export const games = { chrono: 'CHRONO / Impuls', lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure' };
 export type Other = keyof typeof games;
-const keys = { lab: KEY, stars: K_KEY, adventure: STORE_KEY };
+const keys = { chrono: 'impuls-campaign-v1', lab: KEY, stars: K_KEY, adventure: STORE_KEY };
 const archive = 'sprawdziany-game-archive';
 export function previewGame(store: KV, game: Other) {
   const key = keys[game], raw = store.getItem(key);
   if (!raw) return null;
   const old = JSON.parse(raw);
+  if (game === 'chrono') {
+    if (!old || (old.v !== undefined && old.v !== 1)) throw Error('Nieznana wersja zapisu.');
+    const n = old.rank?.length || 0;
+    if (!old.best && !n && !old.done?.length && !old.friends?.length && !old.rounds?.some((r: any) => r?.elapsed) && !old.cp?.some((i: number) => i >= 0) && !old.loot?.flat().some(Boolean)) return null;
+    return { key, raw, data: old, next: { v: 1, easy: !!old.easy }, text: `Zagadki: ${old.done?.length || 0}. Wpisy w rankingu: ${n}. Wyzerujesz również zapis rundy, odblokowane etapy, roboty i pamiątki na tym urządzeniu.` };
+  }
   if (old?.v !== (game === 'adventure' ? 2 : 1)) throw Error('Nieznana wersja zapisu.');
   if (game === 'stars') {
     const n = Object.keys(old.done).length;

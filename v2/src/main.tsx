@@ -415,7 +415,7 @@ function gamesTopHtml(): string {
 function vGamesPanel(): string {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return '';
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `<div class="ent-row">${grEntry()}${kstEntry()}${obwEntry()}${advEntry()}</div>
+  return foldSec('mem-games', '🎮 Gry', 'Nauka przez zabawę – wybierz przedmiot', `<div class="ent-row">${gameButtons()}</div>
     <div class="subj-grid">${withGames.map(s => `<button class="subj sq" data-act="games-open" data-v="${s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})" aria-label="Gry: ${esc(s.name)}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon}</span><b>${s.name}</b><span class="sq-meta">🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
     <div class="gtop">${gamesTopHtml()}</div>`, '', 'games-panel');
 }
@@ -424,7 +424,7 @@ function vAllGames(): string {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return `<section class="hello"><h1>🎮 Gry</h1><p class="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
-  <div class="ent-row">${grEntry()}${kstEntry()}${obwEntry()}${advEntry()}</div>
+  <div class="ent-row">${gameButtons()}</div>
   <div class="gsub" role="group" aria-label="Przedmiot">${withGames.map(s => `<button class="subj sq gsub-b${cur?.id === s.id ? ' on' : ''}" data-act="gsub" data-v="${s.id}" aria-pressed="${cur?.id === s.id}" style="--c:var(--c-${s.id});--cs:var(--cs-${s.id})"><span class="big-ic">${ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon}</span><b>${s.name}</b><span class="sq-meta">${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}</span></button>`).join('')}</div>
   ${cur ? `<section class="stack sg-sec">${cur.dzialy.filter(d => d.games?.length).map(d => `<div class="sg-dz"><h3>${esc(d.name)}</h3>${vGames(d, true)}</div>`).join('')}</section>` : ''}`;
 }
@@ -445,16 +445,63 @@ function advCtx(): AdvCtx {
 }
 function advLaunch(d: Dzial, g: GameDef, from: View) { SUBJ = MATH(); DZ = d; GAME = g; GAME_FROM = from; go('game'); }
 const isAdv = () => VIEW === 'adv' || VIEW === 'advp' || (VIEW === 'game' && (GAME_FROM === 'adv' || GAME_FROM === 'advp'));
-const KST_IN = `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 32 12 14M32 32l20-18M32 32v24" stroke="#111" stroke-width="3"/><path d="M32 22l9 5v10l-9 5-9-5V27z" fill="#ffd23f" stroke="#111" stroke-width="3"/><path d="M12 6l6 3.5v7L12 20l-6-3.5v-7z" fill="#a7f3d0" stroke="#111" stroke-width="3"/><path d="M52 6l6 3.5v7L52 20l-6-3.5v-7z" fill="#c4b5fd" stroke="#111" stroke-width="3"/><path d="M32 50l6 3.5v7L32 64l-6-3.5v-7z" fill="#93c5fd" stroke="#111" stroke-width="3"/></svg><span><small>KLASAUP 4 · WSZYSTKIE PRZEDMIOTY</small><b>Konstelacja wiedzy</b><em>5 przedmiotów × 15 gwiazd – przejdź całą mapę</em></span>`;
-const KST_LBL = 'Nowość: Konstelacja wiedzy – mapa 75 gwiazd z pięciu przedmiotów';
-const grEntry = () => `<button class="gr-entry" data-act="gramma" aria-label="GRAMMA – gramatyka polska: nauka i gry"><span class="gr-entry-ic" aria-hidden="true">Aa</span><span><b>GRAMMA</b><small>Gramatyka polska: NAUKA i GRA</small></span></button>`;
-const kstEntry = () => `<button class="kst-entry" data-act="konst" aria-label="${KST_LBL}">${KST_IN}</button>`;
-/** baner wejścia do Math Adventure w sekcji gier */
-const OBW_CHIP = '<svg width="56" height="56" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#05010D" stroke="#00F0FF" stroke-width="3"/><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="#00F0FF" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="17" font-weight="700" fill="#FFE500" font-family="ui-monospace, monospace">×</text></svg>';
-const OBW_T = ['KLASAUP · MATEMATYKA + LOGIKA', 'Math Lab', 'Naucz się tabliczki mnożenia! Do tego potęgi, bramki logiczne i 0/1'];
-const obwEntry = () => `<button class="obw-entry" data-act="obw" aria-label="Nowość: Math Lab – naucz się tabliczki mnożenia; potęgi, bramki logiczne, systemy 0/1 i gry Warsztatu"><span class="obw-entry-art" aria-hidden="true">${OBW_CHIP}</span><span class="adv-entry-t"><small>${OBW_T[0]}</small><b>${OBW_T[1]}</b><span>${OBW_T[2]}</span></span><span class="obw-new">NOWOŚĆ</span></button>`;
-const advEntry = () => `<button class="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span class="adv-entry-art" aria-hidden="true">${advEmblem(72, 'ent')}</span>
-  <span class="adv-entry-t"><small>KLASAUP · MATEMATYKA</small><b>Math Adventure</b><span>Misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span class="adv-entry-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span></button>`;
+// Stała grafika i tekst wspólne dla obu widoków gier.
+const grEntryLabel = 'GRAMMA – gramatyka polska: nauka i gry';
+const grEntryArt = `
+  <svg aria-hidden="true" viewBox="0 0 106 86" fill="#101016" stroke="#101016" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56 14l3-9m6 13 9-9M25 14l-6-9"/>
+    <path fill="#ff86b8" d="M66 31C24 32 26 75 69 72L86 82l-2-14C112 52 98 29 66 31Z"/>
+    <path fill="#fffdf3" d="M35 14C2 12-6 44 14 55L9 73l20-13C69 62 70 15 35 14Z"/>
+    <path stroke="none" d="M28 22h10l-3 20h-6Z"/>
+    <circle cx="32" cy="50" r="3"/>
+    <path fill="none" stroke-width="6" d="M66 44c2-9 19-7 14 2-2 4-8 3-8 9"/>
+    <circle cx="72" cy="63" r="2"/>
+  </svg>
+  <span class="gr-entry-title"><b>GRAMMA</b><small>Gramatyka polska</small></span>
+  <span class="gr-tiles" aria-hidden="true"><i>ó</i><i>ż</i><i>ą</i></span>`;
+const OBW_CHIP = '<svg width="56" height="56" viewBox="0 0 64 64"><rect x="16" y="16" width="32" height="32" rx="4" fill="#05010D" stroke="#00F0FF" stroke-width="3"/><path d="M24 6v10M32 6v10M40 6v10M24 48v10M32 48v10M40 48v10M6 24h10M6 32h10M6 40h10M48 24h10M48 32h10M48 40h10" stroke="#00F0FF" stroke-width="3"/><path d="M25 25 39 39M39 25 25 39" stroke="#FFE500" stroke-width="4.5" stroke-linecap="round"/></svg>';
+const constellation = `<svg viewBox="0 0 80 74" aria-hidden="true" fill="#fff">
+  <path d="M7 43 23 14 43 36 70 21 59 58 43 36 24 61 7 43" fill="none" stroke="#92cdff" stroke-width="1.6"/>
+  <circle cx="7" cy="43" r="3"/><circle cx="24" cy="61" r="3"/><circle cx="59" cy="58" r="3"/>
+  <path d="m23 4 2 8 8 2-8 2-2 8-2-8-8-2 8-2zm47 9 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+  <path fill="#ffef9f" d="m43 21 3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/></svg>`;
+const circuit = `<svg viewBox="0 0 86 76" fill="none" stroke="#31e9ff" stroke-width="2">
+  <path d="M86 10H54L28 36H10M86 22H60L35 47H21M86 34H66L42 58H29M86 46H72L52 66"/>
+  <g fill="#07142d"><circle cx="10" cy="36" r="4"/><circle cx="21" cy="47" r="4"/><circle cx="29" cy="58" r="4"/><circle cx="52" cy="66" r="4"/></g></svg>`;
+const trail = `<svg viewBox="0 0 86 76" fill="none" stroke="#ffe8a0" stroke-width="2.5">
+  <path d="M84 76Q62 55 37 63T12 48Q13 39 40 41T62 25" stroke-dasharray="5 4"/>
+  <path d="M61 27V5l19 6-19 6" fill="#ffbd45"/><circle cx="18" cy="62" r="4" fill="#ffbd45"/></svg>`;
+
+// Wyłącznie własne, statyczne fragmenty. Oba widoki używają tych samych przycisków.
+function openChrono() {
+  if (document.getElementById('chrono-frame')) return;
+  const frame = document.createElement('iframe');
+  frame.id = 'chrono-frame';
+  frame.title = 'CHRONO / Impuls';
+  frame.src = './chrono/index.html';
+  const close = (e: MessageEvent) => {
+    if (e.source !== frame.contentWindow || e.data !== 'chrono-close') return;
+    window.removeEventListener('message', close);
+    frame.remove();
+    document.querySelector<HTMLButtonElement>('.chrono-entry')?.focus();
+  };
+  window.addEventListener('message', close);
+  document.body.appendChild(frame);
+  frame.focus();
+}
+const gameEntries = [
+  { act:'chrono', cls:'chrono-entry', label:'CHRONO Impuls – przygoda z historią Polski',
+    html:`<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#52ffff" stroke-width="4"><circle cx="40" cy="40" r="31" fill="#121339"/><path d="M40 11v7m29 22h-7M40 69v-7M11 40h7"/><path fill="#ffe369" stroke="none" d="M50 13 24 44h13l-6 23 25-32H43Z"/></svg></i><span><b>CHRONO <em>/ Impuls</em></b><small>Historia · podróż w czasie</small></span>` },
+
+  { act:'gramma', cls:'gr-entry', label:grEntryLabel, html:grEntryArt },
+  { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 75 gwiazd z pięciu przedmiotów',
+    html:`${constellation}<span><b>Konstelacja wiedzy</b><small>5 przedmiotów × 15 gwiazd</small></span><i class="planet" aria-hidden="true"></i>` },
+  { act:'obw', cls:'obw-entry', label:'Math Lab – tabliczka mnożenia, potęgi, bramki logiczne i systemy 0/1',
+    html:`<i aria-hidden="true">${OBW_CHIP}</i><span><b>Math Lab</b><small>Mnożenie, potęgi i logika</small></span><i aria-hidden="true">${circuit}</i><strong class="obw-new">NOWOŚĆ</strong>` },
+  { act:'adv', cls:'adv-entry', label:'Math Adventure – misje z matematyki w KlasaUp 4',
+    html:`<i aria-hidden="true">${advEmblem(72, 'ent', true)}</i><span><b>Math Adventure</b><small>Matematyczne misje klasy 4</small></span><i aria-hidden="true">${trail}</i>` },
+];
+const gameButtons = () => gameEntries.map(e => `<button class="${e.cls}" data-act="${e.act}" aria-label="${e.label}">${e.html}</button>`).join('');
 
 /* ---------- zapowiedziane sprawdziany i kalendarz ---------- */
 let EXF: { subj: string; date: string; where: string; kind: 'test' | 'hw' } | null = null, EXMSG = '', EXDEL = '';
@@ -1138,18 +1185,8 @@ function DzExam({ dz, long = false }: { dz: string; long?: boolean }) {
   const e = upcoming().find(x => x.dz === dz); if (!e) return null;
   return long ? <p className="ex-line"><b className="ex-i">!</b>{' Sprawdzian z tego działu: '}<b>{shortDate(e.date)}</b>{` (${whenTxt(e.date)})${e.note ? ' · ' + e.note : ''}`}</p> : <span className="ex-tag"><b>!</b>{` ${shortDate(e.date)}`}</span>;
 }
-function ObwEntry() {
-  return <button className="obw-entry" data-act="obw" aria-label="Nowość: Math Lab – naucz się tabliczki mnożenia; potęgi, bramki logiczne, systemy 0/1 i gry Warsztatu"><span className="obw-entry-art" aria-hidden="true" {...raw(OBW_CHIP)} /><span className="adv-entry-t"><small>{OBW_T[0]}</small><b>{OBW_T[1]}</b><span>{OBW_T[2]}</span></span><span className="obw-new">NOWOŚĆ</span></button>;
-}
-function GrEntry() {
-  return <button className="gr-entry" data-act="gramma" aria-label="GRAMMA – gramatyka polska: nauka i gry"><span className="gr-entry-ic" aria-hidden="true">Aa</span><span><b>GRAMMA</b><small>Gramatyka polska: NAUKA i GRA</small></span></button>;
-}
-function KstEntry() {
-  return <button className="kst-entry" data-act="konst" aria-label={KST_LBL} {...raw(KST_IN)} />;
-}
-function AdvEntry() {
-  return <button className="adv-entry" data-act="adv" aria-label="Math Adventure – misje z matematyki w KlasaUp 4"><span className="adv-entry-art" aria-hidden="true" {...raw(advEmblem(72, 'ent'))} />
-    <span className="adv-entry-t"><small>KLASAUP · MATEMATYKA</small><b>Math Adventure</b><span>Misje klasy 4 – wszystkie gry z matematyki na jednej mapie</span></span><span className="adv-entry-go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg></span></button>;
+function GameButtons() {
+  return <>{gameEntries.map(e => <button key={e.act} className={e.cls} data-act={e.act} aria-label={e.label} {...raw(e.html)} />)}</>;
 }
 function MatForm({ sid }: { sid: string }) {
   return <div className="cm-form"><input key={'t' + RSEQ} id={`cm-title-${sid}`} maxLength={80} placeholder="Tytuł, np. Rozdział 1 – liczebniki" aria-label="Tytuł materiału" /><textarea key={'x' + RSEQ} id={`cm-text-${sid}`} rows={3} maxLength={5000} placeholder="Notatka: najważniejsze wiadomości, słówka, daty…" aria-label="Treść materiału" /><button className="primary" data-act="cm-add" data-s={sid}>＋ Dodaj materiał</button></div>;
@@ -1452,7 +1489,7 @@ function AllGames() {
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
-    <div className="ent-row"><GrEntry /><KstEntry /><ObwEntry /><AdvEntry /></div>
+    <div className="ent-row"><GameButtons /></div>
     <div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
     {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
 }
@@ -1566,7 +1603,7 @@ function PSubjectView() {
 function GamesPanel() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><GrEntry /><KstEntry /><ObwEntry /><AdvEntry /></div>
+  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><GameButtons /></div>
     <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
     <div className="gtop" {...raw(gamesTopHtml())} /></Fold>;
 }
@@ -1902,6 +1939,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'resetok': if (syncOn() && !confirmed) break; CONFIRM = false; reset(); location.reload(); break;
     case 'obw': OBWK++; go('obw'); break;
     case 'konst': KSTK++; go('konst'); break;
+    case 'chrono': openChrono(); break;
     case 'parent-games': case 'gramma': parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
     case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
@@ -2076,6 +2114,8 @@ document.addEventListener('change', e => {
 /** systemowy przycisk Wstecz (aplikacja na Androidzie): zamyka okno albo cofa o jeden ekran.
     true = obsłużone w aplikacji, false = jesteśmy na ekranie startowym (system może zamknąć aplikację). */
 (window as Window & { __klasaupBack?: () => boolean }).__klasaupBack = () => {
+  const chrono = document.querySelector<HTMLIFrameElement>('#chrono-frame');
+  if (chrono) { chrono.contentWindow?.postMessage('chrono-back', '*'); return true; }
   if (CAL.open) { CAL.open = false; EXF = null; renderCal(); return true; }
   if (PRINT) { PRINT = null; renderPrint(); return true; }
   if (SETTINGS) { SETTINGS = false; PRESET = false; PED = -1; render(); return true; }
@@ -2142,6 +2182,6 @@ try { const pl = (window as Window & { Capacitor?: { getPlatform?: () => string 
 applyAll();
 loadDraft();
 render();
-initSync({ renderSettings, idle: () => !['run', 'school', 'game', 'advp', 'math', 'obw', 'gramma', 'konst'].includes(VIEW) && !memBusy(), openSync: openSyncPanel });
+initSync({ renderSettings, idle: () => VIEW === 'home' && !SETTINGS && !CAL.open && !memBusy(), openSync: openSyncPanel });
 /** Ustawienia → Synchronizacja rozwinięta (logowanie / zakładanie konta rodzica, kod rodziny) */
 function openSyncPanel() { SETTINGS = true; renderSettings(); document.querySelectorAll<HTMLDetailsElement>('details[data-fold="syncbk"],details[data-fold="sync"]').forEach(d => { d.open = true; }); requestAnimationFrame(() => document.querySelector('details[data-fold="sync"]')?.scrollIntoView({ block: 'start' })); }

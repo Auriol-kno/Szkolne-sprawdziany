@@ -68,7 +68,7 @@ function takeJoin(url: string) { const j = parseJoin(url); if (!j) return; JOINQ
 export const syncOn = () => !!cloud.session && !!cloud.meta.fam;
 export const isViewer = () => syncOn() && cloud.meta.role === 'viewer';
 
-/** synchronizacja; gdy przyszły zmiany z innego urządzenia – przeładowanie (od razu albo po skończonym ćwiczeniu) */
+/** synchronizacja; gdy przyszły zmiany z innego urządzenia – przeładowanie (tylko na wolnym ekranie startowym) */
 export async function syncNow(manual = false, prefer?: Prefer): Promise<void> {
   if (PREVIEW) return;
   if (!syncOn() || BUSY) return;
@@ -78,14 +78,23 @@ export async function syncNow(manual = false, prefer?: Prefer): Promise<void> {
     const r = await cloud.sync(Date.now(), prefer);
     CHOICE = r.conflicts;
     if (CHOICE.length) { MSG = ''; return; }
-    MSG = manual ? (r.pulled.length ? 'Pobrano zmiany z innego urządzenia – odświeżam…' : r.pushed ? 'Wysłano zmiany do chmury ✓' : 'Wszystko aktualne ✓') : MSG;
-    if (r.pulled.length) { if (C.idle()) reload(); else PENDING_RELOAD = true; }
+    MSG = manual ? (r.pulled.length ? 'Pobrano zmiany. Widoki odświeżą się po powrocie na ekran startowy.' : r.pushed ? 'Wysłano zmiany do chmury ✓' : 'Wszystko aktualne ✓') : MSG;
+    if (r.pulled.length) PENDING_RELOAD = true;
   } catch (e) { ERR = e instanceof SyncError ? e.message : 'Synchronizacja nie powiodła się.'; if (!manual) ERR = 'Ostatnia synchronizacja: ' + ERR; }
-  finally { APPLYING = false; BUSY = false; C.renderSettings(); }
+  finally { APPLYING = false; BUSY = false; C.renderSettings(); syncIdleCheck(); }
 }
-function reload() { try { sessionStorage.setItem('klasaup-sync-note', '1'); } catch { /* */ } setTimeout(() => location.reload(), 400); }
-/** aplikacja woła przy każdym renderze – zaległe przeładowanie po skończonym ćwiczeniu */
-export function syncIdleCheck() { if (PENDING_RELOAD && C.idle()) { PENDING_RELOAD = false; reload(); } }
+let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+/** Pobranie zapisuje dane od razu. W czasie oczekiwania użytkownik może otworzyć grę. */
+export function syncIdleCheck() {
+  if (!PENDING_RELOAD || BUSY || refreshTimer !== null || !C.idle() || document.hidden) return;
+  refreshTimer = setTimeout(() => {
+    refreshTimer = null;
+    if (BUSY || !C.idle() || document.hidden) return;
+    PENDING_RELOAD = false;
+    try { sessionStorage.setItem('klasaup-sync-note', '1'); } catch { /* */ }
+    location.reload();
+  }, 400);
+}
 function schedule() { if (!syncOn() || APPLYING || isViewer()) return; if (TIMER) clearTimeout(TIMER); TIMER = setTimeout(() => { TIMER = null; syncNow(); }, 12_000); }
 
 export function initSync(c: Ctx) {
@@ -110,7 +119,7 @@ export function initSync(c: Ctx) {
   }
   try { if (sessionStorage.getItem('klasaup-sync-note')) { sessionStorage.removeItem('klasaup-sync-note'); MSG = 'Pobrano zmiany z innego urządzenia ✓'; } } catch { /* */ }
   if (syncOn()) syncNow();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (TIMER) { clearTimeout(TIMER); TIMER = null; syncNow(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncIdleCheck(); syncNow(); } else if (TIMER) { clearTimeout(TIMER); TIMER = null; syncNow(); } });
   addEventListener('online', () => syncNow());
 }
 

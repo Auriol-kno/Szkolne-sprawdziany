@@ -101,3 +101,25 @@ Kontrola polonisty, rozwój banku, rzeczywiste konto testowe i synchronizacja dw
 Po partii 12 przeszły 792 testy w 26 plikach, bez błędów. TypeScript i kompilacja poprawne. Testy obejmują cały bank, w tym odrzucanie niepoprawnych wariantów odpowiedzi i przeliczenie liter oraz sylab w nowej partii.
 
 W Chromium sprawdzono 10 pytań Wielkiego testu, panel, symulowane potwierdzenie resetu i wirtualny czytnik. Osobna runda z wybranymi nowymi pozycjami objęła osiem typów zadań, w obu wariantach wynik 8/8. Szerokość 320 px w trybie jasnym i 390 px w ciemnym. Kontrast wyłączonego „Sprawdź” odpowiednio 7,47:1 i 11,12:1. Pełny wcześniejszy przebieg 106 kontroli całej aplikacji dotyczył partii 11.
+
+## Wejście do gier – 13 grudnia 2026
+
+Wspólna lista poziomych przycisków w obu widokach. GRAMMA ma dymki i płytki ó, ż, ą oraz dostępny opis nauki i gry. Pozostałe gry mają własne motywy. Bez zmian w banku i wynikach. Po wykryciu 2 px nadmiaru w Konstelacji zmniejszono pierścień. Chromium po poprawce, 320 i 430 px w jasnym motywie oraz 390 i 768 px w ciemnym, po cztery wejścia bez poziomego przepełnienia. Urządzenie iOS pozostaje do sprawdzenia.
+
+## 14 grudnia 2026 – kafle i powrót na start
+
+Wyśrodkowano większe symbole × i π na kaflach obok GRAMMA. Chromium, 320/390/430/768 px, 8 wejść do gier matematycznych.
+
+Odtworzono niezamierzone przeładowanie przy symulowanym pobraniu zmian na liście gier, mapie Math Adventure i w ustawieniach. Synchronizacja wciąż zapisuje pobrane zmiany. Widoki trzymające dane w pamięci mogą pokazać je dopiero po odświeżeniu na ekranie startowym. Nie zmieniano resetów ani przywracania kopii.
+
+Kontrola regresji w Chromium z zastąpionym wynikiem cloud.sync (pulled zawiera klucz planu). Po 700 ms lista, mapa, ustawienia oraz wejście ze startu do gier lub bezpośrednio dalej do GRAMMA w czasie opóźnienia pozostały na miejscu. Po powrocie logo na start nastąpiło jedno odświeżenie. To odtworzenie jednej przyczyny, bez diagnozy procesu WebView na urządzeniu.
+
+Wersja iOS 1.0.7 obejmuje nowe kafle gier i zmianę momentu przeładowania po synchronizacji. Status wysyłki potwierdza workflow LEVEL 4 TestFlight.
+
+### 2026-12-14 – CHRONO w tym samym menu gier
+
+Kafel CHRONO otwiera app/chrono/index.html. Gra ma 7 etapów, 21 zagadek, 42 pamiątki, 139 robotów, 7 strażników i 137 dodatkowych przeszkód. Przytrzymaj F lub ⚡, by naprawiać roboty. Opcjonalny wyścig liczy czas podczas ruchu świata. Wynik obejmuje 100 pkt za pamiątkę, 150 za zagadkę, 50 za robota, 250 za strażnika i 10 za sekundę zapasu w najlepszej próbie etapu.
+
+Pauza, wyjście i flagi zapisują rundę. Lokalny klucz impuls-campaign-v1 zawiera też 10 najlepszych wyników z pseudonimami. W KlasaUP reset w panelu rodzica korzysta z istniejącego potwierdzenia hasłem i archiwum. Osobny prywatny adres ma własny zapis, bez połączenia z kontem rodzica. Mapa przedstawia umowny szlak. Bank GRAMMA bez zmian.
+
+Test kampanii uruchamia się przez `node v2/tools/chrono.cjs`. Sprawdza oba tryby trudności, zagadki po wczytaniu, strażników, finał, wpis do rankingu i powrót do rundy. Testy automatyczne nie zastępują oceny gry przez dzieci.

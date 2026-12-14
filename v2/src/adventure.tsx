@@ -180,13 +180,15 @@ const SHIP = `<svg viewBox="0 0 220 130" width="220" height="130">
   <circle cx="110" cy="92" r="11" fill="#2A3352" stroke="#7FE3FF" stroke-width="3"/><circle cx="72" cy="90" r="7" fill="#2A3352" stroke="#7FE3FF" stroke-width="2"/><circle cx="148" cy="90" r="7" fill="#2A3352" stroke="#7FE3FF" stroke-width="2"/>
   <path d="M28 94 l6 -2 M186 92 l6 2" stroke="#FF5A5A" stroke-width="3" stroke-linecap="round"/></svg>`;
 /** Emblemat Math Adventure: tarcza z π; kolory z wybranego motywu (--adv-*) */
-export function advEmblem(size: number, id = 'ae'): string {
+export function advEmblem(size: number, id = 'ae', largePi = false): string {
   const h = Math.round(size * 112 / 96);
   const SH = 'M48 6 L88 19 V55 C88 80 71 97 48 106 C25 97 8 80 8 55 V19 Z';
   return `<svg class="adv-emblem" width="${size}" height="${h}" viewBox="0 0 96 112" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--adv-mid,#0E1E63)"/><stop offset="1" style="stop-color:var(--adv-deep,#050A24)"/></linearGradient></defs>
 <path d="${SH}" fill="url(#${id}g)" style="stroke:var(--adv-cy,#4FD8FF)" stroke-width="5" stroke-linejoin="round"/>
 <path d="M48 16 L80 26.5 V55 C80 75 67 89 48 96.5 C29 89 16 75 16 55 V26.5 Z" fill="none" style="stroke:var(--adv-cy,#4FD8FF)" stroke-opacity=".45" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="46" y="72" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="54" style="fill:var(--adv-ink,#fff)">π</text></svg>`;
+${largePi
+  ? '<path d="M24 46Q26 36 36 36H72L70 44H62L59 63Q58 69 66 66L67 72Q50 81 50 66L53 44H43Q41 65 36 74H26Q33 61 34 44Q30 44 27 48Z" fill="#fff"/>'
+  : `<text x="46" y="72" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="54" style="fill:var(--adv-ink,#fff)">π</text>`}</svg>`;
 }
 
 /* ======================= React (V3): Math Adventure ======================= */
