@@ -27,6 +27,7 @@ const solved=(l,i)=>data.done.includes(puzzleId(l,i))&&!(data.pending?.[l]?.incl
 const chapterDone=l=>l===lastRound()?data.won:data.best>l
 const word=()=>[...letters].map((s,i)=>chapterDone(i)?s:'·').join(' ')
 function save(){
+ if(rehearsal)return
  data.level=level;data.cp[level]=checkpoint;data.loot[level]=finds.map(a=>!!a[4])
  if(!hero)return
  data.rounds[level]={x:hero.x,y:hero.y,vx:hero.vx,vy:hero.vy,face:hero.face,floor:blocks.indexOf(hero.floor),age,elapsed,extraJump,drops,cool,shield,hearts,losses,duel,hp:bots.at(-1)?.hp,broken:stages.map(b=>b.broken),race:!!data.race,mission,finished:mission?!!mission.finished:hero.x>=finish-5&&!!hero.floor}
@@ -92,11 +93,13 @@ function start(l=data.level,replay=false){
 }
 const article=document.querySelector('article')
 function modal(kind,tag,title,body,buttons){
+ if(timeStop&&kind!=='locked')return
  mode=kind;buffer=0;held.clear();releasePad();$('panel').hidden=false
  article.innerHTML='<div class="tag">'+tag+'</div><h1>'+title+'</h1><p>'+body+'</p><div id="actions"></div>'
  if(!classic&&['intro','pause','clear'].includes(kind))buttons.splice(1,0,['Notatnik Miry',()=>notes(kind==='intro'?intro:kind==='clear'?complete:pause)])
  if(!classic&&['intro','pause','clear','end'].includes(kind))buttons.push(['Muzeum',()=>museum(({intro,pause,clear:complete,end:ending})[kind])])
  if(alternate&&['intro','pause','end','clear','map'].includes(kind))buttons.push([classic?'Nowy szlak · 30 poziomów':'Pierwsza wyprawa · 7 etapów',switchCampaign])
+ if(rehearsal&&!['lab','select','puzzle','result'].includes(kind))buttons.splice(1,0,['Inna plansza',lab])
  if(embedded)buttons.push(['Wyjdź do gier',leave])
  for(let [label,fn,style] of buttons){
   let b=document.createElement('button');b.textContent=label;b.className=style||'';b.onclick=()=>{wake();tone(560,.07);fn(b)};$('actions').appendChild(b)
@@ -122,6 +125,7 @@ function album(){
  modal('album','Zebrano ◆ '+total()+'/'+maxLoot(),'Pamiątki',list.map((e,i)=>'<b>'+(e[0]||'Finał')+'</b> · '+(e[5].split('|').filter((s,j)=>data.loot[i]?.[j]).join(', ')||'—')).join('<br>'),[['Wróć',pause,'primary']])
 }
 function resume(){
+ if(timeStop)return
  mode='play';$('panel').hidden=true;held.clear();releasePad();buffer=0
  if(checkpoint>=0&&!solved(level,checkpoint))puzzle(checkpoint)
  else if(mission)nextRoom()

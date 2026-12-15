@@ -1,3 +1,6 @@
+import {PlayGate} from './playGate';
+import {gameClock} from './core/playTime';
+import {openChrono} from './chronoFrame';
 import { ParentConfirm } from './parentGames';
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
@@ -473,22 +476,6 @@ const trail = `<svg viewBox="0 0 86 76" fill="none" stroke="#ffe8a0" stroke-widt
   <path d="M61 27V5l19 6-19 6" fill="#ffbd45"/><circle cx="18" cy="62" r="4" fill="#ffbd45"/></svg>`;
 
 // Wyłącznie własne, statyczne fragmenty. Oba widoki używają tych samych przycisków.
-function openChrono() {
-  if (document.getElementById('chrono-frame')) return;
-  const frame = document.createElement('iframe');
-  frame.id = 'chrono-frame';
-  frame.title = 'CHRONO / Impuls';
-  frame.src = './chrono/index.html';
-  const close = (e: MessageEvent) => {
-    if (e.source !== frame.contentWindow || e.data !== 'chrono-close') return;
-    window.removeEventListener('message', close);
-    frame.remove();
-    document.querySelector<HTMLButtonElement>('.chrono-entry')?.focus();
-  };
-  window.addEventListener('message', close);
-  document.body.appendChild(frame);
-  frame.focus();
-}
 const gameEntries = [
   { act:'gramma', cls:'gr-entry', label:grEntryLabel, html:grEntryArt },
   { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 75 gwiazd z pięciu przedmiotów',
@@ -497,8 +484,8 @@ const gameEntries = [
     html:`<i aria-hidden="true">${OBW_CHIP}</i><span><b>Math Lab</b><small>Mnożenie, potęgi i logika</small></span><i aria-hidden="true">${circuit}</i><strong class="obw-new">NOWOŚĆ</strong>` },
   { act:'adv', cls:'adv-entry', label:'Math Adventure – misje z matematyki w KlasaUp 4',
     html:`<i aria-hidden="true">${advEmblem(72, 'ent', true)}</i><span><b>Math Adventure</b><small>Matematyczne misje klasy 4</small></span><i aria-hidden="true">${trail}</i>` },
-  { act:'chrono', cls:'chrono-entry', label:'CHRONO Impuls – sześć rodzajów przygód z historią',
-    html:`<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#52ffff" stroke-width="4"><circle cx="40" cy="40" r="31" fill="#121339"/><path d="M40 11v7m29 22h-7M40 69v-7M11 40h7"/><path fill="#ffe369" stroke="none" d="M50 13 24 44h13l-6 23 25-32H43Z"/></svg></i><span><b>CHRONO <em>/ Impuls</em></b><small>Historia · 6 trybów przygody</small></span>` },
+  { act:'chrono', cls:'chrono-entry', label:'CHRONO Impuls – siedem rodzajów przygód z historią',
+    html:`<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#52ffff" stroke-width="4"><circle cx="40" cy="40" r="31" fill="#121339"/><path d="M40 11v7m29 22h-7M40 69v-7M11 40h7"/><path fill="#ffe369" stroke="none" d="M50 13 24 44h13l-6 23 25-32H43Z"/></svg></i><span><b>CHRONO <em>/ Impuls</em></b><small>Historia · 7 trybów przygody</small></span>` },
 ];
 const gameButtons = () => gameEntries.map(e => `<button class="${e.cls}" data-act="${e.act}" aria-label="${e.label}">${e.html}</button>`).join('');
 
@@ -716,7 +703,7 @@ function gradeSchoolNow() {
 function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-    <div><button class="soft" data-act="parent-games">Panel rodzica · GRAMMA i reset gier</button><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
+    <div><button class="soft" data-act="parent-games">Panel rodzica · CHRONO, GRAMMA i reset gier</button><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
   ${memoryPanel(undefined, undefined, 'pg-mem')}
   ${SUBJECTS.map(s => foldSec('pg-' + s.id, `${s.icon} ${s.name}`, '', s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join(''))).join('')}
@@ -1470,7 +1457,7 @@ function Hub() {
 function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-      <div><button className="soft" data-act="parent-games">Panel rodzica · GRAMMA i reset gier</button><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
+      <div><button className="soft" data-act="parent-games">Panel rodzica · CHRONO, GRAMMA i reset gier</button><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
     <MemoryPanel fold="pg-mem" />
     {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
@@ -1815,7 +1802,10 @@ function render() {
   RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
   /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
-  showReact($('#main'), RVn);
+  const clock = VIEW==='obw'?'lab':VIEW==='konst'?'stars':isAdv()?'adventure':null;
+  const specific = VIEW==='game'&&GAME ? gameClock(SUBJ.id,DZ.id,GAME.id) : null;
+  const gameNode = specific ? <PlayGate key={specific} id={specific}>{RVn}</PlayGate> : RVn;
+  showReact($('#main'), clock ? <PlayGate key={clock} id={clock}>{gameNode}</PlayGate> : gameNode);
   /* test zgodności: HTML dawnej funkcji widoku (wzorzec) – porównywany z DOM z React w E2E */
   (window as any).__klasaupParity = () => ({ view: VIEW, react: true, jsx: RV, legacy: V[VIEW]() });
   $('#main').classList.toggle('wide', VIEW === 'math');

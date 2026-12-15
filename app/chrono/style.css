@@ -53,3 +53,5 @@ article[data-view=map] .atlas{width:min(100%,390px)}
 @media(max-width:370px){header{left:5px;right:5px}#clock,.count{font-size:12px}}
 #jump.on,#jump:active{transform:none;box-shadow:0 0 24px #fff,inset 0 4px #08698d61;background:#e4ffff}
 .skyline{width:100%;display:block;background:linear-gradient(#553b97,#d78184);border-radius:14px;margin:12px 0}article[data-view=echo] p{font-size:23px;color:#ffdd7d}
+#budget{position:fixed;left:50%;bottom:3px;transform:translateX(-50%);padding:3px 8px;background:#080923;color:#ffdd73;font:bold 12px system-ui;border-radius:8px;pointer-events:none;z-index:6}article[data-view=lab] button{width:100%;text-align:left}body:has(#budget:not([hidden])) #era{bottom:27px}
+.stock{color:#ffe59c;background:#110d30;border-radius:12px;padding:8px;margin:6px 0}footer:has(#pad[hidden]){justify-content:flex-end}

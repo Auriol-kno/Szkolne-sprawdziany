@@ -143,3 +143,15 @@ Zapis w impuls-campaign-v1 zachowuje starsze rozpoczęte platformówki. W nowych
 ### 2026-12-14 – LEVEL 4 1.0.10
 
 Przygotowanie wersji iOS do TestFlight z sześcioma trybami CHRONO. Bez zmian w GRAMMA.
+
+### 2026-12-15 – Kurier i dostęp do CHRONO
+
+GRAMMA → Kurier · Rzeczownik. Osobny scenariusz na około 30 minut (szacunek, bez pomiaru u dziecka). Osiem pytań rozpoznawania, 14 zadań o kolejności i pytaniach przypadków, 28 form odmiany i 42 zdania po trzy decyzje. Łącznie 92 zadania i 176 decyzji przed powtórkami. Dla liczby mnogiej ustalamy rodzaj hasła w liczbie pojedynczej. Wołacz nie ma pytania. Zapis lokalny gramma-kurier-v1, bez ocen i danych osobowych. Osobna trasa z powtórką, bez zmiany liczebności głównego banku i XP. Status ai. Analizator Morfeusz 2 dopuszcza przyjęte formy w 42 zdaniach i 28 polach odmiany. Kontekst analizowany przez AI, brak recenzji nauczyciela.
+
+Postępy → Panel rodzica → CHRONO. Potwierdzenie konta przez istniejący mechanizm online. Limit 0–1440 minut na urządzenie, puste pole usuwa limit. Czas na pierwszym planie, w tym pytania, bez pauzy. Klucze chrono-minutes i chrono-spent poza resetem wyników. Ochrona lokalna zależy od pamięci i zegara urządzenia. Próba rodzica jest osobną sesją bez zapisu, kończy się też po ukryciu aplikacji. Brak synchronizacji limitów między urządzeniami.
+
+### 2026-12-15 – LEVEL 4 1.0.11 · osobne limity gier
+
+Postępy → Panel rodzica → Czas gry na tym urządzeniu. Lista obejmuje sześć głównych pozycji (w tym osobno GRAMMA i Kuriera) oraz 113 gier przedmiotowych. Przy zmianie limitu rodzic potwierdza swoje konto. Wpisanie 0 blokuje grę, puste pole usuwa limit. Licznik działa również przed ustaleniem limitu. Zmiana limitu nie zeruje dzisiejszego czasu. Odnowienie następuje według lokalnej daty urządzenia. Czas na innym urządzeniu nie wchodzi do tego zestawienia.
+
+GRAMMA mierzy tylko zadania, nauka i panel rodzica pozostają dostępne. W Math Lab, Konstelacji, Kurierze i Math Adventure liczy się cały widoczny ekran modułu. Misja Math Adventure podlega również limitowi gry przedmiotowej, jeśli taki ustawiono. W CHRONO pozostaje osobna obsługa pauzy i podglądu. Koniec czasu zamyka dostęp do bieżącej rozgrywki. Wznowienie zależy od istniejącego zapisu danej gry.
