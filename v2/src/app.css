@@ -1828,3 +1828,24 @@ html .gr .primary:disabled,html[data-scheme="light"] .gr .primary:disabled{backg
 .ent-row>button.chrono-entry{--edge:#53f8ff;background:linear-gradient(90deg,#090a29 8%,#19113aed 54%,#29095111),url('./chrono/castle.png') center 43%/cover}
 .ent-row>button.chrono-entry b{font-style:italic;color:white}
 .chrono-entry em{color:#61fbff}
+.gr .deliveryStart,.courier{width:100%;margin:auto;border:3px solid #142649;border-radius:20px;overflow:hidden;background:#fff8df;color:#142649;font:600 16px/1.35 system-ui}
+.gr .deliveryStart{padding:15px;text-align:left;background:#ffca45;font-weight:900;font-size:20px}
+.deliveryStart small,.courier small{display:block;font:800 13px/1.5 system-ui;letter-spacing:.04em;text-transform:uppercase;color:#284064}
+.courier{max-width:560px;box-shadow:0 6px #142649}
+.courier .dispatch{display:flex;justify-content:space-between;font:bold 14px system-ui;letter-spacing:.09em;background:#142649;color:white;padding:10px 15px}
+.courier .district{display:block;width:100%;height:auto}
+.courier .parcel{padding:16px}
+.courier h2,.courier p{color:#142649;margin:10px 0;line-height:1.35}
+.courier h2{font-size:clamp(20px,5vw,26px);font-weight:900}
+.courier mark{background:#ffca45;color:#112043;border-radius:6px;padding:0 4px}
+.courier .depots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
+.courier button,.courier summary{min-height:46px;color:#142649;font:bold 15px system-ui;border:2px solid #183052;border-radius:12px;padding:9px 5px;background:white;box-shadow:0 3px #183052}
+.courier summary{padding:12px;cursor:pointer;background:#d1f6ef}
+.courier button:active,.courier button.drive{background:#ffca45;transform:translateY(2px);width:100%}
+.courier .stamps{display:flex;flex-wrap:wrap;gap:4px}
+.courier .stamps span{font:bold 12px system-ui;padding:6px;background:#dce7ef;border-radius:7px}
+.courier .stamps .active{color:white;background:#075955}
+.courier [role=status]{font-size:14px;color:#075955}
+.parent-confirm select{min-height:46px;font:inherit;width:100%;max-width:100%;color:#12234a;background:#fff;border:2px solid #536e9d;border-radius:10px;padding:8px}
+.play-clock,.play-closed{padding:10px 15px;border-radius:14px;color:#fff;background:#19143b;margin-bottom:12px;font:700 16px system-ui}
+.play-closed h2,.play-closed p{color:#fff}.play-closed button.soft{min-height:44px;background:white;color:#19143b}

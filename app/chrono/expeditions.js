@@ -1,7 +1,7 @@
 // Plan każdego świata kończy się strażnikiem na platformach.
-const itinerary='0123451230'+'521340513420'+'35124051342510'+'124530421350'+'531240351420'
-const names=['Skok w czasie','Pościg','Podziemia','Arena impulsu','Budowa','Pod żaglami']
-const tips=['','Biegniesz automatycznie. W bok zmieniaj pas. Skacz nad barierą, pod belką przesuń w dół. Na końcu ustaw się w turkusowej bramie.','Poruszaj się we wszystkich kierunkach. Znajdź złoty klucz i dotrzyj do turkusowych drzwi. ⚡ zatrzymuje patrol.','Podejdź do robota i przytrzymaj ⚡. Omiń różowy krąg lub skocz. Po dwóch naprawach wybierz moc.','Rozwiąż dwie zagadki, a potem wybierz budynek. Postaw wszystkie obiekty, aby otworzyć dalszą drogę.','Steruj statkiem do złotego portu. Omijaj wiry i rafy. ⚡ daje przyspieszenie.']
+const itinerary='0123451230'+'521340613420'+'35124061342510'+'124536421350'+'531246351420'
+const names=['Skok w czasie','Pościg','Podziemia','Arena impulsu','Budowa','Pod żaglami','Puls · ekspert']
+const tips=['','Biegniesz automatycznie. W bok zmieniaj pas. Skacz nad barierą, pod belką przesuń w dół. Na końcu ustaw się w turkusowej bramie.','Poruszaj się we wszystkich kierunkach. Znajdź złoty klucz i dotrzyj do turkusowych drzwi. ⚡ zatrzymuje patrol.','Podejdź do robota i przytrzymaj ⚡. Omiń różowy krąg lub skocz. Po dwóch naprawach wybierz moc.','Rozwiąż dwie zagadki, a potem wybierz budynek. Postaw wszystkie obiekty, aby otworzyć dalszą drogę.','Steruj statkiem do złotego portu. Omijaj wiry i rafy. ⚡ daje przyspieszenie.','Skacz w rytm na złotych kreskach. Dotknij przycisku skoku lub spacji. Po trzech potknięciach odcinek zwalnia.']
 const routeType=l=>classic?0:data.routes?.[l]??Number(itinerary[l])
 const maze=['#############','#...#...#...#','#.#...#...#.#','#.###.#.###.#','#...#...#...#','#.#...#...#.#','#############']
 let grid=maze
@@ -17,7 +17,6 @@ function mazeFor(stage){
  }).map((row,i,rows)=>variant>=2?rows[6-i]:row)
 }
 const houses=['Studnia','Spichlerz','Warsztat','Biblioteka','Port']
-const effects=['Zapewnia wodę mieszkańcom','Chroni zapasy zboża','Dostarcza narzędzia','Przechowuje kroniki','Otwiera szlak handlowy']
 const powers=['Magnes','Tarcza','Zamrożenie','Podwójny impuls','Regeneracja']
 const benefits=['Większy zasięg zbierania','Ochrona na początku etapu','Wolniejsze zagrożenia','Większy zasięg impulsu','Dodatkowa energia po odpowiedzi']
 let mission=null,vertical=0
@@ -32,15 +31,15 @@ function prepareMission(r){
  }
  $('pad').setAttribute('aria-label',type?'Steruj w czterech kierunkach':'Panel ruchu i skoku')
  $('shift').hidden=!!type
- $('jump').hidden=!!type&&![1,3].includes(type)
- $('pulse').hidden=type===1||type===4
- $('pad').hidden=type===4
+ $('jump').hidden=!!type&&![1,3,6].includes(type)
+ $('pulse').hidden=type===6||type===1||type===4
+ $('pad').hidden=type===4||type===6
  $('scene').setAttribute('aria-label','CHRONO · '+names[type])
 }
 function resetRoom(){
  const a=mission,i=a.stage
  grid=mazeFor(i)
- Object.assign(a,{x:a.type===1?400:100,y:a.type===2?90:210,t:0,key:false,shortcut:false,flight:0,burst:0,freeze:0,hit:0,coin:false})
+ Object.assign(a,{travel:0,failures:0,x:a.type===1?400:100,y:a.type===2?90:210,t:0,key:false,shortcut:false,flight:0,burst:0,freeze:0,hit:0,coin:false})
  if(a.sail===2||a.perks.includes(1))shield=Math.max(shield,4)
  if(a.perks.includes(4))hearts=Math.min(5,hearts+1)
  a.target=[680,[90,270,150,210][(i+level)%4]]
@@ -86,8 +85,8 @@ function nextRoom(){
  }
  if(a.room!==a.stage){resetRoom();a.room=a.stage;save()}
 }
-function skyline(ids){
- return '<svg class="skyline" aria-hidden="true" viewBox="0 0 360 94"><circle cx="294" cy="33" r="26" fill="#ffcf71"/><path fill="#405199" d="M0 65L62 23 98 57 178 15 246 63 332 29 360 54V94H0Z"/><path fill="#1e918f" d="M0 73Q150 54 360 70V94H0Z"/>'+ids.map((n,j)=>{
+function skyline(ids,plan=null){
+ return '<svg class="skyline" aria-hidden="true" viewBox="0 0 360 94"><circle cx="294" cy="33" r="26" fill="#ffcf71"/><path fill="#405199" d="M0 65L62 23 98 57 178 15 246 63 332 29 360 54V94H0Z"/><path fill="#1e918f" d="M0 73Q150 54 360 70V94H0Z"/>'+(plan===null?ids:ids.concat(plan)).map((n,j)=>{
  const art=[
   '<path fill="#392754" d="M7 0h5v-36H7zm33 0h5v-36h-5z"/><path fill="#ff8769" d="M0 -33L26 -50 52 -33Z"/><rect y="-16" width="52" height="16" fill="#ffd491"/><ellipse cx="26" cy="-16" rx="26" ry="6" fill="#5cf1f1"/>',
   '<path fill="#e99c57" d="M3 0V-40H49V0Z"/><path fill="#ffd573" d="M-2 -38L26 -58 54 -38Z"/><path stroke="#71394c" stroke-width="4" d="M4 -31H48M4 -19H48M4 -7H48"/>',
@@ -95,16 +94,38 @@ function skyline(ids){
   '<path stroke="#ffe8b2" stroke-width="7" d="M5 -34V0M19 -34V0M33 -34V0M47 -34V0M-3 -1H55"/><path fill="#ffab66" d="M-4 -34L26 -56 56 -34Z"/><circle cx="26" cy="-42" r="4" fill="#601f59"/>',
   '<path fill="#35154b" d="M0 -11H53L43 1H10Z"/><path stroke="#483671" stroke-width="3" d="M24 -12V-55"/><path fill="#ffedbf" d="M21 -50V-16H2ZM27 -50V-16H50Z"/><path stroke="#63f5ff" stroke-width="3" d="M0 5H53"/>'
  ]
- return '<g transform="translate('+(14+j*69)+' 76)">'+art[n]+'</g>'
+ return '<g opacity="'+(j===ids.length?.45:1)+'" transform="translate('+(14+j*69)+' 76)">'+art[n]+'</g>'
  }).join('')+'</svg>'
 }
+const recipes=[[1,2],[3,0],[1,1],[2,1],[2,0]]
+const effectsPlay=['Osada ma wodę. +2 monety na zakupy.','Zapas żywności. +1 moneta za każdą kolejną zagadkę.','Trak obniża cenę drewna o 1.','Kronikarz odzyskuje 3 monety.','Port otwiera handel. +5 monet.']
 function city(){
- const a=mission,count=gates.length/2,n=a.buildings.length,s=a.stage-n*2
+ const a=mission,count=gates.length/2,n=a.buildings.length
  if(n===count){finishMission();return}
- const options=houses.slice(0,count).flatMap((name,i)=>a.buildings.includes(i)?[]:[[name+' · '+effects[i],()=>{
-  a.buildings.push(i);tone(400,.4,1100);save();city()
- }]])
- modal('city','Osada '+(zone(level)+1)+' · '+n+'/'+count+' budynków',s===2?'Wybierz budynek':'Rozbuduj osadę',skyline(a.buildings)+'<br>'+a.buildings.map(i=>houses[i]).join(' · ')+'<br><em>Materiały '+s+'/2</em> · '+(s===2?'Masz drewno i kamień. Buduj!':'Zdobądź '+(s?'kamień':'drewno')+' za rozwiązanie zagadki.'),[...(s===2?options:[['Zdobądź '+(s?'kamień':'drewno'),checkpointRoom,'primary']]),['Pauza',pause]])
+ const needs=recipes.slice(0,count).map((_,i)=>i).filter(i=>!a.buildings.includes(i))
+ a.market??={wood:0,rock:0,paid:0,coins:0,plan:needs[0]}
+ const m=a.market,has=i=>a.buildings.includes(i)
+ m.coins+=(a.stage-m.paid)*(4+Number(has(1)));m.paid=a.stage
+ const p=m.plan,[wood,rock]=recipes[p],price=has(2)?1:2
+ const due=(wood-m.wood)*price+(rock-m.rock)*3
+ const buttons=[]
+ if(a.stage<2*n+2)buttons.push(['Zdobądź '+(has(1)?'5 monet':'4 monety')+' · zagadka',checkpointRoom,'primary'])
+ function buy(k,cost){
+  if(m.coins<cost)return
+  m.coins-=cost;m[k]++;save();city()
+ }
+ if(m.wood<wood&&m.coins>=price)buttons.push(['Kup drewno · '+price,()=>buy('wood',price)])
+ if(m.rock<rock&&m.coins>=3)buttons.push(['Kup kamień · 3',()=>buy('rock',3)])
+ if(!due&&a.stage===2*n+2)buttons.push(['Buduj · '+houses[p],()=>{
+  m.coins+=(p===0?2:0)+(p===3?3:p===4?5:0)
+  a.buildings.push(p);m.wood=m.rock=0;m.plan=needs.find(i=>i!==p)
+  tone(400,.4,1100);save();city()
+ },'primary'])
+ if(!m.wood&&!m.rock)for(const i of needs)if(i!==p)buttons.push(['Plan · '+houses[i],()=>{m.plan=i;save();city()}])
+ const meter=(v,max)=>'<b>'+v+'/'+max+'</b> '+Array.from({length:max},(_,i)=>i<v?'◆':'◇').join('')
+ modal('city','Budowa '+n+'/'+count+' · '+m.coins+' monet',houses[p],skyline(a.buildings,p)+
+ '<div class="stock">Drewno '+meter(m.wood,wood)+'　Kamień '+meter(m.rock,rock)+'</div>'+'Po budowie · '+effectsPlay[p]+
+ '<br><em>Zagadki '+(a.stage-2*n)+'/2 · do zapłaty '+due+'</em><br>'+(a.stage<2*n+2?'Dwie odpowiedzi dają pozwolenie na budowę.':'Pozwolenie gotowe. Kup brakujące materiały i buduj.'),[...buttons,['Pauza',pause]])
 }
 function secretDoor(){
  mission.secret=true;data.secrets??={};data.secrets[level]=true;save()
@@ -160,6 +181,7 @@ function hurtRoom(){
 function roomStep(dt){
  const a=mission
  if(a.type===4)return
+ if(a.type===6){shield=Math.max(0,shield-dt);beatStep(a,dt);return}
  const dx=axis||(+down('right')-down('left')),dy=vertical||(+down('down')-down('up'))
  const len=Math.max(1,Math.hypot(dx,dy))
  const distance=([x,y])=>Math.hypot(x-a.x,y-a.y)
@@ -225,6 +247,8 @@ function roomDraw(){
  rect('#070a23cc',-10,-10,820,440);rect(fill,0,0,800,420)
  line('#acdcff',2,0,0,800,0,800,420,0,420,0,0)
  c.beginPath();c.rect(0,0,800,420);c.clip()
+ if(a.type===6)beatDraw(a)
+ else {
  if(sea){
   for(let i=0;i<80;i++){
    const x=(i*127+t*26)%780,y=12+i*43%395
@@ -297,9 +321,54 @@ function roomDraw(){
   circ('#0006',0,12,16);c.scale(.54,a.slide?.26:.54)
   runner({x:0,y:26-sin(a.flight/.68*Math.PI)*88,vx:300,face:a.face||1,floor:!a.flight})
  }
- c.restore();c.restore()
+ c.restore()}
+ c.restore()
  renderEnergy();$('score').textContent=have();$('bar').value=a.stage/gates.length
  $('clock').textContent=data.race?'◷ '+Math.max(0,Math.ceil(limit-elapsed))+' s':''
  $('era').textContent=names[a.type]+' · '+Math.min(gates.length,a.stage+1)+'/'+gates.length
- $('tip').textContent=until>now?notice:race?(t>5.6?(tx<400?'← Do lewej bramy':'Do prawej bramy →'):'↑ skok · ↓ wślizg · zmieniaj pasy'):sea?'Dopłyń do złotej flagi · ⚡ przyspiesz':a.type===2?(a.key?'Do drzwi!':'Zdobądź klucz · ⚡ zatrzymaj patrol'):'Podejdź do robota · ⚡ napraw'
+ $('tip').textContent=until>now?notice:a.type===6?'Skok na złotej kresce':race?(t>5.6?(a.target[0]<400?'← Do lewej bramy':'Do prawej bramy →'):'↑ skok · ↓ wślizg · zmieniaj pasy'):sea?'Dopłyń do złotej flagi · ⚡ przyspiesz':a.type===2?(a.key?'Do drzwi!':'Zdobądź klucz · ⚡ zatrzymaj patrol'):'Podejdź do robota · ⚡ napraw'
+}
+
+// Puls – własny tor z przeszkodami wyznaczonymi w uderzeniach.
+function beatTrack(a){
+ const pace=(data.easy?195:245+zone(level)*14)*(a.failures>=3?(data.easy?.94:.8):1)
+ const gaps=[0,5,9,14,18,23].slice(0,3+Math.floor(a.stage/3))
+ const marks=gaps.map((b,i)=>({x:460+b*76+(i?((a.stage+i)%3)*8:0),width:i%2?70:38}))
+ return {pace,marks,end:marks.at(-1).x+215}
+}
+function beatStep(a,dt){
+ const {pace,marks,end}=beatTrack(a)
+ if(buffer>0&&!a.flight){a.flight=.83;tone(360,.12,680)}
+ buffer=Math.max(0,buffer-dt)
+ a.flight=Math.max(0,a.flight-dt)
+ a.y=310-136*Math.sin(Math.PI*a.flight/.83)
+ const old=a.travel||0
+ a.travel=old+pace*dt
+ if(Math.floor(old/76)!==Math.floor(a.travel/76))tone(185,.04,110)
+ for(const h of marks){
+  const gap=h.x-a.travel-140
+  if(gap<14&&gap>-h.width-14&&a.y>262){
+   a.travel=a.flight=0;a.failures=(a.failures||0)+1;hurtRoom()
+   say(a.failures>=3?'Wolniejsze tempo · skocz na złotej kresce':'Spróbuj od złotej kreski',1.2);return
+  }
+ }
+ if(a.travel+140>end){a.coin=true;checkpointRoom()}
+}
+function beatDraw(a){
+ const {marks,pace,end}=beatTrack(a),d=a.travel||0
+ for(let i=0;i<13;i++){
+  const x=i*76-d%76,h=45+55*(1+sin(i+d/80))
+  rect('#5f3d9b',x,310-h,55,h);line('#9578fc',3,x,310-h,x+55,310-h)
+ }
+ rect('#100f30',0,310,800,110)
+ line(cyan,5,0,310,800,310)
+ for(const h of marks){
+  const x=h.x-d
+  const cue=x+h.width/2-pace*.415
+  rect(gold,cue-8,292,16,34)
+  for(let i=0;i<h.width;i+=38)poly(pink,x+i,310,x+i+19,262,x+i+38,310)
+ }
+ if(end-d<800)ring(end-d,250,51,cyan,8)
+ c.save();c.translate(140,a.y-18);c.rotate(-Math.PI*2*a.flight/.83)
+ glow(cyan,15);poly(cyan,0,-25,19,3,0,19,-19,3);glow(cyan,0);circ(ink,0,0,9);circ(gold,0,0,4);c.restore()
 }

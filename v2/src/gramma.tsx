@@ -1,4 +1,6 @@
-import { ParentConfirm, OtherGames } from './parentGames';
+import {PlayGate} from './playGate';
+import {Courier} from './kurier';
+import { ParentConfirm, OtherGames, ChronoParent } from './parentGames';
 import { reviewGroups } from './core/parentGames';
 import { kv } from './infra/storage';
 import { G_KEY } from './core/gramma';
@@ -13,7 +15,7 @@ import { MECHS, answer, check, daily, doReset, endSession, gLoad, gStore, levelO
 import { addSession, recordGame } from './core/store';
 import { logHist } from './core/history';
 
-type Scr = 'home' | 'nauka' | 'lesson' | 'level' | 'section' | 'play' | 'sum' | 'stats';
+type Scr = 'kurier' | 'home' | 'nauka' | 'lesson' | 'level' | 'section' | 'play' | 'sum' | 'stats';
 interface Run { tasks: GTask[]; i: number; ok: number; sec: number; xp: number; mode: Mode; d: DzId | 'mix'; lvl: Lvl; mech?: Mech; wrongIds: string[]; t0: number; done: boolean }
 const mark = (s: string) => s.split(/(\[[^\]]+\])/).map((x, i) => x.startsWith('[') ? <mark key={i}>{x.slice(1, -1)}</mark> : x);
 const minsOf = (sec: number) => sec < 90 ? `${sec} s` : `${Math.round(sec / 60)} min`;
@@ -49,10 +51,11 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const shell = (title: string, back: () => void, body: any) => <div className="gr" data-scr={scr}>
     <div className="gr-bar"><button className="soft gr-back" onClick={back} aria-label="Wróć">←</button><b>{title}</b><span className="gr-xp" aria-label={`Poziom ${L.lv}, ${xp} punktów doświadczenia`}>{`Poz. ${L.lv} · ${xp} XP`}</span></div>{body}</div>;
 
-  if (scr === 'play' && run && !run.done) return shell('GRAMMA', () => setScr('home'), <Play key={run.tasks[run.i].id} t={run.tasks[run.i]} idx={run.i} n={run.tasks.length} timer={save.timer} dzName={DZ[run.tasks[run.i].d].short}
+  if(scr==='kurier')return shell('Kurier · rzeczownik',()=>setScr('home'),<PlayGate id="kurier"><Courier/></PlayGate>);
+  if (scr === 'play' && run && !run.done) return shell('GRAMMA', () => setScr('home'), <PlayGate id="gramma"><Play key={run.tasks[run.i].id} t={run.tasks[run.i]} idx={run.i} n={run.tasks.length} timer={save.timer} dzName={DZ[run.tasks[run.i].d].short}
     onAnswer={(ok, sec, picked) => { const t = run.tasks[run.i]; const nr = { ...run }; sv(s => { nr.xp += answer(s, t, ok, run.mode, sec, picked); refreshBadges(s, bank); }); if (ok) nr.ok++; else nr.wrongIds = [...nr.wrongIds, t.id]; setRun(nr); }}
     onNext={() => { if (run.i + 1 >= run.tasks.length) finish(run); else setRun({ ...run, i: run.i + 1 }); }}
-    onLesson={id => { setLid(id); setScr('lesson'); }} />);
+    onLesson={id => { setLid(id); setScr('lesson'); }} /></PlayGate>);
 
   if (scr === 'sum' && run) {
     const n = run.tasks.length, pct = Math.round(100 * run.ok / n); const lessons = [...new Set(run.tasks.filter(t => run.wrongIds.includes(t.id)).map(t => t.lesson))].filter(id => LESSON[id]);
@@ -99,6 +102,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
     <div className="gr-card gr-hero"><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
+    <button className="deliveryStart" onClick={()=>setScr('kurier')}>✉　Kurier · Rzeczownik <small>7 przypadków · ok. 30 min →</small></button>
     <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>NAUKA</b><small>Encyklopedia gramatyki</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>GRA</b><small>Ćwicz i zdobywaj XP</small></button></div>
     <div className="gr-card"><div className="gr-chips">
       {last?.lesson && LESSON[last.lesson] ? <button className="soft" onClick={() => { setLid(last.lesson!); setScr('lesson'); }}>{`▶ Wróć do: ${LESSON[last.lesson].title}`}</button> : last ? <button className="soft" onClick={() => start({ d: last.d, n: 10, mode: 'train' })}>{`▶ Kontynuuj: ${DZ[last.d].short}`}</button> : null}
@@ -113,7 +117,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
 function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string; snapshot: string | null; op: string } | null; cancel: () => void; confirm: () => void }) {
   const due = reviewGroups(save);
   const pv = rs ? resetPreview(save, rs.sc, bank) : null; const acc = (n: number, ok: number) => n ? Math.round(100 * ok / n) + '%' : '–';
-  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica · GRAMMA</b></div><div className="gr-stack">
+  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica</b></div><div className="gr-stack"><ChronoParent />
     <div className="gr-card"><h3>Ogółem</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
     <section className="gr-card"><h3>Do powtórki</h3>
       <p>Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.</p>

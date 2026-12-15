@@ -1,6 +1,6 @@
 let tapped=false,bots=[],cool=0,shield=0,limit=0
 const embedded=window.parent!==window
-function leave(){save();window.parent.postMessage('chrono-close','*')}
+function leave(){checkTime();save();window.parent.postMessage('chrono-close','*')}
 function setup(){
  cool=shield=0;limit=Math.ceil(finish/325*1.65)
  bots=[]

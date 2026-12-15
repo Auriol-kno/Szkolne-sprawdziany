@@ -1,3 +1,6 @@
+import {SUBJECTS} from '../content/index';
+import {dailyTime,limitKey,gameClock} from './core/playTime';
+import {openChrono} from './chronoFrame';
 import { useRef, useState } from 'react';
 import { cloud, isViewer, syncOn } from './syncUI';
 import { kv } from './infra/storage';
@@ -20,12 +23,12 @@ export function ParentConfirm({ commit, label, cancel }: { commit: () => void; l
       if (!await result) throw Error();
       if (pass.current !== field || !field.isConnected) return;
       try { commit(); }
-      catch { setMsg('Nie zapisano resetu. Sprawdź wolne miejsce i otwórz ponownie podgląd.'); }
+      catch { setMsg('Nie zapisano zmian. Sprawdź wolne miejsce i otwórz ponownie podgląd.'); }
     } catch { setMsg('Nie potwierdzono konta rodzica tej rodziny. Sprawdź dane i połączenie.'); }
     finally { pending.current = false; setBusy(false); }
   }
   return <div className="parent-confirm">
-    {!syncOn() || isViewer() ? <p>Reset wymaga połączenia z rodziną i dostępu do zapisu. Sprawdź konto w Ustawieniach.</p> : <>
+    {!syncOn() || isViewer() ? <p>Ta czynność wymaga połączenia z rodziną i dostępu do zapisu. Sprawdź konto w Ustawieniach.</p> : <>
       <p>Potwierdź hasłem rodzica. Wymagany jest internet. Serwer konta: {cloud.server.url}</p>
       <label>E-mail rodzica<input ref={email} type="email" autoComplete="off" disabled={busy} defaultValue={cloud.session?.anon ? '' : cloud.session?.email || ''} /></label>
       <label>Hasło rodzica<input ref={pass} type="password" autoComplete="off" disabled={busy} /></label>
@@ -59,4 +62,41 @@ export function OtherGames() {
     {state && <div><h4>{games[state.game]}</h4>{state.preview ? <><p>{state.preview.text}</p>
       <ParentConfirm key={state.op} label="Zarchiwizuj i wyzeruj wyniki" cancel={() => set(null)} commit={commit} /></> : <p>Brak wyników do wyzerowania.</p>}</div>}
   </section>;
+}
+
+const choices=[
+  ['chrono','CHRONO'],['gramma','GRAMMA · zadania'],['kurier','Kurier · rzeczownik'],
+  ['lab','Math Lab'],['adventure','Math Adventure'],['stars','Konstelacja wiedzy'],
+  ...SUBJECTS.flatMap(s=>s.dzialy.flatMap(d=>(d.games||[]).map(g=>[gameClock(s.id,d.id,g.id),s.name+' · '+d.name+' · '+g.name])))
+]
+export function ChronoParent(){
+  const [id,choose]=useState('chrono')
+  let used='Brak odczytu'
+  try{const sec=Math.floor(dailyTime(id).used/1000);used=Math.floor(sec/60)+' min '+sec%60+' s'}catch{}
+  const [minutes,setMinutes]=useState(()=>kv.getItem('chrono-minutes')??'');
+  const [action,ask]=useState<'limit'|'test'|null>(null);
+  const [msg,report]=useState('');
+  const valid=minutes===''||/^\d{1,4}$/.test(minutes)&&Number(minutes)<=1440;
+  return <section className="gr-card parent-confirm">
+    <h3>Czas gry na tym urządzeniu</h3>
+    <label>Wybierz grę<select disabled={!!action} value={id} onChange={(e:{target:HTMLSelectElement})=>{
+      const next=e.target.value;choose(next);setMinutes(kv.getItem(limitKey(next))??'');report('')
+    }}>{choices.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>
+    <strong>Dzisiaj · {used}</strong>
+    <p>Limit na tym urządzeniu odnawia się o północy. Czas liczy się na pierwszym planie. W CHRONO pauza zatrzymuje licznik. W Math Adventure obowiązują też limity poszczególnych gier. Wpisz 0, by zablokować grę, lub zostaw puste pole, by usunąć limit.</p>
+    <label>Minuty dziennie<input type="text" inputMode="numeric" placeholder="Bez limitu" value={minutes} disabled={!!action} onChange={(e:{target:HTMLInputElement})=>{setMinutes(e.target.value);report('')}} /></label>
+    {!valid&&<p>Wpisz liczbę całkowitą od 0 do 1440.</p>}
+    {!action?<><button className="soft" disabled={!valid} onClick={()=>ask('limit')}>Ustaw limit</button>
+    <button className="soft" onClick={()=>ask('test')}>CHRONO · sprawdź plansze bez zapisu</button></>:
+    <ParentConfirm label={action==='test'?'Otwórz tryb rodzica':'Zatwierdź limit'} cancel={()=>ask(null)} commit={()=>{
+      if(action==='test')openChrono(true);
+      else {
+        if(minutes==='')kv.removeItem(limitKey(id));
+        else kv.setItem(limitKey(id),String(Number(minutes)));
+        report(minutes===''?'Usunięto limit.':'Zapisano limit · '+Number(minutes)+' min dziennie.');
+      }
+      ask(null)
+    }}/>}
+    <span role="status">{msg}</span>
+  </section>
 }

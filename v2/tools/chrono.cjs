@@ -2,10 +2,10 @@ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/st
 const read=file=>fs.readFileSync(require('path').join(__dirname,'../../app/chrono',file),'utf8')
 function run(easy){
 const nodes={},node=()=>({dataset:{},setAttribute(){},style:{},children:[],appendChild(b){this.children.push(b)},querySelectorAll(){return[]},classList:{toggle(){}},getContext(){return new Proxy({},{get:()=>()=>({addColorStop(){}})})}})
-const localStorage={getItem(){return this.value},setItem(k,v){this.value=v}}
-let env={assert,console,localStorage,devicePixelRatio:1,innerWidth:812,innerHeight:375,Image:class {},addEventListener(){},requestAnimationFrame(){},document:{getElementById:id=>nodes[id]??=node(),createElement:node,querySelector:node},easy,onkeydown:null,onkeyup:null,onblur:null}
+const localStorage={getItem(k){return k==='impuls-campaign-v1'?this.value:null},setItem(k,v){this.value=v}}
+let env={performance,setInterval(){},assert,console,localStorage,devicePixelRatio:1,innerWidth:812,innerHeight:375,Image:class {},addEventListener(){},requestAnimationFrame(){},document:{addEventListener(){},getElementById:id=>nodes[id]??=node(),createElement:node,querySelector:node},easy,onkeydown:null,onkeyup:null,onblur:null}
 env.window=env;env.parent=env;vm.createContext(env)
-for(const src of [read('history.js'),read('journey.js'),read('story.js'),read('adventure.js'),read('challenge.js'),read('expeditions.js'),read('motion.js'),read('index.html').split('<script>')[1].split('</script>')[0]])vm.runInContext(src,env)
+for(const src of [read('history.js'),read('journey.js'),read('story.js'),read('access.js'),read('adventure.js'),read('challenge.js'),read('expeditions.js'),read('motion.js'),read('index.html').split('<script>')[1].split('</script>')[0]])vm.runInContext(src,env)
 vm.runInContext(`
 assert.equal(historyBank.length,30)
 const prompts=new Set()
@@ -23,6 +23,12 @@ assert.equal(itinerary.length,60)
 for(level=0;level<60;level++)for(let stage=0;stage<10;stage++){const [x,y]=roomKey({stage});assert.equal(mazeFor(stage)[(y-30)/60][(x-40)/60],".")}
 assert.ok([...itinerary].every((v,i)=>!i||v!==itinerary[i-1]))
 assert.ok(ends.every(l=>routeType(l)===0))
+function shop(){
+ const m=mission.market,[w,r]=recipes[m.plan]
+ const offer=m.wood<w?'Kup drewno':m.rock<r?'Kup kamień':'Buduj'
+ $('actions').children.findLast(b=>b.textContent.startsWith(offer)).onclick()
+ assert.ok(m.coins>=0)
+}
 data.easy=easy;data.race=easy
 for(let l=0;l<60;l++){
  start(l);resume();frame()
@@ -44,7 +50,8 @@ for(let l=0;l<60;l++){
   if(mode==='city'){
    const a=mission
    const need=a.stage===a.buildings.length*2+2
-   const offer=need?houses.slice(0,gates.length/2).filter((n,i)=>!a.buildings.includes(i))[0]:'Zdobądź'
+   if(need){shop();continue}
+   const offer='Zdobądź'
    assert.equal(data.best,l)
    $('actions').children.findLast(b=>b.textContent.startsWith(offer)).onclick()
    continue
@@ -54,6 +61,11 @@ for(let l=0;l<60;l++){
   if(mission){
    const a=mission
    assert.equal(mode,'play')
+   if(a.type===6){
+    const {marks,pace}=beatTrack(a)
+    if(marks.some(h=>Math.abs(h.x+h.width/2-pace*.415-140-a.travel)<2)&&!a.flight)press('jump')
+    step(1/120);assert.ok(a.failures===0);continue
+   }
    let [u,v]=a.target
    if(a.type===2){
     // Find a walkable path through the maze, without teleporting the player.
@@ -138,11 +150,22 @@ for(let i=0;i<8;i++){
  for(let s of q[4]?items:[items[0]])bs.find(b=>b.textContent===s).onclick()
  resume();pause();data=JSON.parse(localStorage.getItem(key));start();resume()
  assert.equal(data.best,4)
- if(i%2)$('actions').children.findLast(b=>b.textContent.startsWith(houses[i>>1])).onclick()
+ if(i%2)for(let k=0;k<5&&mission.buildings.length<=(i>>1);k++)shop()
 }
 assert.equal(mode,'clear');assert.equal(data.best,5);assert.equal(data.cities[4].length,4)
 $('actions').children.findLast(b=>b.textContent==='Dalej →').onclick()
 assert.equal(level,5);assert.equal(mission.type,5)
+// Limit, pauza, kolejny dzień i blokada ponownego wejścia.
+const ledger=new Map([['chrono-minutes','1'],['chrono-spent',JSON.stringify({day:'yesterday',used:65000})]])
+localStorage.getItem=k=>ledger.get(k)??null
+localStorage.setItem=(k,v)=>ledger.set(k,v)
+resume();checkTime();assert.equal(mode,'play')
+lastTick-=2000;checkTime();pause();checkTime()
+const paused=ledger.get('chrono-spent')
+lastTick-=3000;checkTime();assert.equal(ledger.get('chrono-spent'),paused)
+resume();checkTime();lastTick-=61000;checkTime()
+assert.equal(mode,'locked');resume();assert.equal(mode,'locked')
+assert.ok(JSON.parse(ledger.get(key)).rounds[5])
 `,env)
 }
 run(true);run(false)
