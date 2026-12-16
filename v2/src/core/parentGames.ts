@@ -1,3 +1,4 @@
+import {fresh,key as signalKey} from './signal';
 import { retired } from '../../content/gramma/retired';
 import { MemoryKV, type KV } from '../infra/storage';
 import { KEY, load } from './obwod';
@@ -5,9 +6,9 @@ import { K_KEY } from './konst';
 import { STORE_KEY } from './sync';
 import type { GSave } from './gramma';
 
-export const games = { chrono: 'CHRONO / Impuls', lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure' };
+export const games = { chrono: 'CHRONO / Impuls', signal:'SIGNAL', lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure' };
 export type Other = keyof typeof games;
-const keys = { chrono: 'impuls-campaign-v1', lab: KEY, stars: K_KEY, adventure: STORE_KEY };
+const keys = { chrono: 'impuls-campaign-v1', signal:signalKey, lab: KEY, stars: K_KEY, adventure: STORE_KEY };
 const archive = 'sprawdziany-game-archive';
 export function previewGame(store: KV, game: Other) {
   const key = keys[game], raw = store.getItem(key);
@@ -20,6 +21,7 @@ export function previewGame(store: KV, game: Other) {
     return { key, raw, data: old, next: { v: 1, easy: !!old.easy }, text: `Zagadki: ${old.done?.length || 0}. Wpisy w rankingu: ${n}. Wyzerujesz również zapis rundy, odblokowane etapy, roboty i pamiątki na tym urządzeniu.` };
   }
   if (old?.v !== (game === 'adventure' ? 2 : 1)) throw Error('Nieznana wersja zapisu.');
+  if(game==='signal')return old.best||Object.keys(old.stats).length ? {key,raw,data:old,next:fresh(),text:'Ukończone misje: '+old.best+'/45. Wyzerujesz również zapis misji i statystyki znaków. Limit czasu pozostanie.'}:null;
   if (game === 'stars') {
     const n = Object.keys(old.done).length;
     return n ? { key, raw, data: old.done, next: { ...old, done: {} }, text: 'Ukończone gwiazdy: ' + n + '. Mapa wróci do początku.' } : null;

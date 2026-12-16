@@ -1,3 +1,11 @@
+import {openSignal} from './signal';
+import {names,report,key as signalKey,fresh} from './core/signal';
+function SignalReport(){
+  try{
+    const s=JSON.parse(kv.getItem(signalKey)||'null')||fresh()
+    return <div><strong>Misje · {s.best}/45</strong>{names.map((name,i)=><p key={name}>{report(s,i)}</p>)}</div>
+  }catch{return <p>Nie można odczytać statystyk.</p>}
+}
 import {SUBJECTS} from '../content/index';
 import {dailyTime,limitKey,gameClock} from './core/playTime';
 import {openChrono} from './chronoFrame';
@@ -65,7 +73,7 @@ export function OtherGames() {
 }
 
 const choices=[
-  ['chrono','CHRONO'],['gramma','GRAMMA · zadania'],['kurier','Kurier · rzeczownik'],
+  ['chrono','CHRONO'],['signal','SIGNAL'],['gramma','GRAMMA · zadania'],['kurier','Kurier · rzeczownik'],
   ['lab','Math Lab'],['adventure','Math Adventure'],['stars','Konstelacja wiedzy'],
   ...SUBJECTS.flatMap(s=>s.dzialy.flatMap(d=>(d.games||[]).map(g=>[gameClock(s.id,d.id,g.id),s.name+' · '+d.name+' · '+g.name])))
 ]
@@ -83,13 +91,14 @@ export function ChronoParent(){
       const next=e.target.value;choose(next);setMinutes(kv.getItem(limitKey(next))??'');report('')
     }}>{choices.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>
     <strong>Dzisiaj · {used}</strong>
-    <p>Limit na tym urządzeniu odnawia się o północy. Czas liczy się na pierwszym planie. W CHRONO pauza zatrzymuje licznik. W Math Adventure obowiązują też limity poszczególnych gier. Wpisz 0, by zablokować grę, lub zostaw puste pole, by usunąć limit.</p>
+    <p>Limit na tym urządzeniu odnawia się o północy. Czas liczy się na pierwszym planie. W CHRONO i SIGNAL pauza zatrzymuje licznik. W Math Adventure obowiązują też limity poszczególnych gier. Wpisz 0, by zablokować grę, lub zostaw puste pole, by usunąć limit.</p>
+    {id==='signal'&&<SignalReport/>}
     <label>Minuty dziennie<input type="text" inputMode="numeric" placeholder="Bez limitu" value={minutes} disabled={!!action} onChange={(e:{target:HTMLInputElement})=>{setMinutes(e.target.value);report('')}} /></label>
     {!valid&&<p>Wpisz liczbę całkowitą od 0 do 1440.</p>}
     {!action?<><button className="soft" disabled={!valid} onClick={()=>ask('limit')}>Ustaw limit</button>
-    <button className="soft" onClick={()=>ask('test')}>CHRONO · sprawdź plansze bez zapisu</button></>:
+    <button className="soft" onClick={()=>ask('test')}>{id==='signal'?'SIGNAL':'CHRONO'} · sprawdź plansze bez zapisu</button></>:
     <ParentConfirm label={action==='test'?'Otwórz tryb rodzica':'Zatwierdź limit'} cancel={()=>ask(null)} commit={()=>{
-      if(action==='test')openChrono(true);
+      if(action==='test'){if(id==='signal')openSignal(true);else openChrono(true)}
       else {
         if(minutes==='')kv.removeItem(limitKey(id));
         else kv.setItem(limitKey(id),String(Number(minutes)));

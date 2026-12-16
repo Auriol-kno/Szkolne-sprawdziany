@@ -357,3 +357,12 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - 2026-12-14 – Podniesiono wersję LEVEL 4 do 1.0.10 dla TestFlight po scaleniu sześciu trybów CHRONO w PR #27.
 - 2026-12-15 – CHRONO z dziennym limitem, próbą rodzica, targiem i torem Puls. GRAMMA z Kurierem. Szczegóły w docs/GRAMMA.md. Poprawiono odstępy skoków i wskazówkę pościgu. TypeScript, 796 testów Bun, build, kopia zasobów iOS, dwie symulacje po 60 rund i 176 decyzji Kuriera w Chromium OK. Test podglądu z pominięciem prawdziwego logowania w środowisku testowym, bez fizycznego iOS.
 - 2026-12-15 – LEVEL 4 1.0.11. Dodano oddzielne lokalne liczniki i limity dla 119 pozycji w panelu rodzica. TypeScript, 798 testów Bun, build, pakowanie zasobów iOS, dwie symulacje CHRONO i próby odcięcia oraz odczytu limitów w Chromium OK. Bez testu rzeczywistego konta rodzica i fizycznego iOS.
+
+### 2026-12-16 – CHRONO i przewijanie
+- Blokada przewijania tła tylko przy otwartej ramce. Mapę i dłuższe pytania można przewijać wewnątrz gry.
+- Zmiana bufora canvas tuż przed rysowaniem, wyłącznie dla zmienionych wymiarów. Test regresji w v2/tools/chrono-scroll.cjs. Chromium OK, bez testu na fizycznym iPhonie. Tempo bez zmian.
+
+### 2026-12-16 – LEVEL 4 1.0.12 · SIGNAL
+- Kafel pod CHRONO. Kod i treści w v2/src/signal.ts, signalSkin.ts i core/signal.ts. Zapis signal-v1, czas signal-spent i signal-minutes. Treści prywatnych wiadomości nie zapisujemy.
+- Misje 1–40 i pięć części BLACKOUT. Po zbudowaniu uruchom w v2 test node tools/signal.cjs z Playwright i Bun. Weryfikuje 499 kroków oraz próbę rodzica w izolacji. Nie testuje logowania do konta.
+- 800 testów Bun, tsc, build, Chromium i przygotowanie www iOS przeszły. Bez fizycznego iPhone’a. Wysyłkę TestFlight uruchamia właściciel.
