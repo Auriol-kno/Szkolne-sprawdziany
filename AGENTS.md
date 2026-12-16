@@ -371,3 +371,8 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - Wejścia nad mapą 75 gwiazd. Bez migracji postępu. Planetarium jest w widoku konst i korzysta z istniejącego licznika stars. Osobny zapis lokalny luna-cards obejmuje karty i dobrowolne obserwacje.
 - v2/src/core/luna.ts oblicza pozycje i kalendarz dla Europe/Warsaw. v2/src/luna.tsx, moonGlobe.tsx, lunaLab.tsx i night.tsx obsługują widoki. Pliki app/luna są wymagane w obu prepare-web i w pamięci offline. Źródła i ograniczenia w docs/GRAMMA.md.
 - Lokalnie 804 testy Bun, npx tsc --noEmit, bun run build.ts, node tools/luna.cjs (Chromium, 320 i 375 px), prepare-web dla iOS i Androida. Test z npx początkowo nie znalazł lokalnego tsc, po podłączeniu TypeScript 5.9.3 przeszedł. Bez testu fizycznego telefonu i bez wysyłki do TestFlight.
+
+## 2026-12-16 · LEVEL 4 1.0.14 · Konstelacja
+- Pierwsza mapa 75 pozostaje. Badacz +125, Specjalista +170, 8 gałęzi. Zachować identyfikatory według gałęzi i kolejności wierszy w constellationExtra.ts. Dopisywać nowe tematy z osobną pulą ID.
+- Tryb rodzica przez ParentConfirm. Postępy w istniejącym kluczu, opcjonalne pola powtórek i odznak. Reset obejmuje wszystkie rozdziały.
+- Pierwszy test zakresu omyłkowo wykluczał poziom 5. Po poprawce 807/807, tsc, build, mobilny Chromium tools/atlas.cjs i tools/luna.cjs OK. Brak testu na fizycznym iOS i logowania do konta rodzica. Wysyłka TestFlight ręcznie przez właściciela.

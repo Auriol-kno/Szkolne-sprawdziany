@@ -1,3 +1,6 @@
+import {KStar} from './orbits'
+import {Atlas} from './atlas'
+import {count} from './core/atlas'
 import {Luna} from './luna'
 /* KONSTELACJA – mapa wiedzy (5 przedmiotów × 15 gwiazd) i gra „Zbuduj sieć”.
    Mapa: przeciąganie = przesuwanie, uszczypnięcie / kółko / + − = skalowanie. Ukończone ścieżki rysowane kolorem przedmiotu.
@@ -28,10 +31,12 @@ function Label({ x, y, text, size, weight = 800, w = NODE_R * 1.68 }: { x: numbe
 }
 
 export function Konst() {
+  const [atlas,expand]=useState(false)
   const [sky,openSky]=useState(-1)
   const [save, setSave] = useState<KSave>(() => kLoad());
   const [play, setPlay] = useState<{ s: KSubj; i: number } | null>(null);
   const [note, setNote] = useState('');
+  if(atlas)return <Atlas initial={save} back={()=>{setSave(kLoad());expand(false);window.scrollTo(0,0)}}/>
   if(sky>=0)return <Luna start={sky} back={()=>{openSky(-1);window.scrollTo(0,0)}}/>
   if (play) {
     const star = KONST[play.s][play.i];
@@ -44,10 +49,10 @@ export function Konst() {
       return opened.length;
     }} />;
   }
-  return <KMap sky={openSky} save={save} note={note} onOpen={(s, i) => { const n = { ...save, last: s }; kStore(n); setSave(n); setNote(''); setPlay({ s, i }); }} />;
+  return <KMap more={()=>{expand(true);window.scrollTo(0,0)}} sky={openSky} save={save} note={note} onOpen={(s, i) => { const n = { ...save, last: s }; kStore(n); setSave(n); setNote(''); setPlay({ s, i }); }} />;
 }
 
-function KMap({ save, note, onOpen, sky }: { sky:(n:number)=>void;  save: KSave; note: string; onOpen: (s: KSubj, i: number) => void }) {
+function KMap({ save, note, onOpen, sky, more }: { more:()=>void; sky:(n:number)=>void;  save: KSave; note: string; onOpen: (s: KSubj, i: number) => void }) {
   const [cam, setCam] = useState<Cam>(() => save.last ? focusCam(save.last) : FIT);
   const [sel, setSel] = useState<KSubj | null>(save.last || null);
   const [msg, setMsg] = useState(note || 'Stuknij przedmiot, by przybliżyć jego gałąź. Przeciągnij, by przesunąć mapę, uszczypnij albo użyj + i −, by ją skalować.');
@@ -116,10 +121,11 @@ function KMap({ save, note, onOpen, sky }: { sky:(n:number)=>void;  save: KSave;
   return <div className="kst kst-home">
     <section className="kst-head">
       <p className="kst-eye">KlasaUp 4 · Konstelacja wiedzy</p>
-      <h1>Mapa wiedzy</h1>
-      <p className="kst-lead">Każdy przedmiot ma 15 gwiazd. Przejdź wszystkie – do trudniejszych prowadzi kilka dróg.</p>
+      <h1>Mapa wiedzy · Odkrywca</h1>
+      <p className="kst-lead">W pierwszym rozdziale każdy przedmiot ma 15 gwiazd. Przejdź wszystkie – do trudniejszych prowadzi kilka dróg.</p>
       <div className="kst-total" aria-label={`Ukończone gwiazdy: ${total} z ${all}`}><b>{total}</b> / {all} gwiazd</div>
     </section>
+    <div className="kst-chips"><button className="kst-chip" onClick={more} style={{width:"100%",whiteSpace:"normal",background:"#ffdc62",minHeight:50}}>✦ Badacz i Specjalista · razem {count(save)}/370</button></div>
     <div className="luEntry"><button onClick={()=>{sky(0);window.scrollTo(0,0)}}>☾ Kalendarz pełni</button><button onClick={()=>{sky(2);window.scrollTo(0,0)}}>✧ Gwiazdozbiory</button></div>
     <div className="kst-chips" role="group" aria-label="Przedmioty">
       {K_SUBJ.map(s => <button key={s} type="button" className="kst-chip" aria-pressed={sel === s} style={{ background: sel === s ? K_THEME[s].center : K_THEME[s].bg }} onClick={() => focus(sel === s ? null : s)}>
@@ -173,58 +179,5 @@ function KMap({ save, note, onOpen, sky }: { sky:(n:number)=>void;  save: KSave;
     {nextUp.length > 0 && <section className="kst-next"><h2>Otwarte gwiazdy{sel ? ` · ${K_THEME[sel].name}` : ''}</h2>
       <div className="kst-next-g">{nextUp.map(o => <button key={o.x.id} type="button" className="kst-nb" style={{ background: K_THEME[o.s].bg }} onClick={() => onOpen(o.s, o.i)}>
         <small>{K_THEME[o.s].name}{TIER[o.i] === 5 ? ' · mistrz' : ''}</small><b>{o.x.t}</b></button>)}</div></section>}
-  </div>;
-}
-
-const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let j = b.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [b[j], b[k]] = [b[k], b[j]]; } return b; };
-const pos = (n: number, k: number): [number, number] => { const a = ((n === 4 ? -135 : -90) + k * 360 / n) * Math.PI / 180; return [50 + 35 * Math.cos(a), 50 + 35 * Math.sin(a)]; };
-type Card = { text: string; slot?: number; why?: string };
-
-function KStar({ subj, star, onBack, onDone }: { subj: KSubj; star: Star; onBack: () => void; onDone: (p: number, m: number) => number }) {
-  const th = K_THEME[subj];
-  const [deck, setDeck] = useState<Card[]>(() => shuffle([...star.s.map((o, k) => ({ text: o[1], slot: k })), ...star.x.map(([text, why]) => ({ text, why }))]));
-  const [sel, setSel] = useState(-1), [filled, setFilled] = useState<Set<number>>(new Set()), [wrong, setWrong] = useState<Set<number>>(new Set()), [hints, setHints] = useState<Set<number>>(new Set());
-  const [bad, setBad] = useState(-1), [done, setDone] = useState(false), [msg, setMsg] = useState('Wybierz kartę, a potem orbitę, do której pasuje.');
-  const n = star.s.length;
-  const restart = () => { setDeck(shuffle(deck)); setSel(-1); setFilled(new Set()); setWrong(new Set()); setHints(new Set()); setBad(-1); setDone(false); setMsg('Wybierz kartę, a potem orbitę, do której pasuje.'); };
-  const place = (k: number) => {
-    if (done) return; if (sel < 0) { setMsg('Najpierw wybierz kartę.'); return; }
-    const d = deck[sel];
-    if (d.slot === k) {
-      const f = new Set(filled).add(k); setFilled(f); setSel(-1); setBad(-1);
-      if (f.size === n) {
-        const p = star.s.filter((_, j) => !wrong.has(j) && !hints.has(j)).length, opened = onDone(p, n);
-        setDone(true); setMsg(`Gwiazda gotowa! Bez pomyłki: ${p} / ${n} orbit.${opened ? ` Otworzyłeś ${opened} ${opened === 1 ? 'nową gwiazdę' : opened < 5 ? 'nowe gwiazdy' : 'nowych gwiazd'} na mapie.` : ''}`);
-      } else setMsg('Dobrze! ' + star.s[k][4]);
-      return;
-    }
-    setWrong(new Set(wrong).add(k)); setBad(k);
-    setMsg(`Nie pasuje do „${star.s[k][0]}”. ${d.why || 'Ta karta należy do innej orbity.'}`);
-  };
-  const hint = () => {
-    const d = deck[sel]; if (d?.why) { setMsg('Ta karta to pułapka: ' + d.why); return; }
-    const k = d && d.slot != null && !filled.has(d.slot) ? d.slot : star.s.findIndex((_, j) => !filled.has(j)); if (k < 0) return;
-    setHints(new Set(hints).add(k)); setMsg(`Podpowiedź do „${star.s[k][0]}”: ${star.s[k][4]}`);
-  };
-  const vars = { '--k-bg': th.bg, '--k-center': th.center, '--k-filled': th.filled, '--k-hot': th.hot, '--k-primary': th.primary } as Record<string, string>;
-  return <div className="kst kst-play" style={vars}>
-    <div className="kst-top"><button type="button" className="kst-back" onClick={onBack}>← Mapa wiedzy</button><span className="kst-pill">Orbity {filled.size} / {n}</span></div>
-    <p className="kst-eye">{th.name} · Konstelacja{TIER[KONST[subj].indexOf(star)] === 5 ? ' · mistrz' : ''}</p>
-    <h1>Zbuduj sieć: {star.t}</h1>
-    <div className="kst-board">
-      <svg viewBox="0 0 100 100" aria-hidden="true">{star.s.map((_, k) => { const [x, y] = pos(n, k); return <line key={k} x1={50} y1={50} x2={x} y2={y} stroke={INK} strokeWidth={filled.has(k) ? 1.1 : 0.7} strokeLinecap="round" strokeDasharray={filled.has(k) ? undefined : '2 2'} />; })}</svg>
-      <div className="kst-center" aria-hidden="true">{star.c}</div>
-      {star.s.map((o, k) => { const [x, y] = pos(n, k), f = filled.has(k);
-        return <button key={k} type="button" className={'kst-slot' + (f ? ' done' : k === bad ? ' bad' : sel >= 0 ? ' ready' : '')} style={{ left: x + '%', top: y + '%' }} disabled={f || done}
-          aria-label={`${o[0]}: ${f ? o[1] : 'puste'}`} onClick={() => place(k)}><small>{o[0]}</small><strong>{f ? o[1] : '?'}</strong></button>; })}
-    </div>
-    {!done && <div className="kst-cards" aria-label="Karty">{deck.map((d, k) => d.slot != null && filled.has(d.slot) ? null :
-      <button key={d.text} type="button" className="kst-card" aria-pressed={k === sel} onClick={() => { setSel(k); setBad(-1); setMsg(`Karta „${d.text}” wybrana. Stuknij pasującą orbitę.`); }}>{d.text}</button>)}</div>}
-    <p className="kst-status" role="status" aria-live="polite">{msg}</p>
-    <div className="kst-actions">
-      {done ? <button type="button" className="kst-primary kst-wide" onClick={onBack}>Wróć do mapy →</button> : <>
-        <button type="button" onClick={hint}>Podpowiedź</button>
-        <button type="button" className="kst-primary" onClick={restart}>Od nowa</button></>}
-    </div>
   </div>;
 }

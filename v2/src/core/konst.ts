@@ -4,7 +4,7 @@ import { KONST, PARENTS, TIER, LANE, type KSubj, type Star } from '../../content
 
 export const K_KEY = 'sprawdziany-konstelacja';
 export const K_SUBJ: KSubj[] = ['math', 'hist', 'przyroda', 'english', 'polski'];
-export interface KDone { d: number; p: number; m: number }
+export interface KDone { rank?: number; first?: number; due?: number; step?: number; d: number; p: number; m: number }
 export interface KSave { v: 1; done: Record<string, KDone>; last?: KSubj }
 
 /** jasne palety przedmiotów (neo-brutalizm): tekst #111 na bg/center/filled/hot, biały tylko na primary – pilnuje tests/konst.test.ts */
@@ -40,7 +40,7 @@ export const kAll = () => K_SUBJ.reduce((a, x) => a + KONST[x].length, 0);
 export function kFinish(s: KSave, subj: KSubj, star: Star, p: number, m: number, now = Date.now()): { save: KSave; opened: number[] } {
   const before = KONST[subj].map((_, i) => nState(s, subj, i));
   const old = s.done[star.id];
-  const save: KSave = { v: 1, last: subj, done: { ...s.done, [star.id]: old && old.p >= p ? { ...old, d: now } : { d: now, p, m } } };
+  const save: KSave = { v: 1, last: subj, done: { ...s.done, [star.id]: award(old,p,m,now) } };
   const opened = KONST[subj].map((_, i) => i).filter(i => before[i] === 'locked' && nState(save, subj, i) === 'open');
   return { save, opened };
 }
@@ -56,3 +56,15 @@ export function kPos(subj: KSubj, i: number): [number, number] {
 }
 /** środek widoku przy przybliżeniu gałęzi (między 2. a 3. poziomem) */
 export function kFocus(subj: KSubj, tier = 2.4): [number, number] { const { ux, uy } = axis(subj), r = HUB_R + tier * STEP; return [ux * r, uy * r]; }
+
+export const DAY = 86400000
+const intervals = [1,3,7,14,30]
+export const dueAt = (d:KDone) => d.due ?? d.d + DAY
+export function award(old:KDone|undefined,p:number,m:number,now:number,reverse=false):KDone {
+  const first=old?.first ?? old?.d ?? now
+  const rank=Math.max(old?.rank??1,old && p===m ? (reverse && now-first>=3*DAY && (old.rank??1)>=2 ? 3 : 2) : 1)
+  const early=old && dueAt(old)>now
+  const step=!old||p<m ? 0 : Math.min(4,(old.step??0)+(early?0:1))
+  const due=early && p===m ? dueAt(old) : now+intervals[step]*DAY
+  return {d:now,first,rank,step,due,...(old && old.p>=p?{p:old.p,m:old.m}:{p,m})}
+}
