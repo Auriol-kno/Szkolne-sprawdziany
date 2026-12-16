@@ -2,7 +2,7 @@ name: LEVEL 4 TestFlight
 run-name: "LEVEL 4 · Konstelacja · TestFlight #${{ github.run_number }} · ${{ github.ref_name }}"
 on:
   workflow_dispatch:
-  # Only the explicitly approved merge of 1.0.15. Future versions stay manual.
+  # Only the explicitly approved merge of 1.0.17. Future versions stay manual.
   push:
     branches: [main]
     paths: ['ios-app/VERSION']
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || (github.event.before == '267bcfc767be6776a5921b06acda5cf1a71cba52' && startsWith(github.event.head_commit.message, 'LEVEL 4 1.0.15 [testflight-7bb9643]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.before == '6758aef2d76a38fee7c899177a64867b3dd7789c' && startsWith(github.event.head_commit.message, 'LEVEL 4 1.0.17 [testflight-crystal-6758aef]'))
     runs-on: macos-26
     environment: testflight
     steps:
