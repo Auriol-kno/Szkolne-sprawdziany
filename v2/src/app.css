@@ -1902,3 +1902,35 @@ html:has(#signal[open]),body:has(#signal[open]){overflow:hidden}
 .luStory .luRow{clear:both}
 .luna .luRow h2{flex:2}
 .luna button,.luna summary,.luna select,.luna input,.luEntry button{scroll-margin:160px 0 110px}
+
+/* Konstelacja — własna paleta nocna we wszystkich motywach */
+.galaxy{margin:0 -6px;background:#090e2b;color:#fff;border-radius:24px;overflow:hidden;font-family:Inter,system-ui,sans-serif;box-shadow:0 12px 32px #0f123133}
+.galaxy header{position:static;background:none;padding:17px 17px 10px;border:0;box-shadow:none;display:block}
+.galaxy h1{font:800 clamp(20px,6vw,29px)/1.2 Inter,system-ui;color:white;letter-spacing:-.04em;margin:0 0 10px;text-transform:none}
+.galaxy header div{display:flex;align-items:center;gap:14px;color:#ffdd91;font-size:14px}
+.galaxy progress{flex:1;min-width:0;height:6px;border:0;background:#303559;border-radius:8px;overflow:hidden;accent-color:#ffd479}
+.galaxy progress::-webkit-progress-bar{background:#303559}
+.galaxy progress::-webkit-progress-value{background:linear-gradient(90deg,#ffb654,#fff2ac)}
+.galaxy button,.galaxy input{background:#1b2147;border:1px solid #676f99;color:white;min-height:44px;border-radius:16px;padding:8px 12px;font:700 14px/1.25 Inter,system-ui;box-shadow:none;cursor:pointer}
+.galaxy button:focus-visible,.galaxy summary:focus-visible{outline:3px solid #78faff;outline-offset:-3px}
+.galaxy .gal-tabs{display:flex;gap:8px;overflow:auto;padding:5px 14px;scrollbar-width:none}
+.gal-tabs button{flex:none;color:var(--tone);background:#101536;border-color:#40486c}
+.gal-tabs button[aria-pressed=true]{color:#111532;background:var(--tone)}
+.gal-field{position:relative;height:clamp(290px,calc(100svh - 465px),620px);isolation:isolate}
+.gal-field canvas,.gal-field .kst-map{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:0;box-shadow:none}
+.gal-field:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#090e2b,transparent 11%,transparent 87%,#090e2b)}
+.gal-tools,.gal-fit{position:absolute;right:9px;z-index:1}
+.gal-tools{top:5px;display:grid;gap:6px}
+.gal-tools button,.galaxy .gal-fit{background:#10173ddd;border-color:#9199bd90;border-radius:24px}
+.gal-tools button{width:44px;font-size:22px;padding:0}
+.gal-fit{bottom:4px;left:8px;right:auto}
+.gal-action{display:flex;align-items:center;justify-content:space-between;gap:7px;background:linear-gradient(110deg,#303063,#151c43);border:1px solid #6d79af;border-radius:22px;padding:10px 10px 10px 15px;margin:0 10px 12px}
+.gal-action strong,.gal-action small{display:block;color:white;overflow-wrap:anywhere}
+.gal-action small{color:#c4ccf8;font-size:12px;margin:3px 0}
+.gal-action button{background:linear-gradient(#ffedac,#ffc15c);color:#171531;border:0;min-width:86px;font-size:16px;border-radius:26px}
+.galaxy .gal-mission,.galaxy details button,.galaxy input{margin:4px 12px;width:calc(100% - 24px)}
+.galaxy .luEntry{margin:8px 12px}
+.galaxy .luEntry button{background:#18204a;color:#fff;border:1px solid #686f9a;box-shadow:none;font-size:13px;padding:6px}
+.galaxy details,.galaxy p{color:#d5dcff;margin:12px 16px;font-size:14px;line-height:1.55}
+.galaxy summary{min-height:44px;cursor:pointer;padding:10px 0}
+.galaxy button:disabled{opacity:1;background:#353952;color:#ececff}

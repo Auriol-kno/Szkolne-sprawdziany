@@ -135,7 +135,7 @@ export function Atlas({parent=false,back,initial,target}:{parent?:boolean,back:(
   const next={...s,done:{...s.done,[id]:d}}
   save(next);kStore(next);setRecent(id)
   logHist('game','Konstelacja · '+title+' ('+p+'/'+m+')')
-  addSession({subj:b==='astro'||b==='world'?'przyroda':b==='tech'?'math':b,dzial:'atlas-'+b,mode:'game',label:'Konstelacja · '+title,pts:p,max:m,pct:Math.round(100*p/m)})
+  addSession({subj:b==='astro'||b==='world'?'przyroda':b==='tech'?'math':b,dzial:play.chapter===1?KONST[b as KSubj][play.i].s[0][3]:'atlas-'+b,mode:'game',label:'Konstelacja · '+title,pts:p,max:m,pct:Math.round(100*p/m)})
   return d.rank??1
  }
  useEffect(()=>{

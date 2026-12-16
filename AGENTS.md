@@ -385,3 +385,8 @@ Jednorazowy start TestFlight tylko dla zatwierdzonego scalenia 1.0.15 z bazą 26
 - Wspólna mapa SVG, 75 + 295 + 630 gwiazd. Zachowane identyfikatory zapisów. Zestawy w v2/content/paths.ts są statyczne, poprawna odpowiedź jest pierwsza przed tasowaniem. Nie zmieniać kolejności w ramach tej samej gałęzi i kotwicy, bo wyznacza ID. Układ i powiązania w core/growth.ts i core/atlas.ts.
 - Błąd lub podpowiedź w parach wymagają powtórki przed zapisem. Nowe zestawy po błędzie wymagają pełnej serii od początku. Stare wyniki zostają.
 - Po usunięciu błędnego odwołania FIT przeszły tsc, 808 testów, build i mobilny Chromium (atlas, growth, luna). Bez kontroli nauczycielskiej i bez urządzenia iOS. Wydanie przygotowane do scalenia, bez wysyłki do TestFlight.
+
+## 2026-12-16 · LEVEL 4 1.0.17 · kosmiczna Konstelacja
+- Mapa Canvas 2D w src/galaxy.ts, statyczna warstwa tła, gesty i rysowanie poza cyklem renderowania React. Kadr w lokalnym level4-map-view-v1. Osobna lista dostępna z klawiatury, postępy bez migracji. Zachować powiązania z core/growth.ts.
+- Początkowe błędy importu typu i argumentu otwierania gwiazdy poprawiono. tsc, build, 809 testów oraz Chromium atlas, growth, luna i map-speed OK. Pomiar Chromium nie zastępuje testu na iPhonie.
+- Za zgodą właściciela wysyłka TestFlight ograniczona do scalenia 1.0.17 ze wskazaną bazą i tytułem. Pozostaje ręczne uruchomienie dla kolejnych wersji.

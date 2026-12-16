@@ -78,3 +78,16 @@ test('wyprawy wymagają konkretnej umiejętności, mają różne pytania i rozł
  for(let i=0;i<buds.length;i++)for(let j=0;j<i;j++)min=Math.min(min,Math.hypot(buds[i].x-buds[j].x,buds[i].y-buds[j].y))
  expect(min).toBeGreaterThan(156)
 })
+
+import {scene,successor} from '../src/core/crystals'
+test('kryształy zachowują gwiazdy i wskazują właściwą kontynuację',()=>{
+ const s:KSave={v:1,done:{}}
+ for(const t of topics.slice(0,79))s.done[t.id]={p:4,m:4,d:1}
+ const start=scene(s)
+ expect(successor(start,'atlas-math4')?.id).toBe('atlas-math4-q1')
+ expect(successor(start,'atlas-math4-q1')).toBeUndefined()
+ for(const t of topics)s.done[t.id]={p:4,m:4,d:1}
+ const all=scene(s)
+ expect(new Set(all.filter(n=>n.t&&n.done).map(n=>n.id)).size).toBe(1000)
+ expect(successor(all,'atlas-math4')).toBeUndefined()
+})
