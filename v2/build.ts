@@ -57,6 +57,7 @@ ${dev ? '<script type="module" src="/src/boot.ts"></script>' : `<script type="mo
 if (DEV) { writeFileSync('./dev.html', page('../', true)); console.log('dev.html (Vite: npx vite → /dev.html)'); process.exit(0); }
 if (PREVIEW) {
   mkdirSync('./dist-preview', { recursive: true });
+  mkdirSync('./dist-preview/luna', {recursive:true}); for (const f of ['moon.jpg','heights.jpg']) copyFileSync('../app/luna/'+f,'./dist-preview/luna/'+f);
   writeFileSync('./dist-preview/index.html', page(''));
   for (const f of ['icon-512.png', 'apple-touch-icon.png']) copyFileSync('../' + f, './dist-preview/' + f);
   console.log('dist-preview/index.html', page('').length, 'B (podgląd V3)');

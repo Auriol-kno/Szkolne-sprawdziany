@@ -1858,3 +1858,47 @@ html:has(#signal[open]),body:has(#signal[open]){overflow:hidden}
 .signal-entry path{stroke-dasharray:125 25;animation:radioTrace 3s linear infinite}
 @keyframes radioTrace{to{stroke-dashoffset:-150}}
 @media(prefers-reduced-motion:reduce){.signal-entry path{animation:none}}
+
+/* Planetarium */
+.luEntry,.luna{color:#f7f9ff;background:radial-gradient(ellipse at 75% 0%,#263057aa,transparent 460px),#090f23;border-radius:22px;border:1px solid #49527c;box-shadow:0 6px 20px #11193226}
+.luEntry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px auto;padding:10px}
+.luna{margin:auto;max-width:760px;padding:clamp(10px,3vw,24px);font:500 16px/1.45 system-ui;text-align:left;color-scheme:dark;overflow-wrap:anywhere}
+.luna *,.luEntry *{box-sizing:border-box}
+.luna :is(h1,h2,h3,p,label,summary){color:#f6f9ff;margin:10px 0;line-height:1.35}
+.luna h1{font-size:clamp(24px,6vw,36px);letter-spacing:-.7px;font-weight:850}
+.luna h2{font-size:21px}.luna h3{font-size:18px}
+.luna :is(button,input,select),.luEntry button{display:inline-block;cursor:pointer;min-height:45px;min-width:44px;max-width:100%;margin:2px 0;padding:9px 10px;background:#1a2747;color:#f6faff;border:1px solid #52668e;border-radius:13px;font:700 14px/1.35 system-ui;box-shadow:none;white-space:normal;letter-spacing:normal;touch-action:manipulation}
+.luEntry button{background:linear-gradient(115deg,#273658,#141f3d);color:#ffdf9f;font-size:clamp(14px,3.8vw,18px);padding:11px 3px}
+.luEntry button+button{color:#a7eaff}
+.luna :is(input,select){width:100%;font-size:16px}
+.luna input[type=range]{accent-color:#7ee6ff;padding:0;touch-action:auto}
+.luna button[aria-pressed=true]{color:#102442;background:#9be7f9;border-color:transparent}
+.luna button:disabled{color:#bac6df;background:#151e37}
+.luna small{display:block;color:#c1d5ec;font:650 13px/1.45 system-ui;margin:5px 0}
+.luna details,.luna article{background:#121c36;border:1px solid #394767;border-radius:18px;margin:12px 0;padding:14px}
+.luna details{padding:4px 12px}
+.luna summary{font-weight:750;cursor:pointer;min-height:44px;line-height:1.6;padding:10px 0;margin:0;color:#a6eaff}
+.luna pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.luRow,.luFact{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0}
+.luRow>*{flex:1;min-width:0}.luRow>small,.luRow>h2{text-align:center}.luRow>select{flex-basis:135px}
+.luFact{border-bottom:1px solid #36465f;padding:6px 0;font-size:14px}
+.luGrid,.luCards,.luNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.luNav{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+.luNav button,.luRow button{padding:8px 3px}
+.luna .luStory{border-color:var(--tint);background:linear-gradient(130deg,color-mix(in srgb,var(--tint) 14%,#0d162e),#0e162a)}
+.luStory h2,.luCards span{color:var(--tint)}
+.luStory details button{margin:4px}
+.luna .luCards button{display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden;padding:7px 0 11px;background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--tint) 32%,#101833),#0c162e 65%);color:white}
+.luna .luCards button[aria-pressed=true]{border:2px solid var(--tint);box-shadow:0 0 14px #b3ceff45}
+.luCards b{padding:5px}.luCards span{font-size:16px}
+.luna svg,.luna canvas{display:block;width:100%;max-width:100%;height:auto;margin:auto}
+.luSpace{position:relative;max-width:500px;overflow:hidden;margin:12px auto;background:radial-gradient(ellipse,#142545,#06091a);border-radius:18px}
+.luSpace canvas{transition:transform .65s ease}
+.luna canvas.luGlobe{animation:luZoom .55s ease-out}
+@keyframes luZoom{from{transform:scale(.62);opacity:.2}}
+@media(min-width:610px){.luCards{grid-template-columns:repeat(3,minmax(0,1fr))}.luNav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.luna canvas.luGlobe{animation:none}.luSpace canvas{transition:none}}
+.luPortrait{float:right;width:30%;margin:-5px -5px 3px 4px;filter:drop-shadow(0 0 12px #b1dbff60)}
+.luStory .luRow{clear:both}
+.luna .luRow h2{flex:2}
+.luna button,.luna summary,.luna select,.luna input,.luEntry button{scroll-margin:160px 0 110px}
