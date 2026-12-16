@@ -1,3 +1,4 @@
+import {Atlas} from './atlas'
 import {openSignal} from './signal';
 import {names,report,key as signalKey,fresh} from './core/signal';
 function SignalReport(){
@@ -78,12 +79,14 @@ const choices=[
   ...SUBJECTS.flatMap(s=>s.dzialy.flatMap(d=>(d.games||[]).map(g=>[gameClock(s.id,d.id,g.id),s.name+' · '+d.name+' · '+g.name])))
 ]
 export function ChronoParent(){
+  const [preview,setPreview]=useState(false)
   const [id,choose]=useState('chrono')
   let used='Brak odczytu'
   try{const sec=Math.floor(dailyTime(id).used/1000);used=Math.floor(sec/60)+' min '+sec%60+' s'}catch{}
   const [minutes,setMinutes]=useState(()=>kv.getItem('chrono-minutes')??'');
   const [action,ask]=useState<'limit'|'test'|null>(null);
   const [msg,report]=useState('');
+  if(preview)return <Atlas parent back={()=>setPreview(false)}/>
   const valid=minutes===''||/^\d{1,4}$/.test(minutes)&&Number(minutes)<=1440;
   return <section className="gr-card parent-confirm">
     <h3>Czas gry na tym urządzeniu</h3>
@@ -96,9 +99,9 @@ export function ChronoParent(){
     <label>Minuty dziennie<input type="text" inputMode="numeric" placeholder="Bez limitu" value={minutes} disabled={!!action} onChange={(e:{target:HTMLInputElement})=>{setMinutes(e.target.value);report('')}} /></label>
     {!valid&&<p>Wpisz liczbę całkowitą od 0 do 1440.</p>}
     {!action?<><button className="soft" disabled={!valid} onClick={()=>ask('limit')}>Ustaw limit</button>
-    <button className="soft" onClick={()=>ask('test')}>{id==='signal'?'SIGNAL':'CHRONO'} · sprawdź plansze bez zapisu</button></>:
+    <button className="soft" onClick={()=>ask('test')}>{id==='stars'?'Konstelacja':id==='signal'?'SIGNAL':'CHRONO'} · sprawdź plansze bez zapisu</button></>:
     <ParentConfirm label={action==='test'?'Otwórz tryb rodzica':'Zatwierdź limit'} cancel={()=>ask(null)} commit={()=>{
-      if(action==='test'){if(id==='signal')openSignal(true);else openChrono(true)}
+      if(action==='test'){if(id==='stars')setPreview(true);else if(id==='signal')openSignal(true);else openChrono(true)}
       else {
         if(minutes==='')kv.removeItem(limitKey(id));
         else kv.setItem(limitKey(id),String(Number(minutes)));
