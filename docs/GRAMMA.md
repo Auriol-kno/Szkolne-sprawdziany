@@ -186,3 +186,6 @@ Po 5 podstawowych gwiazdach rozwijają się odnogi zależne od umiejętności. D
 
 ## 2026-12-16 · Konstelacja 1.0.17
 Zmiana wyświetlania mapy 1000 gwiazd. Kryształy, kolory przedmiotów, automatyczny najazd, bezwładność, zapamiętywanie kadru i lista z wyszukiwaniem. Bez zmian danych GRAMMA ani statusu weryfikacji. W Chromium sprawdzono przejście do nowej odnogi, gesty oraz ponowne wejście z 1000 zapisanych gwiazd. Brak pomiaru na fizycznym iPhonie.
+
+### 2026-12-16 · 1.0.18
+Ekran GRAMMY ma komiksową ilustrację, wyraźniejsze stany odpowiedzi i poprawiony kontrast nieaktywnego przycisku „Sprawdź”. Zgłoszenia pozostają w Ustawieniach. Kurier pokazuje miasto i trasę z siedmioma skrótami przypadków. Podczas dostawy wskazuje przypadek po zdobyciu pierwszej pieczątki. Bez zmian w banku, statusach kontroli, limitach i formacie zapisu. Test ekranów startowych w Chromium uruchamia się po zbudowaniu aplikacji z katalogu v2 poleceniem `node tools/premium.cjs` z ustawionym CHROMIUM_PATH.

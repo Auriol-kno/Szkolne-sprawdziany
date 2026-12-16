@@ -28,4 +28,14 @@ svg{display:block;width:100%}.list,.grid,.ref,.bits,.dots{display:grid;gap:8px}
 .packet{overflow-wrap:anywhere;font:700 19px/1.7 monospace}
 #msg{color:var(--accent);text-align:center;margin:12px 0}
 @media(prefers-reduced-motion:no-preference){svg{animation:rise .65s ease-out}@keyframes rise{from{opacity:.3;transform:translateY(5px)}}}
+.hero,.scope{box-shadow:inset 0 1px #acfaff4d,0 9px 22px #0003;overflow:hidden}
+.hero svg{margin-top:-45px;position:relative}
+.radar{position:relative;margin:0 auto;width:148px;aspect-ratio:1;border-radius:50%;border:1px dashed #7fffea;background:repeating-radial-gradient(circle,#63ffdf50 0 1px,transparent 1px 18px),linear-gradient(90deg,transparent 49.5%,#8dffff55 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#8dffff55 50%,transparent 50.5%);box-shadow:0 0 38px #17ffc02b,inset 0 0 24px #13fff322}
+.radar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 68%,#26ffc866 99%,#ccfff9)}
+.radar b{position:absolute;left:48%;top:48%;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:-38px -17px #68ffe3,31px -42px #ffdb7b,23px 15px #70fff6,0 0 9px cyan}
+.spectrum{display:flex;align-items:center;height:26px;gap:3px;margin:0 0 10px}
+.spectrum i{background:var(--accent);border-radius:4px;flex:1}
+.scope:has(#lamp.lit) .spectrum i{background:#fff;box-shadow:0 0 7px var(--accent)}
+details[open]{border-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.radar i{animation:sweep 5s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}}
 `

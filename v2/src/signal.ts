@@ -79,7 +79,7 @@ export function openSignal(parent=false){
  function hub(){
   training=false;paused=false
   const n=save.best
-  page('home',4,`<div class="hero"><small>SIEĆ MIEJSKA · ${n}/45</small><h1>Łowcy sygnałów</h1>${skyline(Math.floor(n*24/45))}
+  page('home',4,`<div class="hero"><small>SIEĆ MIEJSKA · ${n}/45</small><h1>Łowcy sygnałów</h1><div class="radar" aria-hidden="true"><i></i><b></b></div>${skyline(Math.floor(n*24/45))}
   ${parent?'<p>Wybierz dowolną misję. Próba nie zmienia wyników.</p>':n===45?'<h2>Sieć przywrócona!</h2>':button('play'+n,(save.rounds[n]?'Wznów':'Rozpocznij')+' · '+missions[n].title+' →','primary')}</div>
   ${worlds.map((title,i)=>`<details style="--accent:${colors[i]}" ${Math.floor(n/10)===i?'open':''}><summary>0${i+1}　${title}　<small>${names[i]||'Finał'}</small></summary><p>${stories[i]}</p><div class="list">${missions.map((m,k)=>m.world!==i?'':`<button data-id="play${k}" ${parent||k<=n?'':'disabled'}>${k+1} · ${m.title} ${k<n?'✓':''}</button>`).join('')}</div></details>`).join('')}
   <div class="row">${button('train','Trening')}${button('secret','Tajna wiadomość')}</div>`)
@@ -118,7 +118,7 @@ export function openSignal(parent=false){
     w===3?dots(input,true):'<div class="bits">'+[...input].map((v,i)=>`<button data-id="bit${i}" aria-pressed="${v==='1'}">${2**(bits-i-1)}<br>${v}</button>`).join('')+'</div><p>Suma · '+parseInt(input,2)+'</p>')+button('check','Sprawdź','primary')
   page('task',w,`<div class="row"><small>${label}</small>${button('pause','Pauza')}</div>
    <progress max="${width||1}" value="${training?0:pos}"></progress>
-   <div class="scope"><small>${names[w]} / ${read?'ODBIÓR':'NADAWANIE'}</small>
+   <div class="scope"><div class="spectrum" aria-hidden="true">${Array.from({length:48},(_,k)=>`<i style="height:${16+80*Math.abs(Math.sin(k*.7)*Math.sin(k*.17))}%;animation-delay:-${k*.09}s"></i>`).join('')}</div><small>${names[w]} / ${read?'ODBIÓR':'NADAWANIE'}</small>
    <h2>${q}</h2><div id="lamp">${source}</div>
    ${weak?'<p>Zakłócenia · rozpoznaj słowo po początku i końcu lub włącz odsłuch.</p>':''}
    ${robot?'<div class="track">'+Array.from({length:width},(_,i)=>i===pos?'◆':i<pos?'━':'·').join(' ')+'</div>':''}

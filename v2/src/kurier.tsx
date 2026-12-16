@@ -47,18 +47,15 @@ export function question(i:number,stamp:number){
  return {stage,title,task,options:arranged,answer,hint,label}
 }
 function Road({i,stamp}:{i:number,stamp:number}){
- return <svg className="district" viewBox="0 0 360 142" aria-label="Kurier w drodze przez miasto" role="img">
-  <rect width="360" height="142" fill="#9ce6ed"/><circle cx="285" cy="36" r="26" fill="#ffef90"/>
-  <path d="M0 78Q70 12 168 70T360 48V122H0" fill="#54b8aa"/>
-  {[0,1,2,3,4,5,6].map((n)=><g key={n} transform={'translate('+(n*53+2)+' '+(34+n*11%28)+')'}>
-   <rect width="46" height="80" fill={['#ffd49f','#ffeab7','#f89275'][n%3]}/><path d="M-2 0L23 -21 48 0Z" fill="#234260"/>
-   {[0,1,2,3].map(x=><rect key={x} x={8+x%2*20} y={7+Math.floor(x/2)*19} width="10" height="13" rx="2" fill="#386184"/>)}
-   <text x="23" y="-3" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">{cases[n][3]}</text></g>)}
-  <path fill="#213455" d="M0 106H360V142H0Z"/><path stroke="#fff4cc" strokeWidth="3" strokeDasharray="17 10" d="M0 134H360"/>
-  <g style={{transform:'translate('+(i>=stops[3]&&i<end&&stamp>0?Math.max(3,deliveries[i-stops[3]][2]*45):9+Math.min(i/end,1)*255)+'px,72px)',transition:'transform .5s'}}>
-   <g stroke="#142649" strokeWidth="3"><rect width="56" height="43" rx="6" fill="#ffbe30"/><path fill="#ff7145" d="M56 11H74L86 29V43H56Z"/><path fill="#bffbff" d="M61 17H71L78 28H61Z"/>
-    <path d="M10 10H46V34H10ZM10 10L28 24 46 10" fill="#fffbed"/>{[17,68].map(x=><circle key={x} cx={x} cy="44" r="8" fill="#eaffff" strokeWidth="6"/>)}</g></g>
- </svg>
+ const destination=i>=stops[3]&&i<end&&stamp>0?deliveries[i-stops[3]][2]:null
+ const distance=destination===null?Math.min(i/end,1):destination/6
+ return <div className="district">
+   <div className="realm post-town" aria-hidden="true" />
+   <div className="post-route" aria-label="Trasa kuriera">
+    <i aria-hidden="true" style={{transform:'scaleX('+distance+')'}}/>
+    {cases.map((item,k)=><span key={k} className={destination===k?'arrived':''}>{item[3]}</span>)}
+   </div>
+ </div>
 }
 export function Courier(){
  const [s,set]=useState(read),[tip,show]=useState(''),[offline,error]=useState(false)
