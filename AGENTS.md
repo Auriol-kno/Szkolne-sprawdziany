@@ -376,3 +376,7 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - Pierwsza mapa 75 pozostaje. Badacz +125, Specjalista +170, 8 gałęzi. Zachować identyfikatory według gałęzi i kolejności wierszy w constellationExtra.ts. Dopisywać nowe tematy z osobną pulą ID.
 - Tryb rodzica przez ParentConfirm. Postępy w istniejącym kluczu, opcjonalne pola powtórek i odznak. Reset obejmuje wszystkie rozdziały.
 - Pierwszy test zakresu omyłkowo wykluczał poziom 5. Po poprawce 807/807, tsc, build, mobilny Chromium tools/atlas.cjs i tools/luna.cjs OK. Brak testu na fizycznym iOS i logowania do konta rodzica. Wysyłka TestFlight ręcznie przez właściciela.
+
+## 2026-12-16 · Przygotowanie ponownej wysyłki 1.0.15
+Próba #80 zakończyła się błędem, ostatnie zadanie release anulowano bez kroków. Przyczyna niepotwierdzona. Dodano nazwę uruchomienia z numerem i gałęzią. Zachowano nazwę aplikacji, identyfikator, podpisywanie i ręczny wyzwalacz. Porównano strukturę YAML i sprawdzono składnię skryptu podpisującego. Bez wysyłki.
+Jednorazowy start TestFlight tylko dla zatwierdzonego scalenia 1.0.15 z bazą 267bcfc i wskazanym tytułem. Zwykłe wydania pozostają ręczne.

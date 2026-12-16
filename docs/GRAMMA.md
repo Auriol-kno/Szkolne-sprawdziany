@@ -174,3 +174,7 @@ W Gry → Konstelacja wiedzy nad mapą są Kalendarz pełni i Gwiazdozbiory. Nie
 Rozszerzenie jest osobne od banku GRAMMA. Język polski ma tu 15 + 25 + 20 tematów. Razem osiem gałęzi, 370 gwiazd, w tym 295 dodatkowych i 1513 relacji. 435 pozycji opracowano na bazie fiszek matematyki i angielskiego, pozostałe 1078 przygotowano dla rozszerzenia. Status AI, bez weryfikacji nauczycielskiej. Testy unikalności dokładnych par nie oceniają poprawności merytorycznej. Część zagadnień wykracza poza klasę 4.
 
 Pierwsza mapa zachowuje licznik 75. Badacz od 5 gwiazd Odkrywcy. Specjalista od 15 gwiazd Badacza lub ukończonego Odkrywcy. Jedna gwiazda otwiera kolejny poziom gałęzi. Misje dnia, sekrety, mosty i powtórki 1/3/7/14/30 dni. W statystykach sesji astronomia i świat trafiają do przyrody, technologia do matematyki. Podgląd rodzica bez zapisu po potwierdzeniu konta w sekcji czasu gry. Tryb słuchowy korzysta z głosu urządzenia i ma tekst zastępczy.
+
+## 2026-12-16 · Kandydat 1.0.15
+Zmiana oznaczenia wydania i nazwy uruchomienia GitHub Actions po próbach wysyłki #80. Treść i zapis GRAMMA oraz Konstelacji bez zmian. Wymaga nowego uruchomienia z właściwego commitu.
+Dla 1.0.15 dopuszczono jednorazowe uruchomienie przy scaleniu z ustalonej bazy i z określonym tytułem.
