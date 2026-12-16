@@ -59,3 +59,12 @@ article[data-view=map] .atlas{width:min(100%,390px)}
 html,body{overscroll-behavior:none;overflow:hidden}
 article{overscroll-behavior:contain}
 footer button{-webkit-touch-callout:none}
+
+article[data-view=intro]{background:linear-gradient(145deg,#141339,#0b0c28 70%,#1f1644);box-shadow:0 12px 48px #02062299,inset 0 1px #e7eeff38}
+article .tag{letter-spacing:1.2px}
+article button{min-height:44px;box-shadow:inset 0 1px #ffffff38,0 3px 6px #05092155}
+article .primary{background:linear-gradient(110deg,#48fff7,#8ce6ff);color:#06122e}
+article button:active{transform:translateY(2px)}
+@media(min-height:670px){
+ article[data-view=intro] h1:after{content:"";display:block;margin:12px 0;height:clamp(72px,11vh,118px);border-radius:14px;background:linear-gradient(115deg,#4928bf38,#18dbff11),url(castle.png) center 45%/cover;box-shadow:inset 0 0 0 1px #c5ffff4a}
+}

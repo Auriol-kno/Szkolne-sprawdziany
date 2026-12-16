@@ -390,3 +390,8 @@ Jednorazowy start TestFlight tylko dla zatwierdzonego scalenia 1.0.15 z bazą 26
 - Mapa Canvas 2D w src/galaxy.ts, statyczna warstwa tła, gesty i rysowanie poza cyklem renderowania React. Kadr w lokalnym level4-map-view-v1. Osobna lista dostępna z klawiatury, postępy bez migracji. Zachować powiązania z core/growth.ts.
 - Początkowe błędy importu typu i argumentu otwierania gwiazdy poprawiono. tsc, build, 809 testów oraz Chromium atlas, growth, luna i map-speed OK. Pomiar Chromium nie zastępuje testu na iPhonie.
 - Za zgodą właściciela wysyłka TestFlight ograniczona do scalenia 1.0.17 ze wskazaną bazą i tytułem. Pozostaje ręczne uruchomienie dla kolejnych wersji.
+
+## 2026-12-16 · LEVEL 4 1.0.18 · grafika sześciu gier
+- Math Adventure, Kurier i GRAMMA korzystają z lokalnego atlasu WebP w app/chrono, który trafia też do paczki iOS i pamięci offline v14. Math Lab ma obwody SVG, SIGNAL radar i wskaźnik sprzężony z lampką. CHRONO ogranicza rysowanie statycznego tła i zapisy do interfejsu oraz dodaje warstwy atmosfery, cień i ślad biegu.
+- Po kontroli zrzutów poprawiono wycinek zamku i kadr startowy na niskim ekranie. Build, tsc, 809 testów, symulacja 60 rund CHRONO, chrono-scroll, signal i premium (Chromium 320 i 390 px) OK. Bez testu fizycznego iPhone'a i pomiaru FPS na urządzeniu.
+- Jednorazowe wysłanie na TestFlight po zatwierdzonym przez właściciela scaleniu z bazy 07209fd. Nadal dostępne ręczne uruchomienie.

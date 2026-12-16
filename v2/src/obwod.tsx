@@ -192,6 +192,22 @@ export function Obwod() {
   }
 
   return <div className="obw">{head('MATH LAB')}
+    <svg className="lab-core" viewBox="0 0 360 112" aria-hidden="true">
+     <defs>
+      <radialGradient id="labGlow"><stop stopColor="#15e9ff" stopOpacity=".55"/><stop offset="1" stopColor="#07122a" stopOpacity="0"/></radialGradient>
+      <linearGradient id="labEdge" x2="1" y2="1"><stop stopColor="#a4ffff"/><stop offset=".5" stopColor="#14daff"/><stop offset="1" stopColor="#f569ff"/></linearGradient>
+     </defs>
+     <ellipse cx="180" cy="56" rx="170" ry="94" fill="url(#labGlow)"/>
+     {[1,-1].map(d=><g key={d} transform={d===1?'':'translate(360 112) rotate(180)'}>
+      {[-3,-2,-1,0,1,2,3].map(n=><g key={n} transform={'translate(0 '+(56+n*8)+')'} fill="none" stroke={n%2?'#34eaff':'#db8aff'}>
+       <path d={'M144 0H'+(88+Math.abs(n)*11)+'l-24 '+n*9+'H0'} opacity=".4"/>
+       <circle cx={64+Math.abs(n)*11} cy={n*9} r="2.7"/>
+       <path className="lab-spark" d={'M0 '+n*9+'H'+(64+Math.abs(n)*11)+'l24 '+(-n*9)+'H144'} strokeWidth="2" style={{animationDelay:n*.47+'s'}}/>
+      </g>)}
+     </g>)}
+     {[82,68,54].map(a=><rect key={a} x={180-a/2} y={56-a/2} width={a} height={a} rx="13" fill="#091936" stroke="url(#labEdge)" strokeWidth={a===68?3:1}/>)}
+     <path d="M166 42l28 28m0-28l-28 28" stroke="url(#labEdge)" strokeWidth="8" strokeLinecap="round"/>
+    </svg>
     <p className="obw-sub">Wybierz grę. Każda ma poziomy z gwiazdkami, a gry na czas także CHALLENGE z tablicą rekordów.</p>
     <div className="obw-circs">{CIRCS.map(c => { const lv = LEVELS.filter(l => l.c === c.id && !l.challenge), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
       return <button key={c.id} className={'obw-circ c-' + c.id} onClick={() => { setCirc(c.id); to('levels'); }} aria-label={`${c.name}: ${c.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>

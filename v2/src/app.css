@@ -1934,3 +1934,49 @@ html:has(#signal[open]),body:has(#signal[open]){overflow:hidden}
 .galaxy details,.galaxy p{color:#d5dcff;margin:12px 16px;font-size:14px;line-height:1.55}
 .galaxy summary{min-height:44px;cursor:pointer;padding:10px 0}
 .galaxy button:disabled{opacity:1;background:#353952;color:#ececff}
+
+/* Ilustracje w jednym atlasie, bez dodatkowych żądań w trakcie rundy. */
+.realm{aspect-ratio:3.06;background:url("./chrono/realms.webp") center/100% auto no-repeat;position:relative;overflow:hidden}
+.sky-fort,.ink-book,.lab-core{border-radius:18px;box-shadow:inset 0 0 0 1px #ffffff42,0 6px 18px #09093326}
+.sky-fort{background-position:center .2%;margin:16px 0 0}
+.gr .gr-hero{padding:0;overflow:hidden;border:2px solid var(--g-line);box-shadow:0 4px var(--g-line)}
+.gr-hero>div:last-child{padding:12px 16px}
+.ink-book{background-position:center 99.8%;border-radius:0}
+.gr .gr-opt:not(.good,.bad,.on){box-shadow:0 3px var(--g-line)}
+.gr .gr-cmd{font-weight:800}
+.gr .gr-fb{background-image:radial-gradient(circle at 97% 0%,color-mix(in srgb,var(--g-pur) 12%,transparent),transparent 42%)}
+.adv .adv-isle{position:absolute;width:95%;max-width:158px;top:76px}
+.adv .adv-planet .adv-card{margin-top:0;border-color:color-mix(in srgb,var(--pg) 65%,transparent);box-shadow:inset 0 1px #ffffff36,0 5px 14px #0002}
+.adv .adv-planet.locked .adv-card{opacity:1}
+.adv .adv-planet.cur .adv-ball{animation-name:planetHover}
+@keyframes planetHover{50%{transform:translateY(-5px)}}
+.adv-map{background:radial-gradient(ellipse at 10% 40%,#975bff26,transparent 55%),radial-gradient(ellipse at 90% 80%,#10cfff1f,transparent 53%);background-size:100% 580px}
+.lab-core{display:block;width:100%;margin:14px auto;background:linear-gradient(100deg,#020824,#0f1941,#110725)}
+.lab-spark{stroke-dasharray:12 190}
+.obw .obw-circ{background-image:linear-gradient(115deg,color-mix(in srgb,var(--c) 11%,transparent),transparent 45%);border-width:2px}
+.obw .obw-ci{background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:14px;outline:1px solid color-mix(in srgb,var(--c) 42%,transparent)}
+.obw .obw-task{background-image:linear-gradient(#748ec111 1px,transparent 1px),linear-gradient(90deg,#748ec111 1px,transparent 1px);background-size:22px 22px}
+.courier .post-route{position:relative;display:flex;justify-content:space-between;background:#142649;padding:8px 4%;isolation:isolate}
+.post-route i,.post-route:before{content:"";position:absolute;inset:calc(50% - 2px) 9% auto;height:4px;background:#ffca45;transform-origin:left;z-index:-1}
+.post-route:before{background:#506584}
+.post-route span{display:grid;place-items:center;background:#253e64;border:1px solid #90aad4;border-radius:50%;width:32px;height:32px;color:#fff;font:bold 13px system-ui}
+.post-route .arrived{color:#132445;background:#ffca45;border-color:white;box-shadow:0 0 14px #ffd56080}
+.courier .parcel{border-top:5px solid transparent;border-image:repeating-linear-gradient(120deg,#2061a7 0 12px,#fff 12px 22px,#e54e42 22px 34px,#fff 34px 44px) 5}
+@media(max-height:700px){.post-town{aspect-ratio:5}}
+@media(prefers-reduced-motion:no-preference){
+ .lab-spark{animation:circuitFlow 3s linear infinite}
+ @keyframes circuitFlow{to{stroke-dashoffset:-202}}
+ .post-route i{transition:transform .4s ease-out}
+ .realm:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff4 50%,transparent 65%);animation:realmLight 1.4s ease-out both}
+ @keyframes realmLight{from{transform:translateX(-85%)}to{transform:translateX(85%)}}
+ .gr .gr-opt,.courier .depots button{transition:transform .12s}
+ .gr .gr-opt:active,.courier .depots button:active{transform:translateY(2px)}
+}
+.adv .adv-launch{isolation:isolate;background:#160e3a}
+.adv .adv-launch:before{content:"";position:absolute;inset:0 0 auto;z-index:-1;aspect-ratio:3.06;background:linear-gradient(180deg,#160e3a88,transparent 35%,#160e3a 99%),url("./chrono/realms.webp") center .2%/100% auto no-repeat}
+.adv .adv-launch .adv-earth{background:linear-gradient(transparent,#160e3a 75%);box-shadow:none;border-radius:0}
+.adv .adv-ship svg{width:min(42%,175px)}
+.gr .row button.primary:disabled{background:#d6dcea;color:#39465f;border:2px solid #72809c;opacity:1;box-shadow:none}
+@media(max-height:740px) and (orientation:portrait){
+ .adv-map .adv-planet.cur:first-of-type{scroll-margin-bottom:190px}
+}

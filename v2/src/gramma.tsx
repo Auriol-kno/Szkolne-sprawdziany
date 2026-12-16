@@ -101,7 +101,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const m = mastery(save, pool), dd = daily(bank, structuredClone(save)), last = save.last; const due = pool.filter(t => save.tasks[t.id]?.due <= Date.now() && save.tasks[t.id].box > 0).length;
   const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
-    <div className="gr-card gr-hero"><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
+    <div className="gr-card gr-hero"><div aria-hidden="true" className="realm ink-book" /><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
     <button className="deliveryStart" onClick={()=>setScr('kurier')}>✉　Kurier · Rzeczownik <small>7 przypadków · ok. 30 min →</small></button>
     <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>NAUKA</b><small>Encyklopedia gramatyki</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>GRA</b><small>Ćwicz i zdobywaj XP</small></button></div>
     <div className="gr-card"><div className="gr-chips">
@@ -111,7 +111,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
       <button className="soft" disabled={!!dd.done} onClick={() => start({ d: 'mix', n: 5, mode: 'daily' })}>{dd.done ? '✅ Wyzwanie dnia zrobione' : '🔥 Wyzwanie dnia (+50 XP)'}</button></div></div>
     <div className="gr-card"><h3>Odznaki</h3><div className="gr-chips">{BADGES.map(b => <span key={b.id} className={'gr-badge' + (save.badges[b.id] ? ' on' : '')} title={b.desc}>{(save.badges[b.id] ? '🏅 ' : '🔒 ') + b.name}</span>)}</div></div>
     <div className="row"><button className="soft" onClick={() => setScr('stats')}>📊 Statystyki i reset</button></div>
-    <p className="gr-note">{`Zadań w grze: ${pool.length}. Wszystkie sprawdzone merytorycznie przez AI, jeszcze bez kontroli polonisty. Błąd? Zgłoś go przyciskiem przy zadaniu.`}</p></div>);
+    <p className="gr-note">{`Zadań w grze: ${pool.length}. Wszystkie sprawdzone merytorycznie przez AI, jeszcze bez kontroli polonisty. Błąd? Zgłoś go w Ustawieniach.`}</p></div>);
 }
 
 function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string; snapshot: string | null; op: string } | null; cancel: () => void; confirm: () => void }) {
