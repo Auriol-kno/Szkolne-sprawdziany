@@ -155,3 +155,9 @@ Postępy → Panel rodzica → CHRONO. Potwierdzenie konta przez istniejący mec
 Postępy → Panel rodzica → Czas gry na tym urządzeniu. Lista obejmuje sześć głównych pozycji (w tym osobno GRAMMA i Kuriera) oraz 113 gier przedmiotowych. Przy zmianie limitu rodzic potwierdza swoje konto. Wpisanie 0 blokuje grę, puste pole usuwa limit. Licznik działa również przed ustaleniem limitu. Zmiana limitu nie zeruje dzisiejszego czasu. Odnowienie następuje według lokalnej daty urządzenia. Czas na innym urządzeniu nie wchodzi do tego zestawienia.
 
 GRAMMA mierzy tylko zadania, nauka i panel rodzica pozostają dostępne. W Math Lab, Konstelacji, Kurierze i Math Adventure liczy się cały widoczny ekran modułu. Misja Math Adventure podlega również limitowi gry przedmiotowej, jeśli taki ustawiono. W CHRONO pozostaje osobna obsługa pauzy i podglądu. Koniec czasu zamyka dostęp do bieżącej rozgrywki. Wznowienie zależy od istniejącego zapisu danej gry.
+
+### 2026-12-16 – współdzielony ekran gier
+Blokada przewijania dotyczy tylko otwartej ramki CHRONO. Po jej zamknięciu wraca możliwość przewijania listy gier. Bez zmian w banku GRAMMA i Kurierze.
+
+### LEVEL 4 1.0.12 · SIGNAL
+Pod CHRONO znajduje się osobna gra Łowcy sygnałów. Jej 499 kroków nie powiększa banku GRAMMA. W panelu rodzica w sekcji czasu gry wybierz SIGNAL, by zobaczyć trafienia, znaki do powtórki i tryb próbny. Znak po błędzie znika z powtórek po dwóch kolejnych trafieniach. Reset zachowuje limit i wykorzystany czas.

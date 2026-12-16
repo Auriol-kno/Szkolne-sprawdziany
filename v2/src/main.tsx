@@ -1,3 +1,4 @@
+import {openSignal} from './signal';
 import {PlayGate} from './playGate';
 import {gameClock} from './core/playTime';
 import {openChrono} from './chronoFrame';
@@ -486,6 +487,8 @@ const gameEntries = [
     html:`<i aria-hidden="true">${advEmblem(72, 'ent', true)}</i><span><b>Math Adventure</b><small>Matematyczne misje klasy 4</small></span><i aria-hidden="true">${trail}</i>` },
   { act:'chrono', cls:'chrono-entry', label:'CHRONO Impuls – siedem rodzajów przygód z historią',
     html:`<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#52ffff" stroke-width="4"><circle cx="40" cy="40" r="31" fill="#121339"/><path d="M40 11v7m29 22h-7M40 69v-7M11 40h7"/><path fill="#ffe369" stroke="none" d="M50 13 24 44h13l-6 23 25-32H43Z"/></svg></i><span><b>CHRONO <em>/ Impuls</em></b><small>Historia · 7 trybów przygody</small></span>` },
+  { act:'signal',cls:'signal-entry',label:'SIGNAL – Łowcy sygnałów',
+    html:'<i aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="#76ffe3" stroke-width="4"><circle cx="40" cy="40" r="32"/><path d="M3 40h18l6-12 9 29 9-40 9 31 5-8h18"/><circle cx="45" cy="17" r="6" fill="#ffce56" stroke="none"/></svg></i><span><b>SIGNAL</b><small>Łowcy sygnałów · 4 kody</small></span>' },
 ];
 const gameButtons = () => gameEntries.map(e => `<button class="${e.cls}" data-act="${e.act}" aria-label="${e.label}">${e.html}</button>`).join('');
 
@@ -1928,6 +1931,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'resetok': if (syncOn() && !confirmed) break; CONFIRM = false; reset(); location.reload(); break;
     case 'obw': OBWK++; go('obw'); break;
     case 'konst': KSTK++; go('konst'); break;
+    case 'signal': openSignal(); break;
     case 'chrono': openChrono(); break;
     case 'parent-games': case 'gramma': parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
@@ -2103,6 +2107,8 @@ document.addEventListener('change', e => {
 /** systemowy przycisk Wstecz (aplikacja na Androidzie): zamyka okno albo cofa o jeden ekran.
     true = obsłużone w aplikacji, false = jesteśmy na ekranie startowym (system może zamknąć aplikację). */
 (window as Window & { __klasaupBack?: () => boolean }).__klasaupBack = () => {
+  const signal = document.getElementById('signal');
+  if(signal){signal.dispatchEvent(new Event('cancel',{cancelable:true}));return true}
   const chrono = document.querySelector<HTMLIFrameElement>('#chrono-frame');
   if (chrono) { chrono.contentWindow?.postMessage('chrono-back', '*'); return true; }
   if (CAL.open) { CAL.open = false; EXF = null; renderCal(); return true; }
