@@ -178,3 +178,8 @@ Pierwsza mapa zachowuje licznik 75. Badacz od 5 gwiazd Odkrywcy. Specjalista od 
 ## 2026-12-16 · Kandydat 1.0.15
 Zmiana oznaczenia wydania i nazwy uruchomienia GitHub Actions po próbach wysyłki #80. Treść i zapis GRAMMA oraz Konstelacji bez zmian. Wymaga nowego uruchomienia z właściwego commitu.
 Dla 1.0.15 dopuszczono jednorazowe uruchomienie przy scaleniu z ustalonej bazy i z określonym tytułem.
+
+## 2026-12-16 · Konstelacja 1000 · 1.0.16
+Zachowano wszystkie 370 gwiazd. 630 kolejnych wypraw zawiera 2520 różnych treści pytań w obrębie nowego banku. 2184 pochodzą z materiałów szkolnych i GRAMMA, 336 to ćwiczenia matematyczne. Wyprawy dodają 171 gwiazd polskiego, 135 przyrody, 125 angielskiego, 115 historii i 84 matematyki. Liczebność banku GRAMMA pozostaje bez zmian. Materiał AI, 0 nowych oznaczeń human. Kontrola struktury i unikalności nie zastępuje recenzji nauczyciela.
+
+Po 5 podstawowych gwiazdach rozwijają się odnogi zależne od umiejętności. Dalsze wyprawy rosną w dwóch równoległych ciągach od wybranego tematu. Zaliczone gwiazdy pozostają dostępne. W razie pomyłki lub podpowiedzi w dopasowaniach wymagane są odwrócone pytania. W wyprawie trzeba zatwierdzić cztery poprawne odpowiedzi z rzędu. Przy błędzie gra pokazuje odpowiedź i tasuje zestaw. Dla rodzica dostępny rozdział IV bez zapisu.

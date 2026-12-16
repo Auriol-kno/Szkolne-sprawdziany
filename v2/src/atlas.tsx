@@ -1,7 +1,8 @@
+import {Checkpoint,reviewRows} from './mastery'
 import {KStar} from './orbits'
 import {KONST,type KSubj} from '../content/konstelacja'
 import {useState,useEffect} from 'react'
-import {available,branches,count,daily,themes,topics,type Topic,type Branch} from './core/atlas'
+import {available,seedOf,branches,count,daily,themes,topics,type Topic,type Branch} from './core/atlas'
 import {award,DAY,dueAt,kLoad,kStore,kTotal,type KSave} from './core/konst'
 import {addSession} from './core/store'
 import {logHist} from './core/history'
@@ -50,6 +51,7 @@ function mix(a:number[]){
  return b
 }
 function Round({t,hard,finish,back,sky}:{t:Topic,hard:boolean,finish:(score:number)=>number,back:()=>void,sky:()=>void}){
+ const [retry,review]=useState(false)
  const ids=t.pairs.map((_,i)=>i), n=ids.length
  const [order]=useState(()=>mix(ids)),[cards]=useState(()=>mix(ids))
  const [step,advance]=useState(0),[miss,setMiss]=useState<number[]>([])
@@ -68,13 +70,15 @@ function Round({t,hard,finish,back,sky}:{t:Topic,hard:boolean,finish:(score:numb
  function check(i:number){
   if(i!==q){wrong();show(i);say('Jeszcze raz. Poszukaj innego połączenia.');return}
   show(-1);choose(-1);say('✓ '+prompt(q)+' → '+answer(q));setDone([...done,q])
-  if(step+1===n)setRank(finish(n-miss.length))
+  if(step+1===n){if(miss.length){review(true);return}setRank(finish(n))}
   advance(step+1)
  }
  function speak(){
   try{const u=new SpeechSynthesisUtterance(prompt(q));u.lang='en-GB';u.rate=.8;u.onerror=()=>say('Dźwięk niedostępny. Skorzystaj z tekstu.');speechSynthesis.cancel();speechSynthesis.speak(u)}
   catch{say('Skorzystaj z tekstu.')}
  }
+ if(retry)return <Checkpoint title={t.title+' · Utrwal pary'} rows={reviewRows(t.pairs,miss)} back={back} pass={()=>{setRank(finish(n-miss.length));review(false);advance(n)}}/>
+ if(t.chapter===4&&step<n)return <Checkpoint title={t.title} rows={t.pairs} back={back} pass={p=>{setMiss(ids.slice(p));setRank(finish(p));advance(n)}}/>
  if(step===n)return <div className="card" role="status"><h2>{rank?mark[rank]+' Ukończono':'Podgląd zakończony'}</h2><strong>{t.title} · bez pomocy {n-miss.length}/{n}</strong>
  {t.bridge&&<b>Most do gałęzi „{themes[t.bridge].name}”</b>}
  {t.pairs.map(([a,b],i)=><div key={i}>{a} → <b>{b}</b></div>)}
@@ -105,13 +109,13 @@ function Round({t,hard,finish,back,sky}:{t:Topic,hard:boolean,finish:(score:numb
  </>
 }
 
-export function Atlas({parent=false,back,initial}:{parent?:boolean,back:()=>void,initial?:KSave}){
+export function Atlas({parent=false,back,initial,target}:{parent?:boolean,back:()=>void,initial?:KSave,target?:Topic}){
  const [s,save]=useState(()=>initial??kLoad())
  const [chapter,setChapter]=useState(parent?1:2)
  const [b,select]=useState<Branch>('math')
- const [play,start]=useState<Topic|null>(null),[sky,setSky]=useState(-1)
+ const [play,start]=useState<Topic|null>(target??null),[sky,setSky]=useState(-1)
  const [recent,setRecent]=useState('')
- const [hard,challenge]=useState(false)
+ const [hard,challenge]=useState(!!target&&(s.done[target.id]?.rank??1)>=2&&Date.now()-(s.done[target.id]?.first??s.done[target.id]?.d)>=3*DAY)
  const open=parent?topics:available(s)
  const all=topics.filter(t=>t.chapter===chapter)
  const list=all.filter(t=>t.b===b)
@@ -127,7 +131,7 @@ export function Atlas({parent=false,back,initial}:{parent?:boolean,back:()=>void
  function finish(p:number){
   if(parent||!play)return 0
   const {id,b,title,pairs}=play,m=pairs.length
-  const d=award(s.done[id],p,m,Date.now(),hard)
+  const d=award(s.done[id],p,m,Date.now(),hard&&play.chapter!==4)
   const next={...s,done:{...s.done,[id]:d}}
   save(next);kStore(next);setRecent(id)
   logHist('game','Konstelacja · '+title+' ('+p+'/'+m+')')
@@ -137,21 +141,21 @@ export function Atlas({parent=false,back,initial}:{parent?:boolean,back:()=>void
  useEffect(()=>{
   if(!play&&recent)document.getElementById('node-'+recent)?.scrollIntoView({block:'center'})
  },[play])
- if(play?.chapter===1&&!hard)return <>{parent&&<b>Podgląd rodzica · bez zapisu</b>}<KStar subj={play.b as KSubj} star={KONST[play.b as KSubj][play.i]} onBack={()=>{start(null);top()}} onDone={p=>{finish(p);return 0}}/></>
- if(sky>=0)return <Luna start={sky} back={()=>{setSky(-1);start(null);top()}}/>
+ if(play?.chapter===1&&!hard)return <>{parent&&<b>Podgląd rodzica · bez zapisu</b>}<KStar subj={play.b as KSubj} star={KONST[play.b as KSubj][play.i]} onBack={()=>{if(target)back();else start(null);top()}} onDone={p=>{finish(p);return 0}}/></>
+ if(sky>=0)return <Luna start={sky} back={()=>{setSky(-1);if(target)back();else start(null);top()}}/>
  const subjectList=branches.filter(k=>all.some(t=>t.b===k))
  const prev=s.done[recent]
  const treasures=branches.filter(k=>count(s,topics.filter(t=>t.b===k&&t.chapter>1))>=3)
  return <section className="atlas"><style>{css}</style>
  {parent&&<strong>Tryb rodzica · bez zapisu</strong>}
- {play?<Round t={play} hard={hard} finish={finish} back={()=>{start(null);top()}} sky={()=>{setSky(play.i>=4&&play.i<=7?0:2);top()}}/>:<>
+ {play?<Round t={play} hard={hard} finish={finish} back={()=>{if(target)back();else start(null);top()}} sky={()=>{setSky(play.i>=4&&play.i<=7?0:2);top()}}/>:<>
  <button onClick={back}>‹ {parent?'Zamknij podgląd':'Odkrywca · pierwsza mapa '+kTotal(s)+'/75'}</button>
- <h2>Konstelacja · {count(s)}/370</h2>
- <progress value={count(s)} max={370}/>
+ <h2>Konstelacja · {count(s)}/1000</h2>
+ <progress value={count(s)} max={1000}/>
  {!parent&&<details className="card"><summary style={{minHeight:44,cursor:'pointer'}}><b>✧ Misja dnia</b> · {day.review?'czeka powtórka':'odkryj nowe gwiazdy'}</summary>
  <div style={{display:'grid',gap:9}}>{today.fresh.map(t=><button key={t.id} onClick={()=>enter(t)}>{s.done[t.id]?'✓ ':''}{t.title}</button>)}
  {day.review&&<button onClick={()=>enter(day.review)}>Powtórka · {day.review.title}</button>}
- <button onClick={()=>enter(today.special,true)}>Wyzwanie odwrotne · {today.special.title}</button>
+ <button onClick={()=>enter(today.special,true)}>Wyzwanie dnia · {today.special.title}</button>
  <p>✦ {facts[Math.floor(Date.now()/DAY)%facts.length]}</p></div></details>}
  {!parent&&<details><summary style={{minHeight:44,cursor:'pointer'}}>✦ Sekrety gałęzi · {treasures.length}/8</summary><p>Zdobądź po 3 nowe gwiazdy z jednego przedmiotu, aby odkryć jego sekret.</p>
  {treasures.map(k=><p className="card" key={k}><b>{themes[k].name}</b>{[
@@ -164,16 +168,16 @@ export function Atlas({parent=false,back,initial}:{parent?:boolean,back:()=>void
  'W alfabecie Morse’a litera E to jedna kropka, a T to jedna kreska.',
  'Afrykę przecinają zarówno równik, jak i południk zerowy.'
  ][branches.indexOf(k)]}</p>)}</details>}
- <div className="row">{[1,2,3].map(c=><button key={c} aria-pressed={chapter===c} onClick={()=>{setChapter(c);if(c<3&&!branches.slice(0,5).includes(b))select('math')}}>
- {['','I · Odkrywca','II · Badacz','III · Specjalista'][c]}<small>{count(s,topics.filter(t=>t.chapter===c))} / {[0,75,125,170][c]}</small></button>)}</div>
+ <div className="row">{[1,2,3,4].map(c=><button key={c} aria-pressed={chapter===c} onClick={()=>{setChapter(c);if(c!==3&&!branches.slice(0,5).includes(b))select('math')}}>
+ {['','I · Odkrywca','II · Badacz','III · Specjalista','IV · Wyprawy'][c]}<small>{count(s,topics.filter(t=>t.chapter===c))} / {[0,75,125,170,630][c]}</small></button>)}</div>
  {all.some(t=>open.includes(t))?<><div className="grid">{subjectList.map(k=>{
  const part=all.filter(t=>t.b===k)
  return <button key={k} aria-pressed={b===k} style={{borderBottom:'6px solid '+themes[k].center}} onClick={()=>select(k)}>{themes[k].name}<small>{count(s,part)} / {part.length}</small></button>
  })}</div>
- <p>Ukończ jedną gwiazdę, by przejść wyżej. ✓ ukończona · ★ powtórzona bez błędu i pomocy · ♛ odwrotnie po zdobyciu ★ i 3 dniach od pierwszej gry.</p>
+ <p>Wyprawy otwierają się po ukończeniu powiązanego tematu. ✓ ukończona · ★ powtórzona bez błędu i pomocy · ♛ odwrócone pary po zdobyciu ★ i 3 dniach od pierwszej gry.</p>
  {prev&&<small>Powtórka ostatniej gwiazdy od {new Date(dueAt(prev)).toLocaleDateString('pl-PL')}</small>}
  <div className="tree">{[1,2,3,4,5].map(level=>{
- const group=list.filter(t=>t.level===level)
+ const group=list.filter(t=>t.level===level&&(chapter!==4||open.includes(t)))
  const unlocked=group.some(t=>open.includes(t))
  return <div key={b+chapter+level} className="tier">
  <b>{unlocked?'✦':'🔒'} Poziom {level} · {count(s,group)}/{group.length}</b>
@@ -181,10 +185,11 @@ export function Atlas({parent=false,back,initial}:{parent?:boolean,back:()=>void
  const d=s.done[t.id],color=themes[b].center
  return <button key={t.id} id={'node-'+t.id} className={recent===t.id?'pulse':''} disabled={!open.includes(t)} onClick={()=>enter(t)}
  style={{'--star':d&&t.bridge?'linear-gradient(120deg,'+color+' 50%,'+themes[t.bridge].center+' 50%)':d?color:open.includes(t)?'white':'#e2dfd9'}}>
+ {!open.includes(t)&&t.level===1&&<small>Najpierw {topics.find(x=>x.id===seedOf(t))?.title}</small>}
  <small>{d?mark[d.rank??1]:t.mode==='Mistrz'?'◆':''} {t.mode}</small>{t.title}
  {t.bridge&&<small>↔ {themes[t.bridge].name}</small>}</button>
  })}</div>}</div>
- })}</div></>:<div className="card">{chapter===2?'Zdobądź 5 gwiazd na pierwszej mapie.':'Zdobądź 15 gwiazd Badacza lub wszystkie 75 gwiazd Odkrywcy.'}</div>}
+ })}</div></>:<div className="card">{chapter===4?'Ukończ temat z rozdziału II lub III, aby otworzyć jego wyprawę.':chapter===2?'Zdobądź 5 gwiazd i ukończ np. Liczbę 12 lub Części mowy.':'Zdobądź 15 gwiazd Badacza lub wszystkie 75 gwiazd Odkrywcy.'}</div>}
  </>}
  </section>
 }

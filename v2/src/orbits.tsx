@@ -1,3 +1,4 @@
+import {Checkpoint,reviewRows} from './mastery'
 import {useState} from 'react'
 import {KONST,TIER,type KSubj,type Star} from '../content/konstelacja'
 import {K_THEME} from './core/konst'
@@ -7,6 +8,7 @@ const pos = (n: number, k: number): [number, number] => { const a = ((n === 4 ? 
 type Card = { text: string; slot?: number; why?: string };
 
 export function KStar({ subj, star, onBack, onDone }: { subj: KSubj; star: Star; onBack: () => void; onDone: (p: number, m: number) => number }) {
+  const [retry,review]=useState<number[]>([])
   const th = K_THEME[subj];
   const [deck, setDeck] = useState<Card[]>(() => shuffle([...star.s.map((o, k) => ({ text: o[1], slot: k })), ...star.x.map(([text, why]) => ({ text, why }))]));
   const [sel, setSel] = useState(-1), [filled, setFilled] = useState<Set<number>>(new Set()), [wrong, setWrong] = useState<Set<number>>(new Set()), [hints, setHints] = useState<Set<number>>(new Set());
@@ -19,6 +21,8 @@ export function KStar({ subj, star, onBack, onDone }: { subj: KSubj; star: Star;
     if (d.slot === k) {
       const f = new Set(filled).add(k); setFilled(f); setSel(-1); setBad(-1);
       if (f.size === n) {
+        const errors=[...new Set([...wrong,...hints])]
+        if(errors.length){review(errors);return}
         const p = star.s.filter((_, j) => !wrong.has(j) && !hints.has(j)).length, opened = onDone(p, n);
         setDone(true); setMsg(`Gwiazda gotowa! Bez pomyłki: ${p} / ${n} orbit.${opened ? ` Otworzyłeś ${opened} ${opened === 1 ? 'nową gwiazdę' : opened < 5 ? 'nowe gwiazdy' : 'nowych gwiazd'} na mapie.` : ''}`);
       } else setMsg('Dobrze! ' + star.s[k][4]);
@@ -32,6 +36,9 @@ export function KStar({ subj, star, onBack, onDone }: { subj: KSubj; star: Star;
     const k = d && d.slot != null && !filled.has(d.slot) ? d.slot : star.s.findIndex((_, j) => !filled.has(j)); if (k < 0) return;
     setHints(new Set(hints).add(k)); setMsg(`Podpowiedź do „${star.s[k][0]}”: ${star.s[k][4]}`);
   };
+  if(retry.length)return <Checkpoint title={star.c+' · Utrwal pary'} rows={reviewRows(star.s,retry)} back={onBack} pass={()=>{
+    onDone(n-retry.length,n);review([]);setDone(true);setMsg('Powtórka zaliczona. Gwiazda zdobyta!')
+  }}/>
   const vars = { '--k-bg': th.bg, '--k-center': th.center, '--k-filled': th.filled, '--k-hot': th.hot, '--k-primary': th.primary } as Record<string, string>;
   return <div className="kst kst-play" style={vars}>
     <div className="kst-top"><button type="button" className="kst-back" onClick={onBack}>← Mapa wiedzy</button><span className="kst-pill">Orbity {filled.size} / {n}</span></div>
