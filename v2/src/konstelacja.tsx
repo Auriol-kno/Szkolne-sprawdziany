@@ -1,3 +1,4 @@
+import {Luna} from './luna'
 /* KONSTELACJA – mapa wiedzy (5 przedmiotów × 15 gwiazd) i gra „Zbuduj sieć”.
    Mapa: przeciąganie = przesuwanie, uszczypnięcie / kółko / + − = skalowanie. Ukończone ścieżki rysowane kolorem przedmiotu.
    Gwiazda: pojęcie w środku, orbity z relacjami, karty z pułapkami i wyjaśnieniem błędu. Bez limitu czasu. */
@@ -27,9 +28,11 @@ function Label({ x, y, text, size, weight = 800, w = NODE_R * 1.68 }: { x: numbe
 }
 
 export function Konst() {
+  const [sky,openSky]=useState(-1)
   const [save, setSave] = useState<KSave>(() => kLoad());
   const [play, setPlay] = useState<{ s: KSubj; i: number } | null>(null);
   const [note, setNote] = useState('');
+  if(sky>=0)return <Luna start={sky} back={()=>{openSky(-1);window.scrollTo(0,0)}}/>
   if (play) {
     const star = KONST[play.s][play.i];
     return <KStar key={star.id} subj={play.s} star={star} onBack={() => setPlay(null)} onDone={(p, m) => {
@@ -41,10 +44,10 @@ export function Konst() {
       return opened.length;
     }} />;
   }
-  return <KMap save={save} note={note} onOpen={(s, i) => { const n = { ...save, last: s }; kStore(n); setSave(n); setNote(''); setPlay({ s, i }); }} />;
+  return <KMap sky={openSky} save={save} note={note} onOpen={(s, i) => { const n = { ...save, last: s }; kStore(n); setSave(n); setNote(''); setPlay({ s, i }); }} />;
 }
 
-function KMap({ save, note, onOpen }: { save: KSave; note: string; onOpen: (s: KSubj, i: number) => void }) {
+function KMap({ save, note, onOpen, sky }: { sky:(n:number)=>void;  save: KSave; note: string; onOpen: (s: KSubj, i: number) => void }) {
   const [cam, setCam] = useState<Cam>(() => save.last ? focusCam(save.last) : FIT);
   const [sel, setSel] = useState<KSubj | null>(save.last || null);
   const [msg, setMsg] = useState(note || 'Stuknij przedmiot, by przybliżyć jego gałąź. Przeciągnij, by przesunąć mapę, uszczypnij albo użyj + i −, by ją skalować.');
@@ -117,6 +120,7 @@ function KMap({ save, note, onOpen }: { save: KSave; note: string; onOpen: (s: K
       <p className="kst-lead">Każdy przedmiot ma 15 gwiazd. Przejdź wszystkie – do trudniejszych prowadzi kilka dróg.</p>
       <div className="kst-total" aria-label={`Ukończone gwiazdy: ${total} z ${all}`}><b>{total}</b> / {all} gwiazd</div>
     </section>
+    <div className="luEntry"><button onClick={()=>{sky(0);window.scrollTo(0,0)}}>☾ Kalendarz pełni</button><button onClick={()=>{sky(2);window.scrollTo(0,0)}}>✧ Gwiazdozbiory</button></div>
     <div className="kst-chips" role="group" aria-label="Przedmioty">
       {K_SUBJ.map(s => <button key={s} type="button" className="kst-chip" aria-pressed={sel === s} style={{ background: sel === s ? K_THEME[s].center : K_THEME[s].bg }} onClick={() => focus(sel === s ? null : s)}>
         {K_THEME[s].name} <small>{kCount(save, s)}/15</small></button>)}

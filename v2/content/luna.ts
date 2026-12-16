@@ -1,0 +1,57 @@
+// Nazwy zwyczajowe, pytanie, odpowiedź, druga opcja i barwa ilustracji.
+export const lore=[
+ ['Wilczy Księżyc','Zimą łatwiej było usłyszeć wycie wilków. Wyjąc, wilki kontaktują się ze stadem. Opowieść o wyciu do pełni to legenda.','Po co wilki wyją?','Aby się porozumieć','Aby przywołać pełnię','#91baff'],
+ ['Śnieżny Księżyc','Nazwa przypomina obfite lutowe opady śniegu w części Ameryki Północnej. Nie jest prognozą pogody dla Polski.','Czy w tę pełnię musi padać śnieg?','Nie','Tak','#bcecff'],
+ ['Robaczy Księżyc','Wiosną ziemia rozmarza. Jedno wyjaśnienie mówi o dżdżownicach, inne o larwach owadów budzących się w korze.','Co łączy obie historie?','Ocieplenie','Pierwszy mróz','#c8eb94'],
+ ['Różowy Księżyc','W Ameryce Północnej zakwitają różowe floksy szydlaste. Ich barwa dała nazwę pełni.','Co jest różowe w tej historii?','Kwiaty','Księżycowe skały','#ffa6cd'],
+ ['Kwiatowy Księżyc','W maju wiele roślin rozkwita jednocześnie. Obserwatorom przyrody pełnia przypominała o tym etapie wiosny.','Co dało nazwę tej pełni?','Kwitnienie','Opadanie liści','#efb2ff'],
+ ['Truskawkowy Księżyc','W części Ameryki Północnej w czerwcu dojrzewały dzikie truskawki. Pełnia pomagała zapamiętać porę zbiorów.','Co przypomina nazwa?','Pora zbiorów owoców','Kolor światła Księżyca','#ff9989'],
+ ['Jeleni Księżyc','Latem u samców jeleni rośnie nowe poroże pokryte miękką skórą zwaną scypułem.','Co odrasta jeleniom?','Poroże','Kopyta w całości','#ffc578'],
+ ['Jesiotrowy Księżyc','W okolicach Wielkich Jezior w Ameryce Północnej sierpień kojarzono z połowami wielkich jesiotrów.','Jesiotr to…','Ryba','Ptak','#64e5dc'],
+ ['Kukurydziany Księżyc','Wrześniowa pełnia bywa nazywana od zbiorów kukurydzy. Jeśli bliżej równonocy wypada pełnia październikowa, to ona otrzymuje nazwę Żniwiarzy.','Co zbierano?','Kukurydzę','Truskawki','#ffdb79'],
+ ['Księżyc Opadających Liści','Jedna z jesiennych nazw nawiązuje do drzew tracących liście przed zimą.','Z jaką porą roku łączy się ta nazwa w Polsce?','Jesienią','Wiosną','#ff9761'],
+ ['Bobrowy Księżyc','Według jednej z opowieści bobry przed zimą wzmacniają swoje domy i gromadzą zapas gałęzi. Inna łączy nazwę z dawnymi łowami.','Jak nazywa się dom bobra z gałęzi?','Żeremie','Gawra','#fdb177'],
+ ['Zimny Księżyc','Grudniowe noce są w Polsce długie. Nazwa przywołuje zimowe chłody półkuli północnej. Na południowej półkuli zaczyna się wtedy lato.','Gdzie w grudniu zaczyna się lato?','Na półkuli południowej','Na półkuli północnej','#9ee4ff'],
+ ['Księżyc Żniwiarzy','To pełnia najbliższa jesiennej równonocy na półkuli północnej. Przez kilka wieczorów Księżyc wschodzi w stosunkowo krótkich odstępach od zachodu Słońca. Jego blask pomagał przy zbiorach.','Którą pełnię wybieramy?','Najbliższą równonocy jesiennej','Zawsze pierwszą po niej','#ffda86'],
+ ['Księżyc Myśliwych','Następuje po pełni Żniwiarzy. Po zbiorach pola były odsłonięte i łatwiej było wypatrzyć zwierzęta. To określenie może przypaść także w listopadzie.','Po której pełni następuje?','Żniwiarzy','Wilczej','#ffad73'],
+ ['Niebieski Księżyc','W popularnej definicji kalendarzowej to druga pełnia w jednym miesiącu. Starsza definicja wskazuje trzecią z czterech pełni w porze roku. Tarcza zwykle nie zmienia koloru.','Która pełnia miesiąca jest niebieska według kalendarza?','Druga','Pierwsza','#88aaff'],
+ ['Jesienny Księżyc','Ta październikowa pełnia wypada w sezonie opadających liści.','Jaka to pora roku w Polsce?','Jesień','Wiosna','#ffb17a']
+]
+export const places:[string,number,number,string,string][]=[
+ ['Morze Spokoju',8.5,31.4,'Morza','Na jego skraju wylądował Apollo 11. Ciemny bazalt powstał z lawy.'],
+ ['Morze Deszczów',32.8,-15.6,'Morza','Dawne uderzenie zostawiło olbrzymią kotlinę. Później wypełniła ją lawa.'],
+ ['Morze Jasności',28,17.5,'Morza','Na południu łączy się z Morzem Spokoju.'],
+ ['Morze Przesileń',17,59.1,'Morza','Szukaj samotnego ciemnego owalu na wschodzie tarczy.'],
+ ['Morze Nektaru',-15.2,35.5,'Morza','Niewielka ciemna równina na południe od Morza Spokoju.'],
+ ['Ocean Burz',18.4,-57.4,'Morza','Największy ciemny obszar po widocznej stronie. Nie ma w nim oceanu wody.'],
+ ['Tycho',-43.31,-11.36,'Kratery','Jasne smugi to materiał wyrzucony podczas uderzenia. Najlepiej widać je blisko pełni.'],
+ ['Kopernik',9.62,-20.08,'Kratery','Krater nazwany na cześć Mikołaja Kopernika ma tarasowe ściany.'],
+ ['Kepler',8.1,-38,'Kratery','Leży na zachód od Kopernika i też ma jasne promienie.'],
+ ['Platon',51.62,-9.38,'Kratery','Ciemne dno krateru wypełniła lawa.'],
+ ['Arystarch',23.73,-47.49,'Kratery','Jeden z najjaśniejszych dużych kraterów na widocznej stronie.'],
+ ['Clavius',-58.4,-14.5,'Kratery','Na jego dnie można dostrzec łuk mniejszych kraterów.'],
+ ['Ciołkowski',-20.4,129.1,'Kratery','Ciemne dno i jasny szczyt na odwrotnej stronie.'],
+ ['Apollo 11',0.674,23.473,'Wyprawy','1969 · Armstrong i Aldrin jako pierwsi ludzie stanęli na Księżycu. Collins pozostał na orbicie.'],
+ ['Apollo 12',-3.012,-23.422,'Wyprawy','1969 · Astronauci odwiedzili lądownik Surveyor 3.'],
+ ['Apollo 14',-3.645,-17.471,'Wyprawy','1971 · Skały z okolicy Fra Mauro pomogły zbadać historię uderzeń.'],
+ ['Apollo 15',26.132,3.634,'Wyprawy','1971 · Pierwszy samochód załogowy na Księżycu pojechał w pobliże szczeliny Hadleya.'],
+ ['Apollo 16',-8.973,15.501,'Wyprawy','1972 · Badacze zebrali jasne próbki skał z wyżyn.'],
+ ['Apollo 17',20.19,30.77,'Wyprawy','1972 · Ostatnie lądowanie programu Apollo. Załoga znalazła pomarańczowy grunt wulkaniczny.'],
+ ['Łuna 9',7.08,-64.37,'Wyprawy','1966 · Pierwsze udane miękkie lądowanie sondy na Księżycu. Pozycja przybliżona.'],
+ ['Chang’e 4',-45.46,177.59,'Wyprawy','2019 · Pierwsze miękkie lądowanie po odwrotnej stronie. Sygnały przekazywał satelita.'],
+ ['Chandrayaan-3',-69.37,32.32,'Wyprawy','2023 · Indyjski lądownik zbadał południowe wysokie szerokości księżycowe.'],
+ ['Peary',88.6,33,'Bieguny','Przy północnym biegunie Słońce wędruje nisko. Części dna kraterów pozostają w cieniu.'],
+ ['Shackleton',-89.9,0,'Bieguny','Biegun południowy leży na krawędzi tego krateru. W stale zacienionych okolicach biegunów wykryto lód wodny.']
+]
+export const phenomena=[
+ ['Niebieski Księżyc','Przesuń pierwszą pełnię w miesiącu z 31 dniami. Kiedy zmieści się druga? Odstęp to średnio 29,53 dnia.'],
+ ['Krwawy Księżyc','Podczas całkowitego zaćmienia do Księżyca dociera światło przechodzące przez atmosferę Ziemi. Atmosfera silniej rozprasza błękit, a część czerwieni trafia w cień. Wsuń tarczę w cień.'],
+ ['Superksiężyc','Pełnia w pobliżu perygeum, czyli najbliższego punktu orbity, wygląda nieco większa. To popularna nazwa bez jednej ścisłej granicy. Porównaj obie tarcze.'],
+ ['Mikroksiężyc','Pełnia blisko apogeum, czyli najdalszego punktu orbity, wydaje się mniejsza. Zmieniaj odległość, zachowując rozmiar Księżyca.'],
+ ['Światło popielate','Słońce oświetla Ziemię, a odbite od niej światło rozjaśnia nocną część Księżyca. Rozjaśnij ciemne wnętrze sierpa.'],
+ ['Zaćmienie Słońca','W nowiu Księżyc czasem przesłania Słońce. Przesuń go przed tarczą. To symulacja. Nigdy nie patrz bezpośrednio na Słońce bez odpowiedniego filtra słonecznego.'],
+ ['Zaćmienie Księżyca','Podczas pełni Ziemia może rzucić cień na Księżyc. Orbita Księżyca jest nachylona o około 5°, więc zwykle omija cień. Zmień wysokość przelotu.'],
+ ['Pływy morskie','Przyciąganie Księżyca jest nieco inne po obu stronach Ziemi. W uproszczonym modelu tworzy to dwa wybrzuszenia. Obróć układ. W rzeczywistości liczą się też Słońce i kształt wybrzeży.'],
+ ['Libracja','Księżyc obraca się raz na jeden obieg wokół Ziemi. Dzięki zmianom prędkości orbitalnej i nachyleniu osi zaglądamy trochę za jego brzegi. Przewiń miesiąc.'],
+ ['Iluzja księżycowa','Nisko nad horyzontem tarcza często wydaje się większa. Ustaw ją przy budynkach i wysoko na niebie. Średnica w tej ilustracji pozostaje taka sama.']
+]

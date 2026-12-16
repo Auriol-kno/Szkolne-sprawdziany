@@ -161,3 +161,11 @@ Blokada przewijania dotyczy tylko otwartej ramki CHRONO. Po jej zamknięciu wrac
 
 ### LEVEL 4 1.0.12 · SIGNAL
 Pod CHRONO znajduje się osobna gra Łowcy sygnałów. Jej 499 kroków nie powiększa banku GRAMMA. W panelu rodzica w sekcji czasu gry wybierz SIGNAL, by zobaczyć trafienia, znaki do powtórki i tryb próbny. Znak po błędzie znika z powtórek po dwóch kolejnych trafieniach. Reset zachowuje limit i wykorzystany czas.
+
+### LEVEL 4 1.0.13 · Konstelacja wiedzy
+W Gry → Konstelacja wiedzy nad mapą są Kalendarz pełni i Gwiazdozbiory. Nie zmieniono banku GRAMMA ani wyników szkolnych gwiazd. Obowiązuje limit Konstelacji. Karty mają własny lokalny zapis luna-cards, poza resetem punktów mapy. Obserwacja jest deklaracją, bez dostępu do GPS i aparatu.
+
+- Kalendarz lat 2000–2099 wylicza pełnie w czasie polskim, druga pełnia miesiąca ma oznaczenie niebieskie. Używamy północnoamerykańskich i europejskich nazw zwyczajowych według Royal Museums Greenwich (What are the names of full moons throughout the year?) oraz The Old Farmer’s Almanac. Żniwiarzy to pełnia najbliższa równonocy wrześniowej, Myśliwych jest kolejna.
+- Astronomy Engine 2.1.19, 20 miast. Rekomendacja obserwacji co 15 min w przedziale 16–22, Słońce poniżej −4°, Księżyc nad horyzontem. Brak danych meteorologicznych. Godzina pełni i okno obserwacji mogą wypadać w różnych dniach.
+- Mapa nieba wykorzystuje 2557 gwiazd do 5,4 mag oraz 26 wzorów z D3-Celestial (stars.6.json i constellations.lines.json). Jasne obiekty i planety, ślady, symulacja nocy i roku. Nie uwzględnia lokalnych przeszkód ani ruchu własnego gwiazd.
+- Atlas zawiera 24 miejsca. Źródła: NASA Science, USGS Gazetteer, NASA SVS CGI Moon Kit https://svs.gsfc.nasa.gov/4720/ (LROC 2019, 2048 × 1024, JPEG oraz LOLA ldem_16, uśrednienie do 8 próbek na stopień, jednostka 100 m z przesunięciem +100, JPEG). Panorama pokazuje przybliżony profil horyzontu z wyolbrzymieniem rzeźby i ilustracyjnym pierwszym planem. Oświetlenie globu jest modelem fazy. Widok atlasowy ułatwia czytanie także odwrotnej strony. Licencje w v2/content/lunaCredits.ts oraz w interfejsie.

@@ -366,3 +366,8 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 - Kafel pod CHRONO. Kod i treści w v2/src/signal.ts, signalSkin.ts i core/signal.ts. Zapis signal-v1, czas signal-spent i signal-minutes. Treści prywatnych wiadomości nie zapisujemy.
 - Misje 1–40 i pięć części BLACKOUT. Po zbudowaniu uruchom w v2 test node tools/signal.cjs z Playwright i Bun. Weryfikuje 499 kroków oraz próbę rodzica w izolacji. Nie testuje logowania do konta.
 - 800 testów Bun, tsc, build, Chromium i przygotowanie www iOS przeszły. Bez fizycznego iPhone’a. Wysyłkę TestFlight uruchamia właściciel.
+
+### 2026-12-16 – LEVEL 4 1.0.13 · Konstelacja, pełnie i niebo
+- Wejścia nad mapą 75 gwiazd. Bez migracji postępu. Planetarium jest w widoku konst i korzysta z istniejącego licznika stars. Osobny zapis lokalny luna-cards obejmuje karty i dobrowolne obserwacje.
+- v2/src/core/luna.ts oblicza pozycje i kalendarz dla Europe/Warsaw. v2/src/luna.tsx, moonGlobe.tsx, lunaLab.tsx i night.tsx obsługują widoki. Pliki app/luna są wymagane w obu prepare-web i w pamięci offline. Źródła i ograniczenia w docs/GRAMMA.md.
+- Lokalnie 804 testy Bun, npx tsc --noEmit, bun run build.ts, node tools/luna.cjs (Chromium, 320 i 375 px), prepare-web dla iOS i Androida. Test z npx początkowo nie znalazł lokalnego tsc, po podłączeniu TypeScript 5.9.3 przeszedł. Bez testu fizycznego telefonu i bez wysyłki do TestFlight.
