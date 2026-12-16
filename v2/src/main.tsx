@@ -479,8 +479,8 @@ const trail = `<svg viewBox="0 0 86 76" fill="none" stroke="#ffe8a0" stroke-widt
 // Wyłącznie własne, statyczne fragmenty. Oba widoki używają tych samych przycisków.
 const gameEntries = [
   { act:'gramma', cls:'gr-entry', label:grEntryLabel, html:grEntryArt },
-  { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 370 gwiazd, gwiazdozbiory i Księżyc',
-    html:`${constellation}<span><b>Konstelacja wiedzy</b><small>370 gwiazd · Niebo i Księżyc</small></span><i class="planet" aria-hidden="true"></i>` },
+  { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 1000 gwiazd, gwiazdozbiory i Księżyc',
+    html:`${constellation}<span><b>Konstelacja wiedzy</b><small>1000 gwiazd · Niebo i Księżyc</small></span><i class="planet" aria-hidden="true"></i>` },
   { act:'obw', cls:'obw-entry', label:'Math Lab – tabliczka mnożenia, potęgi, bramki logiczne i systemy 0/1',
     html:`<i aria-hidden="true">${OBW_CHIP}</i><span><b>Math Lab</b><small>Mnożenie, potęgi i logika</small></span><i aria-hidden="true">${circuit}</i><strong class="obw-new">NOWOŚĆ</strong>` },
   { act:'adv', cls:'adv-entry', label:'Math Adventure – misje z matematyki w KlasaUp 4',

@@ -1,0 +1,48 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+ try{
+ const p=await b.newPage({viewport:{width:375,height:812},hasTouch:true,isMobile:true,serviceWorkers:'block'})
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ p.setDefaultTimeout(4500)
+ await p.route('**/*',r=>{
+  const u=new URL(r.request().url())
+  if(u.host!=='localhost'||!u.pathname.startsWith('/app/'))return r.abort()
+  return r.fulfill({path:path.join(__dirname,'../..',u.pathname)}).catch(()=>r.abort())
+ })
+ await p.goto('http://localhost/app/index.html')
+ const topics=JSON.parse(require('node:child_process').execFileSync('bun',['-e',"import {topics} from './src/core/atlas';console.log(JSON.stringify(topics))"],{cwd:path.join(__dirname,'..'),encoding:'utf8'}))
+ const key='sprawdziany-konstelacja'
+ await p.evaluate(([key,ids])=>localStorage.setItem(key,JSON.stringify({v:1,done:Object.fromEntries(ids.map(id=>[id,{d:1,p:4,m:5}]))})),[key,topics.slice(0,79).map(t=>t.id)])
+ await p.tap('[data-act=home-go][data-v=games]');await p.tap('[data-act=konst]')
+ const btn=(name)=>p.getByRole('button',{name}).first()
+ const star=topics.find(t=>t.id==='atlas-math4-q1')
+ const saved=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)).done,key)
+ const exact=name=>p.locator('.atlas').getByRole('button',{name,exact:true}).first()
+ const node=id=>p.locator('[data-k="bud:'+id+'"]')
+ assert.equal(await node('atlas-math4-q3').count(),0)
+ await btn(/↗ Matematyka/).tap()
+ await p.waitForTimeout(600)
+ await node(star.id).tap()
+ const choose=async i=>{
+  const q=await p.locator('.atlas h2').innerText()
+  const row=star.pairs.find(a=>a[0]===q)
+  assert.ok(row,q)
+  await exact(row[i]).tap()
+  await exact('Sprawdź').tap()
+ }
+ await choose(2)
+ await exact('Powtórz zestaw').tap()
+ assert.ok(!(await saved())[star.id])
+ for(let i=0;i<4;i++)await choose(1)
+ await exact('Wróć do mapy').tap()
+ await node('atlas-math4-q3').waitFor()
+ assert.equal((await saved())[star.id].p,3)
+ assert.equal(Object.keys(await saved()).length,80)
+ assert.deepEqual(errors,[])
+ console.log('OK · blokada po błędzie, 4 poprawne, 79 → 80, nowa odnoga')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

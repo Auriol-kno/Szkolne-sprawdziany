@@ -380,3 +380,8 @@ Przy wydaniu sprawdzić aparat, ręczne maskowanie, Face ID po powrocie z tła i
 ## 2026-12-16 · Przygotowanie ponownej wysyłki 1.0.15
 Próba #80 zakończyła się błędem, ostatnie zadanie release anulowano bez kroków. Przyczyna niepotwierdzona. Dodano nazwę uruchomienia z numerem i gałęzią. Zachowano nazwę aplikacji, identyfikator, podpisywanie i ręczny wyzwalacz. Porównano strukturę YAML i sprawdzono składnię skryptu podpisującego. Bez wysyłki.
 Jednorazowy start TestFlight tylko dla zatwierdzonego scalenia 1.0.15 z bazą 267bcfc i wskazanym tytułem. Zwykłe wydania pozostają ręczne.
+
+## 2026-12-16 · LEVEL 4 1.0.16 · rosnąca Konstelacja
+- Wspólna mapa SVG, 75 + 295 + 630 gwiazd. Zachowane identyfikatory zapisów. Zestawy w v2/content/paths.ts są statyczne, poprawna odpowiedź jest pierwsza przed tasowaniem. Nie zmieniać kolejności w ramach tej samej gałęzi i kotwicy, bo wyznacza ID. Układ i powiązania w core/growth.ts i core/atlas.ts.
+- Błąd lub podpowiedź w parach wymagają powtórki przed zapisem. Nowe zestawy po błędzie wymagają pełnej serii od początku. Stare wyniki zostają.
+- Po usunięciu błędnego odwołania FIT przeszły tsc, 808 testów, build i mobilny Chromium (atlas, growth, luna). Bez kontroli nauczycielskiej i bez urządzenia iOS. Wydanie przygotowane do scalenia, bez wysyłki do TestFlight.

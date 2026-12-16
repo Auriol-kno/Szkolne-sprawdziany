@@ -3,10 +3,10 @@ import {available,branches,daily,extra,original,topics,count} from '../src/core/
 import {award,DAY,dueAt,kLoad,kStore,kTotal,type KSave} from '../src/core/konst'
 import {MemoryKV} from '../src/infra/storage'
 
-test('370 tematów i unikalne pary rozszerzenia',()=>{
- expect(new Set(topics.map(t=>t.id)).size).toBe(370)
- expect(branches.map(b=>topics.filter(t=>t.b===b).length)).toEqual([60,60,60,60,60,30,20,20])
- expect([1,2,3].map(c=>topics.filter(t=>t.chapter===c).length)).toEqual([75,125,170])
+test('1000 tematów i unikalne pary rozszerzenia',()=>{
+ expect(new Set(topics.map(t=>t.id)).size).toBe(1000)
+ expect(branches.map(b=>topics.filter(t=>t.b===b).length)).toEqual([144,175,195,185,231,30,20,20])
+ expect([1,2,3,4].map(c=>topics.filter(t=>t.chapter===c).length)).toEqual([75,125,170,630])
  const seen=new Set(original.flatMap(t=>t.pairs.map(p=>p.join('='))))
  expect(extra.flatMap(t=>t.pairs).length).toBe(1513)
  for(const t of extra){
@@ -31,8 +31,8 @@ test('zapis 75/75, nowe ścieżki i dojście do finału',()=>{
  const d=daily(n,now)
  expect(d.fresh.length).toBe(3)
  expect(d.review).toBeDefined()
- for(let i=0;i<5;i++)for(const t of available(n))n.done[t.id]??=award(undefined,5,5,+now)
- expect(count(n)).toBe(370)
+ for(let i=0;i<25;i++)for(const t of available(n))n.done[t.id]??=award(undefined,5,5,+now)
+ expect(count(n)).toBe(1000)
  expect(daily(n,now).fresh).toEqual(d.fresh)
  expect(daily(n,new Date(21*DAY)).fresh).toHaveLength(0)
  expect(kTotal(n)).toBe(75)
@@ -48,4 +48,33 @@ test('odznaki, terminy i ochrona rekordu',()=>{
  expect(dueAt(d)).toBe(11*DAY)
  d=award(d,2,5,5*DAY)
  expect([d.rank,d.p,dueAt(d)]).toEqual([3,5,6*DAY])
+})
+
+import {grow} from '../src/core/growth'
+import {deep} from '../src/core/atlas'
+test('wyprawy wymagają konkretnej umiejętności, mają różne pytania i rozłączne pola',()=>{
+ const s:KSave={v:1,done:{}}
+ const q=new Set<string>()
+ for(const t of deep){
+  expect(t.pairs.length).toBe(4)
+  for(const [text,...opts] of t.pairs){
+   expect(text.trim().length).toBeGreaterThan(0)
+   expect(new Set(opts).size).toBe(opts.length)
+   expect(opts.length).toBeGreaterThanOrEqual(3)
+   q.add(text)
+  }
+ }
+ expect(q.size).toBe(2520)
+ for(const t of original)s.done[t.id]={p:4,m:4,d:1}
+ const first=deep.find(t=>t.parent==='atlas-math4')!
+ expect(available(s)).not.toContain(first)
+ s.done['atlas-math4']={p:5,m:5,d:1}
+ expect(available(s)).toContain(first)
+ expect(available(s)).not.toContain(deep.find(t=>t.parent===first.id)!)
+ for(const t of topics)s.done[t.id]={p:4,m:4,d:1}
+ const buds=grow(s)
+ expect(buds.length).toBe(925)
+ let min=Infinity
+ for(let i=0;i<buds.length;i++)for(let j=0;j<i;j++)min=Math.min(min,Math.hypot(buds[i].x-buds[j].x,buds[i].y-buds[j].y))
+ expect(min).toBeGreaterThan(156)
 })
