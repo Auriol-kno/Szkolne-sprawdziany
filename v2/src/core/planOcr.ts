@@ -23,15 +23,15 @@ export function similar(a: string, b: string): number {
 
 /** nazwy z dzienników → id przedmiotu w planie (content/plan.ts PSUBJ) */
 export const ALIASES: Record<string, string[]> = {
-  mat: ['matematyka', 'mat'],
-  his: ['historia', 'hist'],
-  prz: ['przyroda'],
-  ang: ['jezyk angielski', 'angielski', 'j angielski', 'j ang'],
-  pol: ['jezyk polski', 'polski', 'j polski', 'j pol'],
-  wf: ['wychowanie fizyczne', 'w f', 'wf', 'wych fiz'],
-  muz: ['muzyka'],
-  pla: ['plastyka'],
-  inf: ['informatyka', 'zajecia komputerowe'],
+  mat: ['maths', 'math', 'mathematics', 'matematyka', 'mat'],
+  his: ['history', 'historia', 'hist'],
+  prz: ['science', 'przyroda'],
+  ang: ['english', 'jezyk angielski', 'angielski', 'j angielski', 'j ang'],
+  pol: ['polish', 'jezyk polski', 'polski', 'j polski', 'j pol'],
+  wf: ['pe', 'wychowanie fizyczne', 'w f', 'wf', 'wych fiz'],
+  muz: ['music', 'muzyka'],
+  pla: ['art', 'plastyka'],
+  inf: ['computing', 'informatyka', 'zajecia komputerowe'],
   rel: ['religia', 'etyka'],
   zpt: ['zpt', 'zajecia praktyczno techniczne', 'technika', 'zajecia techniczne'],
   zdr: ['edukacja zdrowotna'],
@@ -68,7 +68,7 @@ export const toMin = (s: string) => { const m = /^(\d{1,2})[:.](\d{2})$/.exec(s.
 const okTime = (h: number, m: number) => h >= 6 && h <= 20 && m < 60;
 
 /* ---------- dzień tygodnia z nagłówka ---------- */
-const WD: [RegExp, number][] = [[/poniedzia/, 0], [/wtor/, 1], [/srod/, 2], [/czwart/, 3], [/piat/, 4]];
+const WD: [RegExp, number][] = [[/poniedzia|monday/, 0], [/wtor|tuesday/, 1], [/srod|wednesday/, 2], [/czwart|thursday/, 3], [/piat|friday/, 4]];
 const MONTHS = ['stycz', 'lut', 'marc', 'kwiet', 'maj', 'czerw', 'lip', 'sierp', 'wrze', 'pazdz', 'listop', 'grud'];
 export function dayFromText(lines: OcrLine[]): number | null {
   for (const l of [...lines].sort((a, b) => a.y - b.y)) {

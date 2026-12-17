@@ -3,6 +3,10 @@
    Gdy IndexedDB nie odpowiada, aplikacja startuje bez migracji (dane V2 działają bez zmian), najpóźniej po 2,5 s. */
 import { runMigrations, withTimeout } from './infra/migrate';
 import { markInstall } from './infra/install';
+import {kv} from './infra/storage';
+try {
+  if(!kv.length&&!location.search&&!location.hash)sessionStorage.setItem('ku-welcome','1');
+} catch {}
 markInstall();
 const w = window as any;
 withTimeout(runMigrations(), 2500)

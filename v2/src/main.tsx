@@ -1,3 +1,5 @@
+import {Smart} from './smart';
+import {markImported,recordImport,backup as backupSchedule} from './core/classPlan';
 import {openSignal} from './signal';
 import {PlayGate} from './playGate';
 import {gameClock} from './core/playTime';
@@ -706,7 +708,7 @@ function gradeSchoolNow() {
 function vProgress(): string {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return `<section class="hello"><span class="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p class="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-    <div><button class="soft" data-act="parent-games">Panel rodzica · CHRONO, GRAMMA i reset gier</button><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
+    <div><button class="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
   ${memoryPanel(undefined, undefined, 'pg-mem')}
   ${SUBJECTS.map(s => foldSec('pg-' + s.id, `${s.icon} ${s.name}`, '', s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d));
     return `<div class="pg-row"><span>${d.name}</span><b>${d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>${gamesPlayed(d).length ? `<div class="pg-games">${gamesPlayed(d).map(([g, st]) => `<span class="pg-g">${g.icon} ${g.name}: <b>${st.best}%</b> <small>(${st.plays}×)</small></span>`).join('')}</div>` : ''}`; }).join(''))).join('')}
@@ -1218,6 +1220,8 @@ async function readPlanShots() {
 }
 function applyImport() {
   const I = IMP; if (!I) return;
+  if(isViewer())return;
+  try{backupSchedule();}catch{SHOT_MSG='Brak miejsca na kopię.';renderSettings();return;}
   setBells(I.hours, I.ends);
   let n = 0;
   I.days.forEach((rows, d) => {
@@ -1237,6 +1241,7 @@ function applyImport() {
     PLAN[d].splice(0, PLAN[d].length, ...out);
   });
   savePlan(); memRefreshSubjects?.();
+  markImported();recordImport();
   IMP = null; SHOT_MSG = `Zapisano plan: ${n} ${plural(n, 'lekcja', 'lekcje', 'lekcji')}. Sprawdź go w zakładce Plan.`;
   render();
 }
@@ -1418,7 +1423,31 @@ function Homework() {
 const HOME_TILES: { v: View; art: { src: string; w: number; h: number }; label: string }[] = [
   { v: 'memory', art: HOME_NAUKA, label: 'Nauka przedmiotów' }, { v: 'games', art: HOME_GRY, label: 'Gry tematyczne' },
   { v: 'hub', art: HOME_DZIEN, label: 'Mój dzień' }, { v: 'progress', art: HOME_POSTEPY, label: 'Postępy' }, { v: 'plan', art: HOME_PLANER, label: 'Planer' }];
+let firstRun=false;
+try {firstRun=sessionStorage.getItem('ku-welcome')==='1'&&!planEdited();}catch{}
+function finishSetup(){
+  firstRun=false;
+  try {sessionStorage.removeItem('ku-welcome');}catch{}
+}
+function SmartScanner({welcome=false}:{welcome?:boolean}){
+  return <Smart welcome={welcome} allowed={()=>!isViewer()} done={()=>{
+    finishSetup();SETTINGS=false;IMP=null;memRefreshSubjects();PDAY=Math.max(0,PLAN.findIndex(d=>d.length));go('plan');
+  }} photo={async file=>{
+    if(!ocrAvailable()){SHOT_MSG='Rozpoznawanie planu ze zdjęcia wymaga aplikacji na iPhonie.';act('plan-shots',document.body);return;}
+    if(!await addFiles([file]))throw Error();
+    act('plan-shots',document.body);
+    await readPlanShots();
+  }}/>;
+}
 function Home() {
+  if(firstRun&&!syncOn())return <section className="card stack setup">
+    <img width="74" height="74" src="icon-512.png?v=9" alt="KlasaUp"/>
+    <h1>KlasaUp 4</h1>
+    <SmartScanner welcome/>
+    <button className="primary" onClick={()=>{finishSetup();render();act('plan-setup',document.body);}}>{'Utwórz własny plan lekcji'}</button>
+    <button className="soft" onClick={()=>{finishSetup();render();}}>{'Rozpocznij bez konta'}</button>
+    <button className="ghost" onClick={()=>{finishSetup();render();openSyncPanel();}}>{'Mam konto – zaloguj się'}</button>
+    </section>;
   const tile = (t: typeof HOME_TILES[number]) => <button key={t.v} className="home-t" data-act="home-go" data-v={t.v} aria-label={t.label} style={{ aspectRatio: `${t.art.w} / ${t.art.h}` }}><img src={t.art.src} alt="" width={t.art.w} height={t.art.h} draggable={false} /></button>;
   return <section className="home" aria-label="Strona startowa">
     <h1 className="sr-only">Czas na naukę!</h1>
@@ -1460,7 +1489,7 @@ function Hub() {
 function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
-      <div><button className="soft" data-act="parent-games">Panel rodzica · CHRONO, GRAMMA i reset gier</button><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
+      <div><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
     <MemoryPanel fold="pg-mem" />
     {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
@@ -1734,6 +1763,11 @@ function Settings() {
   return <><div className="scrim" data-act="settings-close" />
   <aside className="drawer" role="dialog" aria-label="Ustawienia">
     <div className="drawer-h"><b>Ustawienia</b><button className="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
+    {!syncOn()?<p className="note-s">{'Korzystasz z trybu lokalnego. Utwórz konto, aby korzystać z dostępnych funkcji synchronizacji konta.'}</p>:null}
+    {!isViewer()?<SetSec fold="class" title={'Synchronizacja danych klasy'} ic="▦" c="math"><SmartScanner/></SetSec>:null}
+    <SetSec fold="parent" title={'Kontrola rodzicielska'} ic="🔒" c="hist">
+      <button className="soft" data-act="parent-games">{'Limity czasu, dostęp i reset gier'}</button>
+    </SetSec>
     <Student />
     <SetSec fold="cards" ic="🗂️" title="Fiszki: import i eksport" c="przyroda"><MemSettings seq={RSEQ} /></SetSec>
     <SetSec fold="look" ic="🎨" title="Wygląd" c="hist"><p className="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
@@ -1783,7 +1817,7 @@ function Settings() {
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} parent={parentGames} onBack={() => go(parentGames ? 'progress' : 'games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} parent={parentGames} onBack={() => parentGames ? (SETTINGS=true, go('home')) : go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
@@ -1933,7 +1967,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'konst': KSTK++; go('konst'); break;
     case 'signal': openSignal(); break;
     case 'chrono': openChrono(); break;
-    case 'parent-games': case 'gramma': parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
+    case 'parent-games': case 'gramma': SETTINGS=false; parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
     case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
     case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;

@@ -12,7 +12,7 @@ const board = file('Base.lproj/Main.storyboard');
 await writeFile(board,(await readFile(board,'utf8')).replace('customClass="CAPBridgeViewController" customModule="Capacitor"', 'customClass="SchoolController" customModule="App" customModuleProvider="target"'));
 const plist = file('Info.plist');
 let xml = await readFile(plist,'utf8');
-for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sprawdzianu do prywatnego archiwum.', NSFaceIDUsageDescription:'Odblokowanie prywatnego archiwum sprawdzianów.'})) {
+for (const [key,reason] of Object.entries({NSPhotoLibraryAddUsageDescription:'Zapis kodu QR planu lekcji w Zdjęciach.',NSCameraUsageDescription:'Aparat służy do odczytu kodów QR, zdjęć planu i sprawdzianów.', NSFaceIDUsageDescription:'Odblokowanie prywatnego archiwum sprawdzianów.'})) {
   if (!xml.includes('<key>'+key+'</key>')) xml = xml.replace('</dict>\n</plist>', '<key>'+key+'</key><string>'+reason+'</string>\n</dict>\n</plist>');
 }
 // nazwa pod ikoną na iPhonie
@@ -40,7 +40,7 @@ await writeFile(project, pbx.replace(/(IPHONEOS_DEPLOYMENT_TARGET\s*=\s*)([\d.]+
   await writeFile(project, px);
   const { mkdir } = await import('node:fs/promises');
   await mkdir(file('pl.lproj/'), { recursive: true });
-  await writeFile(file('pl.lproj/InfoPlist.strings'), '"CFBundleDisplayName" = "KlasaUp 4";\n"NSCameraUsageDescription" = "Zdjęcie sprawdzianu do prywatnego archiwum.";\n"NSFaceIDUsageDescription" = "Odblokowanie prywatnego archiwum sprawdzianów.";\n');
+  await writeFile(file('pl.lproj/InfoPlist.strings'), '"CFBundleDisplayName" = "KlasaUp 4";\n"NSCameraUsageDescription" = "Aparat służy do odczytu kodów QR, zdjęć planu i sprawdzianów.";\n"NSFaceIDUsageDescription" = "Odblokowanie prywatnego archiwum sprawdzianów.";\n');
   execSync(`ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", false); unless g.children.any? { |c| c.display_name == "InfoPlist.strings" }; vg = g.new_variant_group("InfoPlist.strings"); f = vg.new_reference("pl.lproj/InfoPlist.strings"); f.name = "pl"; f.last_known_file_type = "text.plist.strings"; t.resources_build_phase.add_file_reference(vg); end; p.save'`, { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
 }
 const podfile = new URL('./ios/App/Podfile', import.meta.url);

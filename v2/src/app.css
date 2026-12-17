@@ -1980,3 +1980,25 @@ html:has(#signal[open]),body:has(#signal[open]){overflow:hidden}
 @media(max-height:740px) and (orientation:portrait){
  .adv-map .adv-planet.cur:first-of-type{scroll-margin-bottom:190px}
 }
+
+/* Smart Sync */
+.brand .ic .brand-logo{width:41px;height:41px;border-radius:10px}
+html .top .nav.topic .gear svg{width:29px;height:29px}
+.tabbar button.tab svg{width:30px;height:30px}
+.drawer .set-ic{font-size:1.55rem}
+.prep-r[data-act=mem-start] .prep-ic svg{width:31px;height:31px}
+.mm-panel h2::first-letter{font-size:1.3em}
+.smart,.setup,.smart>*{min-width:0;overflow-wrap:anywhere}
+.setup{max-width:520px;margin:auto}
+.setup img{border-radius:20%}
+.smart label.soft{position:relative;display:grid;place-items:center;min-height:48px;overflow:hidden;text-align:center;cursor:pointer}
+.smart input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.smart label:focus-within{outline:2px solid currentColor}
+.smart img{width:100%;max-width:440px;margin:auto;image-rendering:pixelated}
+.smart details>*{margin-block:6px;max-width:100%}
+.smart summary{font-weight:800;cursor:pointer;padding:9px 0}
+.smart button,.setup button,.drawer .set-h{white-space:normal;overflow-wrap:anywhere}
+.smart del{opacity:.75}
+.setup{width:min(100%,520px);box-sizing:border-box}
+.smart input:not([type=file]):not([type=checkbox]),.smart select{font:inherit;min-height:44px;background:var(--card);color:inherit;border:1.5px solid currentColor;border-radius:12px;padding:8px;max-width:100%}
+.smart [role=status]:empty{display:none}

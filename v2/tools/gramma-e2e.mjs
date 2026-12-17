@@ -21,6 +21,7 @@ try {
       return route.abort();
     });
     await page.goto('http://localhost/app/');
+    await page.getByText('Rozpocznij bez konta').click();
     await page.click('[data-act="home-go"][data-v="games"]');
     await page.click('[data-act="gramma"]');
     await page.click('.gr-nauka');
@@ -66,9 +67,10 @@ try {
     }
     await page.locator('.gr-sum').waitFor();
     await page.click('#tabbar [data-v="progress"]');
+    await page.click('.gear'); await page.click('[data-fold=parent] summary');
     await page.click('[data-act="parent-games"]');
     await page.getByText('Nowy cykl nauki (cały moduł)').click();
-    await page.getByText(/Reset wymaga/).waitFor();
+    await page.getByText(/Ta czynność wymaga połączenia/).waitFor();
     await page.getByText('Anuluj',{exact:true}).click();
     await page.evaluate(()=>{
       localStorage.setItem('klasaup-sync-auth',JSON.stringify({user:'child',access:'device',anon:true,exp:Date.now()+60000}));
@@ -91,6 +93,11 @@ try {
     await page.getByRole('button',{name:'Konstelacja',exact:true}).click();
     await confirm('test-only');
     await page.getByText(/wyniki przeniesione/).waitFor();
+    await page.getByLabel("Minuty dziennie").fill("15"); await page.getByText("Ustaw limit",{exact:true}).click();
+    await confirm("bad"); await page.getByText(/Nie potwierdzono/).waitFor();
+    assert.equal(await page.evaluate(()=>localStorage.getItem("chrono-minutes")),null);
+    await confirm("test-only"); await page.getByText(/Zapisano limit/).waitFor();
+    assert.equal(await page.evaluate(()=>localStorage.getItem("chrono-minutes")),"15");
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('klasaup-sync-auth')).user),'child');
     assert.deepEqual(errors,[]);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

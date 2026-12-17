@@ -111,3 +111,7 @@ Osobna gałąź na zmianę → PR → testy → scalenie **tylko za zgodą wła�
 
 ## Aktualizacja konfiguracji wydania
 2026-12-02 — migracja Apple: runner xcode-27, Xcode 27.2, kontrola SDK >=27, minimalny iOS 15 w generowanym projekcie i Podfile; weryfikacja CI i podpisanego IPA nadal wymagana. Bez zmiany Bundle ID, danych i certyfikatów.
+
+## L4-110 · 2026-12-17 · Smart Sync
+
+[PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37) · [Opis wydania i weryfikacja](docs/SMART-SYNC.md). Wersja 1.1.0 jest polska. Prace PL/EN odłożone na gałęzi archive/smart-sync-i18n-035139b. Zachowaj identyfikatory materiałów i klucze wyników.
