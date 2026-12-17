@@ -88,13 +88,19 @@ export function vAdvMap(c: AdvCtx, tab: string, msg: string): string {
       ${coins}
       ${ps.map((p, k) => `<button class="adv-planet${p.open ? '' : ' locked'}${next && next.d.id === p.d.id ? ' cur' : ''}" style="left:${pos[k].x}%;top:${pos[k].y - 62}px;--pg:${LOOK[p.d.id].glow}" data-act="adv-planet" data-v="${p.d.id}"
         aria-label="${esc(p.d.name)}: ${p.stars} z 3 gwiazdek, ${p.pct}%${p.open ? '' : ', zablokowana'}">
+        <svg class="adv-isle" viewBox="0 0 160 60" aria-hidden="true">
+          <path fill="#292459" d="M4 13L23 40 41 36 58 54 88 47 104 59 141 35 156 13Z"/>
+          <path fill="#55468c" d="M4 13L23 40 30 18 58 54 65 21 104 59 121 18 141 35 156 13Z"/>
+          <ellipse cx="80" cy="13" rx="76" ry="12" fill="#17143c" stroke="var(--pg)" stroke-width="2"/>
+          <ellipse cx="80" cy="13" rx="63" ry="8" fill="none" stroke="#fff9" stroke-dasharray="4 7"/>
+        </svg>
         ${planetBall(p.d.id, 104, !p.open, p.done)}
         ${next && next.d.id === p.d.id ? '<span class="adv-here" aria-hidden="true">🚀</span>' : ''}
         <span class="adv-card"><b>${esc(planetName(p.d))}</b><span class="adv-row">${starRow(p.stars, false)}<em>${p.pct}%</em></span><span class="adv-bar"><i style="width:${Math.max(3, p.pct)}%"></i></span></span>
       </button>`).join('')}
     </div>`;
   return `<div class="adv">${header(c)}
-    <div class="adv-title"><h1><span>Math</span> Adventure</h1><span class="adv-sub">MISJE KLASY 4</span></div>
+    <div class="realm sky-fort" aria-hidden="true"></div><div class="adv-title"><h1><span>Math</span> Adventure</h1><span class="adv-sub">MISJE KLASY 4</span></div>
     ${msg ? `<p class="adv-msg" role="status">${msg}</p>` : ''}
     ${body}
     <div class="adv-launch">

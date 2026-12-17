@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "astronomy-engine": "2.1.19",
+    "fflate": "0.8.4",
+    "jsqr": "1.4.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   }

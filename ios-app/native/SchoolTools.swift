@@ -3,6 +3,7 @@ import SwiftUI
 import UserNotifications
 import LocalAuthentication
 import PhotosUI
+import Photos
 import Vision
 import WebKit
 
@@ -45,6 +46,7 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archiveExport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archiveImport", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareSchedule", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "factoryReset", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise),
@@ -52,6 +54,48 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
     ]
     /** „Drukuj / zapisz PDF”: arkusz drukuje osobny, niewidoczny WKWebView z gotowym dokumentem.
         Drukowanie widoku aplikacji (printPage) przestawiało go na układ wydruku i po zamknięciu panelu ekran robił się czarny. */
+    @objc func shareSchedule(_ call: CAPPluginCall) {
+        guard let value = call.getString("data"), value.utf8.count <= 2000000 else {
+            call.reject("Invalid schedule"); return
+        }
+        DispatchQueue.main.async {
+            let item: Any
+            var temporary: URL?
+            let prefix = "data:image/png;base64,"
+            if value.hasPrefix(prefix), let bytes = Data(base64Encoded: String(value.dropFirst(prefix.count))),
+               let image = UIImage(data: bytes), image.size.width <= 1024, image.size.height <= 1024 {
+                if call.getBool("save") == true {
+                    PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                        guard status == .authorized || status == .limited else { call.reject("Photos access denied"); return }
+                        PHPhotoLibrary.shared().performChanges({
+                            PHAssetChangeRequest.creationRequestForAsset(from: image)
+                        }) { ok, _ in
+                            if ok { call.resolve() } else { call.reject("Save failed") }
+                        }
+                    }
+                    return
+                }
+                item = image
+            } else if value.hasPrefix("KU1:"), value.utf8.count <= 24000 {
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("KlasaUp-\(UUID().uuidString).ku1")
+                do { try value.write(to: url, atomically: true, encoding: .utf8) }
+                catch { call.reject("Export failed"); return }
+                temporary = url
+                item = url
+            } else { call.reject("Unsupported content"); return }
+            guard let host = self.bridge?.viewController else { call.reject("No window"); return }
+            let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = host.view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+            let cleanup = temporary
+            sheet.completionWithItemsHandler = { _, _, _, error in
+                if let url = cleanup { try? FileManager.default.removeItem(at: url) }
+                if error != nil { call.reject("Sharing failed") } else { call.resolve() }
+            }
+            host.present(sheet, animated: true)
+        }
+    }
+
     @objc func printHtml(_ call: CAPPluginCall) {
         guard let html = call.getString("html"), !html.isEmpty else { call.reject("Brak treści do druku"); return }
         DispatchQueue.main.async {

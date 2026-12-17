@@ -1,3 +1,4 @@
+import {ui,t as tr} from './i18n';
 import {useEffect,useState} from 'react'
 import {dailyTime} from './core/playTime'
 
@@ -25,8 +26,8 @@ export function PlayGate({id,children}:{id:string;children?:any}){
       if(active)left(id,performance.now()-last)
     }
   },[id])
-  if(seconds<=0)return <section className="play-closed" role="status"><h2>Przerwa w grze</h2>
-    <p>{seconds<0?'Nie udało się odczytać czasu. Sprawdź pamięć urządzenia.':'Dzienny limit tej gry został wykorzystany. Rodzic może zmienić go w panelu.'}</p>
-    <button className="soft" data-act="home-go" data-v="games">Wróć do gier</button></section>
-  return <>{Number.isFinite(seconds)&&<div className="play-clock">Pozostało {Math.floor(seconds/60)} min {seconds%60} s</div>}{children}</>
+  if(seconds<=0)return <section className="play-closed" role="status"><h2>{ui("Przerwa w grze")}</h2>
+    <p>{seconds<0?tr('Nie udało się odczytać czasu. Sprawdź pamięć urządzenia.','Could not load game time. Check your device storage.'):tr('Dzienny limit tej gry został wykorzystany. Rodzic może zmienić go w panelu.','You’ve reached today’s limit for this game. A parent can change it in Settings.')}</p>
+    <button className="soft" data-act="home-go" data-v="games">{ui("Wróć do gier")}</button></section>
+  return <>{Number.isFinite(seconds)&&<div className="play-clock">{tr("Pozostało","Time left")} {Math.floor(seconds/60)} min {seconds%60} s</div>}{children}</>
 }

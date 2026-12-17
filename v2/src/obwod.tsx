@@ -1,3 +1,4 @@
+import {ui} from './i18n';
 /* „Math Lab” (dawniej „Obwód ×”) – widok gry (React). Logika: src/core/obwod.ts. Style: .obw* w app.css.
    Ekrany: menu (obwody i poziomy) → gra (60 s) → wynik (gwiazdki, ksywka na tablicy rekordów); ukryte menu
    „Tryb serwisowy” (5 stuknięć w chip w nagłówku): cała tabliczka 10 × 10 – co opanowane, co jeszcze nie. */
@@ -137,7 +138,7 @@ export function Obwod() {
         <TaskView t={task} inp={inp} bits={bits} setBits={setBits} />
         {hint ? <div className="obw-hint"><b>SKANER</b><span>{hintOf(task)}</span>{task.k === 'mul' ? <Dots a={task.a} b={task.b} /> : null}</div> : null}</div>
       <div className="obw-mid"><p className={'obw-msg' + (msg && !msg.ok ? ' bad' : '')} role="status">{msg ? msg.t : turbo ? 'TURBO! Punkty ×2' : `Reaktor ${r.reactor}/${REACTOR}`}</p>
-        {hint ? null : <button className="obw-scan" onClick={() => { takeHint(r); setHint(true); }}>🔍 Skaner</button>}</div>
+        {hint ? null : <button className="obw-scan" onClick={() => { takeHint(r); setHint(true); }}>{ui("🔍 Skaner")}</button>}</div>
       {task.k === 'gate' ? <div className="obw-bin2"><button onClick={() => submit(0)} aria-label="Wyjście 0">0</button><button onClick={() => submit(1)} aria-label="Wyjście 1">1</button></div>
         : task.k === 'd2b' ? <div className="obw-keys one"><button className="go" onClick={ok} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>
         : <div className="obw-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="go" onClick={ok} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>}</div>;
@@ -148,7 +149,7 @@ export function Obwod() {
     const lb = L ? s.lb[L.c] : [];
     return <div className="obw">{head('KONIEC CZASU!', [L ? 'Poziomy' : 'Serwis', L ? 'levels' : 'serwis'])}
       <div className="obw-score"><small>ENERGIA ZEBRANA</small><b>{fmt(r.score)}</b>
-        <div className="obw-stats"><span><b>{r.ok}</b><small>{pl(r.ok, 'trafienie', 'trafienia', 'trafień')}</small></span><span><b>{`×${r.maxVolt}`}</b><small>napięcie</small></span><span><b>{r.turbos}</b><small>TURBO</small></span></div>
+        <div className="obw-stats"><span><b>{r.ok}</b><small>{pl(r.ok, 'trafienie', 'trafienia', 'trafień')}</small></span><span><b>{`×${r.maxVolt}`}</b><small>{ui("napięcie")}</small></span><span><b>{r.turbos}</b><small>TURBO</small></span></div>
         {L && !ch ? <p className="obw-stars" aria-label={`${st} z 3 gwiazdek`}>{[0, 1, 2].map(i => <span key={i} className={i < st ? 'on' : ''}>★</span>)}</p> : null}
         {L && !ch && st < 3 ? <small>{`Następna gwiazdka: ${L.stars[Math.min(st, 2)]} trafień`}</small> : null}</div>
       {rank >= 0 ? <div className="obw-nick"><label htmlFor="obw-nick">{`${rank + 1}. miejsce na tablicy! Wpisz ksywkę (do 8 znaków)`}</label>
@@ -156,7 +157,7 @@ export function Obwod() {
           <button className="go" onClick={() => { const n = { ...s, lb: { ...s.lb, [L!.c]: [...s.lb[L!.c]] } }; const i = addRecord(n, L!.c, nick, r.score, ymd()); persist(n); setSaved(i); }}>ZAPISZ</button></div></div> : null}
       {L && (ch || lb.length) ? <Top lb={lb} me={saved} title={`TOP 5 · ${CIRCS.find(c => c.id === L.c)!.name}`} /> : null}
       <div className="obw-row">{(() => { const nx = L && !ch ? LEVELS.find(x => x.c === L.c && x.n === L.n + 1) : null; const open = nx && unlocked(s, nx);
-        return <><button className={open ? 'obw-back c' : 'go'} onClick={() => start(lvl)}>Jeszcze raz</button>{open ? <button className="go" onClick={() => start(nx!)}>{`Następny poziom: ${nx!.name} →`}</button> : null}</>; })()}</div>
+        return <><button className={open ? 'obw-back c' : 'go'} onClick={() => start(lvl)}>{ui("Jeszcze raz")}</button>{open ? <button className="go" onClick={() => start(nx!)}>{`Następny poziom: ${nx!.name} →`}</button> : null}</>; })()}</div>
       {L && !ch && !st ? <p className="obw-sub">{`Następny poziom otworzy się po pierwszej gwiazdce (${L.stars[0]} trafień).`}</p> : null}</div>;
   }
 
@@ -168,8 +169,8 @@ export function Obwod() {
     return <div className="obw ws">{head('POZIOM ZALICZONY!', ['Poziomy', 'wlv'])}
       <div className="obw-score"><small>{`${W.name} · ${wl.name}`}</small>
         <p className="obw-stars" aria-label={`${wres.st} z 3 gwiazdek`}>{[0, 1, 2].map(i => <span key={i} className={i < wres.st ? 'on' : ''}>★</span>)}</p>
-        <p className="ws-info">{wres.info}</p>{wres.best ? <small>Nowy rekord poziomu!</small> : null}</div>
-      <div className="obw-row"><button className="obw-back c" onClick={() => { setNow(Date.now()); setScr('wplay'); }}>Jeszcze raz</button>{nx ? <button className="go" onClick={() => { setWl(nx); setNow(Date.now()); setScr('wplay'); }}>{`Dalej: ${nx.name} →`}</button> : null}</div></div>; }
+        <p className="ws-info">{wres.info}</p>{wres.best ? <small>{ui("Nowy rekord poziomu!")}</small> : null}</div>
+      <div className="obw-row"><button className="obw-back c" onClick={() => { setNow(Date.now()); setScr('wplay'); }}>{ui("Jeszcze raz")}</button>{nx ? <button className="go" onClick={() => { setWl(nx); setNow(Date.now()); setScr('wplay'); }}>{`Dalej: ${nx.name} →`}</button> : null}</div></div>; }
   if (scr === 'wlv') {
     const lv = WLEVELS.filter(l => l.w === ws);
     return <div className="obw ws">{head(W.name.toUpperCase(), ['Math Lab', 'home'])}<p className="obw-sub">{`${W.desc}. Bez limitu czasu – gwiazdki za dokładność${ws === 'robot' ? ' i krótki program' : ''}.`}</p>
@@ -212,7 +213,7 @@ export function Obwod() {
     <div className="obw-circs">{CIRCS.map(c => { const lv = LEVELS.filter(l => l.c === c.id && !l.challenge), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
       return <button key={c.id} className={'obw-circ c-' + c.id} onClick={() => { setCirc(c.id); to('levels'); }} aria-label={`${c.name}: ${c.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>
         <span className="obw-ci" aria-hidden="true">{ICON[c.id]}</span><span className="obw-ct"><b>{c.name}</b><span>{c.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div>
-    <p className="obw-sec">WARSZTAT · bez limitu czasu</p>
+    <p className="obw-sec">{ui("WARSZTAT · bez limitu czasu")}</p>
     <div className="obw-circs">{WS.map(w => { const lv = WLEVELS.filter(l => l.w === w.id), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
       return <button key={w.id} className={'obw-circ ws-' + w.id} onClick={() => { setWs(w.id); to('wlv'); }} aria-label={`${w.name}: ${w.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>
         <span className="obw-ci" aria-hidden="true">{w.icon}</span><span className="obw-ct"><b>{w.name}</b><span>{w.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div></div>;
@@ -247,7 +248,7 @@ function Serwis({ s, onFix }: { s: ObwSave; onFix: () => void }) {
     <div className="obw-grid" role="table" aria-label="Tabliczka mnożenia – postęp"><span className="h">×</span>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(b => <span key={b} className="h">{b}</span>)}{rows}</div>
     <p className="obw-legend"><span><i className="m2" />{`świeci ${c[2]}`}</span><span><i className="m1" />{`mruga ${c[1]}`}</span><span><i className="m0" />{`zgaszone ${c[0]}`}</span></p>
     <div className="obw-fix"><b>USZKODZONE DIODY</b><p>{weak.length ? weak.map(([a, b]) => `${a} × ${b}`).join(' · ') : 'Brak – wszystko, co ćwiczone, działa bez zwarć.'}</p>
-      <button className="go" onClick={onFix}>Napraw diody (60 s)</button></div>
+      <button className="go" onClick={onFix}>{ui("Napraw diody (60 s)")}</button></div>
     {gl.length || bl.length || pw.length ? <div className="obw-lb"><b>POTĘGI, BRAMKI I SYSTEMY</b>{[...pw, ...gl, ...bl].map(([k, [o, n]]) => <div key={k} className="obw-st"><span>{binLabel(k)}</span><span>{`${o}/${n}`}</span></div>)}</div> : null}</>;
 }
 const Fragment2 = ({ a, cells }: { a: number; cells: any[] }) => <><span className="h">{a}</span>{cells}</>;

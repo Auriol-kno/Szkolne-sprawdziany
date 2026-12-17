@@ -1,3 +1,4 @@
+import {ui,t as tr} from './i18n';
 import {Atlas} from './atlas'
 import {openSignal} from './signal';
 import {names,report,key as signalKey,fresh} from './core/signal';
@@ -33,18 +34,18 @@ export function ParentConfirm({ commit, label, cancel }: { commit: () => void; l
       if (pass.current !== field || !field.isConnected) return;
       try { commit(); }
       catch { setMsg('Nie zapisano zmian. Sprawdź wolne miejsce i otwórz ponownie podgląd.'); }
-    } catch { setMsg('Nie potwierdzono konta rodzica tej rodziny. Sprawdź dane i połączenie.'); }
+    } catch { setMsg(tr('Nie potwierdzono konta rodzica tej rodziny. Sprawdź dane i połączenie.','Could not verify the parent account. Check your details and connection.')); }
     finally { pending.current = false; setBusy(false); }
   }
   return <div className="parent-confirm">
-    {!syncOn() || isViewer() ? <p>Ta czynność wymaga połączenia z rodziną i dostępu do zapisu. Sprawdź konto w Ustawieniach.</p> : <>
-      <p>Potwierdź hasłem rodzica. Wymagany jest internet. Serwer konta: {cloud.server.url}</p>
-      <label>E-mail rodzica<input ref={email} type="email" autoComplete="off" disabled={busy} defaultValue={cloud.session?.anon ? '' : cloud.session?.email || ''} /></label>
-      <label>Hasło rodzica<input ref={pass} type="password" autoComplete="off" disabled={busy} /></label>
-      <button type="button" className="primary" disabled={busy} onClick={submit}>{busy ? 'Sprawdzam…' : label}</button>
+    {!syncOn() || isViewer() ? <p>{ui("Ta czynność wymaga połączenia z rodziną i dostępu do zapisu. Sprawdź konto w Ustawieniach.")}</p> : <>
+      <p>{tr("Potwierdź hasłem rodzica. Wymagany jest internet. Serwer konta: ","Enter the parent password. An internet connection is required. Account server: ")}{cloud.server.url}</p>
+      <label>{ui("E-mail rodzica")}<input ref={email} type="email" autoComplete="off" disabled={busy} defaultValue={cloud.session?.anon ? '' : cloud.session?.email || ''} /></label>
+      <label>{ui("Hasło rodzica")}<input ref={pass} type="password" autoComplete="off" disabled={busy} /></label>
+      <button type="button" className="primary" disabled={busy} onClick={submit}>{busy ? tr('Sprawdzam…','Checking…') : label}</button>
       <p role="alert">{msg}</p>
     </>}
-    <button className="ghost" onClick={cancel}>Anuluj</button>
+    <button className="ghost" onClick={cancel}>{ui("Anuluj")}</button>
   </div>;
 }
 
@@ -64,12 +65,12 @@ export function OtherGames() {
     if (preview.key === STORE_KEY) Object.assign(S, preview.next);
     set(null); message(games[game] + ' – wyniki przeniesione do archiwum.');
   }
-  return <section className="gr-card"><h3>Reset pozostałych gier</h3>
+  return <section className="gr-card"><h3>{ui("Reset pozostałych gier")}</h3>
     <p>Wybierz grę, aby zobaczyć skutki. Archiwum przechowuje 30 ostatnich resetów tych gier.</p>
     <div className="gr-chips">{(Object.keys(games) as Other[]).map(g => <button className="soft" key={g} onClick={() => open(g)}>{games[g]}</button>)}</div>
     <p role="status">{msg}</p>
     {state && <div><h4>{games[state.game]}</h4>{state.preview ? <><p>{state.preview.text}</p>
-      <ParentConfirm key={state.op} label="Zarchiwizuj i wyzeruj wyniki" cancel={() => set(null)} commit={commit} /></> : <p>Brak wyników do wyzerowania.</p>}</div>}
+      <ParentConfirm key={state.op} label="Zarchiwizuj i wyzeruj wyniki" cancel={() => set(null)} commit={commit} /></> : <p>{ui("Brak wyników do wyzerowania.")}</p>}</div>}
   </section>;
 }
 
@@ -89,23 +90,23 @@ export function ChronoParent(){
   if(preview)return <Atlas parent back={()=>setPreview(false)}/>
   const valid=minutes===''||/^\d{1,4}$/.test(minutes)&&Number(minutes)<=1440;
   return <section className="gr-card parent-confirm">
-    <h3>Czas gry na tym urządzeniu</h3>
-    <label>Wybierz grę<select disabled={!!action} value={id} onChange={(e:{target:HTMLSelectElement})=>{
+    <h3>{ui("Czas gry na tym urządzeniu")}</h3>
+    <label>{ui("Wybierz grę")}<select disabled={!!action} value={id} onChange={(e:{target:HTMLSelectElement})=>{
       const next=e.target.value;choose(next);setMinutes(kv.getItem(limitKey(next))??'');report('')
     }}>{choices.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>
-    <strong>Dzisiaj · {used}</strong>
-    <p>Limit na tym urządzeniu odnawia się o północy. Czas liczy się na pierwszym planie. W CHRONO i SIGNAL pauza zatrzymuje licznik. W Math Adventure obowiązują też limity poszczególnych gier. Wpisz 0, by zablokować grę, lub zostaw puste pole, by usunąć limit.</p>
+    <strong>{tr('Dzisiaj','Today')} · {used}</strong>
+    <p>{ui("Limit na tym urządzeniu odnawia się o północy. Czas liczy się na pierwszym planie. W CHRONO i SIGNAL pauza zatrzymuje licznik. W Math Adventure obowiązują też limity poszczególnych gier. Wpisz 0, by zablokować grę, lub zostaw puste pole, by usunąć limit.")}</p>
     {id==='signal'&&<SignalReport/>}
-    <label>Minuty dziennie<input type="text" inputMode="numeric" placeholder="Bez limitu" value={minutes} disabled={!!action} onChange={(e:{target:HTMLInputElement})=>{setMinutes(e.target.value);report('')}} /></label>
-    {!valid&&<p>Wpisz liczbę całkowitą od 0 do 1440.</p>}
-    {!action?<><button className="soft" disabled={!valid} onClick={()=>ask('limit')}>Ustaw limit</button>
-    <button className="soft" onClick={()=>ask('test')}>{id==='stars'?'Konstelacja':id==='signal'?'SIGNAL':'CHRONO'} · sprawdź plansze bez zapisu</button></>:
-    <ParentConfirm label={action==='test'?'Otwórz tryb rodzica':'Zatwierdź limit'} cancel={()=>ask(null)} commit={()=>{
+    <label>{ui("Minuty dziennie")}<input type="text" inputMode="numeric" placeholder={ui("Bez limitu")} value={minutes} disabled={!!action} onChange={(e:{target:HTMLInputElement})=>{setMinutes(e.target.value);report('')}} /></label>
+    {!valid&&<p>{ui("Wpisz liczbę całkowitą od 0 do 1440.")}</p>}
+    {!action?<><button className="soft" disabled={!valid} onClick={()=>ask('limit')}>{ui("Ustaw limit")}</button>
+    <button className="soft" onClick={()=>ask('test')}>{id==='stars'?'Konstelacja':id==='signal'?'SIGNAL':'CHRONO'} · {tr("sprawdź plansze bez zapisu","preview levels without saving")}</button></>:
+    <ParentConfirm label={action==='test'?tr('Otwórz tryb rodzica','Open parent mode'):tr('Zatwierdź limit','Confirm limit')} cancel={()=>ask(null)} commit={()=>{
       if(action==='test'){if(id==='stars')setPreview(true);else if(id==='signal')openSignal(true);else openChrono(true)}
       else {
         if(minutes==='')kv.removeItem(limitKey(id));
         else kv.setItem(limitKey(id),String(Number(minutes)));
-        report(minutes===''?'Usunięto limit.':'Zapisano limit · '+Number(minutes)+' min dziennie.');
+        report(minutes===''?tr('Usunięto limit.','Limit removed.'):tr('Zapisano limit · ','Limit saved · ')+Number(minutes)+tr(' min dziennie.',' min per day.'));
       }
       ask(null)
     }}/>}

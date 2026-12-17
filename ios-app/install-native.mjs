@@ -12,7 +12,7 @@ const board = file('Base.lproj/Main.storyboard');
 await writeFile(board,(await readFile(board,'utf8')).replace('customClass="CAPBridgeViewController" customModule="Capacitor"', 'customClass="SchoolController" customModule="App" customModuleProvider="target"'));
 const plist = file('Info.plist');
 let xml = await readFile(plist,'utf8');
-for (const [key,reason] of Object.entries({NSCameraUsageDescription:'Zdjęcie sprawdzianu do prywatnego archiwum.', NSFaceIDUsageDescription:'Odblokowanie prywatnego archiwum sprawdzianów.'})) {
+for (const [key,reason] of Object.entries({NSPhotoLibraryAddUsageDescription:'Zapis kodu QR planu lekcji w Zdjęciach.',NSCameraUsageDescription:'Aparat służy do odczytu kodów QR, zdjęć planu i sprawdzianów.', NSFaceIDUsageDescription:'Odblokowanie prywatnego archiwum sprawdzianów.'})) {
   if (!xml.includes('<key>'+key+'</key>')) xml = xml.replace('</dict>\n</plist>', '<key>'+key+'</key><string>'+reason+'</string>\n</dict>\n</plist>');
 }
 // nazwa pod ikoną na iPhonie
@@ -20,7 +20,7 @@ xml = xml.replace(/<key>CFBundleDisplayName<\/key>\s*<string>[^<]*<\/string>/, '
 if (!xml.includes('<key>CFBundleDisplayName</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleDisplayName</key><string>KlasaUp 4</string>\n</dict>\n</plist>');
 // język aplikacji: polski (App Store pokazuje języki z folderów .lproj i regionu deweloperskiego)
 xml = xml.replace(/<key>CFBundleDevelopmentRegion<\/key>\s*<string>[^<]*<\/string>/, '<key>CFBundleDevelopmentRegion</key>\n\t<string>pl</string>');
-if (!xml.includes('<key>CFBundleLocalizations</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleLocalizations</key><array><string>pl</string></array>\n</dict>\n</plist>');
+if (!xml.includes('<key>CFBundleLocalizations</key>')) xml = xml.replace('</dict>\n</plist>', '<key>CFBundleLocalizations</key><array><string>pl</string><string>en</string></array>\n</dict>\n</plist>');
 // tylko standardowe szyfrowanie (HTTPS) – App Store Connect nie pyta o eksport przy każdym buildzie
 if (!xml.includes('<key>ITSAppUsesNonExemptEncryption</key>')) xml = xml.replace('</dict>\n</plist>', '<key>ITSAppUsesNonExemptEncryption</key><false/>\n</dict>\n</plist>');
 // link klasaup4://dolacz?kod=… (kod QR zaproszenia do rodziny) otwiera aplikację; obsługa w JS przez @capacitor/app (appUrlOpen)
@@ -36,12 +36,17 @@ await writeFile(project, pbx.replace(/(IPHONEOS_DEPLOYMENT_TARGET\s*=\s*)([\d.]+
 // region deweloperski projektu: pl (zamiast en) + pl.lproj/InfoPlist.strings jako zasób aplikacji
 {
   let px = await readFile(project, 'utf8');
-  px = px.replace(/developmentRegion = [^;]+;/g, 'developmentRegion = pl;').replace(/knownRegions = \(([^)]*)\);/g, (_, r) => 'knownRegions = (' + [...new Set(['pl', 'Base', ...r.split(',').map(x => x.trim()).filter(x => x && x !== 'en')])].join(', ') + ', );');
+  px = px.replace(/developmentRegion = [^;]+;/g, 'developmentRegion = pl;').replace(/knownRegions = \(([^)]*)\);/g, (_, r) => 'knownRegions = (' + [...new Set(['pl', 'en', 'Base', ...r.split(',').map(x => x.trim()).filter(x => x && x !== 'en')])].join(', ') + ', );');
   await writeFile(project, px);
   const { mkdir } = await import('node:fs/promises');
   await mkdir(file('pl.lproj/'), { recursive: true });
-  await writeFile(file('pl.lproj/InfoPlist.strings'), '"CFBundleDisplayName" = "KlasaUp 4";\n"NSCameraUsageDescription" = "Zdjęcie sprawdzianu do prywatnego archiwum.";\n"NSFaceIDUsageDescription" = "Odblokowanie prywatnego archiwum sprawdzianów.";\n');
-  execSync(`ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", false); unless g.children.any? { |c| c.display_name == "InfoPlist.strings" }; vg = g.new_variant_group("InfoPlist.strings"); f = vg.new_reference("pl.lproj/InfoPlist.strings"); f.name = "pl"; f.last_known_file_type = "text.plist.strings"; t.resources_build_phase.add_file_reference(vg); end; p.save'`, { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
+  await writeFile(file('pl.lproj/InfoPlist.strings'), '"CFBundleDisplayName" = "KlasaUp 4";\n"NSCameraUsageDescription" = "Aparat służy do odczytu kodów QR, zdjęć planu i sprawdzianów.";\n"NSFaceIDUsageDescription" = "Odblokowanie prywatnego archiwum sprawdzianów.";\n');
+  await mkdir(file('en.lproj/'), { recursive: true });
+  await writeFile(file('en.lproj/InfoPlist.strings'), `"CFBundleDisplayName" = "KlasaUp 4";
+"NSPhotoLibraryAddUsageDescription" = "Save your class schedule QR code to Photos.";
+"NSCameraUsageDescription" = "Scan QR codes and photograph schedules or tests.";
+"NSFaceIDUsageDescription" = "Unlock your private test archive.";`);
+  execSync(`ruby -e 'require "xcodeproj"; p = Xcodeproj::Project.open("App.xcodeproj"); t = p.targets.find { |x| x.name == "App" }; g = p.main_group.find_subpath("App", false); unless g.children.any? { |c| c.display_name == "InfoPlist.strings" }; vg = g.new_variant_group("InfoPlist.strings"); f = vg.new_reference("pl.lproj/InfoPlist.strings"); f.name = "pl"; f.last_known_file_type = "text.plist.strings"; en = vg.new_reference("en.lproj/InfoPlist.strings"); en.name = "en"; en.last_known_file_type = "text.plist.strings"; t.resources_build_phase.add_file_reference(vg); end; p.save'`, { cwd: new URL('./ios/App/', import.meta.url), stdio: 'inherit' });
 }
 const podfile = new URL('./ios/App/Podfile', import.meta.url);
 let pods = await readFile(podfile, 'utf8');
