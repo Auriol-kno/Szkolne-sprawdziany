@@ -55,3 +55,12 @@ test('repeat import keeps original restore point and later edits prevent stale u
   expect(PLAN[0][0]).toEqual([1,'mat','42','Private Teacher']);
   expect(canUndo()).toBe(false);
 });
+test('class labels and empty optional activities from the share form',()=>{
+  for(const name of ['Kl4f','kl. 4 f','Klasa 4F','4-F','4f']){
+    const p=decode(encode(collect(name,[[4,'15:00','16:00',''],[0,'15:00','16:00',' '],[2,'13:00','14:00',' Koło naukowe ']])));
+    expect(p.group).toBe('4F');
+    expect(p.clubs).toEqual([[2,'13:00','14:00','Koło naukowe']]);
+  }
+  expect(()=>collect('4F',[[1,'16:00','15:00','Kółko']])).toThrow('club');
+  expect(()=>collect('Jan Kowalski',[])).toThrow('group');
+});

@@ -1764,10 +1764,6 @@ function Settings() {
   <aside className="drawer" role="dialog" aria-label="Ustawienia">
     <div className="drawer-h"><b>Ustawienia</b><button className="soft" data-act="settings-close" aria-label="Zamknij">✕</button></div>
     {!syncOn()?<p className="note-s">{'Korzystasz z trybu lokalnego. Utwórz konto, aby korzystać z dostępnych funkcji synchronizacji konta.'}</p>:null}
-    {!isViewer()?<SetSec fold="class" title={'Synchronizacja danych klasy'} ic="▦" c="math"><SmartScanner/></SetSec>:null}
-    <SetSec fold="parent" title={'Kontrola rodzicielska'} ic="🔒" c="hist">
-      <button className="soft" data-act="parent-games">{'Limity czasu, dostęp i reset gier'}</button>
-    </SetSec>
     <Student />
     <SetSec fold="cards" ic="🗂️" title="Fiszki: import i eksport" c="przyroda"><MemSettings seq={RSEQ} /></SetSec>
     <SetSec fold="look" ic="🎨" title="Wygląd" c="hist"><p className="note">Wybierz tryb i wariant kolorystyczny – zmiana działa od razu i zostaje zapamiętana.</p>
@@ -1810,6 +1806,10 @@ function Settings() {
           <div className="row">{syncOn() ? <ParentConfirm label="Wyczyść wszystko" commit={() => act("freset-ok", document.body, true)} cancel={() => act("freset-no", document.body)} /> : <><button className="primary danger" data-act="freset-ok">🗑 Wyczyść wszystko</button><button className="ghost" data-act="freset-no">Anuluj</button></>}</div></div>
           : <button className="soft" data-act="freset">⚠️ Przywróć ustawienia fabryczne…</button>}</div></details>
       <Sync seq={RSEQ} />
+    </SetSec>
+    {!isViewer()?<SetSec fold="class" title={'Synchronizacja danych klasy'} ic="▦" c="math"><SmartScanner/></SetSec>:null}
+    <SetSec fold="parent" title={'Kontrola rodzicielska'} ic="🔒" c="hist">
+      <button className="soft" data-act="parent-games">{'Limity czasu, dostęp i reset gier'}</button>
     </SetSec>
     <ReportSec />
     <p className="drawer-build">{document.getElementById('build')?.textContent || ''}</p>

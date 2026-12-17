@@ -2002,3 +2002,10 @@ html .top .nav.topic .gear svg{width:29px;height:29px}
 .setup{width:min(100%,520px);box-sizing:border-box}
 .smart input:not([type=file]):not([type=checkbox]),.smart select{font:inherit;min-height:44px;background:var(--card);color:inherit;border:1.5px solid currentColor;border-radius:12px;padding:8px;max-width:100%}
 .smart [role=status]:empty{display:none}
+.smart{scroll-margin-top:74px}
+.smart>strong{font-size:1.05rem;margin-top:8px}
+.smart .qr-options label{display:grid;gap:4px;font-weight:700;min-width:0}
+.smart .qr-options input,.smart .qr-options select,.smart details button{width:100%;min-width:0;box-sizing:border-box}
+.smart .qr-club{border-top:1px solid currentColor;padding-block:12px}
+.smart img{display:block;border-radius:0}
+.smart [role=status]:not(:empty){font-weight:700;padding-block:8px}
