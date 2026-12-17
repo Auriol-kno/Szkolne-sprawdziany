@@ -1,3 +1,5 @@
+import { SmartMath, smartAction } from './smartMath';
+import type { SmartRun } from './core/smartMath';
 import {Smart} from './smart';
 import {markImported,recordImport,backup as backupSchedule} from './core/classPlan';
 import {openSignal} from './signal';
@@ -715,6 +717,11 @@ function vProgress(): string {
   ${foldSec('pg-sess', 'Ostatnie sesje', '', S.sessions.length ? S.sessions.slice(0, 12).map(x => `<div class="pg-row"><span>${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${esc(x.label)}</span><b>${spts(x.pts)}/${x.max} · ${x.pct}%</b></div>`).join('') : '<p class="note">Jeszcze nic.</p>')}`;
 }
 
+let smartRun: SmartRun | undefined;
+function returnSmart() {
+  go('memory');
+  document.querySelector('.smart')?.scrollIntoView({block:'start'});
+}
 let MATH_CH = '';
 /* V3: moduł matematyki bez iframe – Shadow DOM w tym samym dokumencie (src/mathHost.ts) */
 let MATHMOD: MathModule | null = null;
@@ -726,6 +733,10 @@ function mountMath() {
   const src = srcEl.textContent!.replace(/<%%\/S/g, '</scr' + 'ipt').replace(/<%%S/g, '<scr' + 'ipt');
   const ch = MATH_CH; MATH_CH = '';
   MATHMOD = mountMathModule(host, src, { looksCSS: looksCSS(), look: lookAttrs(), ch, top: headerBottom() });
+  if (smartRun) {
+    MATHMOD.root.querySelector('.top')?.setAttribute('style','display:none');
+    MATHMOD.api.smart?.(smartRun);
+  }
   (window as any).__klasaupMathParity = () => MATHMOD?.api.parity?.();
 }
 addEventListener('resize', () => { const h = document.getElementById('math-host'); if (h) h.style.setProperty('--m-top', headerBottom() + 'px'); });
@@ -1856,7 +1867,7 @@ function render() {
 }
 /** przedmiot, do którego należy bieżący dział – SUBJ mógł zostać z innego ekranu (Math Adventure, przełączanie gier) */
 function syncSubj() { if (DZ && !SUBJ.dzialy.includes(DZ)) { const o = SUBJECTS.find(s => s.dzialy.includes(DZ)); if (o) SUBJ = o; } }
-function go(v: View) { CONFIRM = false; if (v === 'dzial' || v === 'run' || v === 'result' || v === 'school' || v === 'math') syncSubj(); VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
+function go(v: View) { if(v!=='math') smartRun=undefined; CONFIRM = false; if (v === 'dzial' || v === 'run' || v === 'result' || v === 'school' || v === 'math') syncSubj(); VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
 /** zakładka w dolnym pasku: zawsze strona startowa zakładki – także z gry, treningu, sprawdzianu, misji czy sesji fiszek (rozpoczęte ćwiczenie zostaje w szkicu) */
 function tabGo(v: View) {
   SETTINGS = false; CAL.open = false; EXF = null; CONFIRM = false; ADVTAB = 'map';
@@ -1870,6 +1881,13 @@ function act(a: string, el: HTMLElement, confirmed = false) {
   if (RUN) RUN.warn = false;
   const v = el.dataset.v!, ns = el.dataset.ns != null ? +el.dataset.ns : -1;
   const vals = () => RUN!.vals[ns];
+  if (a.startsWith('smart-')) {
+    smartAction(a.slice(6),v,render,(id,session)=>{
+      SUBJ=MATH(); DZ=SUBJ.dzialy.find(d=>d.id===id)!;
+      smartRun=session;go('math');
+    },returnSmart);
+    return;
+  }
   if (syncAct(a, el)) return;
   if (memAct(a, el)) return;
   switch (a) {
@@ -1923,7 +1941,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'draft': resumeDraft(); break;
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
-    case 'back': if (VIEW === 'obw' && obwBack()) break; go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
+    case 'back': if (VIEW==='math' && smartRun) {returnSmart();break;} if (VIEW === 'obw' && obwBack()) break; go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
     case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null;
       if (DZ.legacy && !DZ.schoolTests?.length) { MATH_CH = DZ.legacy.chapter; go('math'); } else go('dzial'); break;
@@ -2170,7 +2188,7 @@ document.addEventListener('keydown', e => {
 
 const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookStyle.textContent = looksCSS(); document.head.appendChild(lookStyle);
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
-initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, extraR: () => <GamesPanel />, subjectsR: () => <MySubjects />, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
+initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, extraR: () => <GamesPanel />, subjectsR: () => <><SmartMath/><MySubjects /></>, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
 try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();

@@ -105,11 +105,13 @@ function startRun(mode,o){
   const seen=new Set(),wp=mode==='test'?true:(o.path!==undefined?o.path:TRAIN.path);
   RUN={mode,opts:o,level:o.level,n:o.n,qs:[],vals:[],res:[],hint:[],i:0,seen,wp,t0:Date.now(),done:false,pending:null,confirmEnd:false,msg:'',group:P(['A','B'])};
   if(mode==='test'){
-    const ts=o.chs?CH.filter(c=>o.chs.includes(c.id)).flatMap(c=>topicsOf(c.id)):TOPICS.filter(t=>t.ch==='c1');
-    ts.forEach(t=>{for(let r=0;r<REP(t.id);r++)RUN.qs.push(makeQ(t.id,o.level,seen,true))});
+    const ts=o.smart?o.topics.map(id=>T[id]):o.chs?CH.filter(c=>o.chs.includes(c.id)).flatMap(c=>topicsOf(c.id)):TOPICS.filter(t=>t.ch==='c1');
+    ts.forEach(t=>{for(let r=0;r<(o.smart?1:REP(t.id));r++)RUN.qs.push(makeQ(t.id,o.level,seen,!o.smart))});
+    if(o.smart?.mode==='verify')RUN.qs.push(makeQ(o.topics[0],o.level,seen,false));
     RUN.n=RUN.qs.length;RUN.vals=RUN.qs.map(()=>[]);RUN.names=CH.filter(c=>o.chs.includes(c.id)).map(c=>c.name);
     if(o.timer){RUN.deadline=Date.now()+testMin(RUN.n)*60000;TIMER=setInterval(tick,1000)}}
-  else{let order=[];while(order.length<o.n){let s=shuffle(o.topics);if(order.length&&s.length>1&&s[0]===order[order.length-1])s.push(s.shift());order=order.concat(s)}RUN.order=order.slice(0,o.n);ensureQ(0)}
+  else{if(o.smart)RUN.example=makeQ(o.topics[0],1,seen,false);
+    let order=[];while(order.length<o.n){let s=shuffle(o.topics);if(order.length&&s.length>1&&s[0]===order[order.length-1])s.push(s.shift());order=order.concat(s)}RUN.order=order.slice(0,o.n);ensureQ(0)}
   VIEW='run';render();scrollTo(0,0);
 }
 function ensureQ(i){if(!RUN.qs[i]){const id=RUN.order[i];RUN.qs[i]=makeQ(id,RUN.level==='auto'?lvl(id):RUN.level,RUN.seen,RUN.wp);RUN.vals[i]=[]}}
@@ -129,7 +131,12 @@ function finishRun(){
   RUN.done=true;clearInterval(TIMER);
   const pts=RUN.res.reduce((a,r)=>a+(r?r.pts:0),0),max=RUN.qs.reduce((a,q)=>a+q.max,0),pct=Math.round(pts/max*100);
   const s={d:Date.now(),mode:RUN.mode,pts,max,pct,n:RUN.n,level:RUN.level,time:Date.now()-RUN.t0};
-  if(RUN.mode==='test'){s.grade=gradeOf(pct)[0];s.chs=RUN.opts.chs}
+  if(RUN.opts.smart){
+    const plan=RUN.opts.smart;
+    if(plan.mode!=='mock')s.mode='train';
+    plan.finish(RUN.qs.map((q,i)=>({id:q.topic,ok:RUN.res[i]?.pts===q.max})));
+  }
+  if(s.mode==='test'){s.grade=gradeOf(pct)[0];s.chs=RUN.opts.chs}
   S.sessions.push(s);if(S.sessions.length>200)S.sessions.shift();save();
   RUN.summary=s;VIEW='result';render();scrollTo(0,0);
 }
@@ -233,7 +240,7 @@ function confirmBar(){
 
 function vRun(){
   const r=RUN,i=r.i,q=r.qs[i],test=r.mode==='test';
-  const title=test?'Sprawdzian':r.mode==='weak'?'Słabe strony':'Trening';
+  const title=r.opts.smart?r.opts.smart.title:test?'Sprawdzian':r.mode==='weak'?'Słabe strony':'Trening';
   const lvTxt=r.level==='auto'?'poziom automatyczny':'poziom '+LV[r.level];
   const done=test?r.vals.filter((v,k)=>!isEmpty(r.qs[k],v)).length:r.res.filter(Boolean).length;
   const res=test?null:r.res[i];
@@ -262,13 +269,13 @@ function vRun(){
 
 function yoursText(q,vals){return q.fields.map((fd,j)=>fd.mark?(vals[j]!=null?'kreska nr '+vals[j]:'—'):fd.kind==='sel'?selLabel(fd,vals[j]):fd.kind==='frac'?(parseFrac(vals[j])?MXt(parseFrac(vals[j])):'—'):(String(vals[j]??'').trim()?esc(vals[j]):'—')).join(', ')}
 function vResult(){
-  const r=RUN,s=r.summary,test=r.mode==='test',[g,gn]=gradeOf(s.pct);
+  const r=RUN,s=r.summary,test=s.mode==='test',[g,gn]=gradeOf(s.pct);
   const full=r.res.filter(x=>x&&x.pts===x.max).length;
   const errTopics=[...new Set(r.qs.map((q,k)=>r.res[k]&&r.res[k].pts<q.max?q.topic:null).filter(Boolean))];
   const pathLost=r.qs.reduce((a,q,k)=>a+(r.res[k]?q.fields.filter((fd,j)=>fd.path&&!r.res[k].ok[j]).length:0),0);
   const pathAll=r.qs.reduce((a,q)=>a+q.fields.filter(fd=>fd.path).length,0);
   const names={6:'celujący',5:'bardzo dobry',4:'dobry',3:'dostateczny',2:'dopuszczający',1:'niedostateczny'};
-  let h=`<section class="hello"><span class="eyebrow">${test?'Wynik sprawdzianu':'Wynik treningu'}</span><h1>${s.pct>=90?'Świetna robota!':s.pct>=60?'Dobra robota!':'Jest nad czym popracować'}</h1></section>
+  let h=`<section class="hello"><span class="eyebrow">${r.opts.smart?.title||(test?'Wynik sprawdzianu':'Wynik treningu')}</span><h1>${s.pct>=90?'Świetna robota!':s.pct>=60?'Dobra robota!':'Jest nad czym popracować'}</h1></section>
   <section class="card res-top">
     ${test?`<div class="stamp" aria-label="Ocena ${g}"><b>${g}</b><span>${gn}</span></div>`:''}
     <div class="stack" style="gap:6px;min-width:0">
@@ -465,7 +472,8 @@ function act(a,el){
     case'handok':finishTest();break;
     case'quit':RUN.pending='home';render();scrollTo(0,0);break;
     case'quitno':RUN.pending=null;render();break;
-    case'quitok':{const t=RUN.pending;clearInterval(TIMER);RUN.done=true;RUN=null;VIEW=t;render();scrollTo(0,0);break}
+    case'smart-back':RUN.opts.smart.back();break;
+    case'quitok':{if(RUN.opts.smart){RUN.opts.smart.back();return}const t=RUN.pending;clearInterval(TIMER);RUN.done=true;RUN=null;VIEW=t;render();scrollTo(0,0);break}
     case'again':if(RUN.mode==='test')startRun('test',Object.assign({},RUN.opts,{timer:!!RUN.deadline}));else startRun(RUN.mode,Object.assign({},RUN.opts,{topics:[...new Set(RUN.order)]}));focusFirst();break;
     case'fix':{const ts=v.split(',');startRun('train',{topics:ts,level:'auto',n:Math.max(6,Math.min(15,ts.length*2))});focusFirst();break}
     case'smail':if(contactOk('mail'))window.open(mailHref(),'_blank');break;
@@ -862,7 +870,7 @@ function ConfirmBarM(){
 }
 function RunM(){
   const r=RUN,i=r.i,q=r.qs[i],test=r.mode==='test';
-  const title=test?'Sprawdzian':r.mode==='weak'?'Słabe strony':'Trening',lvTxt=r.level==='auto'?'poziom automatyczny':'poziom '+LV[r.level];
+  const title=r.opts.smart?r.opts.smart.title:test?'Sprawdzian':r.mode==='weak'?'Słabe strony':'Trening',lvTxt=r.level==='auto'?'poziom automatyczny':'poziom '+LV[r.level];
   const done=test?r.vals.filter((v,k)=>!isEmpty(r.qs[k],v)).length:r.res.filter(Boolean).length,res=test?null:r.res[i];
   const left=test?r.qs.filter((qq,k)=>isEmpty(qq,r.vals[k])).length:0;
   return <><div className="run-top"><button className="soft" data-act="quit">Zakończ</button><span className="t">{title}</span><span className="note" {...RH(lvTxt)}/>{r.deadline?<span className="timer" id="timer">{mmss(r.deadline-Date.now())}</span>:null}<span className="cnt">{`${i+1} / ${r.n}`}</span></div>
@@ -870,6 +878,11 @@ function RunM(){
     {test?<><div className="sheet-h"><b>{`kl. 4 Matematyka · grupa ${r.group}`}</b><span>{`${S.name} · ${new Date().toLocaleDateString('pl-PL')}`}</span></div>
       <p className="note" {...RH(r.names.join(' · '))}/>
       <div className="dots" aria-label="Przejdź do zadania">{r.qs.map((qq,k)=><button key={k} className={(k===i?'cur':'')+(!isEmpty(qq,r.vals[k])?' filled':'')} data-act="jump" data-v={k} aria-label={`Zadanie ${k+1}`}>{k+1}</button>)}</div></>:null}
+    {r.example&&i===0?<section className="card stack"><h2>Najpierw przykład</h2>
+      <div className="q-text" {...RH(r.example.html)}/>
+      {r.example.line?<div className="axis"><LineSVG q={r.example} ns="example" vals={[]} locked={true} show={true}/></div>:null}
+      <p className="expl" {...RH(r.example.expl)}/><b {...RH('Odpowiedź: '+r.example.fields.map(ansText).join('; '))}/>
+      <h3>Teraz spróbuj samodzielnie ↓</h3></section>:null}
     <article className="card task" key={'q'+i+(test?'t':'')}><div className="task-h"><span className="tn">{`Zadanie ${i+1}.`}</span><span className="pts">({res?<span className="got">{res.pts}</span>:'.....'}{` / ${q.max} p.)`}</span><span className="tag" {...RH(T[q.topic].name+(test?'':' · '+LV[q.level]))}/></div>
       <QBodyM q={q} ns="r" vals={r.vals[i]} res={res}/>
       {!test&&r.hint[i]&&!res?<p className="hint" {...RH(`<b>Podpowiedź:</b> ${q.hint}`)}/>:null}
@@ -901,13 +914,13 @@ function SendPanelM(){
   </section>;
 }
 function ResultM(){
-  const r=RUN,s=r.summary,test=r.mode==='test',[g,gn]=gradeOf(s.pct);
+  const r=RUN,s=r.summary,test=s.mode==='test',[g,gn]=gradeOf(s.pct);
   const full=r.res.filter(x=>x&&x.pts===x.max).length;
   const errTopics=[...new Set(r.qs.map((q,k)=>r.res[k]&&r.res[k].pts<q.max?q.topic:null).filter(Boolean))];
   const pathLost=r.qs.reduce((a,q,k)=>a+(r.res[k]?q.fields.filter((fd,j)=>fd.path&&!r.res[k].ok[j]).length:0),0);
   const pathAll=r.qs.reduce((a,q)=>a+q.fields.filter(fd=>fd.path).length,0);
   const names={6:'celujący',5:'bardzo dobry',4:'dobry',3:'dostateczny',2:'dopuszczający',1:'niedostateczny'};
-  return <><section className="hello"><span className="eyebrow">{test?'Wynik sprawdzianu':'Wynik treningu'}</span><h1>{s.pct>=90?'Świetna robota!':s.pct>=60?'Dobra robota!':'Jest nad czym popracować'}</h1></section>
+  return <><section className="hello"><span className="eyebrow">{r.opts.smart?.title||(test?'Wynik sprawdzianu':'Wynik treningu')}</span><h1>{s.pct>=90?'Świetna robota!':s.pct>=60?'Dobra robota!':'Jest nad czym popracować'}</h1></section>
     <section className="card res-top">
       {test?<div className="stamp" aria-label={`Ocena ${g}`}><b>{g}</b><span>{gn}</span></div>:null}
       <div className="stack" style={{gap:'6px',minWidth:0}}>
@@ -917,8 +930,8 @@ function ResultM(){
         {test?<p className="scale">Skala: 98–100% = 6, 90–97% = 5, 75–89% = 4, 60–74% = 3, 40–59% = 2, 0–39% = 1.</p>:null}
       </div>
     </section>
-    <div className="acts" style={{marginTop:0}}>{errTopics.length?<button className="primary" data-act="fix" data-v={errTopics.join(',')}>{`Poćwicz tematy z błędami (${errTopics.length})`}</button>:null}
-      <button className={errTopics.length?'ghost':'primary'} data-act="again">{test?'Nowy sprawdzian':'Jeszcze raz'}</button><button className="ghost" data-act="go" data-v="progress">Zobacz postępy</button></div>
+    {r.opts.smart?<div className="stack"><p>{errTopics.length?'Wrócimy do trudnych tematów. Poniżej znajdziesz rozwiązania.':r.opts.smart.mode==='learn'?'Teraz sprawdź się bez pomocy.':'Zobacz, co warto zrobić dalej.'}</p><button className="primary" data-act="smart-back">Wróć do planu nauki →</button></div>:<div className="acts" style={{marginTop:0}}>{errTopics.length?<button className="primary" data-act="fix" data-v={errTopics.join(',')}>{`Poćwicz tematy z błędami (${errTopics.length})`}</button>:null}
+      <button className={errTopics.length?'ghost':'primary'} data-act="again">{test?'Nowy sprawdzian':'Jeszcze raz'}</button><button className="ghost" data-act="go" data-v="progress">Zobacz postępy</button></div>}
     <section className="stack"><h2>Zadania</h2><p className="note">Kliknij zadanie, żeby zobaczyć rozwiązanie.</p><div className="rlist">
       {r.qs.map((q,k)=>{const x=r.res[k];if(!x)return null;const m=x.pts===x.max?['y','✓']:x.pts?['p','½']:['n','✗'];
         return <details key={k} className="ritem" open={x.pts<x.max&&test||undefined}><summary><span className={`mark ${m[0]}`}>{m[1]}</span><span {...RH(`Zadanie ${k+1}. ${T[q.topic].name}`)}/><span className="rp">{`${x.pts}/${x.max}`}</span></summary>
