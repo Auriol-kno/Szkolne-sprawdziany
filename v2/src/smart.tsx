@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {qrEncode} from './core/qr';
 import jsQR from 'jsqr';
 import {DAYS, PLAN, HOURS,ENDS} from '../content/plan';
-import {apply,collect,decode,encode,history,nameOf,snapshot,type Schedule,type Club} from './core/classPlan';
+import {canUndo,undo,apply,collect,decode,encode,history,nameOf,snapshot,type Schedule,type Club} from './core/classPlan';
 import {english,language,locale,selectLanguage,t,type Language} from './i18n';
 
 export function LanguagePicker({refresh}:{refresh:()=>void}){
@@ -30,7 +30,7 @@ async function scan(file:File){
   }finally{URL.revokeObjectURL(url);}
 }
 async function send(data:string,save:boolean){
-  const image=data.startsWith('data:image/'),name=image?'KlasaUp.png':'KlasaUp.ku1';
+  const image=data.startsWith('data:image/'),name=image?'KlasaUp.png':'KlasaUp.ku1.txt';
   const cap=(window as any).Capacitor;
   if(cap?.getPlatform?.()==='ios')return cap.nativePromise('SchoolTools','shareSchedule',{data,save});
   const file=new File([image?Uint8Array.from(atob(data.split(',')[1]),x=>x.charCodeAt(0)):data],name,{type:image?'image/png':'text/plain'});
@@ -86,7 +86,7 @@ export function Smart({welcome,done,photo,allowed}:Props){
   const labels=[t('Skanuj QR aparatem','Scan QR Code'),t('QR z biblioteki zdjęć','QR Code from Photo Library'),t('Zrób zdjęcie planu','Take Schedule Photo'),t('Plan z biblioteki zdjęć','Schedule from Photo Library'),t('Wczytaj plik planu','Import schedule file')];
   return <div className="smart stack">
     {labels.map((label,i)=>welcome&&i>1?null:<label key={i} className="soft">{label}
-      <input type="file" disabled={busy} accept={i===4?'.ku1,text/plain':'image/*'} capture={i===0||i===2?'environment':undefined}
+      <input type="file" disabled={busy} accept={i===4?'.ku1,.txt,text/plain':'image/*'} capture={i===0||i===2?'environment':undefined}
         onCancel={()=>message(t('Anulowano. Jeśli aparat się nie otwiera, sprawdź uprawnienia w ustawieniach iOS.','Cancelled. If the camera won’t open, check permissions in iOS Settings.'))}
         onChange={(e:any)=>{const f=e.target.files?.[0];e.target.value='';if(f)void read(f,i);}}/></label>)}
     {!welcome&&!preview?<details><summary>{t('Udostępnij plan klasy','Share class schedule')}</summary>
@@ -106,6 +106,10 @@ export function Smart({welcome,done,photo,allowed}:Props){
         <button className="primary" onClick={()=>transfer(false)}>{t('Udostępnij','Share')}</button></>}
       <button className="ghost" onClick={reset}>{t('Zamknij','Close')}</button></>:null}
     <div role="status">{busy?t('Odczytywanie…','Reading…'):msg}</div>
+    {!welcome&&canUndo()?<button className="ghost" onClick={()=>{
+      if(!allowed()||!window.confirm(t('Przywrócić plan sprzed ostatniego importu?','Restore the schedule from before the last import?')))return;
+      try{undo();done();}catch{message(t('Nie udało się przywrócić planu.','Could not restore the schedule.'));}
+    }}>{t('Cofnij ostatni import','Undo last import')}</button>:null}
     {!welcome?<details><summary>{t('Historia importowania','Import history')}</summary>{history().map(x=><p key={x}>{new Date(x).toLocaleString(locale())}</p>)}</details>:null}
   </div>;
 }

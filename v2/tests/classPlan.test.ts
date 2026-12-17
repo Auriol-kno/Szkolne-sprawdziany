@@ -1,7 +1,7 @@
 import {test,expect,beforeEach,afterEach} from 'bun:test';
 import {MemoryKV,setKV} from '../src/infra/storage';
 import {PLAN,EXTRAS,resetPlan,savePlan} from '../content/plan';
-import {apply,collect,encode,decode,history,backupKey,snapshot,validate} from '../src/core/classPlan';
+import {undo,canUndo,apply,collect,encode,decode,history,backupKey,snapshot,validate} from '../src/core/classPlan';
 import {qrEncode} from '../src/core/qr';
 import {matchSubject,dayFromText} from '../src/core/planOcr';
 let db:MemoryKV;
@@ -43,4 +43,15 @@ test('large schedule uses file fallback',()=>{
 test('English OCR aliases',()=>{
   expect(dayFromText([{text:'Monday',x:0,y:0,w:1,h:1}])).toBe(0);
   expect(matchSubject('Maths',{mat:{name:'Matematyka'}}).id).toBe('mat');
+});
+
+test('repeat import keeps original restore point and later edits prevent stale undo',()=>{
+  const p=collect('',[]);p.rows[0][2]='his';
+  apply(p,snapshot());apply(p,snapshot());
+  expect(canUndo()).toBe(true);
+  EXTRAS[0].push(['09:30','private']);
+  expect(()=>undo()).toThrow();
+  EXTRAS[0].pop();undo();
+  expect(PLAN[0][0]).toEqual([1,'mat','42','Private Teacher']);
+  expect(canUndo()).toBe(false);
 });

@@ -77,7 +77,7 @@ class SchoolTools: CAPPlugin, CAPBridgedPlugin {
                 }
                 item = image
             } else if value.hasPrefix("KU1:"), value.utf8.count <= 24000 {
-                let url = FileManager.default.temporaryDirectory.appendingPathComponent("KlasaUp-\(UUID().uuidString).ku1")
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("KlasaUp-\(UUID().uuidString).ku1.txt")
                 do { try value.write(to: url, atomically: true, encoding: .utf8) }
                 catch { call.reject("Export failed"); return }
                 temporary = url

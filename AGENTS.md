@@ -395,3 +395,7 @@ Jednorazowy start TestFlight tylko dla zatwierdzonego scalenia 1.0.15 z bazą 26
 - Math Adventure, Kurier i GRAMMA korzystają z lokalnego atlasu WebP w app/chrono, który trafia też do paczki iOS i pamięci offline v14. Math Lab ma obwody SVG, SIGNAL radar i wskaźnik sprzężony z lampką. CHRONO ogranicza rysowanie statycznego tła i zapisy do interfejsu oraz dodaje warstwy atmosfery, cień i ślad biegu.
 - Po kontroli zrzutów poprawiono wycinek zamku i kadr startowy na niskim ekranie. Build, tsc, 809 testów, symulacja 60 rund CHRONO, chrono-scroll, signal i premium (Chromium 320 i 390 px) OK. Bez testu fizycznego iPhone'a i pomiaru FPS na urządzeniu.
 - Jednorazowe wysłanie na TestFlight po zatwierdzonym przez właściciela scaleniu z bazy 07209fd. Nadal dostępne ręczne uruchomienie.
+
+## L4-110 · 2026-12-17 · Smart Sync
+
+[Zakres, testy i stan lokalizacji](docs/SMART-SYNC.md). PR #37 jest roboczy. Docelowa wersja 1.1.0 wprowadza PL/EN z zachowaniem polskich ćwiczeń GRAMMA. Nie zmieniaj identyfikatorów materiałów ani kluczy wyników.

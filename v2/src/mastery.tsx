@@ -1,3 +1,4 @@
+import {ui} from './i18n';
 import {useState} from 'react'
 
 function shuffled<T>(a:T[]){
@@ -29,11 +30,11 @@ export function Checkpoint({title,rows,back,pass}:{title:string,rows:string[][],
   pick('');setAt(at+1)
  }
  return <div className="kst kst-play" style={{background:"#fffcf4",overflowWrap:"anywhere"}}>
- <button className="kst-back" onClick={back}>‹ Mapa wiedzy</button>
+ <button className="kst-back" onClick={back}>{ui("‹ Mapa wiedzy")}</button>
  <p className="kst-eye">{title} · {at+1}/{rows.length}</p>
  <h2 aria-live="polite">{row[0]}</h2>
  {choices.map(c=><button key={c} className="kst-chip" style={{width:'100%',whiteSpace:'normal',marginBottom:10,background:c===choice?'#ffe272':'white',color:'#111'}} disabled={error} aria-pressed={choice===c} onClick={()=>pick(c)}>{c}</button>)}
- {error&&<p role="alert">Poprawna odpowiedź to <strong>{row[1]}</strong>. Spróbuj jeszcze raz w innej kolejności. Zdobyte gwiazdy zostają.</p>}
+ {error&&<p role="alert">{ui("Poprawna odpowiedź to")} <strong>{row[1]}</strong>{ui(". Spróbuj jeszcze raz w innej kolejności. Zdobyte gwiazdy zostają.")}</p>}
  <button className="kst-chip" style={{background:'#c5f5e1',color:'#111'}} disabled={!choice} onClick={verify}>{error?'Powtórz zestaw':'Sprawdź'}</button>
  </div>
 }

@@ -73,7 +73,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
     const hits = ql ? LESSONS.filter(l => (l.title + ' ' + l.def + ' ' + l.terms.join(' ')).toLowerCase().includes(ql)) : [];
     const terms = ql ? Object.entries(ANAL).filter(([, v]) => (v[0] + ' ' + v[1]).toLowerCase().includes(ql)) : [];
     return shell(tr('NAUKA – encyklopedia','LEARN – Grammar guide'), () => setScr('home'), <div className="gr-stack">
-      <label className="fld-s"><span className="lbl">{ui("Szukaj pojęcia (słowniczek)")}</span><input type="search" value={q} onChange={(e: any) => setQ(e.target.value)} placeholder="np. dopełnienie, przypadek, aspekt" /></label>
+      <label className="fld-s"><span className="lbl">{ui("Szukaj pojęcia (słowniczek)")}</span><input type="search" value={q} onChange={(e: any) => setQ(e.target.value)} placeholder={ui("np. dopełnienie, przypadek, aspekt")} /></label>
       {ql ? <div className="gr-card"><h3>{`Wyniki (${hits.length + terms.length})`}</h3>{terms.map(([k, v]) => <p key={k}><b>{v[0]}</b>{' – ' + v[1]}</p>)}{hits.map(l => <button key={l.id} className="gr-row" onClick={() => { setLid(l.id); setScr('lesson'); }}>{`📖 ${l.title}`}</button>)}{!hits.length && !terms.length ? <p>{ui("Nic nie znaleziono – spróbuj innego słowa.")}</p> : null}</div> : null}
       {save.saved.length ? <div className="gr-card"><h3>{ui("⭐ Zapisane do powtórki")}</h3>{save.saved.filter(id => LESSON[id]).map(id => <button key={id} className="gr-row" onClick={() => { setLid(id); setScr('lesson'); }}>{LESSON[id].title}</button>)}</div> : null}
       {DZIALY.filter(d => LESSONS.some(l => l.d === d.id)).map(d => <div key={d.id} className="gr-card" style={{ '--gc': `var(--gr-${d.color})` } as any}><h3><span className="gr-ic">{d.icon}</span>{d.name}{d.ext ? <small className="gr-ext">{ui("rozszerzenie")}</small> : null}</h3>
@@ -81,7 +81,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
     </div>);
   }
 
-  if (scr === 'level') return shell('GRA – wybierz poziom', () => setScr('home'), <div className="gr-stack"><p className="gr-note">Poziom trudności nie zależy od klasy. Przy zadaniach zobaczysz osobno, do której klasy pasują.</p>
+  if (scr === 'level') return shell('GRA – wybierz poziom', () => setScr('home'), <div className="gr-stack"><p className="gr-note">{ui("Poziom trudności nie zależy od klasy. Przy zadaniach zobaczysz osobno, do której klasy pasują.")}</p>
     {LEVELS.map(l => { const have = pool.filter(t => t.lvl === l.n).length; return <button key={l.n} className={'gr-card gr-lv' + (lvl === l.n ? ' on' : '')} disabled={!have} onClick={() => { setLvl(l.n); setScr('section'); }}><b>{`${l.n}. ${l.name}`}</b>{suggestLevel(save) === l.n ? <small className="gr-tag">{ui("polecany")}</small> : null}<span>{l.desc}</span><small>{have ? `${have} zadań` : 'wkrótce'}</small></button>; })}</div>);
 
   if (scr === 'section') return shell(`GRA · poziom ${lvl}`, () => setScr('level'), <div className="gr-stack">
@@ -103,7 +103,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
     <div className="gr-card gr-hero"><div aria-hidden="true" className="realm ink-book" /><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
-    <button className="deliveryStart" onClick={()=>setScr('kurier')}>✉　Kurier · Rzeczownik <small>{ui("7 przypadków · ok. 30 min →")}</small></button>
+    <button className="deliveryStart" onClick={()=>setScr('kurier')}>{ui("✉　Kurier · Rzeczownik")} <small>{ui("7 przypadków · ok. 30 min →")}</small></button>
     <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>{ui("NAUKA")}</b><small>{ui("Encyklopedia gramatyki")}</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>{ui("GRA")}</b><small>{ui("Ćwicz i zdobywaj XP")}</small></button></div>
     <div className="gr-card"><div className="gr-chips">
       {last?.lesson && LESSON[last.lesson] ? <button className="soft" onClick={() => { setLid(last.lesson!); setScr('lesson'); }}>{`▶ Wróć do: ${LESSON[last.lesson].title}`}</button> : last ? <button className="soft" onClick={() => start({ d: last.d, n: 10, mode: 'train' })}>{`▶ Kontynuuj: ${DZ[last.d].short}`}</button> : null}
@@ -121,15 +121,15 @@ function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSa
   return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label={ui("Wróć")}>←</button><b>{ui("Panel rodzica")}</b></div><div className="gr-stack"><ChronoParent />
     <div className="gr-card"><h3>{ui("Ogółem")}</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
     <section className="gr-card"><h3>{ui("Do powtórki")}</h3>
-      <p>Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.</p>
-      {due.length ? <ul>{due.map(r => <li key={r.d + r.lvl}>{DZ[r.d as DzId]?.name || r.d} · poziom {r.lvl} · zadania: {r.n}</li>)}</ul> : <p>{ui("Brak zaległych powtórek.")}</p>}
+      <p>{ui("Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.")}</p>
+      {due.length ? <ul>{due.map(r => <li key={r.d + r.lvl}>{DZ[r.d as DzId]?.name || r.d} {ui("· poziom")} {r.lvl} {ui("· zadania:")} {r.n}</li>)}</ul> : <p>{ui("Brak zaległych powtórek.")}</p>}
     </section>
-    <section className="gr-card"><h3>{ui("Mechaniki w tym cyklu")}</h3><p>Czas do odpowiedzi, maksymalnie 120 s na próbę. Reset działu lub poziomu pozostawia te statystyki.</p>
+    <section className="gr-card"><h3>{ui("Mechaniki w tym cyklu")}</h3><p>{ui("Czas do odpowiedzi, maksymalnie 120 s na próbę. Reset działu lub poziomu pozostawia te statystyki.")}</p>
       {MECHS.map(m => { const s = save.mech[m.id]; return <div className="gr-line" key={m.id}><b>{m.name}</b>
-        {s?.n ? <><p>{s.ok} z {s.n} poprawnie · {acc(s.n,s.ok)} · {s.sec} s</p>
+        {s?.n ? <><p>{s.ok} {ui("z")} {s.n} {ui("poprawnie ·")} {acc(s.n,s.ok)} · {s.sec} s</p>
         <button className="soft" aria-label={'Reset – ' + m.name} onClick={() => onReset({ kind: 'mech', m: m.id }, 'Mechanika – ' + m.name)}>Reset</button></> : <p>{ui("Brak prób")}</p>}</div>; })}
     </section>
-    <div className="gr-card"><h3>{ui("Reset (dla rodzica)")}</h3><p className="gr-note">Archiwum zawiera 30 ostatnich resetów GRAMMA. Historia we wspólnych statystykach zostaje. Najpierw zobaczysz, czego dotyczy.</p>
+    <div className="gr-card"><h3>{ui("Reset (dla rodzica)")}</h3><p className="gr-note">{ui("Archiwum zawiera 30 ostatnich resetów GRAMMA. Historia we wspólnych statystykach zostaje. Najpierw zobaczysz, czego dotyczy.")}</p>
       <div className="gr-chips"><button className="soft" onClick={() => onReset({ kind: 'cycle' }, 'Nowy cykl nauki GRAMMA')}>{ui("Nowy cykl nauki (cały moduł)")}</button>{DZIALY.filter(d => Object.values(save.tasks).some(x => x.d === d.id)).map(d => <button key={d.id} className="soft" onClick={() => onReset({ kind: 'dzial', d: d.id }, `Dział: ${d.name}`)}>{d.short}</button>)}{[1, 2, 3, 4, 5].map(l => <button key={l} className="soft" onClick={() => onReset({ kind: 'level', lvl: l as Lvl }, `Poziom ${l}`)}>{`Poziom ${l}`}</button>)}</div>
       {rs && pv ? <div className="confirm" role="alertdialog" aria-labelledby="gr-rs"><p id="gr-rs"><b>{rs.label}</b></p><p>{`Zostanie zarchiwizowane: zadań ${pv.tasks}, rozwiązanych ${pv.solved}, błędów w banku ${pv.wrong}${pv.sessions ? `, sesji ${pv.sessions}` : ''}, XP ${pv.xp}.`}</p>{pv.tasks || rs.sc.kind === 'cycle' || rs.sc.kind === 'mech'
         ? <ParentConfirm key={rs.op} commit={confirm} label="Zarchiwizuj i zacznij od nowa" cancel={cancel} />
@@ -178,13 +178,13 @@ function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTa
         {A.fix ? <><p>{ui("Jak powinno być?")}</p><div className="gr-opts">{options.map(({o, i}) => <button key={i} disabled={lock} className={'gr-opt' + (A.fix!.opt === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '')} onClick={() => setA({ fix: { word: A.fix!.word, opt: i } })}>{o}</button>)}</div></> : <p className="gr-note">{ui("Najpierw dotknij błędnego wyrazu.")}</p>}</>;
       case 'map': return <div className="gr-stack">{t.units.map((u, i) => t.labels[i] < 0 ? <span key={i}>{u}</span> : <div key={i} className="gr-line" role="group" aria-label={u}><b>{u}</b><div className="gr-chips">{t.cats.map((c, k) => <button key={k} disabled={lock} aria-pressed={String(A.map?.[i] === k)} className={'gr-opt' + (A.map?.[i] === k ? ' on' : '') + (lock && t.labels[i] === k ? ' good' : '') + (lock && A.map?.[i] === k && t.labels[i] !== k ? ' bad' : '')} onClick={() => set('map', t.units.length, i, k)}>{c}</button>)}</div></div>)}</div>;
       case 'pairs': return <div className="gr-stack">{t.pairs.map((p, i) => <div key={i} className="gr-line" role="group" aria-label={p[0]}><b>{p[0]}</b><div className="gr-chips">{rightP.map(([txt, orig]) => <button key={orig} disabled={lock} aria-pressed={String(A.pairs?.[i] === orig)} className={'gr-opt' + (A.pairs?.[i] === orig ? ' on' : '') + (lock && orig === i ? ' good' : '') + (lock && A.pairs?.[i] === orig && orig !== i ? ' bad' : '')} onClick={() => set('pairs', t.pairs.length, i, orig)}>{txt}</button>)}</div></div>)}</div>;
-      case 'gap': return <><p className="gr-text">{t.text.split('___').map((x, i, a) => <span key={i}>{x}{i < a.length - 1 ? <input className="gr-gap" disabled={lock} value={A.gap || ''} onChange={(e: any) => setA({ gap: e.target.value })} aria-label="Brakująca forma" autoCapitalize="none" autoComplete="off" /> : null}</span>)}</p>{t.hint ? <p className="gr-note">{`Podpowiedź: ${t.hint}`}</p> : null}{lock ? <p className="gr-expl">{`Poprawnie: ${t.ok.join(' / ')}`}</p> : null}</>;
+      case 'gap': return <><p className="gr-text">{t.text.split('___').map((x, i, a) => <span key={i}>{x}{i < a.length - 1 ? <input className="gr-gap" disabled={lock} value={A.gap || ''} onChange={(e: any) => setA({ gap: e.target.value })} aria-label={ui("Brakująca forma")} autoCapitalize="none" autoComplete="off" /> : null}</span>)}</p>{t.hint ? <p className="gr-note">{`Podpowiedź: ${t.hint}`}</p> : null}{lock ? <p className="gr-expl">{`Poprawnie: ${t.ok.join(' / ')}`}</p> : null}</>;
     }
   })();
   return <div className="gr-card gr-play" style={{ '--gc': `var(--gr-${DZ[t.d].color})` } as any}>
-    <div className="gr-prog" role="progressbar" aria-label="Postęp rundy" aria-valuemin={0} aria-valuetext={`Zadanie ${idx + 1} z ${n}`} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
+    <div className="gr-prog" role="progressbar" aria-label={ui("Postęp rundy")} aria-valuemin={0} aria-valuetext={`Zadanie ${idx + 1} z ${n}`} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
     <p className="gr-meta">{`${idx + 1}/${n} · ${dzName} · ${MECHS.find(m => m.id === mechOf(t, 'train'))!.name}`}{timer ? ` · ⏱ ${Math.round((Date.now() - t0.current) / 1000) + 0 * tick} s` : ''}<span className="gr-kl">{`poziom ${t.lvl} · kl. ${t.kl[0]}–${t.kl[1]}`}{t.ext ? ' · rozszerzenie' : ''}</span></p>
-    <h3 className="gr-cmd">{t.cmd}</h3>{t.t === 'build' && t.first ? <p>Zacznij od „{t.first}”.</p> : null}{body}
+    <h3 className="gr-cmd">{t.cmd}</h3>{t.t === 'build' && t.first ? <p>{ui("Zacznij od „")}{t.first}”.</p> : null}{body}
     {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>{ui("📖 Zobacz lekcję")}</button></div></div> : null}
     <div className="row">{lock ? <button className="primary" onClick={onNext}>{idx + 1 >= n ? tr('Zakończ','Finish') : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>{ui("Sprawdź")}</button>}</div></div>;
 }

@@ -67,7 +67,27 @@ export function decode(s:string){
 export const nameOf=(id:string)=>id.startsWith('~')?id.slice(1):PSUBJ[id].name;
 export function snapshot(){return JSON.stringify({v:1,hours:HOURS,ends:ENDS,plan:PLAN,extras:EXTRAS,lunch:LUNCH});}
 export function backup(){
-  kv.setItem(backupKey,JSON.stringify({plan:JSON.parse(snapshot()),custom:kv.getItem('sprawdziany-custom'),date:Date.now()}));
+  kv.setItem(backupKey,JSON.stringify({plan:JSON.parse(snapshot()),date:Date.now()}));
+}
+// Undo only the last import. Leave subsequent edits and custom subject materials intact.
+export function markImported(){
+  try{
+    const old=JSON.parse(kv.getItem(backupKey)||'null');
+    if(old)kv.setItem(backupKey,JSON.stringify({...old,after:snapshot()}));
+  }catch{/* the original copy is still available */}
+}
+export function canUndo(){
+  try{
+    const old=JSON.parse(kv.getItem(backupKey)||'null');
+    return !!old?.plan && old.after===snapshot() && old.plan.plan.every((day:Lesson[])=>day.every(x=>!!PSUBJ[x[1]]));
+  }catch{return false;}
+}
+export function undo(){
+  check(canUndo());
+  const old=JSON.parse(kv.getItem(backupKey)!);
+  kv.setItem(key,JSON.stringify(old.plan));
+  loadPlan();
+  kv.removeItem(backupKey);
 }
 export function history():number[]{
   try{const h=JSON.parse(kv.getItem(historyKey)||'[]');return Array.isArray(h)?h.filter(Number.isFinite).slice(0,20):[];}catch{return [];}
@@ -76,7 +96,6 @@ export function apply(p:Schedule,expected:string){
   validate(p); check(snapshot()===expected);
   const plan:Lesson[][]=[[],[],[],[],[]], extras=EXTRAS.map(day=>day.slice());
   const before=kv.getItem('sprawdziany-custom'), count=CUSTOM.length;
-  backup();
   try{
     for(const [d,n,s,room] of p.rows){
       let id=s;
@@ -84,7 +103,7 @@ export function apply(p:Schedule,expected:string){
         const name=nameOf(s);
         const found=Object.keys(PSUBJ).find(k=>PSUBJ[k].name.toLowerCase()===name.toLowerCase());
         if(found)id=found;
-        else {const added=addSubject(name);check(added.ok);id=added.id;}
+        else {if(CUSTOM.length===count)backup(); const added=addSubject(name);check(added.ok);id=added.id;}
       }
       plan[d].push([n,id,room,PLAN[d].find(x=>x[0]===n&&x[1]===id)?.[3]||'']);
     }
@@ -93,7 +112,11 @@ export function apply(p:Schedule,expected:string){
       const desc=name+' (–'+end+')';
       if(!extras[d].some(x=>x[0]===start&&x[1]===desc))extras[d].push([start,desc]);
     }
-    kv.setItem(key,JSON.stringify({v:1,plan,extras,lunch:LUNCH,hours:p.bells.map(b=>b[0]),ends:p.bells.map(b=>b[1])}));
+    const next=JSON.stringify({v:1,hours:p.bells.map(b=>b[0]),ends:p.bells.map(b=>b[1]),plan,extras,lunch:LUNCH});
+    if(next!==expected){
+      if(CUSTOM.length===count)backup();
+      kv.setItem(key,next);
+    }
   }catch(e){
     if(CUSTOM.length>count){
       CUSTOM.splice(count).forEach(s=>delete PSUBJ[s.id]);
@@ -102,5 +125,9 @@ export function apply(p:Schedule,expected:string){
     throw e;
   }
   loadPlan();
+  if(snapshot()!==expected)markImported();
+  recordImport();
+}
+export function recordImport(){
   try{kv.setItem(historyKey,JSON.stringify([Date.now(),...history()].slice(0,20)));}catch{/* plan already saved */}
 }

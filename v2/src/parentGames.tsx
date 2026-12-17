@@ -5,8 +5,8 @@ import {names,report,key as signalKey,fresh} from './core/signal';
 function SignalReport(){
   try{
     const s=JSON.parse(kv.getItem(signalKey)||'null')||fresh()
-    return <div><strong>Misje · {s.best}/45</strong>{names.map((name,i)=><p key={name}>{report(s,i)}</p>)}</div>
-  }catch{return <p>Nie można odczytać statystyk.</p>}
+    return <div><strong>{ui("Misje ·")} {s.best}/45</strong>{names.map((name,i)=><p key={name}>{report(s,i)}</p>)}</div>
+  }catch{return <p>{ui("Nie można odczytać statystyk.")}</p>}
 }
 import {SUBJECTS} from '../content/index';
 import {dailyTime,limitKey,gameClock} from './core/playTime';
@@ -66,7 +66,7 @@ export function OtherGames() {
     set(null); message(games[game] + ' – wyniki przeniesione do archiwum.');
   }
   return <section className="gr-card"><h3>{ui("Reset pozostałych gier")}</h3>
-    <p>Wybierz grę, aby zobaczyć skutki. Archiwum przechowuje 30 ostatnich resetów tych gier.</p>
+    <p>{ui("Wybierz grę, aby zobaczyć skutki. Archiwum przechowuje 30 ostatnich resetów tych gier.")}</p>
     <div className="gr-chips">{(Object.keys(games) as Other[]).map(g => <button className="soft" key={g} onClick={() => open(g)}>{games[g]}</button>)}</div>
     <p role="status">{msg}</p>
     {state && <div><h4>{games[state.game]}</h4>{state.preview ? <><p>{state.preview.text}</p>

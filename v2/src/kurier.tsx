@@ -1,3 +1,4 @@
+import {ui} from './i18n';
 import {useState} from 'react'
 import {cases,loads,tables,deliveries,numbers,families} from '../content/gramma/kurier'
 const key='gramma-kurier-v1'
@@ -51,7 +52,7 @@ function Road({i,stamp}:{i:number,stamp:number}){
  const distance=destination===null?Math.min(i/end,1):destination/6
  return <div className="district">
    <div className="realm post-town" aria-hidden="true" />
-   <div className="post-route" aria-label="Trasa kuriera">
+   <div className="post-route" aria-label={ui("Trasa kuriera")}>
     <i aria-hidden="true" style={{transform:'scaleX('+distance+')'}}/>
     {cases.map((item,k)=><span key={k} className={destination===k?'arrived':''}>{item[3]}</span>)}
    </div>
@@ -77,21 +78,21 @@ export function Courier(){
   if(!s.review&&!stops.includes(next)&&next<end)show(q.stage===3?'Dostarczono! '+deliveries[i-stops[3]][0].split(/\[|\]/)[1]+' · '+cases[deliveries[i-stops[3]][2]][3]+' · '+(deliveries[i-stops[3]][3]?'lm.':'lp.')+' · r. '+q.answer:'Dobrze! '+q.answer)
  }
  return <section className="courier">
-  <div className="dispatch"><b>POCZTA / 07</b><span>{s.review?'Powtórka · '+s.wrong.length:i+' / '+end}</span></div>
+  <div className="dispatch"><b>{ui("POCZTA / 07")}</b><span>{s.review?'Powtórka · '+s.wrong.length:i+' / '+end}</span></div>
   <Road i={i} stamp={stamp}/>
   <div className="parcel">
-  {offline&&<p role="alert">Brak zapisu na tym urządzeniu.</p>}
-  {!q?<><h2>Trasa ukończona!</h2><p>42 zdania dostarczone do siedmiu dzielnic.</p>
-   {s.wrong.length?<button onClick={()=>move({...s,i:s.wrong[0],review:true})}>Powtórz trudne miejsca ({s.wrong.length})</button>:<button onClick={()=>move(initial)}>Jeszcze jedna trasa</button>}</>:
-  s.welcome?<><small>ODCINEK {q.stage+1} / 4</small><h2>{phases[q.stage]}</h2><p>{rules[q.stage]}</p><button className="drive" onClick={()=>move({...s,welcome:false})}>Ruszaj →</button></>:
+  {offline&&<p role="alert">{ui("Brak zapisu na tym urządzeniu.")}</p>}
+  {!q?<><h2>{ui("Trasa ukończona!")}</h2><p>{ui("42 zdania dostarczone do siedmiu dzielnic.")}</p>
+   {s.wrong.length?<button onClick={()=>move({...s,i:s.wrong[0],review:true})}>{ui("Powtórz trudne miejsca (")}{s.wrong.length})</button>:<button onClick={()=>move(initial)}>{ui("Jeszcze jedna trasa")}</button>}</>:
+  s.welcome?<><small>{ui("ODCINEK")} {q.stage+1} / 4</small><h2>{phases[q.stage]}</h2><p>{rules[q.stage]}</p><button className="drive" onClick={()=>move({...s,welcome:false})}>{ui("Ruszaj →")}</button></>:
   <><small>{phases[q.stage]} · {q.title}</small>
   {q.label&&<><h2>{q.label.split(/\[|\]/).map((w,n)=>n===1?<mark key={n}>{w}</mark>:w)}</h2>
   <div className="stamps">{['Przypadek','Liczba','Rodzaj'].map((v,n)=><span key={v} className={n===stamp?'active':''}>{n<stamp?'✓ '+question(i,n).answer:v}</span>)}</div></>}
   <p><b>{q.task}</b></p>
   <div className="depots">{q.options.map(x=><button key={x} onClick={()=>deliver(x)}>{x}</button>)}</div>
   <p role="status">{tip}</p></>}
-  <details><summary>Ściąga kuriera · 7 przypadków</summary>
-   <p>{rules[0]} Rodzaj rozpoznaj w liczbie pojedynczej. Ten rower, ta malina, to okno.</p>
+  <details><summary>{ui("Ściąga kuriera · 7 przypadków")}</summary>
+   <p>{rules[0]} {ui("Rodzaj rozpoznaj w liczbie pojedynczej. Ten rower, ta malina, to okno.")}</p>
    {cases.map(([name,qs,extra],k)=><p key={name}><b>{k+1}. {name}</b><br/>{qs} · {extra} → {tables[1][k]}</p>)}</details>
   </div></section>
 }

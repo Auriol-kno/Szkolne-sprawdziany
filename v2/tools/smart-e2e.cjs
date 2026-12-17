@@ -54,6 +54,19 @@ const path=require('node:path');
     await p.waitForFunction(()=>document.querySelector('.smart [role=status]').textContent.length>15);
     assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('sprawdziany-plan'))),current);
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/drawer'+width+'.png'});
+    if(width===768){
+      await click('.smart details>summary');
+      await p.getByText('Preview before sharing').click();
+      await p.getByText('Generate QR code').click();
+      await p.waitForSelector('.smart img');
+      await p.locator('.smart img').scrollIntoViewIfNeeded();
+      image=await p.screenshot();
+    }else{
+      p.once('dialog',d=>d.accept());
+      await p.getByText(locale==='pl-PL'?'Cofnij ostatni import':'Undo last import').click();
+      await p.waitForSelector('.plan-empty');
+      assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('sprawdziany-plan')).plan),[[],[],[],[],[]]);
+    }
   }
   assert.deepEqual(errors,[]);console.log(width,locale,colorScheme,'OK');await p.close();
  }

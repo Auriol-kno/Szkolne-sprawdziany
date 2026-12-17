@@ -464,8 +464,8 @@ export function MemoryPanel({ subject, deck, fold, children }: { subject?: SubjI
   const ex = exams().filter(e => (!subject || e.subj === subject) && (!deck || !e.dz || e.dz === deck)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const soon = !subject ? lessonSoon() : [];
   const sc = scopeAttrs(subject, deck);
-  const lvl = subject ? null : <span className="mm-lv" title="Poziom">{`Poz. ${lv.level} · ${m.xp} XP`}</span>;
-  const body = <><p className="mm-today">{q.length ? <>Na dziś: <b>{nRev}</b>{` ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i `}<b>{nNew}</b>{` ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}`}</> : 'Cel na dziś zrobiony! 🎉 Chcesz więcej? Weź dodatkową porcję.'}{st.streak > 1 ? ` · 🔥 ${st.streak} dni z rzędu` : ''}</p>
+  const lvl = subject ? null : <span className="mm-lv" title={ui("Poziom")}>{`Poz. ${lv.level} · ${m.xp} XP`}</span>;
+  const body = <><p className="mm-today">{q.length ? <>{ui("Na dziś:")} <b>{nRev}</b>{` ${plural(nRev, 'powtórka', 'powtórki', 'powtórek')} i `}<b>{nNew}</b>{` ${plural(nNew, 'nowa fiszka', 'nowe fiszki', 'nowych fiszek')}`}</> : 'Cel na dziś zrobiony! 🎉 Chcesz więcej? Weź dodatkową porcję.'}{st.streak > 1 ? ` · 🔥 ${st.streak} dni z rzędu` : ''}</p>
     <div className="mm-prog"><Bar pct={st.todayN + q.length ? st.todayN / (st.todayN + q.length) * 100 : 0} /><span className="note-s">{`Dziś: ${st.todayN} ${plural(st.todayN, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')}${q.length ? ` · zostało ${q.length}` : ' ✓'} · poznane ${st.total - st.fresh} · utrwalone ${st.mastered}`}</span></div>
     {ex ? <p className="ex-line"><b className="ex-i">!</b>{` Sprawdzian: ${sName(ex.subj as SubjId)}${ex.dz ? ' – ' + deckName({ subject: ex.subj as SubjId, deck: ex.dz }) : ''} `}<b>{shortDate(ex.date)}</b>{` (${whenTxt(ex.date)}) `}<button className="soft" data-act="mem-exam" data-s={ex.subj} data-d={ex.dz} data-t={ex.date}>{ui("Powtórka przed sprawdzianem")}</button></p> : null}
     {soon.length ? <p className="note-s">{`Następna lekcja: ${soon.map(sName).join(', ')} – te fiszki są pierwsze w kolejce.`}</p> : null}
@@ -476,27 +476,27 @@ export function MemoryPanel({ subject, deck, fold, children }: { subject?: SubjI
 function LearnHome() {
   const m = mem(), done = SES.n > 0;
   const ex = exams().slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
-  return <>{done ? <section className="card stack mm-done"><h2>{ui("Brawo! Sesja zakończona 🎉")}</h2><p>{`${SES.label}: ${SES.n} ${plural(SES.n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} · umiesz ${SES.ok} · +${SES.xp} XP${SES.best >= 3 ? ` · najlepsza seria 🔥 ${SES.best}` : ''}`}</p><p className="note-s">Fiszki, których jeszcze nie umiesz, wrócą jutro – tak działa pamięć: każda powtórka utrwala je mocniej.</p>
+  return <>{done ? <section className="card stack mm-done"><h2>{ui("Brawo! Sesja zakończona 🎉")}</h2><p>{`${SES.label}: ${SES.n} ${plural(SES.n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} · umiesz ${SES.ok} · +${SES.xp} XP${SES.best >= 3 ? ` · najlepsza seria 🔥 ${SES.best}` : ''}`}</p><p className="note-s">{ui("Fiszki, których jeszcze nie umiesz, wrócą jutro – tak działa pamięć: każda powtórka utrwala je mocniej.")}</p>
       {SES.ach.length ? <div className="mm-achs">{SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return <div className="mm-ach on" key={id}><span>{a.icon}</span><b>{a.name}</b><small>{a.desc}</small></div>; })}</div> : null}</section> : null}
     {C.subjectsR ? C.subjectsR() : C.subjects ? <Legacy html={C.subjects()} /> : null}
     <MemoryPanel fold="mem-panel">
-      {ex.length ? <Fold k="mem-exams" title="Przed sprawdzianem">{ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined);
+      {ex.length ? <Fold k="mem-exams" title={ui("Przed sprawdzianem")}>{ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined);
         return <div className="mm-row" key={e.date + e.subj + e.dz}><span><b>{sName(s)}</b>{e.dz ? ' – ' + deckName({ subject: s, deck: e.dz }) : ''}<br /><small className="note-s">{`${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%`}</small></span><button className="soft" data-act="mem-exam" data-s={s} data-d={e.dz} data-t={e.date} disabled={!st.total}>{ui("Powtórz")}</button></div>; })}</Fold> : null}
-      <Fold k="mem-subj" title={ui("Przedmioty i działy")} note="Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś, „+” = dodatkowa porcja ponad dzienny limit.">{SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
+      <Fold k="mem-subj" title={ui("Przedmioty i działy")} note={ui("Ucz się z całego przedmiotu albo wybierz dział (I, II, III…). Liczba = fiszki na dziś, „+” = dodatkowa porcja ponad dzienny limit.")}>{SUBJ_IDS.map(s => { const q = buildSession(m, { subject: s, exams: exams() }).length, st = stats(m, s);
         return <div className="mm-subj" key={s} style={{ '--c': cv(s) }}><div className="mm-row"><span className="mm-dot" /><span className="mm-grow"><b>{sName(s)}</b><Bar pct={st.total ? (st.total - st.fresh) / st.total * 100 : 0} /><small className="note-s">{`poznane ${st.total - st.fresh} z ${st.total} · utrwalone ${st.mastered}`}</small></span></div>
-          <div className="mm-decks" role="group" aria-label={`${sName(s)}: wybierz zakres`}><button className="chip mm-all" data-act="mem-start" data-s={s} disabled={!st.total}>Cały przedmiot{q ? <>{' '}<b>{q}</b></> : st.total ? <>{' '}<b className="mm-plus" title="dodatkowa porcja">+</b></> : null}</button>{decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total;
+          <div className="mm-decks" role="group" aria-label={`${sName(s)}: wybierz zakres`}><button className="chip mm-all" data-act="mem-start" data-s={s} disabled={!st.total}>{ui("Cały przedmiot")}{q ? <>{' '}<b>{q}</b></> : st.total ? <>{' '}<b className="mm-plus" title={ui("dodatkowa porcja")}>+</b></> : null}</button>{decksOf(s).map((d, i) => { const k = buildSession(m, { subject: s, deck: d.id, exams: exams() }).length; const t = stats(m, s, Date.now(), d.id).total;
             return t ? <button key={d.id} className="chip mm-rom" data-act="mem-start" data-s={s} data-d={d.id} title={d.name} aria-label={`Dział ${ROMAN[i]}: ${d.name}, ${k ? `${k} na dziś` : 'dodatkowa porcja'}`}><span>{ROMAN[i] || i + 1}</span>{k ? <b>{k}</b> : <b className="mm-plus">+</b>}</button> : null; })}</div></div>; })}</Fold>
       <Fold k="mem-set" title={ui("Ustawienia nauki")}><p className="note-s">{`Nowe fiszki dziennie (dziś wprowadzone: ${newToday(m)})`}</p>
         <div className="seg">{[5, 10, 15, 20].map(k => <button key={k} className={m.set.newPerDay === k ? 'on' : ''} data-act="mem-new" data-v={k}>{k}</button>)}</div>
-        <label className="mm-check"><input type="checkbox" id="mem-hand" defaultChecked={m.set.hand} /> ✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)</label>
-        <p className="note-s">Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.</p></Fold>
+        <label className="mm-check"><input type="checkbox" id="mem-hand" defaultChecked={m.set.hand} /> {ui("✍️ Odpowiadaj odręcznie (napisz palcem lub rysikiem, potem porównaj)")}</label>
+        <p className="note-s">{ui("Harmonogram FSRS: aplikacja sama wybiera dzień powtórki tak, żeby pamiętać ok. 90% fiszek. Przed zapowiedzianym sprawdzianem fiszki z działu wracają najpóźniej dzień wcześniej.")}</p></Fold>
     </MemoryPanel>
     {C.extraR ? C.extraR() : C.extra ? <Legacy html={C.extra()} /> : null}</>;
 }
 /** zakładka Nauka w React: strona główna, sesja, lista fiszek, edytor, statystyki */
 export function memoryReact(): any {
   MSEQ++;
-  const head = TAB === 'learn' ? <section className="hello mm-hello"><h1>{ui("Nauka")}</h1><p className="lead">Fiszki, powtórki przed sprawdzianem, przedmioty, gry i ustawienia nauki.</p></section>
+  const head = TAB === 'learn' ? <section className="hello mm-hello"><h1>{ui("Nauka")}</h1><p className="lead">{ui("Fiszki, powtórki przed sprawdzianem, przedmioty, gry i ustawienia nauki.")}</p></section>
     : <section className="hello mm-hello"><button className="ghost mm-back" data-act="mem-tab" data-v="learn">{ui("← Nauka")}</button><h1>{TAB === 'cards' ? 'Fiszki' : 'Postępy w fiszkach'}</h1></section>;
   return <>{head}{MSG ? <p className="mm-msg" role="status">{MSG}</p> : null}{TAB === 'learn' ? (ACTIVE ? <Session /> : <LearnHome />) : TAB === 'cards' ? (ED ? <Editor /> : <Cards />) : <Stats />}</>;
 }
@@ -519,15 +519,15 @@ function Session() {
     <Bar pct={QI / Q.length * 100} /></>;
   if (intro) {
     return <section className="card stack mm-card mm-intro" style={{ '--c': cv(n.subject) }} key={'i' + c.id}>{head}
-      <p className="mm-intro-h">✨ Nowa fiszka – przeczytaj i zapamiętaj. Za chwilę o nią zapytam.</p>
+      <p className="mm-intro-h">{ui("✨ Nowa fiszka – przeczytaj i zapamiętaj. Za chwilę o nią zapytam.")}</p>
       <div className="mm-face"><CardFace c={c} n={n} flip={true} /></div>
       <button className="primary mm-show" data-act="mem-intro">{ui("Zapamiętam! 👍")}</button>
       <div className="row"><button className="ghost" data-act="mem-stop">{ui("Zakończ")}</button></div></section>; }
   return <section className="card stack mm-card" style={{ '--c': cv(n.subject) }} key={'c' + c.id}>
     {head}
     <div className="mm-face"><CardFace c={c} n={n} /></div>
-    {hand ? (FLIP ? (HAND ? <div className="mm-hand-res"><span className="eyebrow">{ui("Twoja odpowiedź")}</span><img src={HAND} alt="Twoja odpowiedź napisana odręcznie" /></div> : null)
-      : <div className="mm-hand"><span className="eyebrow">{ui("Napisz odpowiedź")}</span><canvas key={fk('cv')} id="mm-canvas" aria-label="Pole do pisania odręcznego" /><button className="soft" data-act="mem-hand-clear">{ui("Wyczyść")}</button></div>) : null}
+    {hand ? (FLIP ? (HAND ? <div className="mm-hand-res"><span className="eyebrow">{ui("Twoja odpowiedź")}</span><img src={HAND} alt={ui("Twoja odpowiedź napisana odręcznie")} /></div> : null)
+      : <div className="mm-hand"><span className="eyebrow">{ui("Napisz odpowiedź")}</span><canvas key={fk('cv')} id="mm-canvas" aria-label={ui("Pole do pisania odręcznego")} /><button className="soft" data-act="mem-hand-clear">{ui("Wyczyść")}</button></div>) : null}
     {FLIP ? <><p className="mm-rate-q">{ui("Jak Ci poszło?")}</p><div className="mm-rate mm-rate3">{([[1, 'Jeszcze nie 🔁', 'wróci za chwilę'], [2, 'Prawie 🤏', backWhen(pv[1])], [3, 'Umiem! ✅', backWhen(pv[2])]] as const).map(([g, t, w]) => <button key={g} className={`mm-r r${g}${sug === g ? ' sug' : ''}`} data-act="mem-rate" data-v={g}><b>{t}</b><small>{w}</small></button>)}</div></>
       : n.type === 'pairs' ? null : <button className="primary mm-show" data-act="mem-flip">{ui("Pokaż odpowiedź")}</button>}
     <div className="row"><button className="ghost" data-act="mem-stop">{ui("Zakończ")}</button></div></section>;
@@ -539,14 +539,14 @@ function Cards() {
   const st = (n: Note) => { const a = cs.get(n.id) || []; if (a.every(c => c.f.state === 0)) return ['nowa', 'st-new']; const r = Math.min(...a.map(c => c.f.state === 2 && c.f.stab >= 21 ? 1 : cardR(c.f))); return r >= 1 ? ['utrwalona', 'st-top'] : r >= 0.8 ? ['w powtórkach', 'st-mid'] : ['do powtórki', 'st-low']; };
   const counts = SUBJ_IDS.map(s => m.notes.filter(n => n.subject === s).length);
   return <section className="card stack"><div className="row"><button className="primary" data-act="mem-new-card">{ui("＋ Nowa fiszka")}</button></div>
-    <div className="mm-filters"><label>Przedmiot <select key={fk('fs')} id="mem-fs" {...H(subjOpts(FIL.subject, true))} /></label>
-      {FIL.subject ? <label>Dział <select key={fk('fd')} id="mem-fd" {...H(deckOpts(FIL.subject, FIL.deck, true))} /></label> : null}
-      <label>Szukaj <input key={fk('fq')} id="mem-fq" type="search" defaultValue={FIL.q} placeholder="słowo z fiszki" /></label></div>
+    <div className="mm-filters"><label>{ui("Przedmiot")} <select key={fk('fs')} id="mem-fs" {...H(subjOpts(FIL.subject, true))} /></label>
+      {FIL.subject ? <label>{ui("Dział")} <select key={fk('fd')} id="mem-fd" {...H(deckOpts(FIL.subject, FIL.deck, true))} /></label> : null}
+      <label>{ui("Szukaj")} <input key={fk('fq')} id="mem-fq" type="search" defaultValue={FIL.q} placeholder={ui("słowo z fiszki")} /></label></div>
     <p className="note-s">{`${list.length} ${plural(list.length, 'fiszka', 'fiszki', 'fiszek')}${FIL.subject ? '' : ' · ' + SUBJ_IDS.map((s, i) => `${sName(s)}: ${counts[i]}`).join(' · ')}`}</p>
     <div className="mm-list">{list.slice(0, FIL.n).map(n => { const [t, k] = st(n); return <div className="mm-item" key={n.id}><span className="mm-ti" title={TYPES.find(x => x[0] === n.type)![1]} {...H(tIcon(n.type))} />
       <span className="mm-grow">{n.type === 'cloze' ? <b {...H(clozeRender(n.front, -1, false, esc))} /> : <b>{n.type === 'image' ? 'Obrazek' + (n.front ? ': ' + n.front : '') : n.front}</b>}{n.type === 'basic' || n.type === 'reverse' ? <small>{n.back}</small> : n.type === 'pairs' ? <small>{`${(n.pairs || []).length} par`}</small> : null}
         <small className="note-s">{`${sName(n.subject)} · ${deckName(n)}${n.src === 'mistake' ? ' · z błędu' : n.src === 'user' ? ' · własna' : n.src === 'import' ? ' · import' : ''} · `}<span className={`mm-st ${k}`}>{t}</span></small></span>
-      {DELC === n.id ? <span className="row"><button className="soft danger" data-act="mem-del-ok" data-v={n.id}>{ui("Usuń")}</button><button className="soft" data-act="mem-del-no">{ui("Nie")}</button></span> : <span className="row"><button className="soft" data-act="mem-edit" data-v={n.id} aria-label="Edytuj">✏️</button><button className="soft" data-act="mem-del" data-v={n.id} aria-label={ui("Usuń")}>🗑</button></span>}</div>; })}</div>
+      {DELC === n.id ? <span className="row"><button className="soft danger" data-act="mem-del-ok" data-v={n.id}>{ui("Usuń")}</button><button className="soft" data-act="mem-del-no">{ui("Nie")}</button></span> : <span className="row"><button className="soft" data-act="mem-edit" data-v={n.id} aria-label={ui("Edytuj")}>✏️</button><button className="soft" data-act="mem-del" data-v={n.id} aria-label={ui("Usuń")}>🗑</button></span>}</div>; })}</div>
     {list.length > FIL.n ? <button className="soft" data-act="mem-more">{`Pokaż więcej (${list.length - FIL.n})`}</button> : null}</section>;
 }
 function Editor() {
@@ -554,14 +554,14 @@ function Editor() {
   const f = (id: string, label: string, v: string, ph = '', rows = 2) => <label key={id}>{label}<textarea key={fk(id)} data-mf={id} rows={rows} maxLength={1000} placeholder={ph} defaultValue={v} /></label>;
   let body: any;
   if (e.type === 'basic' || e.type === 'reverse') body = <>{f('front', e.type === 'reverse' ? 'Strona 1 (np. słowo po angielsku)' : 'Pytanie', e.front)}{f('back', e.type === 'reverse' ? 'Strona 2 (np. tłumaczenie)' : 'Odpowiedź', e.back)}{e.type === 'reverse' ? <p className="note-s">{ui("Powstaną dwie karty: 1 → 2 i 2 → 1.")}</p> : null}</>;
-  else if (e.type === 'cloze') body = <>{f('front', 'Tekst z lukami', e.front, 'Stolicą Polski jest [Warszawa].', 3)}<p className="note-s">Słowo do ukrycia wpisz w nawiasach kwadratowych. Każda luka = osobna karta.</p>{e.front ? <div className="mm-preview" {...H(clozeRender(e.front, 0, false, esc))} /> : null}{f('back', 'Dodatkowa informacja (opcjonalnie)', e.back)}</>;
+  else if (e.type === 'cloze') body = <>{f('front', 'Tekst z lukami', e.front, 'Stolicą Polski jest [Warszawa].', 3)}<p className="note-s">{ui("Słowo do ukrycia wpisz w nawiasach kwadratowych. Każda luka = osobna karta.")}</p>{e.front ? <div className="mm-preview" {...H(clozeRender(e.front, 0, false, esc))} /> : null}{f('back', 'Dodatkowa informacja (opcjonalnie)', e.back)}</>;
   else if (e.type === 'image') body = <>{f('front', 'Pytanie (opcjonalnie)', e.front, 'Co jest pod zasłoną?')}<label className="soft mm-file">{`📷 ${e.img ? 'Zmień obrazek' : 'Wybierz obrazek'}`}<input key={fk('img')} type="file" id="mem-img" accept="image/*" hidden /></label>
-      <p className="note-s">Obrazek zostaje tylko na tym urządzeniu (i w kopii zapasowej). Przeciągnij palcem po obrazku, żeby zasłonić fragment – każda zasłona to osobna karta.</p>
+      <p className="note-s">{ui("Obrazek zostaje tylko na tym urządzeniu (i w kopii zapasowej). Przeciągnij palcem po obrazku, żeby zasłonić fragment – każda zasłona to osobna karta.")}</p>
       {e.img ? <div className="io io-ed" id="io-ed" {...H(`<img src="${e.img}" alt="Obrazek do zasłonięcia" draggable="false">${e.masks.map((k, i) => `<div class="io-m" style="${maskStyle(k)}"><button class="io-x" data-act="mem-mask-del" data-v="${i}" aria-label="Usuń zasłonę ${i + 1}">✕</button>${i + 1}</div>`).join('')}`)} /> : null}{f('back', 'Opis po odsłonięciu (opcjonalnie)', e.back)}</>;
-  else body = <>{f('front', 'Tytuł zestawu par', e.front, 'np. Zwierzęta – angielski')}<div className="mm-pairs-ed">{e.pairs.map((p, i) => <div className="row" key={i}><input key={fk('pa' + i)} data-mf={`pa${i}`} defaultValue={p[0]} maxLength={200} aria-label={`Para ${i + 1}, lewa`} /><span>=</span><input key={fk('pb' + i)} data-mf={`pb${i}`} defaultValue={p[1]} maxLength={200} aria-label={`Para ${i + 1}, prawa`} /><button className="soft" data-act="mem-pair-del" data-v={i} aria-label="Usuń parę">✕</button></div>)}</div>{e.pairs.length < 8 ? <button className="soft" data-act="mem-pair-add">{ui("＋ Para")}</button> : null}</>;
+  else body = <>{f('front', 'Tytuł zestawu par', e.front, 'np. Zwierzęta – angielski')}<div className="mm-pairs-ed">{e.pairs.map((p, i) => <div className="row" key={i}><input key={fk('pa' + i)} data-mf={`pa${i}`} defaultValue={p[0]} maxLength={200} aria-label={`Para ${i + 1}, lewa`} /><span>=</span><input key={fk('pb' + i)} data-mf={`pb${i}`} defaultValue={p[1]} maxLength={200} aria-label={`Para ${i + 1}, prawa`} /><button className="soft" data-act="mem-pair-del" data-v={i} aria-label={ui("Usuń parę")}>✕</button></div>)}</div>{e.pairs.length < 8 ? <button className="soft" data-act="mem-pair-add">{ui("＋ Para")}</button> : null}</>;
   return <section className="card stack mm-ed"><h2>{e.id ? 'Edytuj fiszkę' : 'Nowa fiszka'}</h2>
-    <div className="mm-types" role="group" aria-label="Rodzaj fiszki">{TYPES.map(([k, t, i]) => <button key={k} className={'chip' + (e.type === k ? ' on' : '')} data-act="mem-type" data-v={k} disabled={!!e.id && k !== e.type}>{`${i} ${t}`}</button>)}</div>
-    <div className="mm-filters"><label>Przedmiot <select key={fk('su')} data-mf="subject" {...H(subjOpts(e.subject))} /></label><label>Dział <select key={fk('de')} data-mf="deck" {...H(deckOpts(e.subject, e.deck))} /></label></div>
+    <div className="mm-types" role="group" aria-label={ui("Rodzaj fiszki")}>{TYPES.map(([k, t, i]) => <button key={k} className={'chip' + (e.type === k ? ' on' : '')} data-act="mem-type" data-v={k} disabled={!!e.id && k !== e.type}>{`${i} ${t}`}</button>)}</div>
+    <div className="mm-filters"><label>{ui("Przedmiot")} <select key={fk('su')} data-mf="subject" {...H(subjOpts(e.subject))} /></label><label>{ui("Dział")} <select key={fk('de')} data-mf="deck" {...H(deckOpts(e.subject, e.deck))} /></label></div>
     {body}
     {e.err ? <p className="warn" role="alert">{e.err}</p> : null}
     <div className="row"><button className="primary" data-act="mem-save">{ui("Zapisz")}</button><button className="ghost" data-act="mem-cancel">{ui("Anuluj")}</button></div></section>;
@@ -573,20 +573,20 @@ function Stats() {
   const hist = Object.entries(m.days).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
   const WD = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
   const K = ({ b, s }: { b: any; s: string }) => <div><b>{b}</b><small>{s}</small></div>;
-  return <><Fold k="st-today" title="Dziś"><div className="mm-kpis">
+  return <><Fold k="st-today" title={ui("Dziś")}><div className="mm-kpis">
       <K b={today?.n || 0} s="odpowiedzi" /><K b={`${today?.n ? Math.round(today.ok / today.n * 100) : 0}%`} s="pamiętane" />
       <K b={Math.round((today?.ms || 0) / 60000)} s="min nauki" /><K b={st.streak} s={`${plural(st.streak, 'dzień', 'dni', 'dni')} z rzędu`} />
       <K b={`${st.retention ?? '–'}${st.retention != null ? '%' : ''}`} s="pamiętane w powtórkach (30 dni)" /><K b={st.reviews} s="odpowiedzi łącznie" /></div></Fold>
-    <Fold k="st-heat" title={ui("Mapa aktywności")}><div className="mm-heat" role="img" aria-label="Mapa aktywności z ostatnich 18 tygodni">
+    <Fold k="st-heat" title={ui("Mapa aktywności")}><div className="mm-heat" role="img" aria-label={ui("Mapa aktywności z ostatnich 18 tygodni")}>
       <div className="mm-hw">{WD.map((d, i) => <span key={i}>{i % 2 ? '' : d}</span>)}</div>{hm.map((w, wi) => <div className="mm-hc" key={wi}>{w.map(d => <i key={d.ymd} className={`h${lvl(d.n)}`} title={`${d.ymd}: ${Math.max(0, d.n)}`} />)}</div>)}</div>
-      <p className="mm-hk note-s">mniej <i className="h0" /><i className="h1" /><i className="h2" /><i className="h3" /><i className="h4" /> więcej</p></Fold>
-    <Fold k="st-fc" title="Prognoza powtórek"><div className="mm-fc">{fc.map((n, i) => <div key={i}><span className="mm-fcb" style={{ height: `${Math.round(n / mx * 70) + 2}px` }} /><b>{n}</b><small>{i === 0 ? 'dziś' : i === 1 ? 'jutro' : WD[(new Date(now + i * 864e5).getDay() + 6) % 7]}</small></div>)}</div></Fold>
-    <Fold k="st-mast" title="Opanowanie materiału"><p className="note-s mm-leg"><span className="k k1" />utrwalone <span className="k k2" />w powtórkach <span className="k k3" />w nauce <span className="k k4" />{ui("nowe")}</p>
+      <p className="mm-hk note-s">{ui("mniej")} <i className="h0" /><i className="h1" /><i className="h2" /><i className="h3" /><i className="h4" /> {ui("więcej")}</p></Fold>
+    <Fold k="st-fc" title={ui("Prognoza powtórek")}><div className="mm-fc">{fc.map((n, i) => <div key={i}><span className="mm-fcb" style={{ height: `${Math.round(n / mx * 70) + 2}px` }} /><b>{n}</b><small>{i === 0 ? 'dziś' : i === 1 ? 'jutro' : WD[(new Date(now + i * 864e5).getDay() + 6) % 7]}</small></div>)}</div></Fold>
+    <Fold k="st-mast" title={ui("Opanowanie materiału")}><p className="note-s mm-leg"><span className="k k1" />{ui("utrwalone")} <span className="k k2" />{ui("w powtórkach")} <span className="k k3" />{ui("w nauce")} <span className="k k4" />{ui("nowe")}</p>
       {SUBJ_IDS.map(s => { const a = stats(m, s, now); const seg = (k: number, c: string) => a.total ? <i className={c} style={{ width: `${k / a.total * 100}%` }} /> : null;
         return <details className="mm-sub" style={{ '--c': cv(s) }} key={s}><summary><b>{sName(s)}</b><span className="mm-stack">{seg(a.mastered, 'k1')}{seg(a.young, 'k2')}{seg(a.learning, 'k3')}{seg(a.fresh, 'k4')}</span><span className="note-s">{`${a.pct}% · ${a.total}`}</span></summary>
           {['', ...decksOf(s).map(d => d.id)].map(dk => { const b = stats(m, s, now, dk); return b.total ? <div className="mm-row" key={dk || '-'}><span className="mm-grow">{deckName({ subject: s, deck: dk })}<br /><Bar pct={b.pct} /><small className="note-s">{`${b.pct}% · ${b.mastered}/${b.total} utrwalonych${b.due ? ` · ${b.due} do powtórki` : ''}`}</small></span><button className="soft" data-act="mem-start" data-s={s} data-d={dk}>{ui("Ucz się")}</button></div> : null; })}</details>; })}</Fold>
-    <Fold k="st-ach" title="Osiągnięcia"><div className="mm-achs">{ACHS.map(a => <div key={a.id} className={'mm-ach' + (m.ach[a.id] ? ' on' : '')}><span>{m.ach[a.id] ? a.icon : '🔒'}</span><b>{a.name}</b><small>{a.desc}</small></div>)}</div></Fold>
-    <Fold k="st-hist" title="Historia nauki">{hist.length ? <table className="mm-tab"><thead><tr><th>{ui("Dzień")}</th><th>{ui("Odpowiedzi")}</th><th>{ui("Pamiętane")}</th><th>{ui("Nowe")}</th><th>XP</th></tr></thead><tbody>{hist.map(([d, x]) => <tr key={d}><td>{shortDate(d)}</td><td>{x.n}</td><td>{`${x.n ? Math.round(x.ok / x.n * 100) : 0}%`}</td><td>{x.nw}</td><td>{x.xp}</td></tr>)}</tbody></table> : <p className="note-s">{ui("Jeszcze nie było nauki.")}</p>}</Fold></>;
+    <Fold k="st-ach" title={ui("Osiągnięcia")}><div className="mm-achs">{ACHS.map(a => <div key={a.id} className={'mm-ach' + (m.ach[a.id] ? ' on' : '')}><span>{m.ach[a.id] ? a.icon : '🔒'}</span><b>{a.name}</b><small>{a.desc}</small></div>)}</div></Fold>
+    <Fold k="st-hist" title={ui("Historia nauki")}>{hist.length ? <table className="mm-tab"><thead><tr><th>{ui("Dzień")}</th><th>{ui("Odpowiedzi")}</th><th>{ui("Pamiętane")}</th><th>{ui("Nowe")}</th><th>XP</th></tr></thead><tbody>{hist.map(([d, x]) => <tr key={d}><td>{shortDate(d)}</td><td>{x.n}</td><td>{`${x.n ? Math.round(x.ok / x.n * 100) : 0}%`}</td><td>{x.nw}</td><td>{x.xp}</td></tr>)}</tbody></table> : <p className="note-s">{ui("Jeszcze nie było nauki.")}</p>}</Fold></>;
 }
 
 /* ======================= React (V3): fragmenty Nauki ======================= */
@@ -594,13 +594,13 @@ function Stats() {
 const Opts = ({ list }: { list: [string, string][] }) => <>{list.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</>;
 export function CalMemory({ ymd }: { ymd: string }) {
   const n = dueOn(mem(), ymd); if (!n) return null;
-  return <p className="mm-cal">🗂️ Powtórki fiszek: <b>{n}</b>{ymd === todayYmd() ? <>{' '}<button className="soft" data-act="mem-start">{ui("Ucz się")}</button></> : null}</p>;
+  return <p className="mm-cal">{ui("🗂️ Powtórki fiszek:")} <b>{n}</b>{ymd === todayYmd() ? <>{' '}<button className="soft" data-act="mem-start">{ui("Ucz się")}</button></> : null}</p>;
 }
 function CardFace({ c, n, flip }: { c: Card; n: Note; flip?: boolean }) {
   const F = flip ?? FLIP;
   const back = n.back ? <div className="mm-back">{n.back}</div> : null;
   if (n.type === 'cloze') return <><div className="mm-q" {...H(clozeRender(n.front, c.ord, F, esc))} />{F ? back : null}</>;
-  if (n.type === 'image') return <>{n.front ? <div className="mm-q">{n.front}</div> : null}<div className="io">{n.img ? <img src={n.img} alt="Obrazek fiszki" /> : null}{(n.masks || []).map((k, i) => i === c.ord && F ? null : <div key={i} className={'io-m' + (i === c.ord ? ' q' : '')} style={styleOf(maskStyle(k))}>{i === c.ord ? '?' : ''}</div>)}</div>{F ? back : null}</>;
+  if (n.type === 'image') return <>{n.front ? <div className="mm-q">{n.front}</div> : null}<div className="io">{n.img ? <img src={n.img} alt={ui("Obrazek fiszki")} /> : null}{(n.masks || []).map((k, i) => i === c.ord && F ? null : <div key={i} className={'io-m' + (i === c.ord ? ' q' : '')} style={styleOf(maskStyle(k))}>{i === c.ord ? '?' : ''}</div>)}</div>{F ? back : null}</>;
   if (n.type === 'pairs') { const p = n.pairs || [];
     return <><div className="mm-q">{n.front || 'Dopasuj pary'}</div><div className="pairs"><div className="pcol">{p.map((x, i) => <button key={i} className={'chip' + (PAIR.done.includes(i) ? ' right' : PAIR.sel === i ? ' on' : '')} data-act="mem-pl" data-v={i} disabled={PAIR.done.includes(i)}>{x[0]}</button>)}</div>
       <div className="pcol">{PAIR.order.map(j => <button key={j} className={'chip' + (PAIR.done.includes(j) ? ' right' : PAIR.bad === j ? ' wrong' : '')} data-act="mem-pr" data-v={j} disabled={PAIR.done.includes(j)}>{p[j][1]}</button>)}</div></div>
@@ -610,16 +610,16 @@ function CardFace({ c, n, flip }: { c: Card; n: Note; flip?: boolean }) {
 }
 export function MemSettings({ seq }: { seq: number }) {
   const n = mem().notes.filter(x => !IO.exp || x.subject === IO.exp).length;
-  return <><p className="note">Fiszki zapisują się tylko na tym urządzeniu (i w kopii zapasowej). Tu przeniesiesz je do pliku, wyślesz e-mailem albo dodasz z pliku.</p>
+  return <><p className="note">{ui("Fiszki zapisują się tylko na tym urządzeniu (i w kopii zapasowej). Tu przeniesiesz je do pliku, wyślesz e-mailem albo dodasz z pliku.")}</p>
     <h3>{ui("Eksport")}</h3>
-    <div className="mm-filters"><label>Przedmiot <select key={'es' + seq} id="mem-es" defaultValue={IO.exp}><Opts list={[['', 'Wszystkie przedmioty'], ...SUBJ_IDS.map(x => [x, sName(x)] as [string, string])]} /></select></label>
+    <div className="mm-filters"><label>{ui("Przedmiot")} <select key={'es' + seq} id="mem-es" defaultValue={IO.exp}><Opts list={[['', 'Wszystkie przedmioty'], ...SUBJ_IDS.map(x => [x, sName(x)] as [string, string])]} /></select></label>
       <label>Format <select key={'ef' + seq} id="mem-ef" defaultValue={IO.fmt}><Opts list={[['csv', 'CSV (Excel, Arkusze)'], ['anki', 'Anki (.txt)'], ['json', 'Kopia fiszek (.json)']]} /></select></label></div>
     <p className="note-s">{`${n} ${plural(n, 'fiszka', 'fiszki', 'fiszek')} do eksportu${IO.fmt !== 'json' ? ' (bez fiszek obrazkowych – są w pliku .json i w kopii zapasowej)' : ''}.`}</p>
     <div className="row"><button className="primary" data-act="mem-exp" data-v="share">{ui("✉️ Wyślij e-mailem")}</button><button className="soft" data-act="mem-exp" data-v="save">{ui("💾 Zapisz plik")}</button></div>
-    <p className="note-s">„Wyślij e-mailem” otwiera Udostępnij – wybierz Mail, plik będzie załącznikiem. Plik Anki: w Anki Plik → Importuj. Format .apkg nie jest obsługiwany.</p>
+    <p className="note-s">{ui("„Wyślij e-mailem” otwiera Udostępnij – wybierz Mail, plik będzie załącznikiem. Plik Anki: w Anki Plik → Importuj. Format .apkg nie jest obsługiwany.")}</p>
     <h3>Import</h3>
-    <p className="note-s">CSV/TXT z kolumnami <b>typ;przedmiot;dział;przód;tył</b> (jak w eksporcie) albo tylko <b>przód;tył</b> – wtedy do przedmiotu i działu wybranego niżej. Plik .json z eksportu też zadziała. Duplikaty są pomijane.</p>
-    <div className="mm-filters"><label>Przedmiot <select key={'is' + seq} id="mem-is" defaultValue={IO.subject}><Opts list={subjList()} /></select></label><label>Dział <select key={'id' + seq} id="mem-id" defaultValue={IO.deck}><Opts list={deckList(IO.subject, IO.deck)} /></select></label></div>
+    <p className="note-s">{ui("CSV/TXT z kolumnami")} <b>typ;przedmiot;dział;przód;tył</b> {ui("(jak w eksporcie) albo tylko")} <b>przód;tył</b> {ui("– wtedy do przedmiotu i działu wybranego niżej. Plik .json z eksportu też zadziała. Duplikaty są pomijane.")}</p>
+    <div className="mm-filters"><label>{ui("Przedmiot")} <select key={'is' + seq} id="mem-is" defaultValue={IO.subject}><Opts list={subjList()} /></select></label><label>{ui("Dział")} <select key={'id' + seq} id="mem-id" defaultValue={IO.deck}><Opts list={deckList(IO.subject, IO.deck)} /></select></label></div>
     <div className="row"><label className="primary mm-file">{ui("📂 Wybierz plik")}<input key={'if' + seq} type="file" id="mem-import" accept=".csv,.txt,.tsv,.json,text/csv,text/plain,application/json" hidden={true} /></label></div>
     <label className="mm-paste">{ui("albo wklej tekst")}<textarea key={'pa' + seq} id="mem-paste" rows={3} placeholder={'pies;dog\nkot;cat'} /></label><button className="soft" data-act="mem-paste">{ui("Importuj wklejony tekst")}</button>
     {IO.msg ? <p className="mm-msg" role="status">{IO.msg}</p> : null}</>;

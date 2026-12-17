@@ -1,3 +1,4 @@
+import {ui} from './i18n';
 import {useState,useEffect,useMemo} from 'react'
 import {Body} from 'astronomy-engine'
 import {kv} from './infra/storage'
@@ -24,17 +25,17 @@ function Collection({time,visit,city,setCity}:{time:number,visit:(t:number)=>voi
  }
  const full=(f:typeof list[number])=>f.blue&&f.name!==14?lore[f.name][0]+' · Niebieski Księżyc':lore[f.name][0]
  return <>
- <div className="luRow"><button aria-label="Poprzedni rok" disabled={y<=2000} onClick={()=>{year(y-1);select(0);say('')}}>‹</button><h2>Pełnie {y}</h2><button aria-label="Kolejny rok" disabled={y>=2099} onClick={()=>{year(y+1);select(0);say('')}}>›</button></div>
+ <div className="luRow"><button aria-label={ui("Poprzedni rok")} disabled={y<=2000} onClick={()=>{year(y-1);select(0);say('')}}>‹</button><h2>{ui("Pełnie")} {y}</h2><button aria-label={ui("Kolejny rok")} disabled={y>=2099} onClick={()=>{year(y+1);select(0);say('')}}>›</button></div>
  <article className="luStory" style={{'--tint':item[5]}}>
- <div className="luPortrait"><Globe small/></div><small>{fmt(f.t)} · czas w Polsce</small><h2>{full(f)}</h2><p>{item[1]}</p>
- {f.m===8&&f.name===12&&<p>Wrześniowa pełnia bywa też nazywana Kukurydzianą od pory zbiorów kukurydzy.</p>}
- <div className="luRow"><button onClick={()=>visit(f.t)}>Pokaż pełnię</button><button aria-pressed={!!(flags&1)} onClick={()=>mark(1)}>{flags&1?'★ Znam historię':'Znam historię'}</button></div>
- <details key={'time'+id}><summary>Kiedy patrzeć z Polski?</summary>
- <select aria-label="Miasto obserwacji" value={city} onChange={(e:any)=>setCity(e.target.value)}>{Object.keys(cities).map(c=><option key={c}>{c}</option>)}</select>
- <p>{evening.best}</p><small>Propozycja na wieczór najbliższy pełni, jeśli pozwolą chmury. Godzina pełni oznacza moment astronomiczny.</small></details>
- <details key={id}><summary>Zagadka i obserwacja</summary><p>{item[2]}</p>{(f.t%2===0&&f.m%2===0?[3,4]:[4,3]).map(i=><button key={i} onClick={()=>{say(i===3?'Brawo!':'Spróbuj jeszcze raz.');if(i===3)mark(2)}}>{item[i]}</button>)}<p role="status">{feedback}</p>
+ <div className="luPortrait"><Globe small/></div><small>{fmt(f.t)} {ui("· czas w Polsce")}</small><h2>{full(f)}</h2><p>{item[1]}</p>
+ {f.m===8&&f.name===12&&<p>{ui("Wrześniowa pełnia bywa też nazywana Kukurydzianą od pory zbiorów kukurydzy.")}</p>}
+ <div className="luRow"><button onClick={()=>visit(f.t)}>{ui("Pokaż pełnię")}</button><button aria-pressed={!!(flags&1)} onClick={()=>mark(1)}>{flags&1?'★ Znam historię':'Znam historię'}</button></div>
+ <details key={'time'+id}><summary>{ui("Kiedy patrzeć z Polski?")}</summary>
+ <select aria-label={ui("Miasto obserwacji")} value={city} onChange={(e:any)=>setCity(e.target.value)}>{Object.keys(cities).map(c=><option key={c}>{c}</option>)}</select>
+ <p>{evening.best}</p><small>{ui("Propozycja na wieczór najbliższy pełni, jeśli pozwolą chmury. Godzina pełni oznacza moment astronomiczny.")}</small></details>
+ <details key={id}><summary>{ui("Zagadka i obserwacja")}</summary><p>{item[2]}</p>{(f.t%2===0&&f.m%2===0?[3,4]:[4,3]).map(i=><button key={i} onClick={()=>{say(i===3?'Brawo!':'Spróbuj jeszcze raz.');if(i===3)mark(2)}}>{item[i]}</button>)}<p role="status">{feedback}</p>
  <button aria-pressed={!!(flags&4)} disabled={f.t>Date.now()+day} onClick={()=>mark(4)}>{flags&4?'★ Obserwacja zapisana':'Widziałem na niebie'}</button>
- <small>Własną obserwację możesz zaznaczyć od doby przed pełnią. To dobrowolny wpis.</small></details>
+ <small>{ui("Własną obserwację możesz zaznaczyć od doby przed pełnią. To dobrowolny wpis.")}</small></details>
  </article>
  <div className="luCards">{list.map((x,i)=>{
  const l=lore[x.name],bits=progress[stamp(x.t).slice(0,10)]||0
@@ -47,7 +48,7 @@ function Collection({time,visit,city,setCity}:{time:number,visit:(t:number)=>voi
  <text x="54" y="79" fontSize="39">{icons[x.name]}</text></svg>
  <b>{full(x)}</b><span>{[1,2,4].map(b=>bits&b?'★':'☆').join(' ')}</span></button>
  })}</div>
- <p>Nazwy pochodzą z różnych tradycji północnoamerykańskich i europejskich. Pełnia to moment, choć tarcza wygląda na pełną także sąsiedniego wieczoru. W tym roku w Polsce jest ich {list.length}.</p>
+ <p>{ui("Nazwy pochodzą z różnych tradycji północnoamerykańskich i europejskich. Pełnia to moment, choć tarcza wygląda na pełną także sąsiedniego wieczoru. W tym roku w Polsce jest ich")} {list.length}.</p>
  </>
 }
 function Today({t,city,visit}:{t:number,city:string,visit:(t:number)=>void}){
@@ -55,13 +56,13 @@ function Today({t,city,visit}:{t:number,city:string,visit:(t:number)=>void}){
  const countdown=(x:number)=>Math.floor((x-t)/day)+' d '+Math.floor((x-t)%day/hour)+' godz.'
  return <>
  <div className="luSpace"><Globe lon={m.lib.elon} lat={m.lib.elat} angle={m.a}/></div>
- <h2>{phaseNames[m.p]} · {(m.lit*100).toFixed(1)}%</h2><p>{phaseTips[m.p]} {p.altitude>=0?'Nad horyzontem':'Pod horyzontem'} · {direction(p.azimuth)} · wysokość {p.altitude.toFixed(1)}°</p>
- <button onClick={()=>visit(t)}>Znajdź na mapie →</button>
- <article><h3>Wieczór w okolicy · {city}</h3>{e.best}<p>Najwyższe położenie po zmroku między 16 a 22. Bez prognozy chmur. Blisko nowiu tarcza może być niewidoczna.</p></article>
+ <h2>{phaseNames[m.p]} · {(m.lit*100).toFixed(1)}%</h2><p>{phaseTips[m.p]} {p.altitude>=0?'Nad horyzontem':'Pod horyzontem'} · {direction(p.azimuth)} {ui("· wysokość")} {p.altitude.toFixed(1)}°</p>
+ <button onClick={()=>visit(t)}>{ui("Znajdź na mapie →")}</button>
+ <article><h3>{ui("Wieczór w okolicy ·")} {city}</h3>{e.best}<p>{ui("Najwyższe położenie po zmroku między 16 a 22. Bez prognozy chmur. Blisko nowiu tarcza może być niewidoczna.")}</p></article>
  {[
  ['Wschód',e.rise],['Zachód',e.set],['Od środka Ziemi',Math.round(m.lib.dist_km).toLocaleString('pl-PL')+' km'],['Kolejne '+(e.apsis.kind?'apogeum':'perygeum'),fmt(e.apsis.time.date.getTime())],['Do pełni · '+countdown(e.full),fmt(e.full)],['Do nowiu · '+countdown(e.newMoon),fmt(e.newMoon)]
  ].map(([label,v])=><div className="luFact" key={label}><small>{label}</small><b>{v}</b></div>)}
- <small>Faza i libracja geocentryczne. Północ księżycowa u góry. Nachylenie tarczy na niebie może być inne. Model nie uwzględnia cienia Ziemi przy zaćmieniu.</small>
+ <small>{ui("Faza i libracja geocentryczne. Północ księżycowa u góry. Nachylenie tarczy na niebie może być inne. Model nie uwzględnia cienia Ziemi przy zaćmieniu.")}</small>
  </>
 }
 export function Luna({back,start}:{back:()=>void,start:number}){
@@ -86,12 +87,12 @@ export function Luna({back,start}:{back:()=>void,start:number}){
  function open(i:number,focus=false){play(0);track(focus);go(i);window.scrollTo(0,0)}
  const update=(s:string)=>{if(s.length===16)change(polish(s))}
  return <section className="luna">
- <div className="luRow"><button onClick={back}>‹ Mapa wiedzy</button><small>KONSTELACJA</small></div>
+ <div className="luRow"><button onClick={back}>{ui("‹ Mapa wiedzy")}</button><small>{ui("KONSTELACJA")}</small></div>
  <h1>{['Kalendarz pełni','Księżyc','Niebo nad Polską','Laboratorium faz','10 zjawisk','Atlas'][tab]}</h1>
  <div className="luNav">{tabs.map((name,i)=><button key={i} aria-pressed={tab===i} onClick={()=>open(i)}>{name}</button>)}</div>
- {tab!==0&&tab!==4&&<><div className="luRow"><select aria-label="Miejscowość" value={city} onChange={(e:any)=>setCity(e.target.value)}>{Object.keys(cities).map(x=><option key={x}>{x}</option>)}</select>
- <button onClick={()=>{play(0);now(true);set(Date.now())}}>Teraz</button></div>
- <input aria-label="Data i godzina w Polsce" type="datetime-local" value={stamp(t)} min="2000-01-01T00:00" max="2099-12-31T23:59" onChange={(e:any)=>update(e.target.value)}/>
+ {tab!==0&&tab!==4&&<><div className="luRow"><select aria-label={ui("Miejscowość")} value={city} onChange={(e:any)=>setCity(e.target.value)}>{Object.keys(cities).map(x=><option key={x}>{x}</option>)}</select>
+ <button onClick={()=>{play(0);now(true);set(Date.now())}}>{ui("Teraz")}</button></div>
+ <input aria-label={ui("Data i godzina w Polsce")} type="datetime-local" value={stamp(t)} min="2000-01-01T00:00" max="2099-12-31T23:59" onChange={(e:any)=>update(e.target.value)}/>
  <div className="luRow">{[-24,-1,1,24].map(h=><button key={h} onClick={()=>change(t+h*hour)}>{h>0?'+':''}{h} h</button>)}</div></>}
  {tab===0&&<Collection city={city} setCity={setCity} time={t} visit={x=>{change(x);open(1)}}/>}
  {tab===1&&<Today t={t} city={city} visit={()=>open(2,true)}/>}
@@ -102,6 +103,6 @@ export function Luna({back,start}:{back:()=>void,start:number}){
  {tab===3&&<Phases key={Math.floor(t/60000)} t={t}/>}
  {tab===4&&<Experiments t={t}/>}
  {tab===5&&<Atlas key={Math.floor(t/60000)} time={t}/>}
- <details><summary>Źródła i dokładność</summary><p>Nazwy pełni według Royal Museums Greenwich i The Old Farmer’s Almanac. Dane o Księżycu na podstawie NASA Science i USGS Gazetteer of Planetary Nomenclature. Obliczenia orientacyjne dla centrum miasta, w czasie polskim. Bez GPS.</p><pre>{credits}</pre></details>
+ <details><summary>{ui("Źródła i dokładność")}</summary><p>{ui("Nazwy pełni według Royal Museums Greenwich i The Old Farmer’s Almanac. Dane o Księżycu na podstawie NASA Science i USGS Gazetteer of Planetary Nomenclature. Obliczenia orientacyjne dla centrum miasta, w czasie polskim. Bez GPS.")}</p><pre>{credits}</pre></details>
  </section>
 }

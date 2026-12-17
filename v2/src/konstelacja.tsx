@@ -46,29 +46,29 @@ function Galaxy({save,last,open,more,sky}:{save:ReturnType<typeof kLoad>,last:st
  return <section className="galaxy">
  <header><h1>{ui("Konstelacja wiedzy")}</h1>
  <div><b>✦ {total} / {topics.length}</b><progress value={total} max={topics.length}/></div></header>
- <div className="gal-tabs" aria-label="Przedmioty">
+ <div className="gal-tabs" aria-label={ui("Przedmioty")}>
  {branches.filter(b=>nodes.some(n=>n.b===b)).map(b=><button key={b} style={{'--tone':colors[b]}} aria-pressed={current.b===b} onClick={()=>jump(b)}>{themes[b].name}</button>)}
  </div>
  <div className="gal-field">
  <canvas ref={bg} aria-hidden="true"/>
- <canvas className="kst-map" ref={canvas} aria-label="Mapa gwiazd. Wybór z listy dostępny poniżej." role="img"/>
+ <canvas className="kst-map" ref={canvas} aria-label={ui("Mapa gwiazd. Wybór z listy dostępny poniżej.")} role="img"/>
  <div className="gal-tools">
- <button aria-label="Przybliż" onClick={()=>engine.current?.zoom(1.6)}>+</button>
- <button aria-label="Oddal" onClick={()=>engine.current?.zoom(1/1.6)}>−</button>
+ <button aria-label={ui("Przybliż")} onClick={()=>engine.current?.zoom(1.6)}>+</button>
+ <button aria-label={ui("Oddal")} onClick={()=>engine.current?.zoom(1/1.6)}>−</button>
  </div>
  <button className="gal-fit" onClick={()=>engine.current?.all()}>{ui("⤢ Cała mapa")}</button>
  </div>
  <div className="gal-action" aria-live="polite">
  <div><small>{themes[current.b].name} · {count(save,topics.filter(t=>t.b===current.b))}/{topics.filter(t=>t.b===current.b).length}</small>
- <strong>{current.title}</strong>{current.locked&&<small>Najpierw {requirement(current)}</small>}</div>
+ <strong>{current.title}</strong>{current.locked&&<small>{ui("Najpierw")} {requirement(current)}</small>}</div>
  <button disabled={current.locked} onClick={()=>current.t?open(current):jump(current.b)}>{current.locked?'Zamknięta':current.done?'Powtórz':current.t?'Graj →':'Odkryj'}</button>
  </div>
  <button className="gal-mission" onClick={more}>{ui("✦ Misja dnia · wszystkie rozdziały")}</button>
  <div className="luEntry"><button onClick={()=>sky(0)}>{ui("☾ Kalendarz pełni")}</button><button onClick={()=>sky(2)}>{ui("✧ Gwiazdozbiory")}</button></div>
- <details><summary>Lista gwiazd · {themes[current.b].name} ({part.length})</summary>
- <input aria-label="Szukaj w odkrytych gałęziach" placeholder="Szukaj w odkrytych gałęziach" value={query} onChange={(e:any)=>search(e.target.value)}/>
+ <details><summary>{ui("Lista gwiazd ·")} {themes[current.b].name} ({part.length})</summary>
+ <input aria-label={ui("Szukaj w odkrytych gałęziach")} placeholder={ui("Szukaj w odkrytych gałęziach")} value={query} onChange={(e:any)=>search(e.target.value)}/>
  {list.map(n=><button key={n.id} disabled={n.locked} onClick={()=>open(n)}>{n.done?'✓ ':''}{n.title} {n.locked?'· najpierw '+requirement(n):''}</button>)}
  {!list.length&&<p>{ui("Brak wyników w odkrytych gałęziach.")}</p>}</details>
- <p>Dotknij gwiazdy i wybierz „Graj”. Przesuwaj mapę jednym palcem, a dwoma zmieniaj skalę. Od pięciu gwiazd możesz odkrywać nowe odnogi.</p>
+ <p>{ui("Dotknij gwiazdy i wybierz „Graj”. Przesuwaj mapę jednym palcem, a dwoma zmieniaj skalę. Od pięciu gwiazd możesz odkrywać nowe odnogi.")}</p>
  </section>
 }

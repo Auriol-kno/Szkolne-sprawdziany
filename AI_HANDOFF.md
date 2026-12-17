@@ -111,3 +111,7 @@ Osobna gałąź na zmianę → PR → testy → scalenie **tylko za zgodą wła�
 
 ## Aktualizacja konfiguracji wydania
 2026-12-02 — migracja Apple: runner xcode-27, Xcode 27.2, kontrola SDK >=27, minimalny iOS 15 w generowanym projekcie i Podfile; weryfikacja CI i podpisanego IPA nadal wymagana. Bez zmiany Bundle ID, danych i certyfikatów.
+
+## 2026-12-17 · L4-110
+
+[Smart Sync, PR #37 i dalsze kroki](docs/SMART-SYNC.md). Gałąź feature/smart-sync-i18n. Trwa lokalizacja i weryfikacja przed 1.1.0.

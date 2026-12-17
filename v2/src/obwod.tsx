@@ -127,34 +127,34 @@ export function Obwod() {
 
   if (scr === 'play' && r && task) {
     const L = lvl === 'fix' ? null : lvl;
-    return <div className={'obw obw-play' + (turbo ? ' turbo' : '')} role="dialog" aria-label="Gra Math Lab">
+    return <div className={'obw obw-play' + (turbo ? ' turbo' : '')} role="dialog" aria-label={ui("Gra Math Lab")}>
       {head(L ? (L.challenge ? `CHALLENGE · ${CIRCS.find(c => c.id === L.c)!.short}` : `LVL ${L.n} · ${L.name}`) : 'NAPRAWA DIOD', [L ? 'Poziomy' : 'Serwis', L ? 'levels' : 'serwis'])}
       <div className="obw-hud">
-        <div><small>CZAS</small><b className={left < 10000 ? 'low' : ''}>{clock(left)}</b></div>
-        <div><small>ENERGIA</small><b className="lime">{fmt(r.score)}</b></div>
-        <div className="volt"><small>NAPIĘCIE</small><b>{`×${volt(r.streak)}`}</b></div></div>
+        <div><small>{ui("CZAS")}</small><b className={left < 10000 ? 'low' : ''}>{clock(left)}</b></div>
+        <div><small>{ui("ENERGIA")}</small><b className="lime">{fmt(r.score)}</b></div>
+        <div className="volt"><small>{ui("NAPIĘCIE")}</small><b>{`×${volt(r.streak)}`}</b></div></div>
       <div className="obw-leds" role="img" aria-label={turbo ? 'TURBO – punkty ×2' : `Reaktor ${r.reactor} z ${REACTOR}`}>{Array.from({ length: REACTOR }, (_, i) => <span key={i} className={turbo ? 'on t' : i < r.reactor ? 'on' : ''} />)}</div>
       <div className={'obw-task' + (msg ? (msg.ok ? ' ok' : ' bad') : '')} key={r.ok + r.bad}>
         <TaskView t={task} inp={inp} bits={bits} setBits={setBits} />
-        {hint ? <div className="obw-hint"><b>SKANER</b><span>{hintOf(task)}</span>{task.k === 'mul' ? <Dots a={task.a} b={task.b} /> : null}</div> : null}</div>
+        {hint ? <div className="obw-hint"><b>{ui("SKANER")}</b><span>{hintOf(task)}</span>{task.k === 'mul' ? <Dots a={task.a} b={task.b} /> : null}</div> : null}</div>
       <div className="obw-mid"><p className={'obw-msg' + (msg && !msg.ok ? ' bad' : '')} role="status">{msg ? msg.t : turbo ? 'TURBO! Punkty ×2' : `Reaktor ${r.reactor}/${REACTOR}`}</p>
         {hint ? null : <button className="obw-scan" onClick={() => { takeHint(r); setHint(true); }}>{ui("🔍 Skaner")}</button>}</div>
-      {task.k === 'gate' ? <div className="obw-bin2"><button onClick={() => submit(0)} aria-label="Wyjście 0">0</button><button onClick={() => submit(1)} aria-label="Wyjście 1">1</button></div>
-        : task.k === 'd2b' ? <div className="obw-keys one"><button className="go" onClick={ok} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>
-        : <div className="obw-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="go" onClick={ok} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>}</div>;
+      {task.k === 'gate' ? <div className="obw-bin2"><button onClick={() => submit(0)} aria-label={ui("Wyjście 0")}>0</button><button onClick={() => submit(1)} aria-label={ui("Wyjście 1")}>1</button></div>
+        : task.k === 'd2b' ? <div className="obw-keys one"><button className="go" onClick={ok} aria-label={ui("ZASIL – sprawdź odpowiedź")}><Bolt /><span>{ui("ZASIL")}</span></button></div>
+        : <div className="obw-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="go" onClick={ok} aria-label={ui("ZASIL – sprawdź odpowiedź")}><Bolt /><span>{ui("ZASIL")}</span></button></div>}</div>;
   }
 
   if (scr === 'end' && r) {
     const L = lvl === 'fix' ? null : lvl, st = L ? starsOf(L, r.ok) : 0, ch = !!L?.challenge, rank = L && ch && saved < 0 ? rankOf(s, L.c, r.score) : -1;
     const lb = L ? s.lb[L.c] : [];
     return <div className="obw">{head('KONIEC CZASU!', [L ? 'Poziomy' : 'Serwis', L ? 'levels' : 'serwis'])}
-      <div className="obw-score"><small>ENERGIA ZEBRANA</small><b>{fmt(r.score)}</b>
+      <div className="obw-score"><small>{ui("ENERGIA ZEBRANA")}</small><b>{fmt(r.score)}</b>
         <div className="obw-stats"><span><b>{r.ok}</b><small>{pl(r.ok, 'trafienie', 'trafienia', 'trafień')}</small></span><span><b>{`×${r.maxVolt}`}</b><small>{ui("napięcie")}</small></span><span><b>{r.turbos}</b><small>TURBO</small></span></div>
         {L && !ch ? <p className="obw-stars" aria-label={`${st} z 3 gwiazdek`}>{[0, 1, 2].map(i => <span key={i} className={i < st ? 'on' : ''}>★</span>)}</p> : null}
         {L && !ch && st < 3 ? <small>{`Następna gwiazdka: ${L.stars[Math.min(st, 2)]} trafień`}</small> : null}</div>
       {rank >= 0 ? <div className="obw-nick"><label htmlFor="obw-nick">{`${rank + 1}. miejsce na tablicy! Wpisz ksywkę (do 8 znaków)`}</label>
-        <div className="row"><input id="obw-nick" maxLength={8} value={nick} onChange={(e: { target: HTMLInputElement }) => setNick(cleanNick(e.target.value))} placeholder="KSYWKA" autoComplete="off" autoCapitalize="characters" />
-          <button className="go" onClick={() => { const n = { ...s, lb: { ...s.lb, [L!.c]: [...s.lb[L!.c]] } }; const i = addRecord(n, L!.c, nick, r.score, ymd()); persist(n); setSaved(i); }}>ZAPISZ</button></div></div> : null}
+        <div className="row"><input id="obw-nick" maxLength={8} value={nick} onChange={(e: { target: HTMLInputElement }) => setNick(cleanNick(e.target.value))} placeholder={ui("KSYWKA")} autoComplete="off" autoCapitalize="characters" />
+          <button className="go" onClick={() => { const n = { ...s, lb: { ...s.lb, [L!.c]: [...s.lb[L!.c]] } }; const i = addRecord(n, L!.c, nick, r.score, ymd()); persist(n); setSaved(i); }}>{ui("ZAPISZ")}</button></div></div> : null}
       {L && (ch || lb.length) ? <Top lb={lb} me={saved} title={`TOP 5 · ${CIRCS.find(c => c.id === L.c)!.name}`} /> : null}
       <div className="obw-row">{(() => { const nx = L && !ch ? LEVELS.find(x => x.c === L.c && x.n === L.n + 1) : null; const open = nx && unlocked(s, nx);
         return <><button className={open ? 'obw-back c' : 'go'} onClick={() => start(lvl)}>{ui("Jeszcze raz")}</button>{open ? <button className="go" onClick={() => start(nx!)}>{`Następny poziom: ${nx!.name} →`}</button> : null}</>; })()}</div>
@@ -189,7 +189,7 @@ export function Obwod() {
         return <button key={l.id} className={'obw-lvl' + (l.challenge ? ' ch' : '')} disabled={!open} onClick={() => start(l)} aria-label={`${l.challenge ? 'Challenge' : 'Poziom ' + l.n}: ${l.name}, ${l.sub}${open ? l.challenge ? '' : `, ${st} z 3 gwiazdek` : ', zablokowany'}`}>
           <small>{l.challenge ? '★ REKORDY' : `LVL ${l.n} · ${open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '🔒'}`}</small><b>{l.name}</b><span>{l.sub}</span></button>; })}</div>
       <Top lb={s.lb[circ]} me={-1} title="TOP 5 · CHALLENGE" />
-      <p className="obw-foot">Każdy poziom trwa 60 sekund. Następny otwiera się po pierwszej gwiazdce.</p></div>;
+      <p className="obw-foot">{ui("Każdy poziom trwa 60 sekund. Następny otwiera się po pierwszej gwiazdce.")}</p></div>;
   }
 
   return <div className="obw">{head('MATH LAB')}
@@ -209,7 +209,7 @@ export function Obwod() {
      {[82,68,54].map(a=><rect key={a} x={180-a/2} y={56-a/2} width={a} height={a} rx="13" fill="#091936" stroke="url(#labEdge)" strokeWidth={a===68?3:1}/>)}
      <path d="M166 42l28 28m0-28l-28 28" stroke="url(#labEdge)" strokeWidth="8" strokeLinecap="round"/>
     </svg>
-    <p className="obw-sub">Wybierz grę. Każda ma poziomy z gwiazdkami, a gry na czas także CHALLENGE z tablicą rekordów.</p>
+    <p className="obw-sub">{ui("Wybierz grę. Każda ma poziomy z gwiazdkami, a gry na czas także CHALLENGE z tablicą rekordów.")}</p>
     <div className="obw-circs">{CIRCS.map(c => { const lv = LEVELS.filter(l => l.c === c.id && !l.challenge), got = lv.reduce((a, l) => a + (s.stars[l.id] || 0), 0);
       return <button key={c.id} className={'obw-circ c-' + c.id} onClick={() => { setCirc(c.id); to('levels'); }} aria-label={`${c.name}: ${c.desc}. Gwiazdki ${got} z ${lv.length * 3}`}>
         <span className="obw-ci" aria-hidden="true">{ICON[c.id]}</span><span className="obw-ct"><b>{c.name}</b><span>{c.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div>
@@ -219,7 +219,7 @@ export function Obwod() {
         <span className="obw-ci" aria-hidden="true">{w.icon}</span><span className="obw-ct"><b>{w.name}</b><span>{w.desc}</span><small>{`★ ${got}/${lv.length * 3}`}</small></span></button>; })}</div></div>;
 }
 function Top({ lb, me, title }: { lb: { n: string; p: number }[]; me: number; title: string }) {
-  return <div className="obw-lb"><b>{title}</b>{lb.length ? lb.map((x, i) => <div key={i} className={i === me ? 'me' : ''}><span>{String(i + 1).padStart(2, '0')}</span><span>{x.n}</span><span>{fmt(x.p)}</span></div>) : <p className="obw-sub">Pusto – zagraj CHALLENGE i wpisz swoją ksywkę.</p>}</div>;
+  return <div className="obw-lb"><b>{title}</b>{lb.length ? lb.map((x, i) => <div key={i} className={i === me ? 'me' : ''}><span>{String(i + 1).padStart(2, '0')}</span><span>{x.n}</span><span>{fmt(x.p)}</span></div>) : <p className="obw-sub">{ui("Pusto – zagraj CHALLENGE i wpisz swoją ksywkę.")}</p>}</div>;
 }
 function say(t: Task): string {
   if (t.k === 'mul') return `${t.a} × ${t.b} = ${t.ans}`; if (t.k === 'div') return `${t.a} : ${t.b} = ${t.ans}`;
@@ -244,11 +244,11 @@ function Serwis({ s, onFix }: { s: ObwSave; onFix: () => void }) {
   const c = [0, 0, 0]; const rows = [];
   for (let a = 1; a <= 10; a++) { const cells = []; for (let b = 1; b <= 10; b++) { const m = mastery(s, a, b); c[m]++; cells.push(<span key={b} className={`m${m}`}>{a * b}</span>); } rows.push(<Fragment2 key={a} a={a} cells={cells} />); }
   const weak = weakPairs(s, 6), gl = Object.entries(s.gates), bl = Object.entries(s.bin), pw = Object.entries(s.pw || {});
-  return <><p className="obw-sub">Ukryte menu: cała tabliczka mnożenia. Świeci = opanowane, mruga = ćwiczone, zgaszone = jeszcze nie.</p>
-    <div className="obw-grid" role="table" aria-label="Tabliczka mnożenia – postęp"><span className="h">×</span>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(b => <span key={b} className="h">{b}</span>)}{rows}</div>
+  return <><p className="obw-sub">{ui("Ukryte menu: cała tabliczka mnożenia. Świeci = opanowane, mruga = ćwiczone, zgaszone = jeszcze nie.")}</p>
+    <div className="obw-grid" role="table" aria-label={ui("Tabliczka mnożenia – postęp")}><span className="h">×</span>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(b => <span key={b} className="h">{b}</span>)}{rows}</div>
     <p className="obw-legend"><span><i className="m2" />{`świeci ${c[2]}`}</span><span><i className="m1" />{`mruga ${c[1]}`}</span><span><i className="m0" />{`zgaszone ${c[0]}`}</span></p>
-    <div className="obw-fix"><b>USZKODZONE DIODY</b><p>{weak.length ? weak.map(([a, b]) => `${a} × ${b}`).join(' · ') : 'Brak – wszystko, co ćwiczone, działa bez zwarć.'}</p>
+    <div className="obw-fix"><b>{ui("USZKODZONE DIODY")}</b><p>{weak.length ? weak.map(([a, b]) => `${a} × ${b}`).join(' · ') : 'Brak – wszystko, co ćwiczone, działa bez zwarć.'}</p>
       <button className="go" onClick={onFix}>{ui("Napraw diody (60 s)")}</button></div>
-    {gl.length || bl.length || pw.length ? <div className="obw-lb"><b>POTĘGI, BRAMKI I SYSTEMY</b>{[...pw, ...gl, ...bl].map(([k, [o, n]]) => <div key={k} className="obw-st"><span>{binLabel(k)}</span><span>{`${o}/${n}`}</span></div>)}</div> : null}</>;
+    {gl.length || bl.length || pw.length ? <div className="obw-lb"><b>{ui("POTĘGI, BRAMKI I SYSTEMY")}</b>{[...pw, ...gl, ...bl].map(([k, [o, n]]) => <div key={k} className="obw-st"><span>{binLabel(k)}</span><span>{`${o}/${n}`}</span></div>)}</div> : null}</>;
 }
 const Fragment2 = ({ a, cells }: { a: number; cells: any[] }) => <><span className="h">{a}</span>{cells}</>;
