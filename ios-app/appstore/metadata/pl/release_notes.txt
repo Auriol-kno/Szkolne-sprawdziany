@@ -1,4 +1,8 @@
-Nowość w wersji 1.0.3:
-• Język polski – nowy przedmiot: siedem działów i lektury (wiersz, części mowy, ortografia ó/u, rz/ż, ch/h, pisownia „nie”, typy zdań, opowiadanie, podziękowanie), ćwiczenia na trzech poziomach i gry.
-• Strona startowa – szybkie przejście do Nauki, Gier, Mojego dnia, Postępów i Planera. Wraca po dotknięciu logo.
-• Konto rodzica prosto ze strony startowej – logowanie lub założenie rodziny.
+Smart Sync w wersji 1.1.0
+
+• Udostępnij plan lekcji całej klasie jednym kodem QR. Nie potrzebujesz konta ani internetu.
+• Zeskanuj kod aparatem lub wybierz go ze zdjęć, także przy pierwszym uruchomieniu.
+• Sprawdź różnice przed zapisaniem. Prywatne zajęcia pozostaną w planie, a ostatni import możesz cofnąć do czasu kolejnej edycji.
+• Masz plan na papierze? Zrób zdjęcie i sprawdź rozpoznane lekcje. Możesz też wybrać zrzut ekranu z dziennika.
+• Limity czasu gier znajdziesz teraz w Ustawieniach w sekcji Kontrola rodzicielska.
+• Powiększyliśmy logo i najważniejsze ikony, żeby łatwiej było znaleźć potrzebne funkcje.

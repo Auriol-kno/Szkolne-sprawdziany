@@ -1,4 +1,8 @@
-KlasaUp 4 is a Polish-language study app for 4th-grade students. No sign-in is required: every feature works offline right after launch, and all data stays on the device.
+KlasaUp 4 is a Polish-language study app for Year 4 pupils. Tap “Rozpocznij bez konta” to continue without signing in. The schedule, flashcards and learning activities work locally.
+
+To test Smart Sync, open Settings (gear icon) → “Plan lekcji (kalendarz)” to add a lesson. Open “Synchronizacja danych klasy” → “Udostępnij plan klasy” → “Podgląd przed udostępnieniem” → “Wygeneruj kod QR”. Save the image and import it via “QR z biblioteki zdjęć”. Review the changes before confirming. Reimporting the same schedule does not duplicate lessons. This offline schedule code is separate from the family invitation code.
+
+Camera access is used for QR codes, schedule photos and test photos. Saving a QR image to Photos requires add-only access. Game time limits are under “Kontrola rodzicielska”. Changing limits requires an online parent password check.
 
 Account (optional, for syncing between devices): Settings (gear icon, top right) → "Synchronizacja i kopia zapasowa" → "Synchronizacja" → enter any email and a password of at least 8 characters → "Załóż konto". You can also join a family without email using a one-time family code: a parent opens "Dodaj do rodziny", picks a role and shows a QR code (generated on the device); the other phone scans it with the Camera app, or types the code under "Mam kod rodzinny".
 Account deletion (Guideline 5.1.1(v)): same screen → "Usuń konto" → "Tak, usuń konto". The parent account is deleted together with all family data in the cloud; data on the device remains.
