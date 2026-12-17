@@ -21,7 +21,7 @@ try {
       return route.abort();
     });
     await page.goto('http://localhost/app/');
-    await page.locator('.setup select').selectOption('pl'); await page.getByText('Rozpocznij bez konta').click();
+    await page.getByText('Rozpocznij bez konta').click();
     await page.click('[data-act="home-go"][data-v="games"]');
     await page.click('[data-act="gramma"]');
     await page.click('.gr-nauka');

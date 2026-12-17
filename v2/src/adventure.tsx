@@ -1,4 +1,3 @@
-import {ui} from './i18n';
 /* Math Adventure – kosmiczna mapa misji z całej matematyki klasy 4.
    Planety = działy, misje = gry działu, misja bossa = mieszanka zadań działu, Wielki finał = wszystkie działy.
    Postęp liczony z tych samych wyników gier co w zakładce „Gry” (S.games), więc nic się nie dubluje. */
@@ -207,7 +206,7 @@ function Hud({ c }: { c: AdvCtx }) {
     <div className="adv-pills"><span className="adv-pill" aria-label={`${s.stars} gwiazdek`}><i className="adv-star" aria-hidden="true">★</i>{s.stars}</span>
       <span className="adv-pill" aria-label={`${fmtN(s.coins)} monet`}><i className="adv-coin" aria-hidden="true">✦</i>{fmtN(s.coins)}</span></div>
     <div className="adv-xp"><span className="adv-shield" aria-label={`Poziom ${s.lvl}`}>{s.lvl}</span>
-      <span className="adv-xpbar" role="progressbar" aria-valuemin={0} aria-valuemax={500} aria-valuenow={s.xpIn} aria-label={ui("Doświadczenie")}><i style={{ width: `${Math.max(4, s.xpIn / 5)}%` }} /><b>{`${s.xpIn} / 500 XP`}</b></span></div>
+      <span className="adv-xpbar" role="progressbar" aria-valuemin={0} aria-valuemax={500} aria-valuenow={s.xpIn} aria-label="Doświadczenie"><i style={{ width: `${Math.max(4, s.xpIn / 5)}%` }} /><b>{`${s.xpIn} / 500 XP`}</b></span></div>
   </header>;
 }
 function Ball({ id, size, lock = false, done = false }: { id: string; size: number; lock?: boolean; done?: boolean }) {
@@ -225,15 +224,15 @@ function Trophies({ c }: { c: AdvCtx }) {
     ['🌟', 'Gwiezdny kolekcjoner', 'Zbierz 60 gwiazdek', s.stars >= 60], ['🗺️', 'Odkrywca galaktyki', 'Otwórz wszystkie planety', s.ps.every(p => p.open)],
     ['🎖️', 'Weteran misji', 'Zagraj we wszystkie misje', s.played === s.games], ['👑', 'Mistrz Matematyki', 'Wszystkie planety na 3 gwiazdki', s.ps.every(p => p.done)],
   ];
-  return <section className="adv-panel"><h2 className="adv-h">{ui("Osiągnięcia")} <small>{`${T.filter(t => t[3]).length} / ${T.length}`}</small></h2>
+  return <section className="adv-panel"><h2 className="adv-h">Osiągnięcia <small>{`${T.filter(t => t[3]).length} / ${T.length}`}</small></h2>
     <div className="adv-tro">{T.map(([ic, n, d, ok]) => <div key={n} className={'adv-t' + (ok ? ' ok' : '')}><span aria-hidden="true">{ok ? ic : '🔒'}</span><b>{n}</b><small>{d}</small></div>)}</div></section>;
 }
 function AdvStatsPanel({ c }: { c: AdvCtx }) {
   const s = stats(c);
-  return <section className="adv-panel"><h2 className="adv-h">{ui("Postęp misji")} <small>{`${s.stars} / ${s.maxStars} ★`}</small></h2>
+  return <section className="adv-panel"><h2 className="adv-h">Postęp misji <small>{`${s.stars} / ${s.maxStars} ★`}</small></h2>
     {s.ps.map(p => <button key={p.d.id} className="adv-srow" data-act="adv-planet" data-v={p.d.id} style={{ '--pg': LOOK[p.d.id].glow }}><Ball id={p.d.id} size={44} lock={!p.open} done={p.done} />
       <span className="adv-mis-b"><b>{p.d.name}</b><span className="adv-bar"><i style={{ width: `${Math.max(3, p.pct)}%` }} /></span></span><em>{`${p.pct}%`}</em></button>)}
-    <p className="adv-hint">{ui("Poziom rośnie z każdą zagraną misją (500 XP na poziom). Monety to suma Twoich najlepszych wyników i zagranych misji.")}</p></section>;
+    <p className="adv-hint">Poziom rośnie z każdą zagraną misją (500 XP na poziom). Monety to suma Twoich najlepszych wyników i zagranych misji.</p></section>;
 }
 export function AdvMap({ c, tab, msg }: { c: AdvCtx; tab: string; msg: string }) {
   const s = stats(c), ps = s.ps, n = ps.length;
@@ -245,7 +244,7 @@ export function AdvMap({ c, tab, msg }: { c: AdvCtx; tab: string; msg: string })
   const next = nextMission(c);
   const body = tab === 'trophy' ? <Trophies c={c} /> : tab === 'stats' ? <AdvStatsPanel c={c} /> : <>
     <button className={'adv-final' + (allOpen ? '' : ' locked')} data-act="adv-final" aria-label={`Wielki finał: zadania ze wszystkich planet${allOpen ? '' : ', zablokowany'}`}>
-      <span className="adv-final-ic" aria-hidden="true">🏆</span><span><b>{ui("Wielki finał galaktyki")}</b><small>{allOpen ? 'Zadania ze wszystkich planet w jednej misji' : 'Zdobądź choć 1 gwiazdkę na każdej planecie'}</small></span>{allOpen ? null : <span aria-hidden="true">🔒</span>}</button>
+      <span className="adv-final-ic" aria-hidden="true">🏆</span><span><b>Wielki finał galaktyki</b><small>{allOpen ? 'Zadania ze wszystkich planet w jednej misji' : 'Zdobądź choć 1 gwiazdkę na każdej planecie'}</small></span>{allOpen ? null : <span aria-hidden="true">🔒</span>}</button>
     <div className="adv-map" style={{ height: `${H}px` }}>
       <svg className="adv-path" viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden="true"><path d={path} vectorEffect="non-scaling-stroke" /><path className="glow" d={path} vectorEffect="non-scaling-stroke" /></svg>
       {pos.slice(1).map((b, i) => { const a = pos[i]; return <i key={'d' + i} className={'adv-dot' + (ps[i + 1].open ? ' on' : '')} style={{ left: `${(a.x + b.x) / 2}%`, top: `${(a.y + b.y) / 2}px` }} />; })}
@@ -263,18 +262,18 @@ export function AdvMap({ c, tab, msg }: { c: AdvCtx; tab: string; msg: string })
       </button>)}
     </div></>;
   return <div className="adv"><Hud c={c} />
-    <div className="realm sky-fort" aria-hidden="true" /><div className="adv-title"><h1><span>Math</span> Adventure</h1><span className="adv-sub">{ui("MISJE KLASY 4")}</span></div>
+    <div className="realm sky-fort" aria-hidden="true" /><div className="adv-title"><h1><span>Math</span> Adventure</h1><span className="adv-sub">MISJE KLASY 4</span></div>
     {msg ? <p className="adv-msg" role="status" {...R(msg)} /> : null}
     {body}
     <div className="adv-launch">
       <div className="adv-ship" aria-hidden="true" {...R(SHIP)} />
       <div className="adv-earth" aria-hidden="true" />
       <div className="adv-acts">
-        <button className={'adv-round' + (tab === 'trophy' ? ' on' : '')} data-act="adv-tab" data-v={tab === 'trophy' ? 'map' : 'trophy'} aria-label={ui("Osiągnięcia")} aria-pressed={String(tab === 'trophy')}>🏆</button>
+        <button className={'adv-round' + (tab === 'trophy' ? ' on' : '')} data-act="adv-tab" data-v={tab === 'trophy' ? 'map' : 'trophy'} aria-label="Osiągnięcia" aria-pressed={String(tab === 'trophy')}>🏆</button>
         <button className="adv-go" data-act="adv-start" disabled={!next}><span aria-hidden="true">▶</span>{` ${tab === 'map' ? 'Rozpocznij misję' : 'Wróć do mapy'}`}</button>
-        <button className={'adv-round' + (tab === 'stats' ? ' on' : '')} data-act="adv-tab" data-v={tab === 'stats' ? 'map' : 'stats'} aria-label={ui("Postęp")} aria-pressed={String(tab === 'stats')}><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="17" y="3" width="4" height="18" rx="1" /></svg></button>
+        <button className={'adv-round' + (tab === 'stats' ? ' on' : '')} data-act="adv-tab" data-v={tab === 'stats' ? 'map' : 'stats'} aria-label="Postęp" aria-pressed={String(tab === 'stats')}><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="17" y="3" width="4" height="18" rx="1" /></svg></button>
       </div>
-      {next && tab === 'map' ? <p className="adv-next">{ui("Następna misja:")} <b>{next.g.name}</b>{` · ${planetName(next.d)}`}</p> : null}
+      {next && tab === 'map' ? <p className="adv-next">Następna misja: <b>{next.g.name}</b>{` · ${planetName(next.d)}`}</p> : null}
     </div></div>;
 }
 export function AdvPlanet({ c, id }: { c: AdvCtx; id: string }) {
@@ -285,13 +284,13 @@ export function AdvPlanet({ c, id }: { c: AdvCtx; id: string }) {
       <h1>{p.d.name}</h1><div className="adv-row big"><Stars n={p.stars} /><em>{`${p.pct}% planety`}</em></div>
       <span className="adv-bar"><i style={{ width: `${Math.max(3, p.pct)}%` }} /></span>
       <p className="adv-hint">{p.done ? 'Planeta zdobyta! Możesz poprawiać wyniki albo lecieć dalej.' : p.stars ? 'Zdobądź 3 gwiazdki: średnio co najmniej 90% we wszystkich misjach.' : 'Zagraj w misje – 1 gwiazdka planety otwiera następną.'}</p></section>
-    <h2 className="adv-h">{ui("Misje na planecie")}</h2>
+    <h2 className="adv-h">Misje na planecie</h2>
     <div className="adv-list">{(p.d.games || []).map((g, k) => { const b = c.best(p.d, g), st = b ? starsOf(b.best) : 0;
       return <button key={g.id} className="adv-mis" data-act="adv-game" data-v={g.id} style={{ '--pg': L.glow }}>
         <span className="adv-mis-n" aria-hidden="true">{k + 1}</span><span className="adv-mis-ic" aria-hidden="true">{g.icon}</span>
         <span className="adv-mis-b"><b>{g.name}</b><small>{g.desc}</small><span className="adv-row"><Stars n={st} /><em>{b ? `${b.best}% · ${b.plays}×` : 'nowa misja'}</em></span></span>
         <span className="adv-mis-go" aria-hidden="true">▶</span></button>; })}</div>
-    {boss ? <button className="adv-boss" data-act="adv-boss" style={{ '--pg': L.glow }}><span className="adv-mis-ic" aria-hidden="true">👾</span><span className="adv-mis-b"><b>{ui("Misja bossa")}</b><small>{ui("10 zadań ze wszystkich misji tej planety. Pokonaj strażnika!")}</small>
+    {boss ? <button className="adv-boss" data-act="adv-boss" style={{ '--pg': L.glow }}><span className="adv-mis-ic" aria-hidden="true">👾</span><span className="adv-mis-b"><b>Misja bossa</b><small>10 zadań ze wszystkich misji tej planety. Pokonaj strażnika!</small>
       <span className="adv-row"><Stars n={bb ? starsOf(bb.best) : 0} /><em>{bb ? `${bb.best}%` : 'czeka na Ciebie'}</em></span></span><span className="adv-mis-go" aria-hidden="true">▶</span></button> : null}
   </div>;
 }

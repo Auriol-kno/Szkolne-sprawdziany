@@ -1999,8 +1999,6 @@ html .top .nav.topic .gear svg{width:29px;height:29px}
 .smart summary{font-weight:800;cursor:pointer;padding:9px 0}
 .smart button,.setup button,.drawer .set-h{white-space:normal;overflow-wrap:anywhere}
 .smart del{opacity:.75}
-.en-home button.card{text-align:left;font:inherit;font-weight:800;display:flex;align-items:center;gap:1em}
-.en-home button.card span{font-size:2rem}
 .setup{width:min(100%,520px);box-sizing:border-box}
-.setup select,.drawer>.stack select,.smart input:not([type=file]):not([type=checkbox]),.smart select{font:inherit;min-height:44px;background:var(--card);color:inherit;border:1.5px solid currentColor;border-radius:12px;padding:8px;max-width:100%}
+.smart input:not([type=file]):not([type=checkbox]),.smart select{font:inherit;min-height:44px;background:var(--card);color:inherit;border:1.5px solid currentColor;border-radius:12px;padding:8px;max-width:100%}
 .smart [role=status]:empty{display:none}

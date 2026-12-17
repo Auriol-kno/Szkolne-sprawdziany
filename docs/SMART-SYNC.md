@@ -1,13 +1,11 @@
 # L4-110 · KlasaUp 4 Smart Sync
 
-Stan prac 17 grudnia 2026 r. [PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37) jest roboczy. Bazą jest PR #36, 1.0.18, c8df742169ac76176ef0860671f8b6e47925d68a. Celem jest 1.1.0. Numer podpisanego buildu nada workflow TestFlight.
+[PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37) rozwija 1.0.18 z PR #36. Wydanie 1.1.0 ma polski interfejs. Kopia dotychczasowych tłumaczeń jest na gałęzi archive/smart-sync-i18n-035139b (035139b). Przenoś z niej tylko potrzebne zmiany po wznowieniu lokalizacji.
 
 ## Przekazanie dla Claude
 
-- Kod źródłowy jest w v2. Wygeneruj app/index.html przez bun run build.ts. Plik strony publicznej w katalogu głównym pozostaje niezależny.
-- src/boot.ts wykrywa pusty magazyn przed migracją. Wybór języka w klasaup-language jest lokalny. src/i18n.ts udostępnia funkcje ui dla kluczy katalogu i t dla par tekstów. Korzystaj z istniejących ID, nie tłumacz kluczy danych i nie zapisuj przetłumaczonych nazw jako identyfikatorów. Polski i angielski korzystają z tych samych wyników.
-- Przed wydaniem sprawdź teksty dynamiczne i starsze szablony HTML, nazwy działów, powiadomienia i natywne widoki Swift. Rozbuduj tłumaczenia banków content, osadzonej matematyki oraz app/chrono. GRAMMA uczy polskiego. Zachowaj polskie przykłady, odmianę i odpowiedzi. Porównaj znaczenie, kolejność i klucze odpowiedzi pytań historycznych. Nie oznaczaj całego materiału jako zweryfikowanego na podstawie testów struktury.
-- Widok angielski strony startowej ma etykiety tekstowe, bo grafiki PL zawierają napisy. Potrzebne jest dopasowanie wyglądu do wersji polskiej. Sprawdź również, która grafika zawiera napis „Poćwicz fiszki”. W kodzie powiększono ikonę skrótu powtórek i symbol na panelu fiszek.
+Źródła są w v2. Plik src/boot.ts wykrywa pierwsze uruchomienie przed migracją. SmartScanner korzysta z istniejącego planShots i Apple Vision. Odczyt angielskich nazw dni i przedmiotów na zdjęciach działa niezależnie od języka interfejsu. Powiększono logo i skróty do powtórek.
+
 - Panel limitów korzysta z istniejących komponentów GRAMMA i ParentConfirm. Wejście z Ustawień zastępuje przycisk w Postępach. Weryfikacja hasła dla zmiany limitu wymaga połączenia z kontem rodziny. Nie migruj kluczy *-minutes ani *-spent.
 
 ## Format i prywatność
@@ -20,11 +18,11 @@ core/classPlan.ts sprawdza duplikaty, zakresy, wersję, rozmiar i nieaktualny po
 
 ## Testy i wydanie
 
-W katalogu v2 uruchom npm ci, bun run build.ts, bun test, tsc --noEmit i bun run tools/audit-i18n.ts --strict. Kontrola kluczy obejmuje katalog. Audyt heurystyczny wskazuje również starsze wzorce testowe i nie wykrywa wszystkich tekstów generowanych. Tryb strict ma nadal zgłaszać zaległości.
+W katalogu v2 uruchom npm ci, bun run build.ts, bun test i tsc --noEmit. Plik app/index.html jest generowany automatycznie.
 
 Testy Playwright wymagają Chromium i zmiennej CHROMIUM_PATH. Uruchom node tools/smart-e2e.cjs, node tools/gramma-e2e.mjs, node tools/premium.cjs i node tools/e2e.mjs --root .. --widths 320,390,768. Test OCR podstawia wynik Apple Vision. Potwierdź na iPhonie i iPadzie odmowę uprawnień, zdjęcie papierowego planu, zrzut z dziennika, odczyt QR aparatem, import z biblioteki, zapis w Zdjęciach i arkusz udostępniania. Sprawdź także VoiceOver, orientacje, rozmiar tekstu i płynność gier.
 
-Przy PR workflow LEVEL 4 iOS verification wykonuje tylko job web. Pełny build iOS wymaga workflow_dispatch. Przed scaleniem porównaj HEAD z main i potwierdź testy. Workflow TestFlight ma wyjątek push przypisany do 1.0.18. Dla 1.1.0 po aktualizacji ios-app/VERSION uruchom ręcznie LEVEL 4 TestFlight na main. Sprawdź upload IPA, potem przetworzenie w App Store Connect. Do recenzji wybierz ten sam przetestowany build. Zweryfikuj deklarację języków i prywatności, informacje dla recenzenta oraz działanie logowania i trybu lokalnego.
+Przy PR workflow LEVEL 4 iOS verification wykonuje job web. Dla zatwierdzonego scalenia 1.1.0 z bazą c8df742 uruchamia się także LEVEL 4 TestFlight na main. Sprawdź podpisanie, upload IPA i przetworzenie w App Store Connect. Do recenzji wybierz przetestowany build. Zweryfikuj deklarację prywatności, informacje dla recenzenta oraz działanie logowania i trybu lokalnego.
 
 ## What’s New · wersja robocza
 

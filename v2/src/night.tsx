@@ -1,4 +1,3 @@
-import {ui} from './i18n';
 import {useState,useRef,useEffect,useMemo} from 'react'
 import {Rotation_EQJ_HOR, Body, Illumination} from 'astronomy-engine'
 import {lines,points} from '../content/night'
@@ -106,26 +105,26 @@ export function Sky({t,city,change,openMoon,initial}:{initial:boolean,t:number,c
  {lesson&&<article><b>{['1 · Wskaż Meraka','2 · Teraz wskaż Dubhe','3 · Przedłuż linię około pięć razy od Dubhe. Wybierz Polarną.','Północ odnaleziona!'][step]}</b>
  <p role="status">{msg}</p>
  <div className="luRow">{['Dubhe','Polarna','Merak'].map(x=><button key={x} onClick={()=>track(x)}>{x}</button>)}</div>
- <button onClick={()=>guide(false)}>{ui("Zamknij ćwiczenie")}</button></article>}
- <div className="luRow"><select aria-label={ui("Gwiazdozbiór")} value={group} onChange={(e:any)=>{pick('');focus(e.target.value);guide(false);rotate(0);setZoom(1.4)}}>
- <option value="" disabled>{ui("Gwiazdozbiór")}</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
- <select aria-label={ui("Jasny obiekt")} value={chosen} onChange={(e:any)=>track(e.target.value)}><option value="" disabled>{ui("Jasny obiekt")}</option>
+ <button onClick={()=>guide(false)}>Zamknij ćwiczenie</button></article>}
+ <div className="luRow"><select aria-label="Gwiazdozbiór" value={group} onChange={(e:any)=>{pick('');focus(e.target.value);guide(false);rotate(0);setZoom(1.4)}}>
+ <option value="" disabled>Gwiazdozbiór</option>{Object.entries(groups).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
+ <select aria-label="Jasny obiekt" value={chosen} onChange={(e:any)=>track(e.target.value)}><option value="" disabled>Jasny obiekt</option>
  {order.map(o=><option key={o.name} value={o.name}>{o.altitude>=0?'↑':'↓'} {o.name}</option>)}</select></div>
  <div className="luSpace" style={{filter:red?'grayscale(1) sepia(1) saturate(8) hue-rotate(320deg)':'none'}}>
- <canvas aria-label={ui("Mapa nieba. Północ u góry przy obrocie 0°.")} width="600" height="600" ref={ref} style={{touchAction:'none',transform:'rotate('+rot+'deg) scale('+zoom+') translate('+(300-cx)/6+'%, '+(300-cy)/6+'%)'}}
+ <canvas aria-label="Mapa nieba. Północ u góry przy obrocie 0°." width="600" height="600" ref={ref} style={{touchAction:'none',transform:'rotate('+rot+'deg) scale('+zoom+') translate('+(300-cx)/6+'%, '+(300-cy)/6+'%)'}}
  onPointerDown={(e:any)=>{drag.current=[e.clientX,rot];e.target.setPointerCapture(e.pointerId)}}
  onPointerMove={(e:any)=>{if(drag.current)rotate(drag.current[1]+(e.clientX-drag.current[0])*.65)}}
  onLostPointerCapture={()=>drag.current=null}
  onClick={(e:any)=>{if(rot||zoom!==1)return;const b=e.target.getBoundingClientRect();const dist=(p:Point)=>{const [x,y]=xy(p);return Math.hypot((e.clientX-b.left)*600/b.width-x,(e.clientY-b.top)*600/b.height-y)};const hit=order.slice().sort((a,b)=>dist(a)-dist(b)).find(p=>{const [x,y]=xy(p);return p.altitude>=0&&Math.hypot((e.clientX-b.left)*600/b.width-x,(e.clientY-b.top)*600/b.height-y)<18});if(hit)track(hit.name)}}/></div>
- <div className="luRow"><button onClick={()=>{rotate(0);setZoom(1)}}>{ui("Całe niebo")}</button><button onClick={()=>setZoom(Math.min(3,zoom+.4))}>＋</button><button onClick={()=>setZoom(Math.max(1,zoom-.4))}>−</button></div>
+ <div className="luRow"><button onClick={()=>{rotate(0);setZoom(1)}}>Całe niebo</button><button onClick={()=>setZoom(Math.min(3,zoom+.4))}>＋</button><button onClick={()=>setZoom(Math.max(1,zoom-.4))}>−</button></div>
  <article><h3>{chosen||groups[group]}</h3>
  {obj?<p>{obj.altitude<0?'Pod horyzontem':direction(obj.azimuth)+' · '+obj.altitude.toFixed(1)+'° nad horyzontem'} · {obj.mag.toFixed(1)} mag {obj.g&&'· '+groups[obj.g]}</p>:<p>{arc.length?'Złote linie pokazują widoczną część wzoru.':'Wzór jest pod horyzontem.'}</p>}
- {view.sun> -6&&<p>{ui("Jasne niebo. Mapa pokazuje także gwiazdy ukryte w blasku dnia.")}</p>}
- {chosen==='Księżyc'&&<button onClick={openMoon}>{ui("Zbliż się do Księżyca")}</button>}
- <button onClick={find}>{ui("Szukaj wieczorem o 22")}</button></article>
+ {view.sun> -6&&<p>Jasne niebo. Mapa pokazuje także gwiazdy ukryte w blasku dnia.</p>}
+ {chosen==='Księżyc'&&<button onClick={openMoon}>Zbliż się do Księżyca</button>}
+ <button onClick={find}>Szukaj wieczorem o 22</button></article>
  <div className="luRow">{[[all,toggle,'Wszystkie linie'],[dark,setDark,'Poza miastem'],[red,setRed,'Czerwone światło'],[trail,traces,'Ślady 4 h']].map(([v,f,l]:any)=><button key={l} aria-pressed={v} onClick={()=>f(!v)}>{l}</button>)}</div>
- <button onClick={(e:any)=>{pick('');focus('UMa');toggle(false);setZoom(1);rotate(0);advance(0);notify('');guide(true);e.target.closest('.luna').querySelector('.luSpace').scrollIntoView({block:'center'})}}>{ui("Ćwiczenie · znajdź północ")}</button>
- <details><summary>{ui("Jak odczytać mapę?")}</summary><p>{ui("Trzymaj telefon nad głową jak sklepienie. Obróć mapę palcem, by litera N wskazywała północ. Środek to zenit, brzeg to horyzont. E to wschód, W zachód. Im mniejsza liczba mag, tym jaśniejszy obiekt.")}</p>
- <p>{ui("Wielki Wóz to część Wielkiej Niedźwiedzicy. Przedłuż linię od Meraka przez Dubhe o pięć takich odcinków. Trafisz blisko Polarnej. Latem połącz Wegę, Deneba i Altaira. Zimą szukaj trzech gwiazd pasa Oriona.")}</p>
- <p>{ui("Orientacyjna mapa geometryczna, bez pogody i przeszkód terenowych. Kolory i wielkości są umowne. Strzałka w górę oznacza położenie nad horyzontem. Dla gwiazd pomijamy refrakcję i ruch własny.")}</p></details></>
+ <button onClick={(e:any)=>{pick('');focus('UMa');toggle(false);setZoom(1);rotate(0);advance(0);notify('');guide(true);e.target.closest('.luna').querySelector('.luSpace').scrollIntoView({block:'center'})}}>Ćwiczenie · znajdź północ</button>
+ <details><summary>Jak odczytać mapę?</summary><p>Trzymaj telefon nad głową jak sklepienie. Obróć mapę palcem, by litera N wskazywała północ. Środek to zenit, brzeg to horyzont. E to wschód, W zachód. Im mniejsza liczba mag, tym jaśniejszy obiekt.</p>
+ <p>Wielki Wóz to część Wielkiej Niedźwiedzicy. Przedłuż linię od Meraka przez Dubhe o pięć takich odcinków. Trafisz blisko Polarnej. Latem połącz Wegę, Deneba i Altaira. Zimą szukaj trzech gwiazd pasa Oriona.</p>
+ <p>Orientacyjna mapa geometryczna, bez pogody i przeszkód terenowych. Kolory i wielkości są umowne. Strzałka w górę oznacza położenie nad horyzontem. Dla gwiazd pomijamy refrakcję i ruch własny.</p></details></>
 }

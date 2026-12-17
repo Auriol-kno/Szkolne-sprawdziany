@@ -398,4 +398,4 @@ Jednorazowy start TestFlight tylko dla zatwierdzonego scalenia 1.0.15 z bazą 26
 
 ## L4-110 · 2026-12-17 · Smart Sync
 
-[Zakres, testy i stan lokalizacji](docs/SMART-SYNC.md). PR #37 jest roboczy. Docelowa wersja 1.1.0 wprowadza PL/EN z zachowaniem polskich ćwiczeń GRAMMA. Nie zmieniaj identyfikatorów materiałów ani kluczy wyników.
+[PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37) · [Opis wydania i weryfikacja](docs/SMART-SYNC.md). Wersja 1.1.0 jest polska. Prace PL/EN odłożone na gałęzi archive/smart-sync-i18n-035139b. Zachowaj identyfikatory materiałów i klucze wyników.

@@ -20,11 +20,11 @@ const path=require('node:path');
   await check();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/setup'+width+'.png'});
   if(!image){
-    await p.locator('.setup select').selectOption('en');
-    await p.getByText('Continue without an account').click();
+
+    await p.getByText('Rozpocznij bez konta').click();
     await p.evaluate(()=>{
       localStorage.setItem('sprawdziany-plan',JSON.stringify({v:1,hours:[],plan:[[[1,'mat','42','Teacher']],[],[],[],[]],extras:[[['16:00','private']],[],[],[],[]]}));
-      localStorage.setItem('klasaup-language','pl');
+      localStorage.setItem('klasaup-language','en');
     });
     await p.reload();await p.waitForSelector('.home');
     assert.equal(await p.locator('.setup').count(),0);
@@ -56,14 +56,14 @@ const path=require('node:path');
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/drawer'+width+'.png'});
     if(width===768){
       await click('.smart details>summary');
-      await p.getByText('Preview before sharing').click();
-      await p.getByText('Generate QR code').click();
+      await p.getByText('Podgląd przed udostępnieniem').click();
+      await p.getByText('Wygeneruj kod QR').click();
       await p.waitForSelector('.smart img');
       await p.locator('.smart img').scrollIntoViewIfNeeded();
       image=await p.screenshot();
     }else{
       p.once('dialog',d=>d.accept());
-      await p.getByText(locale==='pl-PL'?'Cofnij ostatni import':'Undo last import').click();
+      await p.getByText('Cofnij ostatni import').click();
       await p.waitForSelector('.plan-empty');
       assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('sprawdziany-plan')).plan),[[],[],[],[],[]]);
     }

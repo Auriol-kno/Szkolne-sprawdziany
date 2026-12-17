@@ -1,4 +1,3 @@
-import {ui} from './i18n';
 /* Warsztat – widok gier bez limitu czasu (Przekładnia, Zapal diodę, Robot na kratce, Sekwencer rytmu).
    Logika i generatory: src/core/warsztat.ts. Osadzone w Obwodzie × (src/obwod.tsx), style .ws* w app.css. */
 import { useEffect, useRef, useState } from 'react';
@@ -17,7 +16,7 @@ function tone(c: AudioContext, t: number, f: number, d: number, type: Oscillator
 /** nuty w ćwierćnutach (ujemna = pauza/luka), tempo 100 BPM */
 function playNotes(notes: number[]) { const c = ac(); if (!c) return; let t = c.currentTime + 0.05; const q = 0.6; for (const v of notes) { if (v > 0) tone(c, t, 523, Math.max(0.12, v * q * 0.8)); t += Math.abs(v) * q; } }
 function playSteps(rows: number[][], step = 0.18) { const c = ac(); if (!c) return; const t0 = c.currentTime + 0.05; rows.forEach((r, ri) => r.forEach((b, i) => { if (b) tone(c, t0 + i * step, ri ? 1046 : 196, ri ? 0.08 : 0.15, ri ? 'square' : 'sine', ri ? 0.12 : 0.4); })); }
-const PlayBtn = ({ on }: { on: () => void }) => <button className="ws-play" onClick={on} aria-label={ui("Odtwórz")}>{ui("▶ Zagraj")}</button>;
+const PlayBtn = ({ on }: { on: () => void }) => <button className="ws-play" onClick={on} aria-label="Odtwórz">▶ Zagraj</button>;
 
 /* ---------- wizualizacje ---------- */
 function gearPath(t: number, ro: number, ri: number) {
@@ -128,21 +127,21 @@ function Robot({ map, par, hint, onDone }: { map: RMap; par: number; hint: strin
   return <div className="ws-rgame">
     <p className="ws-q">{`Zbierz wszystkie baterie (${map.bat.length}). Ułóż program i naciśnij Start. Najlepszy wynik: ${par} ${par < 5 ? 'bloki' : 'bloków'}.`}</p>
     <div className="ws-grid" style={{ gridTemplateColumns: `repeat(${map.w}, minmax(0,1fr))` }} role="img" aria-label={`Plansza ${map.w}×${map.h}, robot na polu ${st.x + 1}, ${st.y + 1}, baterii do zebrania: ${map.bat.length - st.got.length}`}>{cells}</div>
-    <div className="ws-prog" aria-label="Program">{prog.length ? prog.map((c, i) => <span key={i} className={cmdCls(c)}><CmdIc c={c[0]} size={16} />{cmdLabel(c)}</span>) : <small>{ui("Program jest pusty – dodaj polecenia poniżej.")}</small>}</div>
+    <div className="ws-prog" aria-label="Program">{prog.length ? prog.map((c, i) => <span key={i} className={cmdCls(c)}><CmdIc c={c[0]} size={16} />{cmdLabel(c)}</span>) : <small>Program jest pusty – dodaj polecenia poniżej.</small>}</div>
     {msg ? <p className="ws-msg" role="status">{msg}</p> : null}
     {showHint ? <p className="ws-hint">{hint}</p> : null}
     <div className="ws-dock">
       <div className="ws-pal">
-        <button className="mv" onClick={() => add('F')}><CmdIc c="F" /><span>{ui("Naprzód")}</span></button>
-        <button className="turn" onClick={() => add('L')}><CmdIc c="L" /><span>{ui("W lewo")}</span></button>
-        <button className="turn" onClick={() => add('R')}><CmdIc c="R" /><span>{ui("W prawo")}</span></button>
+        <button className="mv" onClick={() => add('F')}><CmdIc c="F" /><span>Naprzód</span></button>
+        <button className="turn" onClick={() => add('L')}><CmdIc c="L" /><span>W lewo</span></button>
+        <button className="turn" onClick={() => add('R')}><CmdIc c="R" /><span>W prawo</span></button>
         <button className="loop" onClick={() => add(`P${loopN}` as Cmd)} aria-label={`Powtórz ${loopN} razy – początek pętli`}><CmdIc c="P" /><span>{`Powtórz ${loopN}×`}</span></button>
-        <button className="loop" onClick={() => setLoopN(loopN >= 5 ? 2 : loopN + 1)} aria-label={ui("Zmień liczbę powtórzeń")}><CmdIc c="N" /><span>{`${loopN}× zmień`}</span></button>
-        <button className="loop" onClick={() => add('E')} disabled={open <= 0}><CmdIc c="E" /><span>{ui("Koniec pętli")}</span></button>
-        <button className="ed" onClick={() => { if (!busy) { setProg(prog.slice(0, -1)); setSt(rStart(map)); setMsg(''); } }} aria-label={ui("Usuń ostatnie polecenie")}><CmdIc c="B" /><span>{ui("Cofnij")}</span></button>
-        <button className="ed" onClick={() => { if (!busy) { setProg([]); setSt(rStart(map)); setMsg(''); } }}><CmdIc c="X" /><span>{ui("Wyczyść")}</span></button>
+        <button className="loop" onClick={() => setLoopN(loopN >= 5 ? 2 : loopN + 1)} aria-label="Zmień liczbę powtórzeń"><CmdIc c="N" /><span>{`${loopN}× zmień`}</span></button>
+        <button className="loop" onClick={() => add('E')} disabled={open <= 0}><CmdIc c="E" /><span>Koniec pętli</span></button>
+        <button className="ed" onClick={() => { if (!busy) { setProg(prog.slice(0, -1)); setSt(rStart(map)); setMsg(''); } }} aria-label="Usuń ostatnie polecenie"><CmdIc c="B" /><span>Cofnij</span></button>
+        <button className="ed" onClick={() => { if (!busy) { setProg([]); setSt(rStart(map)); setMsg(''); } }}><CmdIc c="X" /><span>Wyczyść</span></button>
       </div>
-      <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#1A0F00" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>{ui("Podpowiedź")}</button></div></div></div>;
+      <div className="ws-row"><button className="ws-go" onClick={run} disabled={busy || !prog.length}><svg className="obw-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#1A0F00" /></svg><span>Start</span></button><button className="ws-soft" onClick={() => setShowHint(true)}>Podpowiedź</button></div></div></div>;
 }
 
 /* ---------- poziom: 8 zadań ---------- */
@@ -175,9 +174,9 @@ export function WsPlay({ l, onDone }: { l: WLvl; onDone: (stars: number, info: s
       <p className="ws-q">{task.q}</p>
       {task.k === 'num' ? <div className="ws-ans"><b aria-live="polite">{inp || '_'}</b>{task.unit ? <span>{task.unit}</span> : null}</div> : null}</div>
     {fb ? <p className={'ws-msg' + (fb.ok ? ' ok' : ' bad')} role="status">{fb.t}</p> : null}
-    {hint ? <p className="ws-hint">{task.hint}</p> : <button className="ws-soft" onClick={() => setHint(true)}>{ui("Podpowiedź")}</button>}
+    {hint ? <p className="ws-hint">{task.hint}</p> : <button className="ws-soft" onClick={() => setHint(true)}>Podpowiedź</button>}
     {task.k === 'choice' ? <div className="ws-opts">{task.opts.map((o, k) => <button key={k} onClick={() => judge(k === task.ans, task.why?.[k])}>{o}</button>)}</div>
-      : task.k === 'steps' ? <div className="ws-row"><button className="ws-go" onClick={() => judge(bits.join('') === task.ans.join(''))}><Bolt /><span>{ui("Sprawdź")}</span></button></div>
-      : <div className="ws-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="ws-go" onClick={() => inp && judge(+inp === task.ans)} aria-label={ui("ZASIL – sprawdź odpowiedź")}><Bolt /><span>{ui("ZASIL")}</span></button></div>}
+      : task.k === 'steps' ? <div className="ws-row"><button className="ws-go" onClick={() => judge(bits.join('') === task.ans.join(''))}><Bolt /><span>Sprawdź</span></button></div>
+      : <div className="ws-keys">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map(k => <button key={k} onClick={() => key(k)} aria-label={k === '⌫' ? 'Usuń cyfrę' : k}>{k}</button>)}<button className="ws-go" onClick={() => inp && judge(+inp === task.ans)} aria-label="ZASIL – sprawdź odpowiedź"><Bolt /><span>ZASIL</span></button></div>}
   </div>;
 }

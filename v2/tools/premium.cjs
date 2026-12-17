@@ -14,7 +14,7 @@ const path=require('node:path')
   return r.fulfill({path:path.join(__dirname,'../..',u.pathname)}).catch(()=>r.abort())
  })
  await p.goto('http://localhost/app/index.html')
- await p.locator('.setup select').selectOption('pl'); await p.getByText('Rozpocznij bez konta').click()
+ await p.getByText('Rozpocznij bez konta').click()
  const markers={gramma:'.ink-book',kurier:'.post-town',adv:'.adv-isle',signal:'.radar',obw:'.lab-core',chrono:'#chrono-frame'}
  for(const width of [320,390]){
  await p.setViewportSize({width,height:width===320?640:844})

@@ -20,6 +20,6 @@ Dopisuj wpisy chronologicznie. Nie umieszczaj sekretów ani danych osobowych.
 - Status / blokady:
 - Następny krok:
 
-## 2026-12-17 · Codex · L4-110
+## L4-110 · 2026-12-17 · Smart Sync
 
-[PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37), feature/smart-sync-i18n. Import lokalny, kontrola rodzicielska, częściowa lokalizacja. Build web, tsc i 816 testów Bun przeszły. [Handoff i zakres weryfikacji](SMART-SYNC.md). Bez scalenia i dystrybucji.
+[PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37) · [Opis wydania i weryfikacja](SMART-SYNC.md). Wersja 1.1.0 jest polska. Prace PL/EN odłożone na gałęzi archive/smart-sync-i18n-035139b. Zachowaj identyfikatory materiałów i klucze wyników.

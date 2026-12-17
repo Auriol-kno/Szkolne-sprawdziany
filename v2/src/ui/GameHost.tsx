@@ -1,4 +1,3 @@
-import {ui} from '../i18n';
 /* React (V3): gra – stan silnika (core/games.ts: logika rund) w komponencie, licznik czasu w useEffect,
    zakończenie zgłaszane raz (zaraz po ruchu, który kończy grę), sygnał dobrze/źle, „Zagraj jeszcze raz”.
    Plansza rundy: HTML z silnika (view) renderowany jako drzewo React (HtmlTree). */
@@ -34,7 +33,7 @@ export function GameHost({ g, dz, finish, best, exitLabel, onExit }: { g: GameDe
     const pct = pctOf(), stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0, b = best();
     return <div id="game-root" ref={root} onClick={click}><section className="g-end card"><div className="g-stars" aria-label={`${stars} z 3 gwiazdek`}>{'★'.repeat(stars) + '☆'.repeat(3 - stars)}</div><h2>{pct >= 90 ? 'Mistrzowsko!' : pct >= 60 ? 'Dobra robota!' : 'Ćwiczymy dalej!'}</h2>
       <p className="g-res"><span dangerouslySetInnerHTML={{ __html: e.result?.() || `Dobrze: ${e.score} z ${e.total}` }} />{' · '}<b>{`${pct}%`}</b></p>{b != null ? <p className="note">{`Twój najlepszy wynik w tej grze: ${b}%`}</p> : null}
-      <div className="g-acts"><button className="g-btn pri" data-g="again" data-v="">{ui("Zagraj jeszcze raz")}</button><button className="g-btn soft" data-g="exit" data-v="">{exitLabel}</button></div></section></div>;
+      <div className="g-acts"><button className="g-btn pri" data-g="again" data-v="">Zagraj jeszcze raz</button><button className="g-btn soft" data-g="exit" data-v="">{exitLabel}</button></div></section></div>;
   }
   return <div id="game-root" ref={root} onClick={click}><section className="g-wrap card"><div className="g-top"><b>{`${g.icon} ${g.name}`}</b>{e.total < 100 ? <><span className="g-prog" aria-label={`Runda ${Math.min(e.done + 1, e.total)} z ${e.total}`}><i style={{ width: `${Math.round(100 * e.done / e.total)}%` }} /></span><span className="g-cnt">{`${Math.min(e.done + 1, e.total)}/${e.total}`}</span></> : null}<span className="g-score">{`★ ${e.score}`}</span></div>
     <HtmlTree html={e.view()} seq={tick} /></section></div>;

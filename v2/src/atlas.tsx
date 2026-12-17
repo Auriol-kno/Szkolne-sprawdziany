@@ -1,4 +1,3 @@
-import {ui} from './i18n';
 import {Checkpoint,reviewRows} from './mastery'
 import {KStar} from './orbits'
 import {KONST,type KSubj} from '../content/konstelacja'
@@ -80,15 +79,15 @@ function Round({t,hard,finish,back,sky}:{t:Topic,hard:boolean,finish:(score:numb
  }
  if(retry)return <Checkpoint title={t.title+' · Utrwal pary'} rows={reviewRows(t.pairs,miss)} back={back} pass={()=>{setRank(finish(n-miss.length));review(false);advance(n)}}/>
  if(t.chapter===4&&step<n)return <Checkpoint title={t.title} rows={t.pairs} back={back} pass={p=>{setMiss(ids.slice(p));setRank(finish(p));advance(n)}}/>
- if(step===n)return <div className="card" role="status"><h2>{rank?mark[rank]+' Ukończono':'Podgląd zakończony'}</h2><strong>{t.title} {ui("· bez pomocy")} {n-miss.length}/{n}</strong>
- {t.bridge&&<b>{ui("Most do gałęzi „")}{themes[t.bridge].name}”</b>}
+ if(step===n)return <div className="card" role="status"><h2>{rank?mark[rank]+' Ukończono':'Podgląd zakończony'}</h2><strong>{t.title} · bez pomocy {n-miss.length}/{n}</strong>
+ {t.bridge&&<b>Most do gałęzi „{themes[t.bridge].name}”</b>}
  {t.pairs.map(([a,b],i)=><div key={i}>{a} → <b>{b}</b></div>)}
- {rank>0&&t.b==='astro'&&<button onClick={sky}>{ui("Otwórz planetarium")}</button>}
- <button className="go" onClick={back}>{ui("Wróć do mapy")}</button></div>
+ {rank>0&&t.b==='astro'&&<button onClick={sky}>Otwórz planetarium</button>}
+ <button className="go" onClick={back}>Wróć do mapy</button></div>
  const suspect=cards[step]%2===0?q:(q+1)%n
  const flag=['🇯🇵','🇨🇭','🇨🇦','🇳🇵','🇸🇪']
  return <>
- <button onClick={back}>{ui("‹ Mapa")}</button>
+ <button onClick={back}>‹ Mapa</button>
  <small>{themes[t.b].name} · {mode} · {step+1}/{n}</small>
  <h2>{t.title}</h2><progress value={step} max={n}/>
  {pairs?<><p>{memory?'Odkryj kartę z lewej i szukaj pary z prawej.':'Wybierz kartę z lewej i jej parę z prawej.'}</p>
@@ -101,12 +100,12 @@ function Round({t,hard,finish,back,sky}:{t:Topic,hard:boolean,finish:(score:numb
  <div className="card"><small>{sorted?'Ułóż odpowiedzi według listy powyżej':mode==='Detektyw'?'Czy to poprawna para?':'Znajdź parę'}</small>
  {mode==='Obraz'&&<span style={{fontSize:56}}>{flag[q]}</span>}
  <h3>{prompt(q)}{mode==='Detektyw'?' → '+answer(suspect):''}</h3>
- {mode==='Słuch'&&<button onClick={speak}>{ui("♫ Posłuchaj po angielsku")}</button>}</div>
+ {mode==='Słuch'&&<button onClick={speak}>♫ Posłuchaj po angielsku</button>}</div>
  {mode==='Detektyw'?<div className="row">{['Tak','Nie'].map((v,i)=><button key={v} onClick={()=>check((i===0)===(q===suspect)?q:-1)}>{v}</button>)}</div>:
  <div className="grid">{cards.filter(i=>!sorted||!done.includes(i)).map(i=><button key={i} onClick={()=>check(i)}>{answer(i)}</button>)}</div>}
  </>}
  <strong role="status">{msg}</strong>
- <button disabled={pairs&&left<0} onClick={()=>{wrong();show(q);say(prompt(q)+' → '+answer(q))}}>{ui("Podpowiedź")}</button>
+ <button disabled={pairs&&left<0} onClick={()=>{wrong();show(q);say(prompt(q)+' → '+answer(q))}}>Podpowiedź</button>
  </>
 }
 
@@ -142,23 +141,23 @@ export function Atlas({parent=false,back,initial,target}:{parent?:boolean,back:(
  useEffect(()=>{
   if(!play&&recent)document.getElementById('node-'+recent)?.scrollIntoView({block:'center'})
  },[play])
- if(play?.chapter===1&&!hard)return <>{parent&&<b>{ui("Podgląd rodzica · bez zapisu")}</b>}<KStar subj={play.b as KSubj} star={KONST[play.b as KSubj][play.i]} onBack={()=>{if(target)back();else start(null);top()}} onDone={p=>{finish(p);return 0}}/></>
+ if(play?.chapter===1&&!hard)return <>{parent&&<b>Podgląd rodzica · bez zapisu</b>}<KStar subj={play.b as KSubj} star={KONST[play.b as KSubj][play.i]} onBack={()=>{if(target)back();else start(null);top()}} onDone={p=>{finish(p);return 0}}/></>
  if(sky>=0)return <Luna start={sky} back={()=>{setSky(-1);if(target)back();else start(null);top()}}/>
  const subjectList=branches.filter(k=>all.some(t=>t.b===k))
  const prev=s.done[recent]
  const treasures=branches.filter(k=>count(s,topics.filter(t=>t.b===k&&t.chapter>1))>=3)
  return <section className="atlas"><style>{css}</style>
- {parent&&<strong>{ui("Tryb rodzica · bez zapisu")}</strong>}
+ {parent&&<strong>Tryb rodzica · bez zapisu</strong>}
  {play?<Round t={play} hard={hard} finish={finish} back={()=>{if(target)back();else start(null);top()}} sky={()=>{setSky(play.i>=4&&play.i<=7?0:2);top()}}/>:<>
  <button onClick={back}>‹ {parent?'Zamknij podgląd':'Odkrywca · pierwsza mapa '+kTotal(s)+'/75'}</button>
- <h2>{ui("Konstelacja ·")} {count(s)}/1000</h2>
+ <h2>Konstelacja · {count(s)}/1000</h2>
  <progress value={count(s)} max={1000}/>
- {!parent&&<details className="card"><summary style={{minHeight:44,cursor:'pointer'}}><b>{ui("✧ Misja dnia")}</b> · {day.review?'czeka powtórka':'odkryj nowe gwiazdy'}</summary>
+ {!parent&&<details className="card"><summary style={{minHeight:44,cursor:'pointer'}}><b>✧ Misja dnia</b> · {day.review?'czeka powtórka':'odkryj nowe gwiazdy'}</summary>
  <div style={{display:'grid',gap:9}}>{today.fresh.map(t=><button key={t.id} onClick={()=>enter(t)}>{s.done[t.id]?'✓ ':''}{t.title}</button>)}
- {day.review&&<button onClick={()=>enter(day.review)}>{ui("Powtórka ·")} {day.review.title}</button>}
- <button onClick={()=>enter(today.special,true)}>{ui("Wyzwanie dnia ·")} {today.special.title}</button>
+ {day.review&&<button onClick={()=>enter(day.review)}>Powtórka · {day.review.title}</button>}
+ <button onClick={()=>enter(today.special,true)}>Wyzwanie dnia · {today.special.title}</button>
  <p>✦ {facts[Math.floor(Date.now()/DAY)%facts.length]}</p></div></details>}
- {!parent&&<details><summary style={{minHeight:44,cursor:'pointer'}}>{ui("✦ Sekrety gałęzi ·")} {treasures.length}/8</summary><p>{ui("Zdobądź po 3 nowe gwiazdy z jednego przedmiotu, aby odkryć jego sekret.")}</p>
+ {!parent&&<details><summary style={{minHeight:44,cursor:'pointer'}}>✦ Sekrety gałęzi · {treasures.length}/8</summary><p>Zdobądź po 3 nowe gwiazdy z jednego przedmiotu, aby odkryć jego sekret.</p>
  {treasures.map(k=><p className="card" key={k}><b>{themes[k].name}</b>{[
  'Mnożąc dwie liczby nieparzyste, zawsze otrzymasz liczbę nieparzystą.',
  'Pierwsze igrzyska olimpijskie ery nowożytnej odbyły się w Atenach w 1896 roku.',
@@ -175,18 +174,18 @@ export function Atlas({parent=false,back,initial,target}:{parent?:boolean,back:(
  const part=all.filter(t=>t.b===k)
  return <button key={k} aria-pressed={b===k} style={{borderBottom:'6px solid '+themes[k].center}} onClick={()=>select(k)}>{themes[k].name}<small>{count(s,part)} / {part.length}</small></button>
  })}</div>
- <p>{ui("Wyprawy otwierają się po ukończeniu powiązanego tematu. ✓ ukończona · ★ powtórzona bez błędu i pomocy · ♛ odwrócone pary po zdobyciu ★ i 3 dniach od pierwszej gry.")}</p>
- {prev&&<small>{ui("Powtórka ostatniej gwiazdy od")} {new Date(dueAt(prev)).toLocaleDateString('pl-PL')}</small>}
+ <p>Wyprawy otwierają się po ukończeniu powiązanego tematu. ✓ ukończona · ★ powtórzona bez błędu i pomocy · ♛ odwrócone pary po zdobyciu ★ i 3 dniach od pierwszej gry.</p>
+ {prev&&<small>Powtórka ostatniej gwiazdy od {new Date(dueAt(prev)).toLocaleDateString('pl-PL')}</small>}
  <div className="tree">{[1,2,3,4,5].map(level=>{
  const group=list.filter(t=>t.level===level&&(chapter!==4||open.includes(t)))
  const unlocked=group.some(t=>open.includes(t))
  return <div key={b+chapter+level} className="tier">
- <b>{unlocked?'✦':'🔒'} {ui("Poziom")} {level} · {count(s,group)}/{group.length}</b>
+ <b>{unlocked?'✦':'🔒'} Poziom {level} · {count(s,group)}/{group.length}</b>
  {unlocked&&<div className="nodes">{group.map(t=>{
  const d=s.done[t.id],color=themes[b].center
  return <button key={t.id} id={'node-'+t.id} className={recent===t.id?'pulse':''} disabled={!open.includes(t)} onClick={()=>enter(t)}
  style={{'--star':d&&t.bridge?'linear-gradient(120deg,'+color+' 50%,'+themes[t.bridge].center+' 50%)':d?color:open.includes(t)?'white':'#e2dfd9'}}>
- {!open.includes(t)&&t.level===1&&<small>{ui("Najpierw")} {topics.find(x=>x.id===seedOf(t))?.title}</small>}
+ {!open.includes(t)&&t.level===1&&<small>Najpierw {topics.find(x=>x.id===seedOf(t))?.title}</small>}
  <small>{d?mark[d.rank??1]:t.mode==='Mistrz'?'◆':''} {t.mode}</small>{t.title}
  {t.bridge&&<small>↔ {themes[t.bridge].name}</small>}</button>
  })}</div>}</div>

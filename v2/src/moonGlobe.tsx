@@ -1,4 +1,3 @@
-import {ui} from './i18n';
 import {useEffect,useRef,useState} from 'react'
 import {places} from '../content/luna'
 import {rad,moon} from './core/luna'
@@ -104,7 +103,7 @@ export function Globe({lon=0,lat=0,zoom=1,angle=180,marker,surface=false,heading
   }).catch(()=>{if(live)setFail(true)}))
   return ()=>{live=false;cancelAnimationFrame(id)}
  },[lon,lat,zoom,angle,marker?.join(),surface,heading])
- if(fail)return <p>{ui("Nie udało się odczytać mapy Księżyca.")}</p>
+ if(fail)return <p>Nie udało się odczytać mapy Księżyca.</p>
  const n=small?230:500
  return <canvas aria-label={surface?'Model krajobrazu':'Model Księżyca'} className="luGlobe" width={n} height={n} ref={ref} style={{touchAction:move?'none':'auto'}}
  onPointerDown={(e:any)=>{if(move){drag.current=[e.clientX,e.clientY,lon,lat];e.target.setPointerCapture(e.pointerId)}}}
@@ -124,20 +123,20 @@ export function Atlas({time}:{time:number}){
  const [guess,answer]=useState('')
  function choose(i:number){fly(i);answer('')}
  return <>
- <h2>{ui("Atlas Księżyca")}</h2>
- <select aria-label={ui("Miejsce na Księżycu")} value={sel} onChange={(e:any)=>choose(+e.target.value)}>
- <option value="-1">{ui("Strona widoczna z Ziemi")}</option><option value="-2">{ui("Odwrotna strona")}</option>
+ <h2>Atlas Księżyca</h2>
+ <select aria-label="Miejsce na Księżycu" value={sel} onChange={(e:any)=>choose(+e.target.value)}>
+ <option value="-1">Strona widoczna z Ziemi</option><option value="-2">Odwrotna strona</option>
  {places.map(([name,,,group],i)=><option key={i} value={i}>{group} · {name}</option>)}</select>
  <div className="luSpace"><Globe key={sel} lon={lon} lat={lat} zoom={z} marker={p?.slice(1,3)} angle={light?a:180}
  surface={surface} heading={bearing} move={surface?undefined:(x:number,y:number)=>{illuminate(false);set([x,y])}}/></div>
- {surface?<><label>{ui("Obrót panoramy ·")} {bearing}°<input type="range" min="0" max="360" value={bearing} onChange={(e:any)=>turn(+e.target.value)}/></label>
- <p>{ui("Symulacja widoku z powierzchni. Profil gór z mapy wysokości NASA, rzeźba wyolbrzymiona. Pierwszy plan i gwiazdy są ilustracją.")}</p></>:<>
- <label>{ui("Przesuwaj glob palcem · powiększenie ×")}{z}<input type="range" min="1" max="9" value={z} onChange={(e:any)=>zoom(+e.target.value)}/></label>
- <div className="luRow"><button onClick={()=>{choose(-1);illuminate(true)}}>{ui("Faza dnia")}</button><button onClick={()=>choose(-2)}>{ui("Druga strona")}</button></div>
+ {surface?<><label>Obrót panoramy · {bearing}°<input type="range" min="0" max="360" value={bearing} onChange={(e:any)=>turn(+e.target.value)}/></label>
+ <p>Symulacja widoku z powierzchni. Profil gór z mapy wysokości NASA, rzeźba wyolbrzymiona. Pierwszy plan i gwiazdy są ilustracją.</p></>:<>
+ <label>Przesuwaj glob palcem · powiększenie ×{z}<input type="range" min="1" max="9" value={z} onChange={(e:any)=>zoom(+e.target.value)}/></label>
+ <div className="luRow"><button onClick={()=>{choose(-1);illuminate(true)}}>Faza dnia</button><button onClick={()=>choose(-2)}>Druga strona</button></div>
  <small>{light?'Faza dla wybranej daty · północ u góry':'Oświetlenie atlasowe · północ u góry'}</small></>}
  {p&&<article><h3>{p[0]}</h3><small>{Math.abs(p[1])}° {p[1]<0?'S':'N'} · {Math.abs(p[2])}° {p[2]<0?'W':'E'}</small><p>{p[4]}</p>
  <button onClick={()=>{set([p[2],p[1]]);setSurface(!surface)}}>{surface?'Wróć na orbitę':'Zejdź na powierzchnię'}</button>
- <p>{ui("Zadanie · Czy to miejsce leży na półkuli północnej?")}</p>{['Tak','Nie'].map((x,i)=><button key={x} onClick={()=>answer((p[1]>0)===(i===0)?'Brawo! N oznacza północ, S południe.':'Sprawdź literę przy szerokości.')}>{x}</button>)} <span role="status">{guess}</span></article>}
- <details><summary>{ui("Wielkość w porównaniu z Ziemią")}</summary><svg viewBox="0 0 300 160"><circle fill="#498fc2" cx="85" cy="80" r="77"/><circle fill="#c1c9d6" cx="232" cy="80" r="21"/></svg>{ui("Średnice w skali · Ziemia 12 742 km, Księżyc 3475 km. Odległość skrócona.")}</details>
+ <p>Zadanie · Czy to miejsce leży na półkuli północnej?</p>{['Tak','Nie'].map((x,i)=><button key={x} onClick={()=>answer((p[1]>0)===(i===0)?'Brawo! N oznacza północ, S południe.':'Sprawdź literę przy szerokości.')}>{x}</button>)} <span role="status">{guess}</span></article>}
+ <details><summary>Wielkość w porównaniu z Ziemią</summary><svg viewBox="0 0 300 160"><circle fill="#498fc2" cx="85" cy="80" r="77"/><circle fill="#c1c9d6" cx="232" cy="80" r="21"/></svg>Średnice w skali · Ziemia 12 742 km, Księżyc 3475 km. Odległość skrócona.</details>
  </>
 }

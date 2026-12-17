@@ -1,4 +1,3 @@
-import {ui,t as tr,locale} from './i18n';
 import {PlayGate} from './playGate';
 import {Courier} from './kurier';
 import { ParentConfirm, OtherGames, ChronoParent } from './parentGames';
@@ -50,7 +49,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   };
 
   const shell = (title: string, back: () => void, body: any) => <div className="gr" data-scr={scr}>
-    <div className="gr-bar"><button className="soft gr-back" onClick={back} aria-label={ui("Wróć")}>←</button><b>{title}</b><span className="gr-xp" aria-label={`Poziom ${L.lv}, ${xp} punktów doświadczenia`}>{`Poz. ${L.lv} · ${xp} XP`}</span></div>{body}</div>;
+    <div className="gr-bar"><button className="soft gr-back" onClick={back} aria-label="Wróć">←</button><b>{title}</b><span className="gr-xp" aria-label={`Poziom ${L.lv}, ${xp} punktów doświadczenia`}>{`Poz. ${L.lv} · ${xp} XP`}</span></div>{body}</div>;
 
   if(scr==='kurier')return shell('Kurier · rzeczownik',()=>setScr('home'),<PlayGate id="kurier"><Courier/></PlayGate>);
   if (scr === 'play' && run && !run.done) return shell('GRAMMA', () => setScr('home'), <PlayGate id="gramma"><Play key={run.tasks[run.i].id} t={run.tasks[run.i]} idx={run.i} n={run.tasks.length} timer={save.timer} dzName={DZ[run.tasks[run.i].d].short}
@@ -60,10 +59,10 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
 
   if (scr === 'sum' && run) {
     const n = run.tasks.length, pct = Math.round(100 * run.ok / n); const lessons = [...new Set(run.tasks.filter(t => run.wrongIds.includes(t.id)).map(t => t.lesson))].filter(id => LESSON[id]);
-    return shell(tr('Podsumowanie','Summary'), () => setScr('home'), <div className="gr-card gr-sum"><h2>{pct >= 80 ? tr('Świetna robota!','Great work!') : pct >= 50 ? 'Dobra runda!' : 'Ćwiczenie czyni mistrza!'}</h2>
+    return shell('Podsumowanie', () => setScr('home'), <div className="gr-card gr-sum"><h2>{pct >= 80 ? 'Świetna robota!' : pct >= 50 ? 'Dobra runda!' : 'Ćwiczenie czyni mistrza!'}</h2>
       <p className="gr-big">{`${run.ok} / ${n}`}</p><p>{`Poprawnie: ${pct}% · czas: ${minsOf(run.sec)} · zdobyte XP: ${run.xp}`}</p>
-      {lessons.length ? <><h3>{ui("Warto powtórzyć")}</h3><div className="gr-chips">{lessons.map(id => <button key={id} className="soft" onClick={() => { setLid(id); setScr('lesson'); }}>{`📖 ${LESSON[id].title}`}</button>)}</div></> : <p>{ui("Bez błędów – tak trzymaj!")}</p>}
-      <div className="row"><button className="primary" onClick={() => start({ d: run.d, mech: run.mech, n: run.tasks.length, mode: run.mode, lvl: run.lvl })}>{ui("Jeszcze raz")}</button>{run.wrongIds.length ? <button className="soft" onClick={() => start({ d: 'mix', n: 10, mode: 'wrong' })}>{ui("Powtórz błędy")}</button> : null}<button className="ghost" onClick={() => setScr('home')}>{ui("Menu GRAMMA")}</button></div></div>);
+      {lessons.length ? <><h3>Warto powtórzyć</h3><div className="gr-chips">{lessons.map(id => <button key={id} className="soft" onClick={() => { setLid(id); setScr('lesson'); }}>{`📖 ${LESSON[id].title}`}</button>)}</div></> : <p>Bez błędów – tak trzymaj!</p>}
+      <div className="row"><button className="primary" onClick={() => start({ d: run.d, mech: run.mech, n: run.tasks.length, mode: run.mode, lvl: run.lvl })}>Jeszcze raz</button>{run.wrongIds.length ? <button className="soft" onClick={() => start({ d: 'mix', n: 10, mode: 'wrong' })}>Powtórz błędy</button> : null}<button className="ghost" onClick={() => setScr('home')}>Menu GRAMMA</button></div></div>);
   }
 
   if (scr === 'lesson' && LESSON[lid]) { const l = LESSON[lid]; return shell(l.title, () => setScr('nauka'), <LessonView l={l} saved={save.saved.includes(l.id)} onSave={() => sv(s => { s.saved = s.saved.includes(l.id) ? s.saved.filter(x => x !== l.id) : [...s.saved, l.id]; })} onVisit={() => { if (save.last?.lesson !== l.id) sv(s => { s.last = { d: l.d, lesson: l.id, at: Date.now() }; }); }} onPractice={() => { setScr('section'); start({ d: l.d, sd: l.sd, n: 10, mode: 'train' }); }} />); }
@@ -72,26 +71,26 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
     const ql = q.trim().toLowerCase();
     const hits = ql ? LESSONS.filter(l => (l.title + ' ' + l.def + ' ' + l.terms.join(' ')).toLowerCase().includes(ql)) : [];
     const terms = ql ? Object.entries(ANAL).filter(([, v]) => (v[0] + ' ' + v[1]).toLowerCase().includes(ql)) : [];
-    return shell(tr('NAUKA – encyklopedia','LEARN – Grammar guide'), () => setScr('home'), <div className="gr-stack">
-      <label className="fld-s"><span className="lbl">{ui("Szukaj pojęcia (słowniczek)")}</span><input type="search" value={q} onChange={(e: any) => setQ(e.target.value)} placeholder={ui("np. dopełnienie, przypadek, aspekt")} /></label>
-      {ql ? <div className="gr-card"><h3>{`Wyniki (${hits.length + terms.length})`}</h3>{terms.map(([k, v]) => <p key={k}><b>{v[0]}</b>{' – ' + v[1]}</p>)}{hits.map(l => <button key={l.id} className="gr-row" onClick={() => { setLid(l.id); setScr('lesson'); }}>{`📖 ${l.title}`}</button>)}{!hits.length && !terms.length ? <p>{ui("Nic nie znaleziono – spróbuj innego słowa.")}</p> : null}</div> : null}
-      {save.saved.length ? <div className="gr-card"><h3>{ui("⭐ Zapisane do powtórki")}</h3>{save.saved.filter(id => LESSON[id]).map(id => <button key={id} className="gr-row" onClick={() => { setLid(id); setScr('lesson'); }}>{LESSON[id].title}</button>)}</div> : null}
-      {DZIALY.filter(d => LESSONS.some(l => l.d === d.id)).map(d => <div key={d.id} className="gr-card" style={{ '--gc': `var(--gr-${d.color})` } as any}><h3><span className="gr-ic">{d.icon}</span>{d.name}{d.ext ? <small className="gr-ext">{ui("rozszerzenie")}</small> : null}</h3>
-        {LESSONS.filter(l => l.d === d.id).map(l => <button key={l.id} className="gr-row" onClick={() => { setLid(l.id); setScr('lesson'); }}>{l.title}{l.ext ? <small className="gr-ext">{ui("rozszerzenie")}</small> : null}<small>{`kl. ${l.kl[0]}–${l.kl[1]}`}</small></button>)}</div>)}
+    return shell('NAUKA – encyklopedia', () => setScr('home'), <div className="gr-stack">
+      <label className="fld-s"><span className="lbl">Szukaj pojęcia (słowniczek)</span><input type="search" value={q} onChange={(e: any) => setQ(e.target.value)} placeholder="np. dopełnienie, przypadek, aspekt" /></label>
+      {ql ? <div className="gr-card"><h3>{`Wyniki (${hits.length + terms.length})`}</h3>{terms.map(([k, v]) => <p key={k}><b>{v[0]}</b>{' – ' + v[1]}</p>)}{hits.map(l => <button key={l.id} className="gr-row" onClick={() => { setLid(l.id); setScr('lesson'); }}>{`📖 ${l.title}`}</button>)}{!hits.length && !terms.length ? <p>Nic nie znaleziono – spróbuj innego słowa.</p> : null}</div> : null}
+      {save.saved.length ? <div className="gr-card"><h3>⭐ Zapisane do powtórki</h3>{save.saved.filter(id => LESSON[id]).map(id => <button key={id} className="gr-row" onClick={() => { setLid(id); setScr('lesson'); }}>{LESSON[id].title}</button>)}</div> : null}
+      {DZIALY.filter(d => LESSONS.some(l => l.d === d.id)).map(d => <div key={d.id} className="gr-card" style={{ '--gc': `var(--gr-${d.color})` } as any}><h3><span className="gr-ic">{d.icon}</span>{d.name}{d.ext ? <small className="gr-ext">rozszerzenie</small> : null}</h3>
+        {LESSONS.filter(l => l.d === d.id).map(l => <button key={l.id} className="gr-row" onClick={() => { setLid(l.id); setScr('lesson'); }}>{l.title}{l.ext ? <small className="gr-ext">rozszerzenie</small> : null}<small>{`kl. ${l.kl[0]}–${l.kl[1]}`}</small></button>)}</div>)}
     </div>);
   }
 
-  if (scr === 'level') return shell('GRA – wybierz poziom', () => setScr('home'), <div className="gr-stack"><p className="gr-note">{ui("Poziom trudności nie zależy od klasy. Przy zadaniach zobaczysz osobno, do której klasy pasują.")}</p>
-    {LEVELS.map(l => { const have = pool.filter(t => t.lvl === l.n).length; return <button key={l.n} className={'gr-card gr-lv' + (lvl === l.n ? ' on' : '')} disabled={!have} onClick={() => { setLvl(l.n); setScr('section'); }}><b>{`${l.n}. ${l.name}`}</b>{suggestLevel(save) === l.n ? <small className="gr-tag">{ui("polecany")}</small> : null}<span>{l.desc}</span><small>{have ? `${have} zadań` : 'wkrótce'}</small></button>; })}</div>);
+  if (scr === 'level') return shell('GRA – wybierz poziom', () => setScr('home'), <div className="gr-stack"><p className="gr-note">Poziom trudności nie zależy od klasy. Przy zadaniach zobaczysz osobno, do której klasy pasują.</p>
+    {LEVELS.map(l => { const have = pool.filter(t => t.lvl === l.n).length; return <button key={l.n} className={'gr-card gr-lv' + (lvl === l.n ? ' on' : '')} disabled={!have} onClick={() => { setLvl(l.n); setScr('section'); }}><b>{`${l.n}. ${l.name}`}</b>{suggestLevel(save) === l.n ? <small className="gr-tag">polecany</small> : null}<span>{l.desc}</span><small>{have ? `${have} zadań` : 'wkrótce'}</small></button>; })}</div>);
 
   if (scr === 'section') return shell(`GRA · poziom ${lvl}`, () => setScr('level'), <div className="gr-stack">
-    <div className="gr-card"><h3>{ui("Dobór zadań")}</h3><div className="gr-chips">{[5, 10, 20].map(n => <button key={n} className="soft" onClick={() => start({ d: 'mix', n, mode: 'train' })}>{`Mieszane ${n}`}</button>)}<button className="soft" onClick={() => start({ d: 'mix', n: 10, mode: 'duel' })}>{ui("⚔ Pojedynek")}</button><button className="soft" onClick={() => start({ d: 'mix', n: 15, mode: 'master' })}>{ui("🏆 Mistrz")}</button></div>
-      <label className="gr-check"><input type="checkbox" checked={save.timer} onChange={(e: any) => sv(s => { s.timer = e.target.checked; })} />{ui("Pokaż czasomierz (opcjonalnie)")}</label></div>
+    <div className="gr-card"><h3>Dobór zadań</h3><div className="gr-chips">{[5, 10, 20].map(n => <button key={n} className="soft" onClick={() => start({ d: 'mix', n, mode: 'train' })}>{`Mieszane ${n}`}</button>)}<button className="soft" onClick={() => start({ d: 'mix', n: 10, mode: 'duel' })}>⚔ Pojedynek</button><button className="soft" onClick={() => start({ d: 'mix', n: 15, mode: 'master' })}>🏆 Mistrz</button></div>
+      <label className="gr-check"><input type="checkbox" checked={save.timer} onChange={(e: any) => sv(s => { s.timer = e.target.checked; })} />Pokaż czasomierz (opcjonalnie)</label></div>
     {DZIALY.filter(d => pool.some(t => t.d === d.id)).map(d => { const dp = pool.filter(t => t.d === d.id), m = mastery(save, dp); return <div key={d.id} className="gr-card" style={{ '--gc': `var(--gr-${d.color})` } as any}>
-      <h3><span className="gr-ic">{d.icon}</span>{d.name}{d.ext ? <small className="gr-ext">{ui("rozszerzenie")}</small> : null}<small>{`kl. ${d.kl[0]}–${d.kl[1]}`}</small></h3>
+      <h3><span className="gr-ic">{d.icon}</span>{d.name}{d.ext ? <small className="gr-ext">rozszerzenie</small> : null}<small>{`kl. ${d.kl[0]}–${d.kl[1]}`}</small></h3>
       <div className="gr-bar2" role="img" aria-label={`Opanowanie ${m.pct}%`}><i style={{ width: `${m.pct}%` }} /></div><small>{`Opanowanie ${m.pct}% · ${dp.length} zadań${m.due ? ` · do powtórki: ${m.due}` : ''}`}</small>
       <div className="gr-chips">{[5, 10, 20].map(n => <button key={n} className="primary" onClick={() => start({ d: d.id, n, mode: 'train' })}>{n}</button>)}</div></div>; })}
-    <div className="gr-card"><h3>{ui("Mechaniki")}</h3><div className="gr-chips">{MECHS.filter(m => m.types).map(m => <button key={m.id} className="soft" onClick={() => start({ d: 'mix', mech: m.id, n: 10, mode: 'train' })} title={m.desc}>{m.name}</button>)}<button className="soft" onClick={() => start({ d: 'mix', mech: 'C', n: 10, mode: 'train' })}>{ui("Wybór odpowiedzi i przypadki")}</button></div></div></div>);
+    <div className="gr-card"><h3>Mechaniki</h3><div className="gr-chips">{MECHS.filter(m => m.types).map(m => <button key={m.id} className="soft" onClick={() => start({ d: 'mix', mech: m.id, n: 10, mode: 'train' })} title={m.desc}>{m.name}</button>)}<button className="soft" onClick={() => start({ d: 'mix', mech: 'C', n: 10, mode: 'train' })}>Wybór odpowiedzi i przypadki</button></div></div></div>);
 
   if (scr === 'stats') return <Stats save={save} bank={bank} onBack={parent ? onBack : () => setScr('home')} onReset={(sc, label) => setRs({ sc, label, snapshot: kv.getItem(G_KEY), op: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` })} rs={rs} cancel={() => setRs(null)} confirm={() => { if (rs) { const next = structuredClone(save);
       if (kv.getItem(G_KEY) !== rs.snapshot || (rs.snapshot !== null && JSON.stringify(gLoad()) !== JSON.stringify(save))) throw Error();
@@ -103,52 +102,52 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
     <div className="gr-card gr-hero"><div aria-hidden="true" className="realm ink-book" /><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
-    <button className="deliveryStart" onClick={()=>setScr('kurier')}>{ui("✉　Kurier · Rzeczownik")} <small>{ui("7 przypadków · ok. 30 min →")}</small></button>
-    <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>{ui("NAUKA")}</b><small>{ui("Encyklopedia gramatyki")}</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>{ui("GRA")}</b><small>{ui("Ćwicz i zdobywaj XP")}</small></button></div>
+    <button className="deliveryStart" onClick={()=>setScr('kurier')}>✉　Kurier · Rzeczownik <small>7 przypadków · ok. 30 min →</small></button>
+    <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>NAUKA</b><small>Encyklopedia gramatyki</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>GRA</b><small>Ćwicz i zdobywaj XP</small></button></div>
     <div className="gr-card"><div className="gr-chips">
       {last?.lesson && LESSON[last.lesson] ? <button className="soft" onClick={() => { setLid(last.lesson!); setScr('lesson'); }}>{`▶ Wróć do: ${LESSON[last.lesson].title}`}</button> : last ? <button className="soft" onClick={() => start({ d: last.d, n: 10, mode: 'train' })}>{`▶ Kontynuuj: ${DZ[last.d].short}`}</button> : null}
       <button className="soft" disabled={!wrongCount} onClick={() => start({ d: 'mix', n: 10, mode: 'wrong' })}>{`🔁 Błędy (${wrongCount})`}</button>
       <button className="soft" disabled={!due} onClick={() => start({ d: 'mix', n: 10, mode: 'review' })}>{`⏰ Powtórki (${due})`}</button>
       <button className="soft" disabled={!!dd.done} onClick={() => start({ d: 'mix', n: 5, mode: 'daily' })}>{dd.done ? '✅ Wyzwanie dnia zrobione' : '🔥 Wyzwanie dnia (+50 XP)'}</button></div></div>
-    <div className="gr-card"><h3>{ui("Odznaki")}</h3><div className="gr-chips">{BADGES.map(b => <span key={b.id} className={'gr-badge' + (save.badges[b.id] ? ' on' : '')} title={b.desc}>{(save.badges[b.id] ? '🏅 ' : '🔒 ') + b.name}</span>)}</div></div>
-    <div className="row"><button className="soft" onClick={() => setScr('stats')}>{ui("📊 Statystyki i reset")}</button></div>
+    <div className="gr-card"><h3>Odznaki</h3><div className="gr-chips">{BADGES.map(b => <span key={b.id} className={'gr-badge' + (save.badges[b.id] ? ' on' : '')} title={b.desc}>{(save.badges[b.id] ? '🏅 ' : '🔒 ') + b.name}</span>)}</div></div>
+    <div className="row"><button className="soft" onClick={() => setScr('stats')}>📊 Statystyki i reset</button></div>
     <p className="gr-note">{`Zadań w grze: ${pool.length}. Wszystkie sprawdzone merytorycznie przez AI, jeszcze bez kontroli polonisty. Błąd? Zgłoś go w Ustawieniach.`}</p></div>);
 }
 
 function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string; snapshot: string | null; op: string } | null; cancel: () => void; confirm: () => void }) {
   const due = reviewGroups(save);
   const pv = rs ? resetPreview(save, rs.sc, bank) : null; const acc = (n: number, ok: number) => n ? Math.round(100 * ok / n) + '%' : '–';
-  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label={ui("Wróć")}>←</button><b>{ui("Panel rodzica")}</b></div><div className="gr-stack"><ChronoParent />
-    <div className="gr-card"><h3>{ui("Ogółem")}</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
-    <section className="gr-card"><h3>{ui("Do powtórki")}</h3>
-      <p>{ui("Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.")}</p>
-      {due.length ? <ul>{due.map(r => <li key={r.d + r.lvl}>{DZ[r.d as DzId]?.name || r.d} {ui("· poziom")} {r.lvl} {ui("· zadania:")} {r.n}</li>)}</ul> : <p>{ui("Brak zaległych powtórek.")}</p>}
+  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica</b></div><div className="gr-stack"><ChronoParent />
+    <div className="gr-card"><h3>Ogółem</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
+    <section className="gr-card"><h3>Do powtórki</h3>
+      <p>Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.</p>
+      {due.length ? <ul>{due.map(r => <li key={r.d + r.lvl}>{DZ[r.d as DzId]?.name || r.d} · poziom {r.lvl} · zadania: {r.n}</li>)}</ul> : <p>Brak zaległych powtórek.</p>}
     </section>
-    <section className="gr-card"><h3>{ui("Mechaniki w tym cyklu")}</h3><p>{ui("Czas do odpowiedzi, maksymalnie 120 s na próbę. Reset działu lub poziomu pozostawia te statystyki.")}</p>
+    <section className="gr-card"><h3>Mechaniki w tym cyklu</h3><p>Czas do odpowiedzi, maksymalnie 120 s na próbę. Reset działu lub poziomu pozostawia te statystyki.</p>
       {MECHS.map(m => { const s = save.mech[m.id]; return <div className="gr-line" key={m.id}><b>{m.name}</b>
-        {s?.n ? <><p>{s.ok} {ui("z")} {s.n} {ui("poprawnie ·")} {acc(s.n,s.ok)} · {s.sec} s</p>
-        <button className="soft" aria-label={'Reset – ' + m.name} onClick={() => onReset({ kind: 'mech', m: m.id }, 'Mechanika – ' + m.name)}>Reset</button></> : <p>{ui("Brak prób")}</p>}</div>; })}
+        {s?.n ? <><p>{s.ok} z {s.n} poprawnie · {acc(s.n,s.ok)} · {s.sec} s</p>
+        <button className="soft" aria-label={'Reset – ' + m.name} onClick={() => onReset({ kind: 'mech', m: m.id }, 'Mechanika – ' + m.name)}>Reset</button></> : <p>Brak prób</p>}</div>; })}
     </section>
-    <div className="gr-card"><h3>{ui("Reset (dla rodzica)")}</h3><p className="gr-note">{ui("Archiwum zawiera 30 ostatnich resetów GRAMMA. Historia we wspólnych statystykach zostaje. Najpierw zobaczysz, czego dotyczy.")}</p>
-      <div className="gr-chips"><button className="soft" onClick={() => onReset({ kind: 'cycle' }, 'Nowy cykl nauki GRAMMA')}>{ui("Nowy cykl nauki (cały moduł)")}</button>{DZIALY.filter(d => Object.values(save.tasks).some(x => x.d === d.id)).map(d => <button key={d.id} className="soft" onClick={() => onReset({ kind: 'dzial', d: d.id }, `Dział: ${d.name}`)}>{d.short}</button>)}{[1, 2, 3, 4, 5].map(l => <button key={l} className="soft" onClick={() => onReset({ kind: 'level', lvl: l as Lvl }, `Poziom ${l}`)}>{`Poziom ${l}`}</button>)}</div>
+    <div className="gr-card"><h3>Reset (dla rodzica)</h3><p className="gr-note">Archiwum zawiera 30 ostatnich resetów GRAMMA. Historia we wspólnych statystykach zostaje. Najpierw zobaczysz, czego dotyczy.</p>
+      <div className="gr-chips"><button className="soft" onClick={() => onReset({ kind: 'cycle' }, 'Nowy cykl nauki GRAMMA')}>Nowy cykl nauki (cały moduł)</button>{DZIALY.filter(d => Object.values(save.tasks).some(x => x.d === d.id)).map(d => <button key={d.id} className="soft" onClick={() => onReset({ kind: 'dzial', d: d.id }, `Dział: ${d.name}`)}>{d.short}</button>)}{[1, 2, 3, 4, 5].map(l => <button key={l} className="soft" onClick={() => onReset({ kind: 'level', lvl: l as Lvl }, `Poziom ${l}`)}>{`Poziom ${l}`}</button>)}</div>
       {rs && pv ? <div className="confirm" role="alertdialog" aria-labelledby="gr-rs"><p id="gr-rs"><b>{rs.label}</b></p><p>{`Zostanie zarchiwizowane: zadań ${pv.tasks}, rozwiązanych ${pv.solved}, błędów w banku ${pv.wrong}${pv.sessions ? `, sesji ${pv.sessions}` : ''}, XP ${pv.xp}.`}</p>{pv.tasks || rs.sc.kind === 'cycle' || rs.sc.kind === 'mech'
         ? <ParentConfirm key={rs.op} commit={confirm} label="Zarchiwizuj i zacznij od nowa" cancel={cancel} />
-        : <button className="ghost" onClick={cancel}>{ui("Brak wyników · zamknij")}</button>}</div> : null}
-      {save.history.length ? <><h4>{ui("Archiwum")}</h4><ul>{save.history.map((h, i) => <li key={i}>{`${new Date(h.at).toLocaleDateString(locale())} · ${h.label} · ${h.solved} rozw. · ${h.acc}% · ${h.xp} XP`}</li>)}</ul></> : null}</div><OtherGames /></div></div>;
+        : <button className="ghost" onClick={cancel}>Brak wyników · zamknij</button>}</div> : null}
+      {save.history.length ? <><h4>Archiwum</h4><ul>{save.history.map((h, i) => <li key={i}>{`${new Date(h.at).toLocaleDateString('pl-PL')} · ${h.label} · ${h.solved} rozw. · ${h.acc}% · ${h.xp} XP`}</li>)}</ul></> : null}</div><OtherGames /></div></div>;
 }
 
 function LessonView({ l, saved, onSave, onVisit, onPractice }: { l: (typeof LESSONS)[number]; saved: boolean; onSave: () => void; onVisit: () => void; onPractice: () => void }) {
   const [pick, setPick] = useState<number | null>(null); const [code, setCode] = useState<string>('');
   useEffect(() => { onVisit(); }, [l.id]);
   return <div className="gr-stack">
-    <div className="gr-card"><p className="gr-tags">{`kl. ${l.kl[0]}–${l.kl[1]}`}{l.ext ? <small className="gr-ext">{ui("rozszerzenie")}</small> : null}</p><h3>{ui("Co to jest?")}</h3><p>{l.def}</p><h3>{ui("Po co to wiedzieć?")}</h3><p>{l.why}</p><h3>{ui("Pytania pomocnicze")}</h3><ul>{l.qs.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
-    <div className="gr-card"><h3>{ui("Przykłady")}</h3><ul>{l.examples.map((x, i) => <li key={i}>{mark(x)}</li>)}</ul>
-      <h3>{ui("Zdania z analizą (dotknij wyrazu)")}</h3>{l.sentences.map((s, i) => <p key={i} className="gr-sent">{s.split(' ').map((w, j) => { const [a, c] = w.split('|'); return c && ANAL[c] ? <button key={j} className={'gr-w' + (code === `${i}:${j}` ? ' on' : '')} onClick={() => setCode(code === `${i}:${j}` ? '' : `${i}:${j}`)}>{a}</button> : <span key={j}>{a + ' '}</span>; })}</p>)}
+    <div className="gr-card"><p className="gr-tags">{`kl. ${l.kl[0]}–${l.kl[1]}`}{l.ext ? <small className="gr-ext">rozszerzenie</small> : null}</p><h3>Co to jest?</h3><p>{l.def}</p><h3>Po co to wiedzieć?</h3><p>{l.why}</p><h3>Pytania pomocnicze</h3><ul>{l.qs.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+    <div className="gr-card"><h3>Przykłady</h3><ul>{l.examples.map((x, i) => <li key={i}>{mark(x)}</li>)}</ul>
+      <h3>Zdania z analizą (dotknij wyrazu)</h3>{l.sentences.map((s, i) => <p key={i} className="gr-sent">{s.split(' ').map((w, j) => { const [a, c] = w.split('|'); return c && ANAL[c] ? <button key={j} className={'gr-w' + (code === `${i}:${j}` ? ' on' : '')} onClick={() => setCode(code === `${i}:${j}` ? '' : `${i}:${j}`)}>{a}</button> : <span key={j}>{a + ' '}</span>; })}</p>)}
       {code ? (() => { const [i, j] = code.split(':').map(Number); const c = l.sentences[i]?.split(' ')[j]?.split('|')[1]; return c && ANAL[c] ? <p className="gr-expl"><b>{ANAL[c][0]}</b>{' – ' + ANAL[c][1]}</p> : null; })() : null}</div>
     {l.table ? <div className="gr-card"><table className="gr-tab"><thead><tr>{l.table.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead><tbody>{l.table.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div> : null}
-    <div className="gr-card"><h3>{ui("Typowe błędy")}</h3><ul>{l.mistakes.map((x, i) => <li key={i}>{x}</li>)}</ul>{l.exceptions.length ? <><h3>{ui("Wyjątki")}</h3><ul>{l.exceptions.map((x, i) => <li key={i}>{x}</li>)}</ul></> : null}<h3>{ui("Jak zapamiętać?")}</h3><ul>{l.tips.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
-    <div className="gr-card"><h3>{ui("Sprawdź się")}</h3><p>{l.check.q}</p><div className="gr-opts">{l.check.opts.map((o, i) => <button key={i} className={'gr-opt' + (pick === i ? (i === l.check.ok ? ' good' : ' bad') : '')} onClick={() => setPick(i)}>{o}</button>)}</div>{pick != null ? <p className="gr-expl">{(pick === l.check.ok ? 'Tak! ' : 'Jeszcze nie. ') + l.check.ex}</p> : null}</div>
-    <div className="row"><button className="primary" onClick={onPractice}>{ui("🎮 Ćwicz to")}</button><button className="soft" onClick={onSave} aria-pressed={saved}>{saved ? '⭐ Zapisane do powtórki' : '☆ Zapisz do powtórki'}</button></div></div>;
+    <div className="gr-card"><h3>Typowe błędy</h3><ul>{l.mistakes.map((x, i) => <li key={i}>{x}</li>)}</ul>{l.exceptions.length ? <><h3>Wyjątki</h3><ul>{l.exceptions.map((x, i) => <li key={i}>{x}</li>)}</ul></> : null}<h3>Jak zapamiętać?</h3><ul>{l.tips.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
+    <div className="gr-card"><h3>Sprawdź się</h3><p>{l.check.q}</p><div className="gr-opts">{l.check.opts.map((o, i) => <button key={i} className={'gr-opt' + (pick === i ? (i === l.check.ok ? ' good' : ' bad') : '')} onClick={() => setPick(i)}>{o}</button>)}</div>{pick != null ? <p className="gr-expl">{(pick === l.check.ok ? 'Tak! ' : 'Jeszcze nie. ') + l.check.ex}</p> : null}</div>
+    <div className="row"><button className="primary" onClick={onPractice}>🎮 Ćwicz to</button><button className="soft" onClick={onSave} aria-pressed={saved}>{saved ? '⭐ Zapisane do powtórki' : '☆ Zapisz do powtórki'}</button></div></div>;
 }
 
 /* ---- jedno zadanie: wszystkie typy rozwiązywane dotykiem */
@@ -173,18 +172,18 @@ function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTa
       case 'choice': return <><p className="gr-text">{mark(t.text)}</p><div className="gr-opts">{options.map(({o, i}) => <button key={i} disabled={lock} aria-pressed={String(A.choice === i)} className={'gr-opt' + (A.choice === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '') + (lock && A.choice === i && !t.ok.includes(i) ? ' bad' : '')} onClick={() => setA({ choice: i })}>{o}</button>)}</div></>;
       case 'build': return <><p className="gr-text gr-built" aria-live="polite">{A.build?.length ? A.build.join(' ') + t.end : 'Stuknij cząstki w wybranej kolejności (szyk jest dowolny).'}</p>
         <div className="gr-chips">{poolB.map((p, i) => { const used = (A.build || []).includes(p); return <button key={i} disabled={lock} className={'gr-w' + (used ? ' on' : '')} onClick={() => setA({ build: used ? (A.build || []).filter(x => x !== p) : [...(A.build || []), p] })}>{p}</button>; })}</div>
-        {lock ? <p className="gr-expl">{`Przykład: ${t.model}`}</p> : <button className="ghost" onClick={() => setA({ build: [] })}>{ui("Wyczyść")}</button>}</>;
+        {lock ? <p className="gr-expl">{`Przykład: ${t.model}`}</p> : <button className="ghost" onClick={() => setA({ build: [] })}>Wyczyść</button>}</>;
       case 'fix': return <><div className="gr-chips">{t.words.map((w, i) => <button key={i} disabled={lock} className={'gr-w' + (A.fix?.word === i ? ' on' : '') + (lock && i === t.bad ? ' good' : '')} onClick={() => setA({ fix: { word: i, opt: -1 } })}>{w}</button>)}</div>
-        {A.fix ? <><p>{ui("Jak powinno być?")}</p><div className="gr-opts">{options.map(({o, i}) => <button key={i} disabled={lock} className={'gr-opt' + (A.fix!.opt === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '')} onClick={() => setA({ fix: { word: A.fix!.word, opt: i } })}>{o}</button>)}</div></> : <p className="gr-note">{ui("Najpierw dotknij błędnego wyrazu.")}</p>}</>;
+        {A.fix ? <><p>Jak powinno być?</p><div className="gr-opts">{options.map(({o, i}) => <button key={i} disabled={lock} className={'gr-opt' + (A.fix!.opt === i ? ' on' : '') + (lock && t.ok.includes(i) ? ' good' : '')} onClick={() => setA({ fix: { word: A.fix!.word, opt: i } })}>{o}</button>)}</div></> : <p className="gr-note">Najpierw dotknij błędnego wyrazu.</p>}</>;
       case 'map': return <div className="gr-stack">{t.units.map((u, i) => t.labels[i] < 0 ? <span key={i}>{u}</span> : <div key={i} className="gr-line" role="group" aria-label={u}><b>{u}</b><div className="gr-chips">{t.cats.map((c, k) => <button key={k} disabled={lock} aria-pressed={String(A.map?.[i] === k)} className={'gr-opt' + (A.map?.[i] === k ? ' on' : '') + (lock && t.labels[i] === k ? ' good' : '') + (lock && A.map?.[i] === k && t.labels[i] !== k ? ' bad' : '')} onClick={() => set('map', t.units.length, i, k)}>{c}</button>)}</div></div>)}</div>;
       case 'pairs': return <div className="gr-stack">{t.pairs.map((p, i) => <div key={i} className="gr-line" role="group" aria-label={p[0]}><b>{p[0]}</b><div className="gr-chips">{rightP.map(([txt, orig]) => <button key={orig} disabled={lock} aria-pressed={String(A.pairs?.[i] === orig)} className={'gr-opt' + (A.pairs?.[i] === orig ? ' on' : '') + (lock && orig === i ? ' good' : '') + (lock && A.pairs?.[i] === orig && orig !== i ? ' bad' : '')} onClick={() => set('pairs', t.pairs.length, i, orig)}>{txt}</button>)}</div></div>)}</div>;
-      case 'gap': return <><p className="gr-text">{t.text.split('___').map((x, i, a) => <span key={i}>{x}{i < a.length - 1 ? <input className="gr-gap" disabled={lock} value={A.gap || ''} onChange={(e: any) => setA({ gap: e.target.value })} aria-label={ui("Brakująca forma")} autoCapitalize="none" autoComplete="off" /> : null}</span>)}</p>{t.hint ? <p className="gr-note">{`Podpowiedź: ${t.hint}`}</p> : null}{lock ? <p className="gr-expl">{`Poprawnie: ${t.ok.join(' / ')}`}</p> : null}</>;
+      case 'gap': return <><p className="gr-text">{t.text.split('___').map((x, i, a) => <span key={i}>{x}{i < a.length - 1 ? <input className="gr-gap" disabled={lock} value={A.gap || ''} onChange={(e: any) => setA({ gap: e.target.value })} aria-label="Brakująca forma" autoCapitalize="none" autoComplete="off" /> : null}</span>)}</p>{t.hint ? <p className="gr-note">{`Podpowiedź: ${t.hint}`}</p> : null}{lock ? <p className="gr-expl">{`Poprawnie: ${t.ok.join(' / ')}`}</p> : null}</>;
     }
   })();
   return <div className="gr-card gr-play" style={{ '--gc': `var(--gr-${DZ[t.d].color})` } as any}>
-    <div className="gr-prog" role="progressbar" aria-label={ui("Postęp rundy")} aria-valuemin={0} aria-valuetext={`Zadanie ${idx + 1} z ${n}`} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
+    <div className="gr-prog" role="progressbar" aria-label="Postęp rundy" aria-valuemin={0} aria-valuetext={`Zadanie ${idx + 1} z ${n}`} aria-valuemax={n} aria-valuenow={idx + 1}><i style={{ width: `${100 * (idx + 1) / n}%` }} /></div>
     <p className="gr-meta">{`${idx + 1}/${n} · ${dzName} · ${MECHS.find(m => m.id === mechOf(t, 'train'))!.name}`}{timer ? ` · ⏱ ${Math.round((Date.now() - t0.current) / 1000) + 0 * tick} s` : ''}<span className="gr-kl">{`poziom ${t.lvl} · kl. ${t.kl[0]}–${t.kl[1]}`}{t.ext ? ' · rozszerzenie' : ''}</span></p>
-    <h3 className="gr-cmd">{t.cmd}</h3>{t.t === 'build' && t.first ? <p>{ui("Zacznij od „")}{t.first}”.</p> : null}{body}
-    {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>{ui("📖 Zobacz lekcję")}</button></div></div> : null}
-    <div className="row">{lock ? <button className="primary" onClick={onNext}>{idx + 1 >= n ? tr('Zakończ','Finish') : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>{ui("Sprawdź")}</button>}</div></div>;
+    <h3 className="gr-cmd">{t.cmd}</h3>{t.t === 'build' && t.first ? <p>Zacznij od „{t.first}”.</p> : null}{body}
+    {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>📖 Zobacz lekcję</button></div></div> : null}
+    <div className="row">{lock ? <button className="primary" onClick={onNext}>{idx + 1 >= n ? 'Zakończ' : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>Sprawdź</button>}</div></div>;
 }
