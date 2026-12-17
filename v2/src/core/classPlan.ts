@@ -43,6 +43,13 @@ export function validate(p:Schedule){
   return p;
 }
 export function collect(group:string,clubs:Club[],allowCustom=false):Schedule{
+  group=group.trim().replace(/^kl(?:asa)?\.?\s*(?=\d)/i,'').replace(/\s*[- ]\s*/g,'').toUpperCase();
+  if(!/^(?:[1-9]\d?[A-Z]{0,2}|[A-Z]{1,2})?$/.test(group))throw Error('group');
+  clubs=clubs.filter(c=>c[3].trim()).map(([d,start,end,title])=>{
+    try{check(end&&label(title.trim(),40));times(start,end);}
+    catch{throw Error('club');}
+    return [d,start,end,title.trim()];
+  });
   const rows:Row[]=[];
   PLAN.forEach((day,d)=>day.forEach(([n,id,room])=>{
     if(id.startsWith('c-')&&!allowCustom)throw Error('custom');

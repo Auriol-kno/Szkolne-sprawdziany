@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {plural} from './core/kit';
+import {useState,useRef,useEffect} from 'react';
 import {qrEncode} from './core/qr';
 import jsQR from 'jsqr';
 import {DAYS, PLAN, HOURS,ENDS} from '../content/plan';
@@ -60,47 +61,91 @@ export function Smart({welcome,done,photo,allowed}:Props){
     }catch{message('Nie można odczytać obrazu lub kodu. Sprawdź format i rozmiar.');}
     finally{wait(false);}
   }
+  const panel=useRef<HTMLDivElement|null>(null);
+  const count=PLAN.reduce((sum,d)=>sum+d.length,0);
+  const hasCustom=PLAN.some(day=>day.some(l=>l[1].startsWith('c-')));
+  useEffect(()=>{
+    if(preview||msg)panel.current?.scrollIntoView({block:'start'});
+  },[preview,msg]);
   function generate(){
     reset();
-    try{show({p:collect(group,clubs,custom),before:snapshot(),out:true});}
-    catch{message('Sprawdź plan, godziny, sale, oznaczenie klasy i zgodę na własne nazwy.');}
+    if(!allowed())return;
+    try{
+      const p=collect(group,clubs,custom);
+      setData(png(encode(p)));
+      show({p,before:snapshot(),out:true});
+    }catch(error){
+      const reason=(error as Error).message;
+      message(reason==='group'?'Wpisz klasę, np. 4F, lub zostaw pole puste.':
+        reason==='club'?'Sprawdź nazwę i godziny zajęć dodatkowych. Koniec musi być później niż początek.':
+        reason==='custom'?'Potwierdź poniżej, że nazwy własnych przedmiotów można udostępnić klasie.':
+        'Sprawdź godziny lekcji, powtarzające się numery lekcji i nazwy sal w planie.');
+    }
   }
   function confirmPlan(){
-    if(!preview)return;
-    try{
-      if(!allowed())throw Error();
-      if(preview.out){const code=encode(preview.p);setData(png(code));}
-      else{apply(preview.p,preview.before);reset();done();}
-    }catch{message('Nie zapisano. Sprawdź wolne miejsce, limit przedmiotów i wczytaj plan ponownie.');}
+    if(!preview||preview.out||!allowed())return;
+    try{apply(preview.p,preview.before);reset();done();}
+    catch{message('Nie zapisano. Sprawdź wolne miejsce, limit przedmiotów i wczytaj plan ponownie.');}
   }
-  const transfer=(save:boolean)=>send(data,save).catch(()=>message('Sprawdź dostęp do zdjęć lub spróbuj ponownie.'));
-  const labels=['Skanuj QR aparatem','QR z biblioteki zdjęć','Zrób zdjęcie planu','Plan z biblioteki zdjęć','Wczytaj plik planu'];
-  return <div className="smart stack">
-    {labels.map((label,i)=>welcome&&i>1?null:<label key={i} className="soft">{label}
-      <input type="file" disabled={busy} accept={i===4?'.ku1,.txt,text/plain':'image/*'} capture={i===0||i===2?'environment':undefined}
+  async function transfer(save:boolean){
+    if(!allowed()||!preview?.out||!data)return;
+    if(snapshot()!==preview.before){reset();message('Plan się zmienił. Wygeneruj nowy kod.');return;}
+    try{await send(data,save);if(save)message('Zapisano obraz kodu QR.');}
+    catch(e){if((e as Error).name!=='AbortError')message('Sprawdź dostęp do zdjęć lub spróbuj ponownie.');}
+  }
+  const labels=['Zeskanuj QR klasy','Wczytaj QR ze zdjęć','Zrób zdjęcie planu','Wybierz zdjęcie planu','Wczytaj plan z pliku'];
+  function picker(i:number){
+    return <label key={i} className="soft">{labels[i]}
+      <input type="file" aria-label={labels[i]} disabled={busy} accept={i===4?'.ku1,.txt,text/plain':'image/*'} capture={i===0||i===2?'environment':undefined}
         onCancel={()=>message('Anulowano. Jeśli aparat się nie otwiera, sprawdź uprawnienia w ustawieniach iOS.')}
-        onChange={(e:any)=>{const f=e.target.files?.[0];e.target.value='';if(f)void read(f,i);}}/></label>)}
-    {!welcome&&!preview?<details><summary>{'Udostępnij plan klasy'}</summary>
-      <p className="note">{'Bez nauczycieli i prywatnych karteczek. Wpisuj wyłącznie informacje dla całej klasy.'}</p>
-      <input aria-label={'Klasa'} placeholder={'Klasa (opcjonalnie), np. 4A'} maxLength={5} value={group} onChange={(e:any)=>setGroup(e.target.value)}/>
-      {PLAN.some(day=>day.some(l=>l[1].startsWith('c-')))?<label><input type="checkbox" checked={custom} onChange={()=>include(!custom)}/>{'Nazwy własnych przedmiotów są publiczne'}</label>:null}
-      {clubs.map((c,i)=><div className="stack" key={i}>
-        <select value={c[0]} onChange={(e:any)=>setClubs(clubs.map((x,j)=>i===j?[+e.target.value,x[1],x[2],x[3]]:x))}>{DAYS.map((_,d)=><option value={d} key={d}>{dayName(d)}</option>)}</select>
-        {[1,2,3].map(k=><input key={k} type={k===3?'text':'time'} aria-label={[ '','Od','Do','Zajęcia'][k]} value={c[k]} maxLength={40} onChange={(e:any)=>setClubs(clubs.map((x,j)=>j===i?Object.assign([...x] as Club,{[k]:e.target.value}):x))}/>)}
-        <button className="soft" onClick={()=>setClubs(clubs.filter((_,j)=>i!==j))}>{'Usuń'}</button></div>)}
-      <button className="soft" disabled={clubs.length>=20} onClick={()=>setClubs([...clubs,[0,'15:00','16:00','']])}>{'+ Wspólne zajęcia'}</button>
-      <button className="primary" onClick={generate}>{'Podgląd przed udostępnieniem'}</button></details>:null}
-    {preview?<><Review p={preview.p}/>
-      {!data?<><p>{preview.out?'Upewnij się, że nie ma tu danych prywatnych.':'Zastąpisz plan i dzwonki. Zachowamy prywatne zajęcia i zapiszemy kopię lokalną.'}</p>
-        <button className="primary" onClick={confirmPlan}>{preview.out?'Wygeneruj kod QR':'Potwierdź import'}</button></>:<>
-        {data.startsWith('KU1:')?<p>{'Plan za duży na QR. Udostępnij plik.'}</p>:<><img alt="QR" src={data}/><button className="soft" onClick={()=>transfer(true)}>{'Zapisz obraz'}</button></>}
-        <button className="primary" onClick={()=>transfer(false)}>{'Udostępnij'}</button></>}
-      <button className="ghost" onClick={reset}>{'Zamknij'}</button></>:null}
+        onChange={(e:any)=>{const f=e.target.files?.[0];e.target.value='';if(f)void read(f,i);}}/></label>;
+  }
+  return <div className="smart stack" ref={panel}>
     <div role="status">{busy?'Odczytywanie…':msg}</div>
+    {preview?<>
+      {preview.out?<>
+        <strong>{preview.p.group?'Plan klasy '+preview.p.group:'Plan lekcji'} · {preview.p.rows.length} {plural(preview.p.rows.length,'lekcja','lekcje','lekcji')}</strong>
+        {data.startsWith('KU1:')?<p>Plan jest za duży na QR. Udostępnij plik, który inni otworzą przez „Wczytaj plan z pliku”.</p>:<>
+          <img alt="Kod QR planu lekcji" src={data}/>
+          <p className="note">Na drugim telefonie wybierz „Zeskanuj QR klasy”. Możesz też wysłać obraz do grupy klasowej.</p>
+          <button className="primary" onClick={()=>transfer(false)}>Udostępnij kod QR</button>
+          <button className="soft" onClick={()=>transfer(true)}>Zapisz obraz QR</button>
+        </>}
+        {data.startsWith('KU1:')?<button className="primary" onClick={()=>transfer(false)}>Udostępnij plik planu</button>:null}
+        <details><summary>Sprawdź zawartość planu</summary><Review p={preview.p}/></details>
+      </>:<>
+        <strong>Sprawdź zmiany w planie</strong>
+        <Review p={preview.p}/>
+        <p>Import zastąpi plan i godziny lekcji. Zachowamy prywatne zajęcia i zapiszemy kopię lokalną.</p>
+        <button className="primary" onClick={confirmPlan}>Potwierdź import</button>
+      </>}
+      <button className="ghost" onClick={reset}>{preview.out?'Wróć':'Anuluj'}</button>
+    </>:<>
+      {!welcome?<><strong>Mój plan</strong>
+        {count?<><button className="primary" disabled={busy} onClick={generate}>Wygeneruj QR mojego planu</button>
+          <p className="note">Kod przekazuje plan jednorazowo, bez nauczycieli i prywatnych karteczek. Po zmianie planu wygeneruj nowy kod.</p>
+          {hasCustom?<label><input type="checkbox" checked={custom} onChange={()=>include(!custom)}/> Zgadzam się na udostępnienie nazw własnych przedmiotów klasie.</label>:null}
+          <details className="qr-options"><summary>Klasa i wspólne zajęcia (opcjonalnie)</summary>
+          <label>Oznaczenie klasy<input placeholder="np. 4F" maxLength={14} value={group} onChange={(e:any)=>setGroup(e.target.value)}/></label>
+          <p className="note">Dodaj tylko zajęcia dla całej klasy. Puste wpisy pominiemy.</p>
+          {clubs.map((c,i)=><div className="stack qr-club" key={i}>
+            <label>Nazwa zajęć<input placeholder="np. Koło szachowe" value={c[3]} maxLength={40} onChange={(e:any)=>setClubs(clubs.map((x,j)=>i===j?[x[0],x[1],x[2],e.target.value]:x))}/></label>
+            <label>Dzień<select value={c[0]} onChange={(e:any)=>setClubs(clubs.map((x,j)=>i===j?[+e.target.value,x[1],x[2],x[3]]:x))}>{DAYS.map((day,d)=><option value={d} key={d}>{day}</option>)}</select></label>
+            {[1,2].map(k=><label key={k}>{k===1?'Od':'Do'}<input type="time" value={c[k]} onChange={(e:any)=>setClubs(clubs.map((x,j)=>j===i?Object.assign([...x] as Club,{[k]:e.target.value}):x))}/></label>)}
+            <button className="soft" onClick={()=>setClubs(clubs.filter((_,j)=>i!==j))}>Usuń zajęcia</button></div>)}
+          <button className="soft" disabled={clubs.length>=20} onClick={()=>setClubs([...clubs,[0,'15:00','16:00','']])}>+ Wspólne zajęcia</button>
+          <button className="primary" disabled={busy} onClick={generate}>Utwórz kod z tymi opcjami</button>
+          </details></>:<><p className="note">Plan jest pusty. Wpisz lekcje lub wczytaj plan od innego ucznia.</p>
+          <button className="soft" data-act="plan-setup">Uzupełnij plan lekcji</button></>}
+      </>:null}
+      <strong>Odbierz plan klasy</strong>
+      {picker(0)}{picker(1)}
+      {!welcome?<details className="qr-other"><summary>Plan ze zdjęcia lub pliku</summary>{picker(2)}{picker(3)}{picker(4)}</details>:null}
     {!welcome&&canUndo()?<button className="ghost" onClick={()=>{
       if(!allowed()||!window.confirm('Przywrócić plan sprzed ostatniego importu?'))return;
       try{undo();done();}catch{message('Nie udało się przywrócić planu.');}
     }}>{'Cofnij ostatni import'}</button>:null}
     {!welcome?<details><summary>{'Historia importowania'}</summary>{history().map(x=><p key={x}>{new Date(x).toLocaleString('pl-PL')}</p>)}</details>:null}
+    </>}
   </div>;
 }

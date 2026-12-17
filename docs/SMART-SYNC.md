@@ -2,6 +2,12 @@
 
 [PR #37](https://github.com/Auriol-kno/Szkolne-sprawdziany/pull/37) rozwija 1.0.18 z PR #36. Wydanie 1.1.0 ma polski interfejs. Kopia dotychczasowych tłumaczeń jest na gałęzi archive/smart-sync-i18n-035139b (035139b). Przenoś z niej tylko potrzebne zmiany po wznowieniu lokalizacji.
 
+## Jak przekazać plan klasie
+
+W Ustawieniach otwórz „Synchronizacja danych klasy”. Jeśli masz zapisane lekcje, wybierz „Wygeneruj QR mojego planu”. Oznaczenie klasy i wspólne zajęcia są opcjonalne. Puste wiersze bez nazwy są pomijane. Sprawdź podgląd przed udostępnieniem.
+
+Na drugim urządzeniu wybierz „Zeskanuj QR klasy” lub „Wczytaj QR ze zdjęć”. Sprawdź różnice i potwierdź import. Po zmianie planu przekaż klasie nowy kod.
+
 ## Przekazanie dla Claude
 
 Źródła są w v2. Plik src/boot.ts wykrywa pierwsze uruchomienie przed migracją. SmartScanner korzysta z istniejącego planShots i Apple Vision. Odczyt angielskich nazw dni i przedmiotów na zdjęciach działa niezależnie od języka interfejsu. Powiększono logo i skróty do powtórek.
