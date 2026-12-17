@@ -14,7 +14,11 @@ const path=require('node:path');
    return r.fulfill({path:path.join(__dirname,'../../app',u.pathname)}).catch(()=>r.abort());
   });
   const click=s=>p.locator(s).first().click();
-  const open=async()=>{await click('.gear');await click('[data-fold=class]>summary')};
+  const open=async()=>{
+    await click('.gear');
+    await p.locator('[data-fold=syncbk] + [data-fold=class] + [data-fold=parent]').waitFor();
+    await click('[data-fold=class]>summary');
+  };
   const check=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   await p.goto('http://localhost/index.html');await p.waitForSelector('.setup');
   await check();
