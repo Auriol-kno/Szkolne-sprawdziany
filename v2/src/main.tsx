@@ -1218,7 +1218,7 @@ async function readPlanShots() {
         return { start: num >= 0 ? b.hours[num] : r.start, end: num >= 0 ? b.ends[num] || hmm(tMin(b.hours[num]) + 45) : r.end, num, raw: r.raw,
           subj: r.subj || (r.fromRange && /\p{L}{3}/u.test(r.raw) ? NEW_SUBJ + r.raw.slice(0, 40) : ''), sure: !!r.subj && r.score >= 0.85 && num >= 0 }; })) };
   } catch (e) {
-    SHOT_MSG = /not implemented|unimplemented|readText/i.test(String((e as Error)?.message || e)) ? 'Zaktualizuj aplikację KlasaUp 4 (App Store / TestFlight), żeby odczytywać zrzuty.' : tr('Nie udało się odczytać zrzutów. Spróbuj jeszcze raz.','Could not read the images. Please try again.');
+    SHOT_MSG = /not implemented|unimplemented|readText/i.test(String((e as Error)?.message || e)) ? tr('Zaktualizuj aplikację KlasaUp 4 (App Store / TestFlight), żeby odczytywać zrzuty.','Update KlasaUp 4 through the App Store or TestFlight to read schedule images.') : tr('Nie udało się odczytać zrzutów. Spróbuj jeszcze raz.','Could not read the images. Please try again.');
   } finally { SHOT_BUSY = false; renderSettings(); }
 }
 function applyImport() {
@@ -1245,23 +1245,23 @@ function applyImport() {
   });
   savePlan(); memRefreshSubjects?.();
   markImported();recordImport();
-  IMP = null; SHOT_MSG = `Zapisano plan: ${n} ${plural(n, 'lekcja', 'lekcje', 'lekcji')}. Sprawdź go w zakładce Plan.`;
+  IMP = null; SHOT_MSG = english ? `Saved ${n} ${n === 1 ? 'lesson' : 'lessons'}. Check your schedule in the Schedule tab.` : `Zapisano plan: ${n} ${plural(n, 'lekcja', 'lekcje', 'lekcji')}. Sprawdź go w zakładce Plan.`;
   render();
 }
 function ImportReview() {
   const I = IMP!, q = RSEQ;
-  const opts = (r: ImpRow) => <>{r.subj.startsWith(NEW_SUBJ) ? <option value={r.subj}>{`＋ nowy przedmiot: ${r.subj.slice(NEW_SUBJ.length)}`}</option> : null}
+  const opts = (r: ImpRow) => <>{r.subj.startsWith(NEW_SUBJ) ? <option value={r.subj}>{`${tr('＋ nowy przedmiot','＋ new subject')}: ${r.subj.slice(NEW_SUBJ.length)}`}</option> : null}
     <option value="">{ui("— pomiń —")}</option>{Object.entries(PSUBJ).map(([k, p]) => <option key={k} value={k}>{subjectName(k)}</option>)}</>;
   return <div className="imp">
     <span className="lbl">{ui("Odczytany plan – sprawdź i popraw")}</span>
     <p className="note">{ui("Zaznaczone na żółto warto sprawdzić. Dni bez zrzutu zostają bez zmian. Sale i nauczyciele z obecnego planu zostają przy tych samych przedmiotach.")}</p>
-    {I.unassigned ? <p className="note imp-warn">{`${I.unassigned} ${plural(I.unassigned, 'zrzut', 'zrzuty', 'zrzutów')} bez rozpoznanego dnia – wybierz dzień przy zrzucie i odczytaj jeszcze raz.`}</p> : null}
+    {I.unassigned ? <p className="note imp-warn">{english ? `${I.unassigned} ${I.unassigned === 1 ? 'image has' : 'images have'} no recognised day. Choose a day for each image and try again.` : `${I.unassigned} ${plural(I.unassigned, 'zrzut', 'zrzuty', 'zrzutów')} bez rozpoznanego dnia – wybierz dzień przy zrzucie i odczytaj jeszcze raz.`}</p> : null}
     {DAYS.map((dn, d) => { const rows = I.days[d]; return <div className="imp-day" key={`${q}-${d}`}><b>{dayName(d)}</b>
       {!rows ? <p className="note">{ui("Brak zrzutu – bez zmian.")}</p> : !rows.length ? <p className="note">{ui("Brak lekcji na zrzucie.")}</p> : rows.map((r, i) =>
         <div className={'imp-row' + (r.sure ? '' : ' unsure')} key={`${q}-${d}-${i}`}>
           <span className="imp-t"><b>{r.num >= 0 ? `${r.num}.` : '?'}</b>{` ${r.start}${r.end ? '–' + r.end : ''}`}</span>
-          <select data-imp={`${d}:${i}`} defaultValue={r.subj} aria-label={`${dn}, ${r.start} – przedmiot`}>{opts(r)}</select>
-          {r.raw && !r.sure ? <small className="imp-raw">{`na zrzucie: „${r.raw}”`}</small> : null}
+          <select data-imp={`${d}:${i}`} defaultValue={r.subj} aria-label={`${dayName(d)}, ${r.start} – ${tr('przedmiot','subject')}`}>{opts(r)}</select>
+          {r.raw && !r.sure ? <small className="imp-raw">{`${tr('na zrzucie','in the image')}: „${r.raw}”`}</small> : null}
         </div>)}</div>; })}
     <details className="pe-hours" open={I.changed}><summary className="lbl">{I.changed ? tr('Dzwonki ze zrzutów (nowe godziny lekcji)','Updated lesson times from images') : tr('Dzwonki ze zrzutów','Lesson times from images')}</summary>
       <div className="imp-bells">{I.hours.map((h, i) => h ? <span key={i}><b>{`${i}.`}</b>{` ${h}–${I.ends[i] || hmm(tMin(h) + 45)}`}</span> : null)}</div></details>
@@ -1274,7 +1274,7 @@ function PlanShots() {
     <p className="note">{ui("Zrób zrzut ekranu planu w dzienniku w widoku „Dzień” – po jednym na każdy dzień od poniedziałku do piątku. Dzień rozpoznamy z nagłówka zrzutu („auto”) – możesz go też wybrać pod zrzutem. Zrzuty zostają tylko na tym urządzeniu.")}</p>
     {SHOTS.length ? <div className="shots">{SHOTS.map(s => <div className="shot" key={`${q}-${s.id}`}>
       <img src={s.img} alt={ui("Zrzut planu")} loading="lazy" />
-      <select data-shot={s.id} defaultValue={s.pick == null ? 'a' : String(s.pick)} aria-label={ui("Dzień na zrzucie")}><option value="a">auto</option>{DAYS_SHORT.map((x, i) => <option key={i} value={i}>{x}</option>)}<option value="5">{ui("tydzień")}</option></select>
+      <select data-shot={s.id} defaultValue={s.pick == null ? 'a' : String(s.pick)} aria-label={ui("Dzień na zrzucie")}><option value="a">auto</option>{DAYS_SHORT.map((x, i) => <option key={i} value={i}>{english ? dayName(i) : x}</option>)}<option value="5">{ui("tydzień")}</option></select>
       <button className="soft pe-del" data-act="shot-del" data-v={s.id} aria-label={ui("Usuń zrzut")}>✕</button></div>)}</div> : null}
     <div className="row"><label className={(SHOTS.length ? 'soft' : 'primary') + ' mm-file'}>{SHOTS.length ? tr('＋ Dodaj zrzuty','＋ Add images') : tr('📷 Wybierz zrzuty','📷 Choose images')}<input key={'sf' + q} type="file" id="shot-file" accept="image/*" multiple hidden={true} /></label>
       {SHOTS.length ? <button className="primary" data-act="shot-read" disabled={!ocr || SHOT_BUSY}>{SHOT_BUSY ? tr('Czytam zrzuty…','Reading images…') : tr('Odczytaj plan','Read schedule')}</button> : null}</div>
@@ -2140,7 +2140,7 @@ document.addEventListener('change', e => {
   if (el.id === 'ln-s' && LNED) { lnRead(); LNED.s = el.value; LNED.dz = ''; renderLn(); return; }
   if (el.id === 'off-voiv' || el.id === 'off-men') { setOffCfg(el.id === 'off-voiv' ? { voiv: el.value } : { men: el.checked }); OFFMSG = ''; renderSettings(); render(); return; }
   if (el.dataset.imp && IMP) { const [d, i] = el.dataset.imp.split(':').map(Number); const r = IMP.days[d]?.[i]; if (r) { r.subj = el.value; r.sure = true; renderSettings(); } return; }
-  if (el.id === 'shot-file' && el.files?.length) { const fs = Array.from(el.files); el.value = ''; SHOT_MSG = 'Dodaję zrzuty…'; renderSettings(); addFiles(fs).then(n => { SHOT_MSG = n ? '' : 'Nie udało się otworzyć zdjęć.'; IMP = null; renderSettings(); }); return; }
+  if (el.id === 'shot-file' && el.files?.length) { const fs = Array.from(el.files); el.value = ''; SHOT_MSG = tr('Dodaję zrzuty…','Adding images…'); renderSettings(); addFiles(fs).then(n => { SHOT_MSG = n ? '' : tr('Nie udało się otworzyć zdjęć.','Could not open the images.'); IMP = null; renderSettings(); }); return; }
   if (el.id === 'my-s') { myRead(); MYF.s = el.value; MYF.d = ''; renderSettings(); return; }
   if (el.id === 'my-d') { myRead(); MYF.d = el.value; return; }
   if (el.id === 'my-files') { myRead(); MYF.files = Array.from(el.files || []).slice(0, 12); MYF.msg = ''; MYF.err = ''; el.value = ''; renderSettings(); return; }
