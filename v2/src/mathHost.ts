@@ -7,7 +7,7 @@ import { kv } from './infra/storage';
 import { createElement, Fragment } from 'react';
 import { showReact, hideReact, HtmlTree } from './ui/react';
 
-export interface MathModule { dispose(): void; root: ShadowRoot; api: { openCh(ch: string): void; parity?(): { view: string; jsx: boolean; legacy: string } } }
+export interface MathModule { dispose(): void; root: ShadowRoot; api: { smart?(run: import("./core/smartMath").SmartRun): void; openCh(ch: string): void; parity?(): { view: string; jsx: boolean; legacy: string } } }
 interface Parsed { css: string; body: string; script: string }
 let PARSED: Parsed | null = null;
 
@@ -72,7 +72,7 @@ export function mountMathModule(host: HTMLElement, src: string, o: { looksCSS: s
   let api: MathModule['api'] = { openCh() { /* */ } };
   try {
     const run = new Function('document', 'localStorage', 'setTimeout', 'setInterval', 'clearInterval', 'parent', 'h', 'Frag', 'showReact', 'HtmlTree',
-      PARSED.script + `\n;return { openCh(ch) { CHV = ch; VIEW = 'ch'; render(); scrollTo(0, 0); }, parity() { return { view: VIEW, jsx: !!MVIEWS[VIEW], legacy: LEGACY[VIEW]() }; } };`);
+      PARSED.script + `\n;return { smart(plan) { startRun(plan.mode==='learn'?'train':'test',{smart:plan,chs:[T[plan.topics[0]].ch],topics:plan.topics,n:plan.n,level:plan.mode==='learn'?'auto':plan.mode==='scan'?1:2,path:false}); }, openCh(ch) { CHV = ch; VIEW = 'ch'; render(); scrollTo(0, 0); }, parity() { return { view: VIEW, jsx: !!MVIEWS[VIEW], legacy: LEGACY[VIEW]() }; } };`);
     api = run(doc, kv, setT, setI, clrI, window, createElement, Fragment, showReact, HtmlTree);
   } catch (e) { console.error('Moduł matematyki:', e); root.innerHTML += '<p style="padding:16px">Nie udało się uruchomić modułu matematyki.</p>'; }
   if (o.ch && /^[a-z0-9]+$/.test(o.ch)) try { api.openCh(o.ch); } catch { /* zostaje start modułu */ }
