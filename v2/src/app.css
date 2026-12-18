@@ -2012,26 +2012,55 @@ html .top .nav.topic .gear svg{width:29px;height:29px}
 
 /* Nauka • krótka ścieżka matematyki */
 .smart{scroll-margin-top:100px;min-width:0}
-.smart .sm-hero{display:flex;align-items:center;text-align:left;gap:12px;padding:14px;border:0;border-radius:18px;background:radial-gradient(ellipse at 85% -20%,#4473cf,transparent 65%),linear-gradient(115deg,#273576,#3535a4);color:white;min-height:96px;width:100%;white-space:normal}
-.smart .sm-hero svg{flex:0 0 23%;max-width:76px}
-.smart .sm-hero b{font-size:1.2rem}
-.smart .sm-hero>b{margin-left:auto;font-size:1.8rem}
 .smart small{display:block;font-weight:600;line-height:1.4;margin-top:4px;font-size:.85rem}
 .smart .sm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px}
 .smart button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
 .smart .sm-grid button{display:flex;gap:10px;align-items:center;text-align:left}
 .smart .sm-grid span{background:var(--card);border-radius:11px;min-width:32px;padding:6px;text-align:center}
-.smart .sm-head,.smart .sm-item,.smart label,.smart .sm-item button:first-child{display:flex;align-items:center;gap:9px;text-align:left}
+.smart .sm-head,.smart label{display:flex;align-items:center;gap:9px;text-align:left}
 .smart label{min-height:44px}
 .smart input[type=checkbox]{width:21px;height:21px;flex-shrink:0;accent-color:var(--c-math)}
 .smart input[type=date]{max-width:76%;min-width:0}
 .smart .sm-head button{flex-shrink:0}
-.smart .sm-focus{padding:16px;border-radius:18px;background:var(--cs-math);display:grid;gap:10px}
+.smart .sm-focus{padding:16px;border-radius:18px;background:var(--focus-bg);display:grid;gap:10px}
 .smart .sm-focus>*{margin:0}
 .smart .sm-map summary{cursor:pointer;min-height:44px;font-weight:800;padding:10px 0}
 .smart progress{display:block;margin-top:10px;width:100%;height:8px;accent-color:var(--c-math)}
-.smart .sm-item{border-top:1px solid var(--line);justify-content:space-between;padding:6px 0}
-.smart .sm-item button:last-child{flex-shrink:0;font-size:.82rem;padding:8px}
-.smart .sm-item button:first-child{padding:8px 0}
 .smart .sm-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#929db2}
 .smart .k0{background:#e28622}.smart .k1{background:#8053d6}.smart .k2{background:#467ad5}.smart .k4{background:#169675}
+/* Osobne kolumny zapobiegają ściskaniu tematu przez przycisk o szerokości 100%. */
+.smart .sm-map{container-type:inline-size;min-width:0;width:100%}
+.smart .sm-item{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.smart .sm-item button,.smart .sm-head button{width:auto;min-width:0;max-width:100%;margin:0;flex:none;word-break:normal;overflow-wrap:normal}
+.smart .sm-item .sm-topic{display:grid;grid-template-columns:11px minmax(0,1fr);align-items:center;text-align:left;gap:9px;padding:4px 0;background:none;color:var(--fg);border:0;box-shadow:none;white-space:normal;line-height:1.35;font-size:1rem}
+.smart .sm-topic span:last-child{min-width:0;hyphens:auto;overflow-wrap:break-word}
+.smart .sm-item button:last-child{font-size:.875rem;padding:9px 12px}
+@container (max-width:310px){.smart .sm-item{grid-template-columns:minmax(0,1fr);gap:5px}.smart .sm-item button:last-child{justify-self:stretch}}
+.smart .sm-head b{min-width:0;overflow-wrap:break-word}
+details.ogarniacz{min-width:0;margin:0;padding:12px;scroll-margin-top:135px}
+details.ogarniacz>summary.subj-panel-h{display:grid;grid-template-columns:58px minmax(0,1fr) 16px;align-items:center;gap:10px}
+details.ogarniacz>summary h2{font-size:clamp(.95rem,4vw,1.15rem);line-height:1.15;overflow-wrap:break-word}
+details.ogarniacz:not([open])>summary .fold-ar::before{content:none}
+.og-icons{position:relative;width:58px;height:53px;display:block}
+.og-icons>span{display:grid;place-items:center;position:absolute;width:25px;height:25px;border:1px solid var(--card);border-radius:9px}
+.og-icons>span:nth-child(1){left:1px;top:3px;transform:rotate(-10deg)}
+.og-icons>span:nth-child(2){right:1px;top:3px;transform:rotate(10deg)}
+.og-icons>span:nth-child(3){left:1px;bottom:0}
+.og-icons>span:nth-child(4){right:1px;bottom:0}
+.og-icons>span:nth-child(5){left:16px;top:14px;box-shadow:0 2px 3px #0002}
+.og-icons .ico{width:18px;height:18px}
+.ogarniacz h2,.ogarniacz p{margin:0}
+.subject-choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.subject-choices button{display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 14px;gap:12px;text-align:left;border:1px solid var(--line);padding:11px 14px 11px 11px;color:var(--fg);background:var(--card);background:color-mix(in srgb,var(--badge) 8%,var(--card));border-radius:17px;width:100%;min-width:0;white-space:normal}
+.subject-choices .course-icon{display:grid;place-items:center;width:44px;height:44px;color:white;background:var(--badge);border-radius:14px;font:bold 22px system-ui}
+.course-icon svg{width:29px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.subject-choices b{font-size:1.05rem}
+.subject-choices small{display:block;font-size:.84rem;margin-top:3px;line-height:1.35;font-weight:600}
+.subject-choices button>span:last-child{font-size:1.6rem}
+.sg-sec{scroll-margin-top:155px}
+.home-foot{flex-direction:column;align-items:flex-start;gap:10px}
+.web-demo{margin:auto;border:2px solid var(--line);border-radius:24px;width:min(92vw,380px);padding:20px;text-align:center;background:var(--card);color:var(--fg);max-height:88dvh;overflow:auto}
+.web-demo::backdrop{background:rgba(12,13,44,.68)}
+.web-demo svg.qr{width:min(100%,260px,43vh);height:auto;display:block;margin:auto}
+.sm-scope{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.sm-scope button{font-size:.92rem}

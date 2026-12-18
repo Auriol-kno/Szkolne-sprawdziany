@@ -1,7 +1,7 @@
 /* Ustawienia → Synchronizacja (opcjonalnie) i automatyczna synchronizacja w tle. */
 import { Cloud, SyncError, tracked, type Role, type Prefer, type InviteRole } from './core/sync';
 import { qrSvg } from './core/qr';
-const WEB_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/app/';
+import {DEMO,WEB_URL} from './infra/flags';
 /** strona zaproszenia (kod QR prowadzi tutaj; stamtąd do aplikacji albo przeglądarki) */
 const JOIN_URL = 'https://auriol-kno.github.io/Szkolne-sprawdziany/dolacz/';
 const REPO_SQL = 'https://github.com/Auriol-kno/Szkolne-sprawdziany/blob/main/supabase/schema.sql';
@@ -70,7 +70,7 @@ export const isViewer = () => syncOn() && cloud.meta.role === 'viewer';
 
 /** synchronizacja; gdy przyszły zmiany z innego urządzenia – przeładowanie (tylko na wolnym ekranie startowym) */
 export async function syncNow(manual = false, prefer?: Prefer): Promise<void> {
-  if (PREVIEW) return;
+  if (PREVIEW || DEMO) return;
   if (!syncOn() || BUSY) return;
   BUSY = true; if (manual) { ERR = ''; MSG = 'Synchronizuję…'; C.renderSettings(); }
   APPLYING = true;
@@ -99,7 +99,7 @@ function schedule() { if (!syncOn() || APPLYING || isViewer()) return; if (TIMER
 
 export function initSync(c: Ctx) {
   C = c;
-  if (PREVIEW) return; // podgląd V3: synchronizacja odłączona (tryb testowy)
+  if (PREVIEW || DEMO) return; // podgląd V3: synchronizacja odłączona (tryb testowy)
   const set = Storage.prototype.setItem, rem = Storage.prototype.removeItem;
   Storage.prototype.setItem = function (k: string, v: string) { set.call(this, k, v); if (this === localStorage && tracked(k)) schedule(); };
   Storage.prototype.removeItem = function (k: string) { rem.call(this, k); if (this === localStorage && tracked(k)) schedule(); };
@@ -138,7 +138,7 @@ function vServer(): string {
 }
 const when = (t: number) => t ? new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'jeszcze nie';
 export function vSync(): string {
-  if (PREVIEW) return '<p class="set-desc">Podgląd V3 – tryb testowy: synchronizacja z chmurą jest wyłączona, dane zostają tylko w tej przeglądarce.</p>';
+  if (PREVIEW || DEMO) return '<p class="set-desc">W podglądzie synchronizacja z chmurą jest wyłączona.</p>';
   const s = cloud.session, m = cloud.meta, on = !!s && !!m.fam;
   const msg = `${ERR ? `<p class="sy-err" role="alert">${esc(ERR)}</p>` : ''}${MSG && !ERR ? `<p class="okmsg" role="status">${esc(MSG)}</p>` : ''}`;
   let body: string;
@@ -187,7 +187,7 @@ async function run(f: () => Promise<void>) {
 async function first() { MSG = 'Połączono – łączę dane z chmurą…'; C.renderSettings(); BUSY = false; await syncNow(); if (!CHOICE.length) MSG = MSG.startsWith('Pobrano') ? MSG : 'Synchronizacja włączona ✓'; }
 
 export function syncAct(a: string, el: HTMLElement): boolean {
-  if (PREVIEW) return false;
+  if (PREVIEW || DEMO) return false;
   if (!a.startsWith('sy-')) return false;
   MSG = '';
   switch (a) {
@@ -244,7 +244,7 @@ function Server({ seq }: { seq: number }) {
     <div className="row"><button className="soft" data-act="sy-srv">Zapisz własną bazę</button>{sv.custom ? <button className="ghost" data-act="sy-srv-reset">Wróć do domyślnej</button> : null}</div></details>;
 }
 export function Sync({ seq }: { seq: number }) {
-  if (PREVIEW) return <p className="set-desc">Podgląd V3 – tryb testowy: synchronizacja z chmurą jest wyłączona, dane zostają tylko w tej przeglądarce.</p>;
+  if (PREVIEW || DEMO) return <p className="set-desc">W podglądzie synchronizacja z chmurą jest wyłączona.</p>;
   const s = cloud.session, m = cloud.meta, on = !!s && !!m.fam;
   const msg = <>{ERR ? <p className="sy-err" role="alert">{ERR}</p> : null}{MSG && !ERR ? <p className="okmsg" role="status">{MSG}</p> : null}</>;
   let body: any;

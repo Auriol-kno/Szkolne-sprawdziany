@@ -1,4 +1,4 @@
-import { SmartMath, smartAction } from './smartMath';
+import { SmartMath, smartAction, SubjectChoices, finishSmart, showSmartPlan } from './smartMath';
 import type { SmartRun } from './core/smartMath';
 import {Smart} from './smart';
 import {markImported,recordImport,backup as backupSchedule} from './core/classPlan';
@@ -46,7 +46,9 @@ import { showReact, Legacy, raw } from './ui/react';
 import { GameHost } from './ui/GameHost';
 import { SchoolTask, PrintSheet, printTasks } from './ui/school';
 import { Fold } from './ui/Fold';
-import { PREVIEW } from './infra/flags';
+import { PREVIEW, DEMO, WEB_URL } from './infra/flags';
+import {qrSvg} from './core/qr';
+import {focusFor,focusById} from '../content/focus';
 import { defaultName, isNewInstall } from './infra/install';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -60,6 +62,8 @@ let SUBJ: Subject = SUBJECTS[0];
 let DZ: Dzial = SUBJ.dzialy[0];
 interface Item { skill: Skill; q: Question; level: Level }
 interface Run {
+  smart?: SmartRun['mode'];
+  example?: Question;
   /** „Uzupełnij odpowiedź.” po „Sprawdź” bez odpowiedzi – do następnej akcji (V3: stan zamiast dopisywania do DOM) */
   warn?: boolean;
   mode: 'train' | 'test'; label: string; skills: Skill[]; n: number; i: number;
@@ -617,13 +621,14 @@ function vDzial(): string {
   ${memoryPanel(SUBJ.id, d.id)}`;
 }
 
-function startRun(mode: 'train' | 'test', label: string, skills: Skill[], n: number, fixedLevel?: Level) {
+function startRun(mode: 'train' | 'test', label: string, skills: Skill[], n: number, fixedLevel?: Level, smart?: SmartRun['mode']) {
   syncSubj();
   skills = playable(skills); if (!skills.length) return;
   let order: Skill[] = [];
   while (order.length < n) { const s = shuffle(skills); if (order.length && s.length > 1 && s[0] === order[order.length - 1]) s.push(s.shift()!); order = order.concat(s); }
   order = order.slice(0, n);
-  RUN = { mode, label, skills, n, i: 0, items: [], vals: [], res: [], hint: [], seen: new Set(), fixedLevel, done: false };
+  RUN = { smart, mode, label, skills, n, i: 0, items: [], vals: [], res: [], hint: [], seen: new Set(), fixedLevel, done: false };
+  if(smart==='learn') RUN.example=makeItem(skills[0],1,RUN.seen).q;
   (RUN as any).t0 = Date.now(); if (mode === 'test') { RUN.items = order.map(s => makeItem(s, fixedLevel || 2, RUN!.seen)); RUN.vals = order.map(() => []); RUN.res = order.map(() => null); }
   else { (RUN as any).order = order; ensure(0); }
   VIEW = 'run'; render(); scrollTo(0, 0);
@@ -635,7 +640,7 @@ function vRun(): string {
   if (r.mode === 'test') {
     return `<section class="hello"><span class="eyebrow">${SUBJ.name} · próbny sprawdzian</span><h1>${r.label}</h1><p class="lead">Rozwiąż wszystkie zadania, a potem oddaj sprawdzian. Wynik i ocena pojawią się po oddaniu.</p></section>
     ${r.items.map((it, i) => `<section class="card task"><div class="task-h"><span class="tn">Zadanie ${i + 1}.</span><span class="pts">(..... / ${it.q.fields.length} p.)</span><span class="tag">${it.skill.name}</span></div>${qBody(it.q, i, r.vals[i], false, false)}</section>`).join('')}
-    <section class="acts">${CONFIRM ? `<span class="warn">Nie wszystkie zadania są rozwiązane. Oddać mimo to?</span><button class="primary" data-act="handok">Oddaj</button><button class="ghost" data-act="handno">Wracam</button>` : `<button class="primary" data-act="hand">Oddaj sprawdzian</button>`}<button class="soft" data-act="dzial" data-v="${DZ.id}">Przerwij</button></section>`;
+    <section class="acts">${CONFIRM ? `<span class="warn">Nie wszystkie zadania są rozwiązane. Oddać mimo to?</span><button class="primary" data-act="handok">Oddaj</button><button class="ghost" data-act="handno">Wracam</button>` : `<button class="primary" data-act="hand">{r.smart&&r.smart!=='mock'?'Sprawdź odpowiedzi':'Oddaj sprawdzian'}</button>`}<button class="soft" data-act="dzial" data-v="${DZ.id}">Przerwij</button></section>`;
   }
   const it = r.items[r.i], res = r.res[r.i];
   return `<section class="run-top"><span class="t">${r.label}</span><span class="cnt">${r.i + 1} / ${r.n}</span></section><div class="bar"><i style="width:${(r.i + (res ? 1 : 0)) / r.n * 100}%"></i></div>
@@ -666,10 +671,11 @@ function collectMemory(pairs:[string,string][]) {
 function finish() {
   const r = RUN!; r.done = true;
   if (r.mode === 'test') r.items.forEach((it, i) => { const g = gradeQ(it.q, r.vals[i]); r.res[i] = g; record(SUBJ.id, it.skill.id, g.pts / g.max, false); });
+  if(r.smart) finishSmart(SUBJ.id,DZ.id,r.smart,r.items.map((it,i)=>({id:it.skill.id,key:JSON.stringify([it.q.html,it.q.steps,it.q.fields.map(f=>f.item).sort()]),ok:r.res[i]?.pts===r.res[i]?.max})));
   collectMemory(r.items.flatMap((it,i)=>r.res[i]&&r.res[i]!.pts<r.res[i]!.max?[memoryPair(it.q)]:[]));
   const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
   const tasks = r.items.map((it, i) => it && r.res[i] ? { s: it.skill.name, p: r.res[i]!.pts, m: r.res[i]!.max } : null).filter(Boolean) as { s: string; p: number; m: number }[];
-  addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0, tasks, sec: (r as any).t0 ? Math.round((Date.now() - (r as any).t0) / 1000) : undefined });
+  addSession({ subj: SUBJ.id, dzial: DZ.id, mode: r.smart && r.smart!=='mock'?'train':r.mode, label: r.label, pts, max, pct: max ? Math.round(pts / max * 100) : 0, tasks, sec: (r as any).t0 ? Math.round((Date.now() - (r as any).t0) / 1000) : undefined });
   VIEW = 'result'; render(); scrollTo(0, 0);
 }
 function vResult(): string {
@@ -719,7 +725,10 @@ function vProgress(): string {
 
 let smartRun: SmartRun | undefined;
 function returnSmart() {
-  go('memory');
+  if(VIEW==='run')saveDraft();
+  RUN=null;
+  showSmartPlan(SUBJ.id,DZ.id);
+  tabGo('memory');
   document.querySelector('.smart')?.scrollIntoView({block:'start'});
 }
 let MATH_CH = '';
@@ -743,7 +752,7 @@ addEventListener('resize', () => { const h = document.getElementById('math-host'
 
 /* ---------- zapis rozpoczętych ćwiczeń (zostają po odświeżeniu i aktualizacji) ---------- */
 const DRAFT = 'sprawdziany-draft';
-const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id)!;
+const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id) || focusById(id)!;
 function saveDraft() {
   try {
     if (RUN && !RUN.done) kv.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
@@ -755,7 +764,7 @@ let DRAFT_INFO: { label: string; data: any } | null = null;
 function loadDraft() {
   try { const d = JSON.parse(kv.getItem(DRAFT) || 'null'); if (!d) return;
     // starsze zapisy mogły mieć zły przedmiot (dział z innego przedmiotu) – wybieramy przedmiot, który ma ten dział i umiejętności
-    const has = (x: Subject) => x.dzialy.some(z => z.id === d.dz && (d.kind !== 'run' || (d.run?.skills || []).every((id: string) => skillsOf(z).some(k => k.id === id))));
+    const has = (x: Subject) => x.dzialy.some(z => z.id === d.dz && (d.kind !== 'run' || (d.run?.skills || []).every((id: string) => [...skillsOf(z),...focusFor(z.id)].some(k => k.id === id))));
     const s = SUBJECTS.find(x => x.id === d.subj && has(x)) || SUBJECTS.find(has); if (!s) return; d.subj = s.id;
     const label = d.kind === 'run' ? `${s.name}: ${d.run.label} (${d.run.mode === 'test' ? 'sprawdzian' : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian powtórkowy`;
     DRAFT_INFO = { label, data: d }; } catch { DRAFT_INFO = null; }
@@ -1450,8 +1459,19 @@ function SmartScanner({welcome=false}:{welcome?:boolean}){
     await readPlanShots();
   }}/>;
 }
+function WebDemo(){
+  const modal=useRef<HTMLDialogElement|null>(null);
+  return <><button className="home-acc" data-web-demo="" onClick={()=>modal.current?.showModal()} aria-haspopup="dialog">🌐 Wersja web</button>
+    <dialog className="web-demo" ref={modal} aria-labelledby="demo-h" onClick={(e:any)=>{if(e.target===modal.current)modal.current?.close();}}>
+      <div className="stack"><h2 id="demo-h">KlasaUp 4 · demo</h2>
+      <p>Zeskanuj kod aparatem na drugim urządzeniu.</p>
+      <div {...raw(qrSvg(WEB_URL+'?demo=1',{label:'Wersja demonstracyjna KlasaUp 4'}))}/>
+      <p className="note-s">Kod otwiera demo bez logowania. Nie zawiera danych ucznia ani kodu klasy.</p>
+      <button className="primary" onClick={()=>modal.current?.close()}>Zamknij</button></div>
+    </dialog></>;
+}
 function Home() {
-  if(firstRun&&!syncOn())return <section className="card stack setup">
+  if(firstRun&&!syncOn()&&!DEMO)return <section className="card stack setup">
     <img width="74" height="74" src="icon-512.png?v=9" alt="KlasaUp"/>
     <h1>KlasaUp 4</h1>
     <SmartScanner welcome/>
@@ -1465,7 +1485,7 @@ function Home() {
     <button className="home-t home-hero-b" data-act="home-go" data-v="memory" aria-label="Czas na naukę – Nauka przedmiotów" style={{ aspectRatio: `${HOME_HERO.w} / ${HOME_HERO.h}` }}><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} /></button>
     <div className="home-r1">{HOME_TILES.slice(0, 2).map(tile)}</div>
     <div className="home-r2">{HOME_TILES.slice(2).map(tile)}</div>
-    <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button></div>
+    {DEMO?<p className="card">Wersja demo · postępy z nauki znikną po odświeżeniu strony.</p>:     <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button><WebDemo/></div>}
   </section>;
 }
 
@@ -1513,14 +1533,24 @@ function GamesGrid({ d, bare = false }: { d: Dzial; bare?: boolean }) {
       <span className="gm-st">{st ? <><span className="gm-stars" aria-label={`${stars} z 3 gwiazdek`}>{'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>{` najlepiej ${st.best}% · zagrane ${st.plays}×`}</> : 'jeszcze nie grane'}</span>{st ? <Mini p={st.best} /> : null}</span></button>; })}</div>;
   return bare ? grid : <section className="stack"><h2>🎮 Gry</h2>{grid}</section>;
 }
+function Ogarniacz({children}:{children?:any}) {
+  return <details className="subj-panel fold ogarniacz" data-home-fold="og-subjects" open={homeOpen('og-subjects')}>
+    <summary className="subj-panel-h">
+      <span className="og-icons" aria-hidden="true">{SUBJECTS.map(s=>
+        <span key={s.id} style={{background:'var(--cs-'+s.id+')',color:'var(--c-'+s.id+')'}} {...raw(ico(ICONS[s.id],19))}/>)}</span>
+      <h2>Ogarniacz przedmiotowy</h2><span className="fold-ar" aria-hidden="true">›</span>
+    </summary>
+    <div className="stack">{children}</div>
+  </details>;
+}
 function AllGames() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
     <div className="ent-row"><GameButtons /></div>
-    <div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
-    {cur ? <section className="stack sg-sec">{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
+    <Ogarniacz><div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
+    {cur ? <section className="stack sg-sec"><h2>{cur.name}</h2>{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</Ogarniacz></>;
 }
 function Exams({ subj }: { subj: string }) {
   const list = upcoming(subj), open = !!(EXF && EXF.where === 'subject' && EXF.kind === 'test');
@@ -1560,27 +1590,30 @@ function DzialView() {
 function RunView() {
   const r = RUN!;
   if (r.mode === 'test') {
-    return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · próbny sprawdzian`}</span><h1>{r.label}</h1><p className="lead">Rozwiąż wszystkie zadania, a potem oddaj sprawdzian. Wynik i ocena pojawią się po oddaniu.</p></section>
+    return <><section className="hello"><span className="eyebrow">{r.smart?SUBJ.name:`${SUBJ.name} · próbny sprawdzian`}</span><h1>{r.label}</h1><p className="lead">{r.smart?'Rozwiąż zadania bez pomocy. Po oddaniu zobaczysz wynik i wyjaśnienia.':'Rozwiąż wszystkie zadania, a potem oddaj sprawdzian. Wynik i ocena pojawią się po oddaniu.'}</p></section>
       {r.items.map((it, i) => <section className="card task" key={`t${r.label}${i}`}><div className="task-h"><span className="tn">{`Zadanie ${i + 1}.`}</span><span className="pts">{`(..... / ${it.q.fields.length} p.)`}</span><span className="tag">{it.skill.name}</span></div><QBody q={it.q} ns={i} v={r.vals[i]} locked={false} show={false} /></section>)}
-      <section className="acts">{CONFIRM ? <><span className="warn">Nie wszystkie zadania są rozwiązane. Oddać mimo to?</span><button className="primary" data-act="handok">Oddaj</button><button className="ghost" data-act="handno">Wracam</button></> : <button className="primary" data-act="hand">Oddaj sprawdzian</button>}<button className="soft" data-act="dzial" data-v={DZ.id}>Przerwij</button></section></>;
+      <section className="acts">{CONFIRM ? <><span className="warn">Nie wszystkie zadania są rozwiązane. Oddać mimo to?</span><button className="primary" data-act="handok">Oddaj</button><button className="ghost" data-act="handno">Wracam</button></> : <button className="primary" data-act="hand">{r.smart&&r.smart!=='mock'?'Sprawdź odpowiedzi':'Oddaj sprawdzian'}</button>}<button className="soft" data-act={r.smart?"back":"dzial"} data-v={DZ.id}>Przerwij</button></section></>;
   }
   const it = r.items[r.i], res = r.res[r.i];
   return <><section className="run-top"><span className="t">{r.label}</span><span className="cnt">{`${r.i + 1} / ${r.n}`}</span></section><div className="bar"><i style={{ width: `${(r.i + (res ? 1 : 0)) / r.n * 100}%` }} /></div>
+    {r.example&&r.i===0?<section className="card stack"><h2>Najpierw przykład</h2>
+      <div {...raw(r.example.html)}/><b>{memoryPair(r.example)[1]}</b>
+      <p {...raw(r.example.expl)}/><h3>Teraz spróbuj samodzielnie ↓</h3></section>:null}
     <section className="card task" key={`q${r.i}`}><div className="task-h"><span className="tn">{`Zadanie ${r.i + 1}.`}</span><span className="tag">{`${it.skill.name} · ${LV[it.level]}`}</span></div>
       <QBody q={it.q} ns={r.i} v={r.vals[r.i]} locked={!!res} show={!!res} />
       {r.hint[r.i] && !res ? <p className="hint" {...raw(`<b>Podpowiedź:</b> ${it.q.hint || it.skill.hint || ''}`)} /> : null}
       {res ? <div className={`fb ${res.pts === res.max ? 'ok' : res.pts ? 'part' : 'bad'}`} role="status"><p className="fb-v" {...raw(verdict(res))} /><p className="expl" {...raw(it.q.expl)} />{res.msg ? <p className="lvmsg" {...raw(res.msg)} /> : null}</div> : null}
-      <div className="acts">{res ? <button className="primary" data-act="next">{r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button> : <><button className="primary" data-act="check">Sprawdź</button>{r.hint[r.i] || !(it.q.hint || it.skill.hint) ? null : <button className="ghost" data-act="hint">Podpowiedź</button>}</>}<button className="soft sp" data-act="dzial" data-v={DZ.id}>Przerwij</button>{r.warn && !res ? <span className="warn">Uzupełnij odpowiedź.</span> : null}</div>
+      <div className="acts">{res ? <button className="primary" data-act="next">{r.i + 1 < r.n ? 'Następne zadanie' : 'Zobacz wynik'}</button> : <><button className="primary" data-act="check">Sprawdź</button>{r.hint[r.i] || !(it.q.hint || it.skill.hint) ? null : <button className="ghost" data-act="hint">Podpowiedź</button>}</>}<button className="soft sp" data-act={r.smart?"back":"dzial"} data-v={DZ.id}>Przerwij</button>{r.warn && !res ? <span className="warn">Uzupełnij odpowiedź.</span> : null}</div>
     </section></>;
 }
 function ResultView() {
   const r = RUN!; const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
   const pct = max ? Math.round(pts / max * 100) : 0, [g, gl] = gradeOf(pct);
   const weak = [...new Set(r.items.filter((_, i) => r.res[i] && r.res[i]!.pts < r.res[i]!.max).map(it => it.skill))];
-  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · ${r.mode === 'test' ? 'wynik sprawdzianu' : 'koniec treningu'}`}</span><h1>{r.label}</h1></section>
-    <section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${pts} / ${max} p.`}</b><span>{`${pct}%`}{r.mode === 'test' ? <>{' · ocena '}<b>{g}</b>{` (${gl})`}</> : null}</span></div>
+  return <><section className="hello"><span className="eyebrow">{`${SUBJ.name} · ${r.smart?'wynik':r.mode === 'test' ? 'wynik sprawdzianu' : 'koniec treningu'}`}</span><h1>{r.label}</h1></section>
+    <section className="card sq-res"><div><span className="eyebrow">Wynik</span><b className="sq-big">{`${pts} / ${max} p.`}</b><span>{`${pct}%`}{r.mode === 'test' && (!r.smart||r.smart==='mock') ? <>{' · ocena '}<b>{g}</b>{` (${gl})`}</> : null}</span></div>
       <p>{weak.length ? `Do poćwiczenia: ${weak.map(s => s.name).join(', ')}.` : 'Wszystko dobrze – brawo!'}</p>
-      <div className="row">{weak.length ? <button className="primary" data-act="fix">Popraw słabe umiejętności</button> : null}<button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div></section>
+      {r.smart?<button className="primary" data-act="back">Wróć do planu nauki →</button>:<div className="row">{weak.length ? <button className="primary" data-act="fix">Popraw słabe umiejętności</button> : null}<button className="ghost" data-act="dzial" data-v={DZ.id}>Wróć do działu</button></div>}</section>
     {r.mode === 'test' ? r.items.map((it, i) => { const x = r.res[i]!; return <section className="card task" key={i}><div className="task-h"><span className="tn">{`Zadanie ${i + 1}.`}</span><span className="pts">(<span className="got">{x.pts}</span>{` / ${x.max} p.)`}</span><span className="tag">{it.skill.name}</span></div><QBody q={it.q} ns={i} v={r.vals[i]} locked={true} show={true} /><div className={`fb ${x.pts === x.max ? 'ok' : x.pts ? 'part' : 'bad'}`}><p className="expl" {...raw(it.q.expl)} /></div></section>; }) : null}</>;
 }
 function SchoolView() {
@@ -1630,10 +1663,11 @@ function PSubjectView() {
     {nt.length ? <section className="card stack ps-notes"><h2 className="sec-h">Karteczki przy lekcjach</h2><ul className="ps-nl">{nt.map(([d, l]) => <li key={lessonKey(d, l)}><small>{`${DAYS[d]}, lekcja ${l[0]}.`}</small><span>{LNOTES[lessonKey(d, l)]}</span></li>)}</ul></section> : null}</>;
 }
 function GamesPanel() {
-  const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length)); if (!withGames.length) return null;
-  const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
-  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę – wybierz przedmiot" cls="games-panel"><div className="ent-row"><GameButtons /></div>
-    <div className="subj-grid">{withGames.map(s => <button key={s.id} className="subj sq" data-act="games-open" data-v={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`Gry: ${s.name}, ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 44) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`🎮 ${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
+  return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę" cls="games-panel"><div className="ent-row"><GameButtons /></div>
+    <Ogarniacz>
+      <p className="note-s">Wybierz przedmiot i znajdź grę z działu, który ćwiczysz.</p>
+      <SubjectChoices games/>
+    </Ogarniacz>
     <div className="gtop" {...raw(gamesTopHtml())} /></Fold>;
 }
 let FSEQ = 0;
@@ -1883,8 +1917,14 @@ function act(a: string, el: HTMLElement, confirmed = false) {
   const vals = () => RUN!.vals[ns];
   if (a.startsWith('smart-')) {
     smartAction(a.slice(6),v,render,(id,session)=>{
-      SUBJ=MATH(); DZ=SUBJ.dzialy.find(d=>d.id===id)!;
-      smartRun=session;go('math');
+      SUBJ=SUBJECTS.find(s=>s.dzialy.some(d=>d.id===id))!;
+      DZ=SUBJ.dzialy.find(d=>d.id===id)!;
+      if(SUBJ.id==='math'&&!session.topics[0].startsWith('focus-')){smartRun=session;go('math');}
+      else {
+        const skills=[...skillsOf(DZ),...focusFor(DZ.id)].filter(t=>session.topics.includes(t.id));
+        CONFIRM=false;
+        startRun(session.mode==='learn'?'train':'test',session.title+' · '+DZ.name,skills,session.n,session.mode==='scan'?1:undefined,session.mode);
+      }
     },returnSmart);
     return;
   }
@@ -1941,7 +1981,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'draft': resumeDraft(); break;
     case 'draft-del': clearDraft(); render(); break;
     case 'settings-test': SETTINGS = false; SUBJ = SUBJECTS.find(s => s.id === el.dataset.s)!; DZ = SUBJ.dzialy.find(d => d.id === el.dataset.d)!; go('dzial'); break;
-    case 'back': if (VIEW==='math' && smartRun) {returnSmart();break;} if (VIEW === 'obw' && obwBack()) break; go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
+    case 'back': if ((VIEW==='math' && smartRun)||((VIEW==='run'||VIEW==='result')&&RUN?.smart)) {returnSmart();break;} if (VIEW === 'obw' && obwBack()) break; go(VIEW === 'memory' ? MFROM : VIEW === 'game' ? GAME_FROM : PARENT[VIEW]); break;
     case 'subj': SUBJ = SUBJECTS.find(s => s.id === v)!; go(SUBJ.dzialy.length === 1 ? (DZ = SUBJ.dzialy[0], 'dzial') : 'subject'); break;
     case 'dzial': DZ = SUBJ.dzialy.find(d => d.id === v) || DZ; RUN = null; SCH = null;
       if (DZ.legacy && !DZ.schoolTests?.length) { MATH_CH = DZ.legacy.chapter; go('math'); } else go('dzial'); break;
@@ -2008,7 +2048,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
       if (k === 'ml' || k === 'ws') { obwOpen(k === 'ml' ? { c: a as Circ } : { w: a as Ws }); OBWK++; go('obw'); break; }
       const s = SUBJECTS.find(x => x.id === a), d = s?.dzialy.find(x => x.id === b), g = d?.games?.find(x => x.id === c);
       if (s && d && g) { SUBJ = s; DZ = d; GAME = g; GAME_FROM = 'memory'; go('game'); } break; }
-    case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); break;
+    case 'games-open': GSUB = v; SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; go('games'); document.querySelector('.sg-sec')?.scrollIntoView({block:'start'}); break;
     case 'gsub': GSUB = GSUB === v ? '' : v; if (GSUB) SUBJ = SUBJECTS.find(s => s.id === v) || SUBJ; render(); if (GSUB) document.querySelector('.sg-sec')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
     case 'cal': CAL.open = !CAL.open; if (CAL.open) { const d = new Date(); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.sel = todayYmd(); CAL.subj = ''; CAL.note = ''; CAL.off = false; EXF = null; } renderCal(); break;
     case 'cal-close': CAL.open = false; EXF = null; renderCal(); render(); break;
@@ -2190,7 +2230,7 @@ const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookS
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, extraR: () => <GamesPanel />, subjectsR: () => <><SmartMath/><MySubjects /></>, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
-try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
+try { if (!PREVIEW && !DEMO && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
 /* jednorazowo (2026-12-08): sprawdziany ze zdjęć, które powielają wbudowany sprawdzian (ten sam tytuł w tym samym dziale), znikają –
    wbudowany ma już prawdziwe grupy A i B */

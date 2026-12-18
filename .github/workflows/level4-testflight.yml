@@ -1,8 +1,8 @@
 name: LEVEL 4 TestFlight
-run-name: "LEVEL 4 · Smart Sync · TestFlight #${{ github.run_number }} · ${{ github.ref_name }}"
+run-name: "LEVEL 4 · 1.1.1 · Nauka · TestFlight #${{ github.run_number }} · ${{ github.ref_name }}"
 on:
   workflow_dispatch:
-  # Only the explicitly approved merge of 1.1.0. Future versions stay manual.
+  # Only the explicitly approved merge of 1.1.1. Future versions stay manual.
   push:
     branches: [main]
     paths: ['ios-app/VERSION']
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || (github.event.before == 'c8df742169ac76176ef0860671f8b6e47925d68a' && startsWith(github.event.head_commit.message, 'LEVEL 4 1.1.0 [testflight-smart-c8df742]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.before == '66f29bc512789cd2336e1489732c4d62ef275526' && startsWith(github.event.head_commit.message, 'LEVEL 4 1.1.1 [testflight-66f29bc]'))
     runs-on: macos-26
     environment: testflight
     steps:
