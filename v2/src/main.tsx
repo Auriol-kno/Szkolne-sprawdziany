@@ -46,7 +46,9 @@ import { showReact, Legacy, raw } from './ui/react';
 import { GameHost } from './ui/GameHost';
 import { SchoolTask, PrintSheet, printTasks } from './ui/school';
 import { Fold } from './ui/Fold';
-import { PREVIEW } from './infra/flags';
+import { PREVIEW, DEMO, WEB_URL } from './infra/flags';
+import {qrSvg} from './core/qr';
+import {focusFor,focusById} from '../content/focus';
 import { defaultName, isNewInstall } from './infra/install';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -669,7 +671,7 @@ function collectMemory(pairs:[string,string][]) {
 function finish() {
   const r = RUN!; r.done = true;
   if (r.mode === 'test') r.items.forEach((it, i) => { const g = gradeQ(it.q, r.vals[i]); r.res[i] = g; record(SUBJ.id, it.skill.id, g.pts / g.max, false); });
-  if(r.smart) finishSmart(SUBJ.id,DZ.id,r.smart,r.items.map((it,i)=>({id:it.skill.id,ok:r.res[i]?.pts===r.res[i]?.max})));
+  if(r.smart) finishSmart(SUBJ.id,DZ.id,r.smart,r.items.map((it,i)=>({id:it.skill.id,key:JSON.stringify([it.q.html,it.q.steps,it.q.fields.map(f=>f.item).sort()]),ok:r.res[i]?.pts===r.res[i]?.max})));
   collectMemory(r.items.flatMap((it,i)=>r.res[i]&&r.res[i]!.pts<r.res[i]!.max?[memoryPair(it.q)]:[]));
   const pts = r.res.reduce((a, x) => a + (x ? x.pts : 0), 0), max = r.res.reduce((a, x) => a + (x ? x.max : 0), 0);
   const tasks = r.items.map((it, i) => it && r.res[i] ? { s: it.skill.name, p: r.res[i]!.pts, m: r.res[i]!.max } : null).filter(Boolean) as { s: string; p: number; m: number }[];
@@ -750,7 +752,7 @@ addEventListener('resize', () => { const h = document.getElementById('math-host'
 
 /* ---------- zapis rozpoczętych ćwiczeń (zostają po odświeżeniu i aktualizacji) ---------- */
 const DRAFT = 'sprawdziany-draft';
-const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id)!;
+const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id) || focusById(id)!;
 function saveDraft() {
   try {
     if (RUN && !RUN.done) kv.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
@@ -762,7 +764,7 @@ let DRAFT_INFO: { label: string; data: any } | null = null;
 function loadDraft() {
   try { const d = JSON.parse(kv.getItem(DRAFT) || 'null'); if (!d) return;
     // starsze zapisy mogły mieć zły przedmiot (dział z innego przedmiotu) – wybieramy przedmiot, który ma ten dział i umiejętności
-    const has = (x: Subject) => x.dzialy.some(z => z.id === d.dz && (d.kind !== 'run' || (d.run?.skills || []).every((id: string) => skillsOf(z).some(k => k.id === id))));
+    const has = (x: Subject) => x.dzialy.some(z => z.id === d.dz && (d.kind !== 'run' || (d.run?.skills || []).every((id: string) => [...skillsOf(z),...focusFor(z.id)].some(k => k.id === id))));
     const s = SUBJECTS.find(x => x.id === d.subj && has(x)) || SUBJECTS.find(has); if (!s) return; d.subj = s.id;
     const label = d.kind === 'run' ? `${s.name}: ${d.run.label} (${d.run.mode === 'test' ? 'sprawdzian' : `zadanie ${d.run.i + 1}/${d.run.n}`})` : `${s.name}: sprawdzian powtórkowy`;
     DRAFT_INFO = { label, data: d }; } catch { DRAFT_INFO = null; }
@@ -1457,8 +1459,19 @@ function SmartScanner({welcome=false}:{welcome?:boolean}){
     await readPlanShots();
   }}/>;
 }
+function WebDemo(){
+  const modal=useRef<HTMLDialogElement|null>(null);
+  return <><button className="home-acc" data-web-demo="" onClick={()=>modal.current?.showModal()} aria-haspopup="dialog">🌐 Wersja web</button>
+    <dialog className="web-demo" ref={modal} aria-labelledby="demo-h" onClick={(e:any)=>{if(e.target===modal.current)modal.current?.close();}}>
+      <div className="stack"><h2 id="demo-h">KlasaUp 4 · demo</h2>
+      <p>Zeskanuj kod aparatem na drugim urządzeniu.</p>
+      <div {...raw(qrSvg(WEB_URL+'?demo=1',{label:'Wersja demonstracyjna KlasaUp 4'}))}/>
+      <p className="note-s">Kod otwiera demo bez logowania. Nie zawiera danych ucznia ani kodu klasy.</p>
+      <button className="primary" onClick={()=>modal.current?.close()}>Zamknij</button></div>
+    </dialog></>;
+}
 function Home() {
-  if(firstRun&&!syncOn())return <section className="card stack setup">
+  if(firstRun&&!syncOn()&&!DEMO)return <section className="card stack setup">
     <img width="74" height="74" src="icon-512.png?v=9" alt="KlasaUp"/>
     <h1>KlasaUp 4</h1>
     <SmartScanner welcome/>
@@ -1472,7 +1485,7 @@ function Home() {
     <button className="home-t home-hero-b" data-act="home-go" data-v="memory" aria-label="Czas na naukę – Nauka przedmiotów" style={{ aspectRatio: `${HOME_HERO.w} / ${HOME_HERO.h}` }}><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} /></button>
     <div className="home-r1">{HOME_TILES.slice(0, 2).map(tile)}</div>
     <div className="home-r2">{HOME_TILES.slice(2).map(tile)}</div>
-    <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button></div>
+    {DEMO?<p className="card">Wersja demo · postępy z nauki znikną po odświeżeniu strony.</p>:     <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button><WebDemo/></div>}
   </section>;
 }
 
@@ -1906,9 +1919,9 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     smartAction(a.slice(6),v,render,(id,session)=>{
       SUBJ=SUBJECTS.find(s=>s.dzialy.some(d=>d.id===id))!;
       DZ=SUBJ.dzialy.find(d=>d.id===id)!;
-      if(SUBJ.id==='math'){smartRun=session;go('math');}
+      if(SUBJ.id==='math'&&!session.topics[0].startsWith('focus-')){smartRun=session;go('math');}
       else {
-        const skills=skillsOf(DZ).filter(t=>session.topics.includes(t.id));
+        const skills=[...skillsOf(DZ),...focusFor(DZ.id)].filter(t=>session.topics.includes(t.id));
         CONFIRM=false;
         startRun(session.mode==='learn'?'train':'test',session.title+' · '+DZ.name,skills,session.n,session.mode==='scan'?1:undefined,session.mode);
       }
@@ -2217,7 +2230,7 @@ const lookStyle = document.createElement('style'); lookStyle.id = 'looks'; lookS
 addEventListener('message', e => { if (e.data && e.data.type === 'open-settings') { SETTINGS = true; renderSettings(); } });
 initMemory({ render, settings: renderSettings, extra: vGamesPanel, subjects: vMySubjects, extraR: () => <GamesPanel />, subjectsR: () => <><SmartMath/><MySubjects /></>, open: () => { if (VIEW !== 'memory') MFROM = VIEW; CAL.open = false; EXF = null; if (SETTINGS) { SETTINGS = false; } go('memory'); } });
 // offline (GitHub Pages / podgląd); w aplikacji iOS strona jest już lokalna
-try { if (!PREVIEW && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
+try { if (!PREVIEW && !DEMO && location.protocol === 'https:' && 'serviceWorker' in navigator && !(window as any).Capacitor && /\/(index\.html)?$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* */ }
 migrateLegacy();
 /* jednorazowo (2026-12-08): sprawdziany ze zdjęć, które powielają wbudowany sprawdzian (ten sam tytuł w tym samym dziale), znikają –
    wbudowany ma już prawdziwe grupy A i B */

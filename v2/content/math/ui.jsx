@@ -134,7 +134,7 @@ function finishRun(){
   if(RUN.opts.smart){
     const plan=RUN.opts.smart;
     if(plan.mode!=='mock')s.mode='train';
-    plan.finish(RUN.qs.map((q,i)=>({id:q.topic,ok:RUN.res[i]?.pts===q.max})));
+    plan.finish(RUN.qs.map((q,i)=>({id:q.topic,key:q.html+JSON.stringify(q.line||null),ok:RUN.res[i]?.pts===q.max})));
   }
   if(s.mode==='test'){s.grade=gradeOf(pct)[0];s.chs=RUN.opts.chs}
   S.sessions.push(s);if(S.sessions.length>200)S.sessions.shift();save();

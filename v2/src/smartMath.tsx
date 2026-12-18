@@ -1,13 +1,14 @@
+import {focusFor} from '../content/focus';
 import { SUBJECTS } from '../content';
 import { stat } from './core/store';
 import { kv } from './infra/storage';
 import { addExam, daysTo, shortDate, todayYmd, upcoming } from './core/exams';
-import { plusDays, priority, suggested, updateChapter, type Chapter, type SmartRun, type Mode } from './core/smartMath';
+import { plusDays, stage, priority, suggested, updateChapter, type Chapter, type SmartRun, type Mode } from './core/smartMath';
 
 let subject=SUBJECTS[0];
 const chaptersOf=(s:typeof subject)=>s.dzialy.filter(d=>s.id==='math'?/^mat-c[1-8]$/.test(d.id):d.lessons.some(l=>l.skills.some(t=>t.gens.length)));
 const storageKey=(id:string)=>'sprawdziany-smart-'+id+'-v1';
-type Data={chapters:Record<string,Chapter>; current?:string};
+type Data={chapters:Record<string,Chapter>; current?:string; detailed?:boolean};
 function load(id:string=subject.id):Data {
   try {const d=JSON.parse(kv.getItem(storageKey(id))||'null'); if(d?.chapters && typeof d.chapters==='object')return d;} catch {}
   return {chapters:{}};
@@ -21,7 +22,7 @@ function context(){
   const exams=upcoming(subject.id);
   const chapter=chapters.find(d=>d.id===data.current)||chapters.find(d=>d.id===exams[0]?.dz)||chapters[0];
   const c=data.chapters[chapter.id]??={skills:{}};
-  const skills=chapter.lessons.flatMap(l=>l.skills).filter(t=>subject.id==='math'||t.gens.length), ids=skills.map(s=>s.id);
+  const skills=data.detailed?focusFor(chapter.id):chapter.lessons.flatMap(l=>l.skills).filter(t=>subject.id==='math'||t.gens.length); const ids=skills.map(s=>s.id);
   let recent={};
   if(subject.id!=='math')recent=Object.fromEntries(ids.map(id=>[id,stat(subject.id,id)]));
   else try { recent=JSON.parse(kv.getItem('lid4-v1')||'{}')?.topics||{}; }catch{}
@@ -40,7 +41,8 @@ export function smartAction(action:string,value:string,refresh:()=>void,start:(c
     subject=SUBJECTS.find(s=>s.id===value)!;
     view=load().current?'plan':'list';
   }
-  else if(action==='select'){data.current=value;save(data);view='plan';}
+  else if(action==='scope'){data.detailed=!data.detailed;save(data);view='plan';}
+  else if(action==='select'){data.detailed=false;data.current=value;save(data);view='plan';}
   else if(action==='date'){
     const date=document.querySelector<HTMLInputElement>('#smart-date')?.value;
     if(!date || date<todayYmd())warning='Wybierz dzisiejszy lub późniejszy termin.';
@@ -55,7 +57,7 @@ export function smartAction(action:string,value:string,refresh:()=>void,start:(c
     const selected=Array.from(document.querySelectorAll<HTMLInputElement>('.smart input:checked')).map(el=>el.value);
     if(action==='mark'&&!selected.length){warning='Zaznacz trudne tematy albo wybierz krótką diagnozę.';refresh();return;}
     c.grade=grade;c.last='';c.mock='';c.mockDay='';c.correction=action!=='positive';
-    if(action==='mark')for(const id of selected)c.skills[id]={step:0,missed:true};
+    if(action==='mark')for(const id of selected)c.skills[id]={...c.skills[id],step:0,due:undefined,missed:true,since:undefined};
     save(data);view='plan';
     if(action==='unknown'&&!warning){action='scan';value='';}
   } else if(action==='next'){action=next.mode;value=next.topics.join(',');}
@@ -114,7 +116,7 @@ export function SubjectChoices({games=false}:{games?:boolean}){
 export function SmartMath(){
   const {chapters,data,c,chapter,skills,ids,next,exam,exams}=context();
   const current=skills.find(s=>s.id===next.topics[0])!;
-  const checked=skills.filter(s=>c.skills[s.id]?.due).length;
+  const checked=skills.filter(s=>c.skills[s.id]?.since&&!c.skills[s.id]?.missed).length;
   const due=skills.filter(s=>priority(c.skills[s.id])===1).length;
   const date=exam?.date;
   const left=date?daysTo(date):Infinity;
@@ -145,6 +147,8 @@ export function SmartMath(){
       <label>Termin<input type="date" min={todayYmd()} id="smart-date"/></label>
       {button('date','Dodaj do planera','','primary')}{button('plan','Wróć','','ghost')}
     </>:<>
+      <div className="sm-scope"><b>{data.detailed?'Cele szczegółowe':'Tematy główne'} · {ids.length}</b>
+      {button('scope',data.detailed?'Tematy główne':'Cele szczegółowe ('+focusFor(chapter.id).length+')')}</div>
       {c.last&&<p role="status">{c.last}</p>}
       <div className="sm-focus">
         <small>{due&&step==='verify'?('Powtórka na dziś · '+due):'Twój kolejny krok'}</small><h3>{line}</h3>
@@ -152,9 +156,9 @@ export function SmartMath(){
         {button(mockNow?'mock':'next',titles[step]+' →','','primary')}
       </div>
       <details className="sm-map"><summary>Mapa umiejętności · {checked}/{ids.length} <progress max={ids.length} value={checked}/></summary>
-        <p className="note-s">Licznik pokazuje tematy sprawdzone samodzielnie. Wybierz temat, żeby zobaczyć przykład i poćwiczyć.</p>
+        <p className="note-s">Cel to 8 poprawnych odpowiedzi na 10 różnych zadań bez pomocy. Wybierz temat, aby zobaczyć przykład.</p>
         {skills.map(s=>{const p=c.skills[s.id],k=priority(p);return <div className="sm-item" key={s.id}>
-          <button className="sm-topic" data-act="smart-learn" data-v={s.id}><span className={'sm-dot k'+k}/><span>{s.name}<small>{k===4?(p.step>1?'Utrwalone':'Samodzielnie')+' · powtórka '+shortDate(p.due!):names[k]}</small></span></button>
+          <button className="sm-topic" data-act="smart-learn" data-v={s.id}><span className={'sm-dot k'+k}/><span>{s.name}<small>{p?stage(p)+(p.due?' · '+(k===1?'Powtórz dziś':shortDate(p.due)):''):names[k]}</small></span></button>
           {button('verify','Sprawdź',s.id)}</div>;})}
       </details>
       {date&&<div className="sm-focus"><b>{exam?.note?.startsWith('Poprawa')?'Poprawa':'Sprawdzian'} · {shortDate(date)}</b>

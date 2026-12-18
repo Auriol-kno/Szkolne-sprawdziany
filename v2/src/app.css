@@ -2058,3 +2058,9 @@ details.ogarniacz:not([open])>summary .fold-ar::before{content:none}
 .subject-choices small{display:block;font-size:.84rem;margin-top:3px;line-height:1.35;font-weight:600}
 .subject-choices button>span:last-child{font-size:1.6rem}
 .sg-sec{scroll-margin-top:155px}
+.home-foot{flex-direction:column;align-items:flex-start;gap:10px}
+.web-demo{margin:auto;border:2px solid var(--line);border-radius:24px;width:min(92vw,380px);padding:20px;text-align:center;background:var(--card);color:var(--fg);max-height:88dvh;overflow:auto}
+.web-demo::backdrop{background:rgba(12,13,44,.68)}
+.web-demo svg.qr{width:min(100%,260px,43vh);height:auto;display:block;margin:auto}
+.sm-scope{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.sm-scope button{font-size:.92rem}
