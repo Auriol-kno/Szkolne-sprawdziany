@@ -10,6 +10,8 @@ try {
   await page.goto(new URL('../../app/index.html',import.meta.url).href);
   const click=(a,v)=>page.locator('[data-act="'+a+'"]'+(v?'[data-v="'+v+'"]':'')).first().click();
   await page.locator('[data-v=memory]').first().click();
+  assert.equal(await page.locator('.learn-banner.lb-5').count(),1);
+  await page.locator('.learn-banner').click();
   await click('smart-subject','math');
   await click('smart-select','mat-c2');
   await page.locator('.sm-map summary').click();

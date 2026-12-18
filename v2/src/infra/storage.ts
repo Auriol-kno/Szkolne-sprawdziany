@@ -34,3 +34,15 @@ export class MemoryKV implements KV {
   removeItem(k: string) { this.m.delete(k); }
   dump() { return Object.fromEntries([...this.m.entries()].sort(([a], [b]) => a < b ? -1 : 1)); }
 }
+
+/** Raw browser storage for device-only settings outside the active profile. */
+export const browserKV=():KV=>(globalThis as any).localStorage as KV;
+export function scopedKV(store:KV,prefix:string):KV{
+  const keys=()=>Array.from({length:store.length},(_,i)=>store.key(i))
+    .filter((k):k is string=>!!k&&k.startsWith(prefix)).map(k=>k.slice(prefix.length));
+  return {
+    get length(){return keys().length},key:i=>keys()[i]??null,
+    getItem:k=>store.getItem(prefix+k),setItem:(k,v)=>store.setItem(prefix+k,v),
+    removeItem:k=>store.removeItem(prefix+k)
+  };
+}

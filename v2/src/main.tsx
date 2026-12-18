@@ -753,6 +753,7 @@ addEventListener('resize', () => { const h = document.getElementById('math-host'
 /* ---------- zapis rozpoczętych ćwiczeń (zostają po odświeżeniu i aktualizacji) ---------- */
 const DRAFT = 'sprawdziany-draft';
 const findSkill = (id: string) => SUBJ.dzialy.flatMap(skillsOf).find(s => s.id === id) || focusById(id)!;
+document.addEventListener('ku-time-save',()=>{if(VIEW==='run'||VIEW==='school')saveDraft()});
 function saveDraft() {
   try {
     if (RUN && !RUN.done) kv.setItem(DRAFT, JSON.stringify({ kind: 'run', subj: SUBJ.id, dz: DZ.id, d: Date.now(), run: { ...RUN, skills: RUN.skills.map(s => s.id), order: ((RUN as any).order || []).map((s: Skill) => s.id), items: RUN.items.map(it => it && { skill: it.skill.id, q: it.q, level: it.level }), seen: [...RUN.seen] } }));
@@ -1482,10 +1483,12 @@ function Home() {
   const tile = (t: typeof HOME_TILES[number]) => <button key={t.v} className="home-t" data-act="home-go" data-v={t.v} aria-label={t.label} style={{ aspectRatio: `${t.art.w} / ${t.art.h}` }}><img src={t.art.src} alt="" width={t.art.w} height={t.art.h} draggable={false} /></button>;
   return <section className="home" aria-label="Strona startowa">
     <h1 className="sr-only">Czas na naukę!</h1>
+    <div id="web-clock-slot" />
+    {DRAFT_INFO?<button className="soft" data-act="draft">Wznów · {DRAFT_INFO.label}</button>:null}
     <button className="home-t home-hero-b" data-act="home-go" data-v="memory" aria-label="Czas na naukę – Nauka przedmiotów" style={{ aspectRatio: `${HOME_HERO.w} / ${HOME_HERO.h}` }}><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} /></button>
     <div className="home-r1">{HOME_TILES.slice(0, 2).map(tile)}</div>
     <div className="home-r2">{HOME_TILES.slice(2).map(tile)}</div>
-    {DEMO?<p className="card">Wersja demo · postępy z nauki znikną po odświeżeniu strony.</p>:     <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button><WebDemo/></div>}
+    {DEMO?<p className="card">Demo · 15 minut dziennie. Wróć w tej samej przeglądarce, aby zachować postępy.</p>:     <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button><WebDemo/></div>}
   </section>;
 }
 
