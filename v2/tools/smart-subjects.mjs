@@ -49,9 +49,18 @@ try {
     await click('smart-closed');
   }
   await page.locator('[data-home-fold=mem-games] > summary').click();
+  const panel=page.locator('details.ogarniacz');
+  assert.equal(await panel.locator('.og-icons svg').count(),5);
+  assert.equal(await panel.locator('.subject-choices').isVisible(),false);
+  await panel.locator('summary').click();
+  assert.ok(await panel.locator('.subject-choices').isVisible());
   for(const id of ['math','english','hist','przyroda','polski']){
     await click('games-open',id);
     assert.ok(await page.locator('.sg-dz').count()>0);
+    assert.ok(await panel.locator('.sg-sec').isVisible());
+    await panel.locator('summary').click();
+    assert.equal(await panel.locator('.sg-sec').isVisible(),false);
+    await panel.locator('summary').click();
     await page.locator('#back').click();
   }
   assert.deepEqual(errors,[]);

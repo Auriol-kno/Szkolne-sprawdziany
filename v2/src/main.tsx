@@ -1520,14 +1520,24 @@ function GamesGrid({ d, bare = false }: { d: Dzial; bare?: boolean }) {
       <span className="gm-st">{st ? <><span className="gm-stars" aria-label={`${stars} z 3 gwiazdek`}>{'★'.repeat(stars) + '☆'.repeat(3 - stars)}</span>{` najlepiej ${st.best}% · zagrane ${st.plays}×`}</> : 'jeszcze nie grane'}</span>{st ? <Mini p={st.best} /> : null}</span></button>; })}</div>;
   return bare ? grid : <section className="stack"><h2>🎮 Gry</h2>{grid}</section>;
 }
+function Ogarniacz({children}:{children?:any}) {
+  return <details className="subj-panel fold ogarniacz" data-home-fold="og-subjects" open={homeOpen('og-subjects')}>
+    <summary className="subj-panel-h">
+      <span className="og-icons" aria-hidden="true">{SUBJECTS.map(s=>
+        <span key={s.id} style={{background:'var(--cs-'+s.id+')',color:'var(--c-'+s.id+')'}} {...raw(ico(ICONS[s.id],19))}/>)}</span>
+      <h2>Ogarniacz przedmiotowy</h2><span className="fold-ar" aria-hidden="true">›</span>
+    </summary>
+    <div className="stack">{children}</div>
+  </details>;
+}
 function AllGames() {
   const withGames = SUBJECTS.filter(s => s.dzialy.some(d => d.games?.length));
   const cnt = (s: Subject) => s.dzialy.reduce((a, d) => a + (d.games?.length || 0), 0);
   const cur = withGames.find(s => s.id === GSUB);
   return <><section className="hello"><h1>🎮 Gry</h1><p className="lead">Wybierz przedmiot, a potem grę. Wyniki zapisują się w Postępach.</p></section>
     <div className="ent-row"><GameButtons /></div>
-    <section className="ogarniacz"><h2>Ogarniacz przedmiotowy</h2><div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
-    </section>{cur ? <section className="stack sg-sec"><h2>{cur.name}</h2>{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</>;
+    <Ogarniacz><div className="gsub" role="group" aria-label="Przedmiot">{withGames.map(s => <button key={s.id} className={'subj sq gsub-b' + (cur?.id === s.id ? ' on' : '')} data-act="gsub" data-v={s.id} aria-pressed={String(cur?.id === s.id)} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }}><span className="big-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 36) : s.icon)} /><b>{s.name}</b><span className="sq-meta">{`${cnt(s)} ${plural(cnt(s), 'gra', 'gry', 'gier')}`}</span></button>)}</div>
+    {cur ? <section className="stack sg-sec"><h2>{cur.name}</h2>{cur.dzialy.filter(d => d.games?.length).map(d => <div className="sg-dz" key={d.id}><h3>{d.name}</h3><GamesGrid d={d} bare={true} /></div>)}</section> : null}</Ogarniacz></>;
 }
 function Exams({ subj }: { subj: string }) {
   const list = upcoming(subj), open = !!(EXF && EXF.where === 'subject' && EXF.kind === 'test');
@@ -1641,10 +1651,10 @@ function PSubjectView() {
 }
 function GamesPanel() {
   return <Fold k="mem-games" title="🎮 Gry" note="Nauka przez zabawę" cls="games-panel"><div className="ent-row"><GameButtons /></div>
-    <section className="ogarniacz" aria-label="Ogarniacz przedmiotowy">
-      <h2>Ogarniacz przedmiotowy</h2><p className="note-s">Wybierz przedmiot i znajdź grę z działu, który ćwiczysz.</p>
+    <Ogarniacz>
+      <p className="note-s">Wybierz przedmiot i znajdź grę z działu, który ćwiczysz.</p>
       <SubjectChoices games/>
-    </section>
+    </Ogarniacz>
     <div className="gtop" {...raw(gamesTopHtml())} /></Fold>;
 }
 let FSEQ = 0;

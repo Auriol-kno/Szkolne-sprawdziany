@@ -2037,7 +2037,18 @@ html .top .nav.topic .gear svg{width:29px;height:29px}
 .smart .sm-item button:last-child{font-size:.875rem;padding:9px 12px}
 @container (max-width:310px){.smart .sm-item{grid-template-columns:minmax(0,1fr);gap:5px}.smart .sm-item button:last-child{justify-self:stretch}}
 .smart .sm-head b{min-width:0;overflow-wrap:break-word}
-.ogarniacz{border:2px solid var(--line);border-radius:20px;padding:14px;background:var(--card);display:grid;gap:12px;min-width:0}
+details.ogarniacz{min-width:0;margin:0;padding:12px;scroll-margin-top:135px}
+details.ogarniacz>summary.subj-panel-h{display:grid;grid-template-columns:58px minmax(0,1fr) 16px;align-items:center;gap:10px}
+details.ogarniacz>summary h2{font-size:clamp(.95rem,4vw,1.15rem);line-height:1.15;overflow-wrap:break-word}
+details.ogarniacz:not([open])>summary .fold-ar::before{content:none}
+.og-icons{position:relative;width:58px;height:53px;display:block}
+.og-icons>span{display:grid;place-items:center;position:absolute;width:25px;height:25px;border:1px solid var(--card);border-radius:9px}
+.og-icons>span:nth-child(1){left:1px;top:3px;transform:rotate(-10deg)}
+.og-icons>span:nth-child(2){right:1px;top:3px;transform:rotate(10deg)}
+.og-icons>span:nth-child(3){left:1px;bottom:0}
+.og-icons>span:nth-child(4){right:1px;bottom:0}
+.og-icons>span:nth-child(5){left:16px;top:14px;box-shadow:0 2px 3px #0002}
+.og-icons .ico{width:18px;height:18px}
 .ogarniacz h2,.ogarniacz p{margin:0}
 .subject-choices{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .subject-choices button{display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) 14px;gap:12px;text-align:left;border:1px solid var(--line);padding:11px 14px 11px 11px;color:var(--fg);background:var(--card);background:color-mix(in srgb,var(--badge) 8%,var(--card));border-radius:17px;width:100%;min-width:0;white-space:normal}
