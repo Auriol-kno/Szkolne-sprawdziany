@@ -2,12 +2,14 @@
    potem właściwa aplikacja. Migracja musi skończyć się przed pierwszym odczytem danych (store.ts czyta przy imporcie).
    Gdy IndexedDB nie odpowiada, aplikacja startuje bez migracji (dane V2 działają bez zmian), najpóźniej po 2,5 s. */
 import { runMigrations, withTimeout } from './infra/migrate';
-import { markInstall } from './infra/install';
-import {kv,MemoryKV,setKV} from './infra/storage';
+import { markInstall, emptyProfile } from './infra/install';
+import {browserKV,scopedKV,setKV} from './infra/storage';
 import {DEMO} from './infra/flags';
-if(DEMO)setKV(new MemoryKV());
+import {startWebTime} from './infra/webTime';
+startWebTime(()=>{
+if(DEMO)setKV(scopedKV(browserKV(),'ku-demo:'));
 try {
-  if(!kv.length&&!location.search&&!location.hash)sessionStorage.setItem('ku-welcome','1');
+  if(emptyProfile()&&!location.search&&!location.hash)sessionStorage.setItem('ku-welcome','1');
 } catch {}
 markInstall();
 const w = window as any;
@@ -15,3 +17,4 @@ const w = window as any;
   .then(r => { w.__klasaupMigration = r; if (!r.ok) console.warn('KlasaUp migracja:', r.error); })
   .catch(e => { w.__klasaupMigration = { ok: false, error: String(e?.message || e) }; console.warn('KlasaUp migracja:', e); })
   .finally(() => import('./main'));
+});

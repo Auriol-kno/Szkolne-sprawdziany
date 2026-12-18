@@ -1,3 +1,4 @@
+import {LearnBanner} from './learnBanner';
 import {focusFor} from '../content/focus';
 import { SUBJECTS } from '../content';
 import { stat } from './core/store';
@@ -125,8 +126,8 @@ export function SmartMath(){
   const finished=checked===ids.length && !due && !mockNow;
   const step=mockNow?'mock':next.mode;
   const line=finished?'Cały dział sprawdzony!':step==='scan'?'Zacznij od krótkiej diagnozy':step==='mock'?'Sprawdź cały dział':current.name;
-  return <section className="subj-panel smart" style={{'--focus-bg':'var(--cs-'+subject.id+')'}} aria-label="Uczymy się inteligentnie">
-    <div className="subj-panel-h"><h2>Uczymy się inteligentnie</h2>{view!=='closed'&&button('closed','‹ Przedmioty','','ghost')}</div>
+  return <LearnBanner style={{'--focus-bg':'var(--cs-'+subject.id+')'}}>
+    {view!=='closed'&&button('closed','‹ Przedmioty','','ghost')}
     {warning&&<p role="alert">{warning}</p>}
     {view==='closed'?<><p className="note-s">Wybierz przedmiot. Sprawdzimy, co już umiesz i co warto poćwiczyć.</p><SubjectChoices/></>:
     view==='list'?<><h3>{subject.name} · Wybierz dział</h3><div className="sm-grid">{chapters.map((d,i)=>{
@@ -171,5 +172,5 @@ export function SmartMath(){
       <div className="sm-grid">{step!=='mock'&&button('mock','Próbny sprawdzian')}{button('schedule',c.correction?'Dodaj termin poprawy':'Dodaj termin')}{button('result','Mam wynik ze szkoły')}</div>
     </>}
     </>}
-  </section>;
+  </LearnBanner>;
 }

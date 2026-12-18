@@ -6,9 +6,18 @@ import { kv } from './storage';
 export const INSTALL_KEY = 'klasaup-install-v1';
 /** wywoływane raz, na samym początku startu (przed migracjami i przed pierwszym zapisem danych) */
 export function markInstall() {
-  try { if (kv.getItem(INSTALL_KEY) == null) kv.setItem(INSTALL_KEY, kv.length === 0 ? 'new' : 'old'); } catch { /* tryb prywatny */ }
+  try { if (kv.getItem(INSTALL_KEY) == null) kv.setItem(INSTALL_KEY, emptyProfile() ? 'new' : 'old'); } catch { /* tryb prywatny */ }
 }
 /** true = urządzenie zaczynało od zera (neutralne ustawienia startowe) */
 export function isNewInstall(): boolean { try { return kv.getItem(INSTALL_KEY) === 'new'; } catch { return false; } }
 /** imię ucznia, gdy nie wpisano własnego */
 export const defaultName = () => isNewInstall() ? 'Uczeń' : 'Franek';
+
+// Demo data and the shared timer are not evidence of a previous student profile.
+export function emptyProfile(){
+  for(let i=0;i<kv.length;i++){
+    const key=kv.key(i);
+    if(key && key!=='ku-web-minutes-v1' && !key.startsWith('ku-demo:'))return false;
+  }
+  return true;
+}
