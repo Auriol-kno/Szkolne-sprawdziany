@@ -33,6 +33,7 @@ const persist = () => { if (!save(mem())) { MSG = 'Nie udało się zapisać – 
 type Tab = 'learn' | 'cards' | 'stats';
 let TAB: Tab = 'learn';
 let Q: string[] = [], QI = 0, FLIP = false, T0 = 0, ACTIVE = false, HAND = '', MSG = '';
+let difficult=new Set<string>()
 let SES = { n: 0, xp: 0, ach: [] as string[], exam: null as ExamInfo | null, scope: '' as string, label: '', combo: 0, best: 0, ok: 0 };
 /** nowe fiszki pokazane już z odpowiedzią („Poznaj”) w tej sesji – kolejnym razem uczeń odpowiada sam */
 let INTRO = new Set<string>();
@@ -75,6 +76,7 @@ export function startMemory(o: { subject?: SubjId; deck?: string; exam?: ExamInf
   const extra = !Q.length && !o.exam;
   if (extra) Q = buildSession(mem(), { ...o, exams: exams(), extra: true });
   QI = 0; FLIP = false; HAND = ''; T0 = Date.now(); ACTIVE = Q.length > 0; TAB = 'learn'; MSG = '';
+  difficult.clear()
   SES = { n: 0, xp: 0, ach: [], exam: o.exam || null, scope: o.subject || '', label: o.exam ? `Przed sprawdzianem: ${sName(o.exam.subj as SubjId)}${o.exam.dz ? ' – ' + deckName({ subject: o.exam.subj as SubjId, deck: o.exam.dz }) : ''}` : o.deck != null && o.subject ? `${sName(o.subject)} – ${deckName({ subject: o.subject, deck: o.deck })}` : o.subject ? sName(o.subject) : 'Dzienna porcja', combo: 0, best: 0, ok: 0 };
   INTRO = new Set();
   if (extra) SES.label += ' · dodatkowa porcja';
@@ -195,8 +197,8 @@ function vSession(): string {
     ${head}
     <div class="mm-face">${cardFace(c, n)}</div>
     ${hand ? (FLIP ? (HAND ? `<div class="mm-hand-res"><span class="eyebrow">Twoja odpowiedź</span><img src="${HAND}" alt="Twoja odpowiedź napisana odręcznie"></div>` : '') : `<div class="mm-hand"><span class="eyebrow">Napisz odpowiedź</span><canvas id="mm-canvas" aria-label="Pole do pisania odręcznego"></canvas><button class="soft" data-act="mem-hand-clear">Wyczyść</button></div>`) : ''}
-    ${FLIP ? `<p class="mm-rate-q">Jak Ci poszło?</p><div class="mm-rate mm-rate3">${([[1, 'Jeszcze nie 🔁', 'wróci za chwilę'], [2, 'Prawie 🤏', backWhen(pv[1])], [3, 'Umiem! ✅', backWhen(pv[2])]] as const).map(([g, t, w]) => `<button class="mm-r r${g}${sug === g ? ' sug' : ''}" data-act="mem-rate" data-v="${g}"><b>${t}</b><small>${w}</small></button>`).join('')}</div>`
-      : n.type === 'pairs' ? '' : `<button class="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>`}
+    ${FLIP ? `<p class="mm-rate-q">Jak Ci poszło?</p><div class="mm-rate mm-rate3">${([[1, 'Powtórz', 'wróci za chwilę'], [2, 'Prawie', backWhen(pv[1])], [3, 'Umiem', backWhen(pv[2])]] as const).map(([g, t, w]) => `<button class="mm-r r${g}${sug === g ? ' sug' : ''}" data-act="mem-rate" data-v="${g}"><b>${t}</b><small>${w}</small></button>`).join('')}</div>`
+      : n.type === 'pairs' ? '' : `<button class="primary mm-show" data-act="mem-flip">Odwróć fiszkę</button>`}
     <div class="row"><button class="ghost" data-act="mem-stop">Zakończ</button></div></section>`;
 }
 
@@ -342,6 +344,7 @@ function rateNow(g: Rating) {
   if (!out) return;
   // „Jeszcze nie”: fiszka wraca raz w tej sesji (za kilka kart); przy drugiej pomyłce czeka do jutra – bez męczenia ucznia
   if (out.again && Q.filter(x => x === id).length < 2) Q.splice(Math.min(Q.length, QI + 4), 0, id);
+  if(g<3)difficult.add(id);else difficult.delete(id);
   SES.n++; SES.xp += out.xp; SES.ach.push(...out.ach);
   if (g >= 3) { SES.ok++; SES.combo++; SES.best = Math.max(SES.best, SES.combo); } else if (g === 1) SES.combo = 0;
   QI++; FLIP = false; HAND = ''; T0 = Date.now();
@@ -353,6 +356,13 @@ export function memAct(a: string, el: HTMLElement): boolean {
   const v = el.dataset.v || '', s = el.dataset.s as SubjId | undefined, d = el.dataset.d;
   MSG = '';
   switch (a) {
+    case 'mem-difficult': {
+      const ids=[...difficult].filter(id=>cardById(id))
+      if(!ids.length)break
+      startMemory()
+      Q=ids; ACTIVE=true; SES.label='Trudniejsze fiszki'; INTRO=new Set(ids); resetPair()
+      C.open();break
+    }
     case 'mem-start': startMemory({ subject: s || undefined, deck: d, limit: el.dataset.n ? +el.dataset.n : undefined }); C.open(); break;
     case 'mem-intro': { const id = Q[QI]; INTRO.add(id); Q.splice(Math.min(Q.length, QI + 4), 0, id); QI++; FLIP = false; HAND = ''; T0 = Date.now(); resetPair(); C.render(); scrollTo(0, 0); break; }
     case 'mem-exam': startMemory({ exam: { subj: s!, dz: d || '', date: el.dataset.t! } }); C.open(); break;
@@ -472,12 +482,15 @@ export function MemoryPanel({ subject, deck, fold, children }: { subject?: SubjI
   return fold ? <Fold k={fold} title="🗂️ Fiszki" extra={lvl} cls="mm-panel"><div className="mm-xp"><b>{`Poziom ${lv.level}`}</b><Bar pct={(m.xp - lv.from) / (lv.to - lv.from) * 100} /><span className="note-s">{`${m.xp} / ${lv.to} XP`}</span></div>{body}</Fold>
     : <section className="card stack mm-panel"><div className="row mm-h"><h2>🗂️ Fiszki</h2>{lvl}</div>{body}</section>;
 }
+import {art} from './missionArt'
 function LearnHome() {
   const m = mem(), done = SES.n > 0;
   const ex = exams().slice().sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   return <>{done ? <section className="card stack mm-done"><h2>Brawo! Sesja zakończona 🎉</h2><p>{`${SES.label}: ${SES.n} ${plural(SES.n, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} · umiesz ${SES.ok} · +${SES.xp} XP${SES.best >= 3 ? ` · najlepsza seria 🔥 ${SES.best}` : ''}`}</p><p className="note-s">Fiszki, których jeszcze nie umiesz, wrócą jutro – tak działa pamięć: każda powtórka utrwala je mocniej.</p>
+      {difficult.size>0&&<button className="soft" data-act="mem-difficult">Powtórz trudniejsze fiszki ({difficult.size})</button>}
       {SES.ach.length ? <div className="mm-achs">{SES.ach.map(id => { const a = ACHS.find(x => x.id === id)!; return <div className="mm-ach on" key={id}><span>{a.icon}</span><b>{a.name}</b><small>{a.desc}</small></div>; })}</div> : null}</section> : null}
     {C.subjectsR ? C.subjectsR() : C.subjects ? <Legacy html={C.subjects()} /> : null}
+    <button className="ku-cards" data-act="mem-start" data-n="8"><img alt="" src={art[6]}/><span>Poćwicz fiszki<small>Krótka seria na dziś →</small></span></button>
     <MemoryPanel fold="mem-panel">
       {ex.length ? <Fold k="mem-exams" title="Przed sprawdzianem">{ex.map(e => { const s = e.subj as SubjId; const st = stats(m, s, Date.now(), e.dz || undefined);
         return <div className="mm-row" key={e.date + e.subj + e.dz}><span><b>{sName(s)}</b>{e.dz ? ' – ' + deckName({ subject: s, deck: e.dz }) : ''}<br /><small className="note-s">{`${shortDate(e.date)} (${whenTxt(e.date)}) · ${st.total} ${plural(st.total, 'fiszka', 'fiszki', 'fiszek')} · opanowanie ${st.pct}%`}</small></span><button className="soft" data-act="mem-exam" data-s={s} data-d={e.dz} data-t={e.date} disabled={!st.total}>Powtórz</button></div>; })}</Fold> : null}
@@ -524,11 +537,11 @@ function Session() {
       <div className="row"><button className="ghost" data-act="mem-stop">Zakończ</button></div></section>; }
   return <section className="card stack mm-card" style={{ '--c': cv(n.subject) }} key={'c' + c.id}>
     {head}
-    <div className="mm-face"><CardFace c={c} n={n} /></div>
+    <div className={'mm-face ku-face'+(FLIP?' turned':'')} data-act={!FLIP&&n.type!=='pairs'&&!hand?'mem-flip':undefined}><small>{FLIP?'ODPOWIEDŹ':'PYTANIE'}</small><CardFace c={c} n={n} /></div>
     {hand ? (FLIP ? (HAND ? <div className="mm-hand-res"><span className="eyebrow">Twoja odpowiedź</span><img src={HAND} alt="Twoja odpowiedź napisana odręcznie" /></div> : null)
       : <div className="mm-hand"><span className="eyebrow">Napisz odpowiedź</span><canvas key={fk('cv')} id="mm-canvas" aria-label="Pole do pisania odręcznego" /><button className="soft" data-act="mem-hand-clear">Wyczyść</button></div>) : null}
-    {FLIP ? <><p className="mm-rate-q">Jak Ci poszło?</p><div className="mm-rate mm-rate3">{([[1, 'Jeszcze nie 🔁', 'wróci za chwilę'], [2, 'Prawie 🤏', backWhen(pv[1])], [3, 'Umiem! ✅', backWhen(pv[2])]] as const).map(([g, t, w]) => <button key={g} className={`mm-r r${g}${sug === g ? ' sug' : ''}`} data-act="mem-rate" data-v={g}><b>{t}</b><small>{w}</small></button>)}</div></>
-      : n.type === 'pairs' ? null : <button className="primary mm-show" data-act="mem-flip">Pokaż odpowiedź</button>}
+    {FLIP ? <><p className="mm-rate-q">Jak Ci poszło?</p><div className="mm-rate mm-rate3">{([[1, 'Powtórz', 'wróci za chwilę'], [2, 'Prawie', backWhen(pv[1])], [3, 'Umiem', backWhen(pv[2])]] as const).map(([g, t, w]) => <button key={g} className={`mm-r r${g}${sug === g ? ' sug' : ''}`} data-act="mem-rate" data-v={g}><b>{t}</b><small>{w}</small></button>)}</div></>
+      : n.type === 'pairs' ? null : <button className="primary mm-show" data-act="mem-flip">Odwróć fiszkę</button>}
     <div className="row"><button className="ghost" data-act="mem-stop">Zakończ</button></div></section>;
 }
 function Cards() {

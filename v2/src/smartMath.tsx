@@ -9,13 +9,13 @@ import { plusDays, stage, priority, suggested, updateChapter, type Chapter, type
 let subject=SUBJECTS[0];
 const chaptersOf=(s:typeof subject)=>s.dzialy.filter(d=>s.id==='math'?/^mat-c[1-8]$/.test(d.id):d.lessons.some(l=>l.skills.some(t=>t.gens.length)));
 const storageKey=(id:string)=>'sprawdziany-smart-'+id+'-v1';
-type Data={chapters:Record<string,Chapter>; current?:string; detailed?:boolean};
+type Data={day?:string; rounds?:number; chapters:Record<string,Chapter>; current?:string; detailed?:boolean};
 function load(id:string=subject.id):Data {
   try {const d=JSON.parse(kv.getItem(storageKey(id))||'null'); if(d?.chapters && typeof d.chapters==='object')return d;} catch {}
   return {chapters:{}};
 }
 let view='closed', warning='';
-const titles={scan:'Diagnoza',learn:'Ćwiczenia',verify:'Sprawdź się',mock:'Próbny sprawdzian'};
+const titles={scan:'Zobacz, co już umiesz',learn:'Ćwiczenia',verify:'Sprawdź się',mock:'Próbny sprawdzian'};
 const names=['Poćwicz','Powtórz dziś','Sprawdź się','Poznaj','Utrwalaj'];
 function context(){
   const chapters=chaptersOf(subject);
@@ -36,7 +36,15 @@ function save(data:Data,id:string=subject.id){
   catch{warning='Brak miejsca na zapis. Sprawdź pamięć urządzenia.';}
 }
 export function smartAction(action:string,value:string,refresh:()=>void,start:(ch:string,run:SmartRun)=>void,back:()=>void){
-  const {data,chapter,c,ids,next,exams}=context();
+  const daily=action==='daily'
+  if(action==='time'){minutes=Number(value);refresh();return}
+  if(action==='daily'||action==='subject'){
+    subject=SUBJECTS.find(s=>s.id===value)!
+    const info=overview(subject), chosen=action==='daily'?info.next:info.active
+    if(chosen&&chosen.id!==load().current)save({...load(),current:chosen.id,detailed:false})
+    if(action==='daily')action='next'
+  }
+  const {data,chapter,c,ids,next,exams,exam}=context();
   warning='';
   if(action==='subject'){
     subject=SUBJECTS.find(s=>s.id===value)!;
@@ -61,7 +69,8 @@ export function smartAction(action:string,value:string,refresh:()=>void,start:(c
     if(action==='mark')for(const id of selected)c.skills[id]={...c.skills[id],step:0,due:undefined,missed:true,since:undefined};
     save(data);view='plan';
     if(action==='unknown'&&!warning){action='scan';value='';}
-  } else if(action==='next'){action=next.mode;value=next.topics.join(',');}
+  } else if(daily&&exam&&daysTo(exam.date)===3&&c.mockDay!==todayYmd()&&next.mode!=='learn'){action='mock';value=''}
+  else if(action==='next'){action=next.mode;value=next.topics.join(',');}
   else if(!Object.hasOwnProperty.call(titles,action))view=action;
   if(Object.hasOwnProperty.call(titles,action)){
     const mode=action as Mode;
@@ -88,6 +97,10 @@ function button(a:string,label:string,v='',cls='soft'){
 export function finishSmart(sid:string,id:string,mode:Mode,answers:Parameters<SmartRun['finish']>[0]){
   const fresh=load(sid);
   const state=fresh.chapters[id]??={skills:{}};
+  if(answers.length){
+    fresh.rounds=(fresh.day===todayYmd()?fresh.rounds||0:0)+1
+    fresh.day=todayYmd()
+  }
   updateChapter(state,mode,answers);
   save(fresh,sid);
 }
@@ -98,21 +111,66 @@ export function showSmartPlan(sid:string,id:string){
   view='plan';
 }
 
-const badges=['＋','Aa','','','Ą'];
-const colors=['#394fbd','#006c78','#9b4825','#246b48','#823986'];
+import {art} from './missionArt'
+const colors=['#1549be','#006984','#ad3904','#086a46','#7024ba']
+const lights=['#228aff','#00a4b1','#ed7822','#2db961','#b84cff']
+function overview(s:typeof subject){
+ const data=load(s.id),chapters=chaptersOf(s)
+ const exam=upcoming(s.id).find(e=>e.dz&&chapters.some(d=>d.id===e.dz)&&daysTo(e.date)<=7)
+ const active=chapters.find(d=>d.id===exam?.dz)||chapters.find(d=>d.id===data.current)
+ let old:Record<string,{recent?:number[]}>={}
+ if(s.id==='math')try{old=JSON.parse(kv.getItem('lid4-v1')||'{}')?.topics||{}}catch{}
+ let known=0,working=0,total=0
+ const rows=chapters.map(d=>{
+  const c=data.chapters[d.id]
+  let rank=4,done=0,n=0
+  for(const skill of d.lessons.flatMap(l=>l.skills).filter(t=>s.id==='math'||t.gens.length)){
+   const p=c?.skills[skill.id], r=old[skill.id]?.recent||stat(s.id,skill.id).recent
+   const mastered=p?.since||p?.step||(!p?.evidence?.length&&r.length>=3&&r.reduce((a,b)=>a+b,0)/r.length>=.8)
+   if(mastered){known++;done++}else if(p||r.length)working++
+   total++;n++;rank=Math.min(rank,priority(p))
+  }
+  return {d,rank,done,n}
+ })
+ const ordered=rows.slice().sort((a,b)=>a.rank-b.rank)
+ const next=exam?active:ordered[0]?.rank<=1?ordered[0].d:active||ordered[0]?.d
+ const rank=exam?daysTo(exam.date)-10:ordered[0]?.rank??4
+ return {s,rows,active,known,working,total,next,rank,exam,completed:data.day===todayYmd()?data.rounds||0:0}
+}
+export function MissionSummary(){
+ const all=SUBJECTS.map(overview)
+ const sum=(key:'known'|'working'|'total')=>all.reduce((a,b)=>a+b[key],0)
+ const done=sum('known'),work=sum('working'),n=sum('total')
+ return <section className="card stack ku-summary"><h2>Ile już umiem?</h2>
+  <div className="ku-cards"><img src={art[7]} alt=""/><span>{done} z {n}<small>Do opanowania · {n-done}</small></span></div>
+  <div className="ku-meter"><i style={{width:100*done/n+'%'}}/><i style={{width:100*work/n+'%'}}/></div>
+  <b>Umiem {done} · Ćwiczę {work} · Nowe {n-work-done}</b>
+  <small>Główne umiejętności. Liczymy zaliczone serie oraz starsze wyniki od 80% po minimum trzech próbach. Szczegółowe cele są w mapie działu.</small>
+  {all.map(({s,rows,known,working,total},i)=><details key={s.id}><summary><img src={art[i]} alt=""/>{s.name} · {known}/{total}</summary>
+   <p>Ćwiczę {working} · Nowe {total-known-working}</p>
+   {rows.map(x=><p key={x.d.id}>{x.d.name} · {x.done}/{x.n}</p>)}</details>)}
+ </section>
+}
+let minutes=10
+function Daily(){
+ const all=SUBJECTS.map(overview).sort((a,b)=>a.completed-b.completed||a.rank-b.rank)
+ const done=all.reduce((a,x)=>a+x.completed,0)
+ const list=all.slice(0,Math.max(0,minutes/5-done))
+ return <div className="stack ku-day"><b>Plan na dziś · ukończone serie {done}</b>
+ <div className="seg">{[5,10,15].map(m=><button key={m} data-act="smart-time" data-v={m} className={m===minutes?'on':''}>{m} min</button>)}</div>
+ {list.map(({s,next,exam,rank},i)=><button key={s.id} data-act="smart-daily" data-v={s.id} className={i?'soft':'primary'}>{i?'':'Zacznij · '}{s.name} →<small>{next?.name} · {exam?'Sprawdzian '+shortDate(exam.date):rank===0?'Ćwiczenia':rank===1?'Powtórka':'Trening'}</small></button>)}
+ <small>{list.length?'Jedna seria zajmuje około 5 minut.':'Gotowe na dziś! Możesz odpocząć lub wybrać przedmiot.'}</small></div>
+}
 export function SubjectChoices({games=false}:{games?:boolean}){
-  return <div className="subject-choices">{SUBJECTS.map((s,i)=>{
-    const chapters=chaptersOf(s), data=load(s.id);
-    const current=chapters.find(d=>d.id===data.current);
-    const count=s.dzialy.reduce((a,d)=>a+(d.games?.length||0),0);
-    const label=games?count+' '+(count===1?'gra':count%10>=2&&count%10<=4&&Math.floor(count/10)!==1?'gry':'gier'):
-      current?'Kontynuuj · '+current.name:chapters.length+' działów';
-    return <button key={s.id} data-act={games?'games-open':'smart-subject'} data-v={s.id}
-      aria-label={(games?'Gry: ':'Nauka: ')+s.name+', '+label} style={{'--badge':colors[i]}}>
-      <span className="course-icon" aria-hidden="true">{i===2?<svg viewBox="0 0 32 32"><path d="M3 11L16 4l13 7H3zm3 4v9m7-9v9m6-9v9m7-9v9M3 28h26"/></svg>:i===3?<svg viewBox="0 0 32 32"><path d="M4 28L21 12M9 23C1 7 19 10 27 4c0 12-2 26-18 19Z"/></svg>:badges[i]}</span>
-      <span><b>{s.name}</b><small>{label}</small></span><span aria-hidden="true">›</span>
-    </button>;
-  })}</div>;
+ return <div className="subject-choices ku-subjects">{SUBJECTS.map((s,i)=>{
+  const {active,known,total,working,exam}=overview(s)
+  const count=s.dzialy.reduce((a,d)=>a+(d.games?.length||0),0)
+  return <button key={s.id} data-act={games?'games-open':'smart-subject'} data-v={s.id} style={{'--badge':colors[i],'--bright':lights[i]}}>
+   <img alt="" src={art[i]}/><span><b>{s.name}</b>
+   <small>{games?'Liczba gier · '+count:active?.name||'Wybierz dział'}{!games&&exam?' · '+shortDate(exam.date):''}</small>
+   {!games&&<><progress max={total} value={known}/><small>Umiem {known}/{total} · Ćwiczę {working}</small></>}
+   </span><span aria-hidden="true">›</span></button>
+ })}</div>
 }
 export function SmartMath(){
   const {chapters,data,c,chapter,skills,ids,next,exam,exams}=context();
@@ -121,15 +179,15 @@ export function SmartMath(){
   const due=skills.filter(s=>priority(c.skills[s.id])===1).length;
   const date=exam?.date;
   const left=date?daysTo(date):Infinity;
-  const mockNow=left===1 && c.mockDay!==todayYmd() && next.mode!=='learn';
+  const mockNow=left===3 && c.mockDay!==todayYmd() && next.mode!=='learn';
   const review=skills.filter(s=>c.skills[s.id]?.due).sort((a,b)=>c.skills[a.id].due!.localeCompare(c.skills[b.id].due!))[0];
-  const finished=checked===ids.length && !due && !mockNow;
+  const finished=checked===ids.length && !due && !mockNow && !!review;
   const step=mockNow?'mock':next.mode;
   const line=finished?'Cały dział sprawdzony!':step==='scan'?'Zacznij od krótkiej diagnozy':step==='mock'?'Sprawdź cały dział':current.name;
   return <LearnBanner style={{'--focus-bg':'var(--cs-'+subject.id+')'}}>
     {view!=='closed'&&button('closed','‹ Przedmioty','','ghost')}
     {warning&&<p role="alert">{warning}</p>}
-    {view==='closed'?<><p className="note-s">Wybierz przedmiot. Sprawdzimy, co już umiesz i co warto poćwiczyć.</p><SubjectChoices/></>:
+    {view==='closed'?<><Daily/><b>Wybierz przedmiot</b><SubjectChoices/></>:
     view==='list'?<><h3>{subject.name} · Wybierz dział</h3><div className="sm-grid">{chapters.map((d,i)=>{
       const e=exams.find(x=>x.dz===d.id);
       return <button className="soft" key={d.id} data-act="smart-select" data-v={d.id}><span>{i+1}</span><b>{d.name}{e&&<small>Sprawdzian {shortDate(e.date)}</small>}</b></button>;
@@ -148,12 +206,15 @@ export function SmartMath(){
       <label>Termin<input type="date" min={todayYmd()} id="smart-date"/></label>
       {button('date','Dodaj do planera','','primary')}{button('plan','Wróć','','ghost')}
     </>:<>
-      <div className="sm-scope"><b>{data.detailed?'Cele szczegółowe':'Tematy główne'} · {ids.length}</b>
-      {button('scope',data.detailed?'Tematy główne':'Cele szczegółowe ('+focusFor(chapter.id).length+')')}</div>
+      <div className="sm-scope"><b>{data.detailed?'Małe kroki':'Tematy główne'} · {ids.length}</b>
+      {button('scope',data.detailed?'Tematy główne':'Małe kroki ('+focusFor(chapter.id).length+')')}</div>
+      {c.last&&button('closed','Plan na dziś →')}
       {c.last&&<p role="status">{c.last}</p>}
       <div className="sm-focus">
         <small>{due&&step==='verify'?('Powtórka na dziś · '+due):'Twój kolejny krok'}</small><h3>{line}</h3>
         <p>{finished?'Kolejna powtórka '+shortDate(c.skills[review.id].due!)+'. Możesz już odpocząć albo rozwiązać próbny sprawdzian.':step==='scan'?'Po jednym zadaniu z wybranych tematów. Na tej podstawie dobierzemy ćwiczenia.':step==='learn'?'Zobacz przykład i spróbuj rozwiązać trzy zadania.':step==='verify'?'Rozwiąż dwa zadania bez pomocy. Wrócimy do tematu po przerwie.':'Po jednym zadaniu z każdego tematu, bez podpowiedzi.'}</p>
+        {step==='verify'&&<small>Seria · {c.skills[current.id]?.evidence?.length||0}/10 różnych zadań. Cel · co najmniej 8 poprawnych.</small>}
+        {step==='verify'&&button('learn','Nie rozumiem · pokaż przykład',current.id)}
         {button(mockNow?'mock':'next',titles[step]+' →','','primary')}
       </div>
       <details className="sm-map"><summary>Mapa umiejętności · {checked}/{ids.length} <progress max={ids.length} value={checked}/></summary>
@@ -163,10 +224,7 @@ export function SmartMath(){
           {button('verify','Sprawdź',s.id)}</div>;})}
       </details>
       {date&&<div className="sm-focus"><b>{exam?.note?.startsWith('Poprawa')?'Poprawa':'Sprawdzian'} · {shortDate(date)}</b>
-        {left>1&&<p>Dziś · {line}</p>}
-        {left>2&&<p>{shortDate(plusDays(1))} · Wróć do błędów i sprawdź się bez pomocy.</p>}
-        {left>0&&<p>{shortDate(plusDays(left-1))} · Próbny sprawdzian i omówienie błędów.</p>}
-        <p>{left===0?'Dziś':shortDate(date)} · Krótkie przypomnienie przed lekcją.</p></div>}
+        {['Przypomnij sobie zasady','Krótka powtórka','Popraw błędy','Próba generalna','Sprawdź się samodzielnie','Ćwicz na przykładach','Wróć do trudnych tematów','Zobacz, co już umiesz'].slice(0,Math.min(left+1,8)).reverse().map((label,i)=><p key={label}>{left<=7&&i===0?'Dziś':shortDate(plusDays(Math.max(0,left-7)+i))} · {label}</p>)}</div>}
       {c.mock&&<small>Ostatnia próba · {c.mock}</small>}
       {c.grade&&<small>Ostatnia ocena w szkole · {c.grade}</small>}
       <div className="sm-grid">{step!=='mock'&&button('mock','Próbny sprawdzian')}{button('schedule',c.correction?'Dodaj termin poprawy':'Dodaj termin')}{button('result','Mam wynik ze szkoły')}</div>

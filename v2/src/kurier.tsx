@@ -1,5 +1,7 @@
+import * as second from '../content/gramma/trasa'
 import {useState} from 'react'
 import {cases,loads,tables,deliveries,numbers,families} from '../content/gramma/kurier'
+const first={loads,tables,deliveries}
 const key='gramma-kurier-v1'
 const phases=['Sortownia','Siedem ulic','Odmiana','Dostawy']
 const stops=[0,loads.length,loads.length+14,loads.length+14+28]
@@ -12,30 +14,36 @@ const rules=[
 ]
 const initial={i:0,stamp:0,miss:false,wrong:[] as number[],review:false,welcome:true}
 type Progress=typeof initial
-function read():Progress{
+function read(key:string):Progress{
  try{
   const s=JSON.parse(localStorage.getItem(key)||'null')
   if(s&&Number.isInteger(s.i)&&s.i>=0&&s.i<=end&&Array.isArray(s.wrong))return s
  }catch{}
  return initial
 }
-export function question(i:number,stamp:number){
+export function question(i:number,stamp:number,extra=false){
+ const route=extra?second:first
  const stage=stops.filter(n=>i>=n).length-1,j=i-stops[stage]
  let title='',task='',options:string[]=[],answer='',hint='',label=''
  const names=cases.map(c=>c[0])
  if(stage===0){
-  const [q,a,...rest]=loads[j];task=q;options=[a,...rest];answer=a;hint='„'+a+'” to rzeczownik. '+rules[0];title='Załaduj rzeczownik'
+  const [q,a,...rest]=route.loads[j];task=q;options=[a,...rest];answer=a;hint='„'+a+'” to rzeczownik. '+rules[0];title='Załaduj rzeczownik'
+ }else if(stage===1&&extra){
+  const n=j%7, word=second.tables[j<7?0:1][n]
+  title='Rozpoznaj przypadek'
+  task=j<7?cases[n][1]+' · '+cases[n][2]:'Co oznacza skrót '+cases[n][3]+'?'
+  options=names;answer=names[n];hint=answer+' · '+word
  }else if(stage===1){
   const n=j%7,r=cases[n]
   title=j<7?'Przystanek '+(n+1)+' z 7':r[0]
   task=j<7?(n?'Który przypadek jest po '+cases[n-1][3]+'?':'Który przypadek jest pierwszy?'):'Wskaż pytania i dopowiedzenie.'
   options=j<7?names:cases.map(c=>c[1]+' · '+c[2]);answer=options[n];hint=String(n+1)+'. '+r.slice(0,3).join(' · ')
  }else if(stage===2){
-  const t=tables[Math.floor(j/7)],n=j%7
+  const t=route.tables[Math.floor(j/7)],n=j%7
   title=t[0]+' · '+(j<21?'lp.':'lm.');task=cases[n].slice(0,3).join(' · ')
   answer=t[n];options=Array.from(new Set(t));hint=task+' → '+answer
  }else{
-  const [line,base,c,num,why]=deliveries[j]
+  const [line,base,c,num,why]=route.deliveries[j]
   title='Przesyłka '+(j+1);label=line;task=['Który to przypadek?','Jaka to liczba?','Jaki rodzaj ma ten rzeczownik?'][stamp]
   options=[names,numbers,families][stamp]
   const g=['ten','ta','to'].indexOf(base.split(' ')[0])
@@ -57,14 +65,16 @@ function Road({i,stamp}:{i:number,stamp:number}){
    </div>
  </div>
 }
-export function Courier(){
- const [s,set]=useState(read),[tip,show]=useState(''),[offline,error]=useState(false)
+export function Courier({extra=false}:{extra?:boolean}){
+ const storage=extra?'gramma-kurier-route2-v1':key
+ const {deliveries,tables}=extra?second:first
+ const [s,set]=useState(()=>read(storage)),[tip,show]=useState(''),[offline,error]=useState(false)
  function move(next:Progress){
   show('');set(next)
-  try{localStorage.setItem(key,JSON.stringify(next))}catch{error(true)}
+  try{localStorage.setItem(storage,JSON.stringify(next))}catch{error(true)}
  }
  const {i,stamp}=s
- const q=i<end?question(i,stamp):null
+ const q=i<end?question(i,stamp,extra):null
  function deliver(value:string){
   if(!q)return
   if(q.answer!==value){
@@ -77,7 +87,7 @@ export function Courier(){
   if(!s.review&&!stops.includes(next)&&next<end)show(q.stage===3?'Dostarczono! '+deliveries[i-stops[3]][0].split(/\[|\]/)[1]+' · '+cases[deliveries[i-stops[3]][2]][3]+' · '+(deliveries[i-stops[3]][3]?'lm.':'lp.')+' · r. '+q.answer:'Dobrze! '+q.answer)
  }
  return <section className="courier">
-  <div className="dispatch"><b>POCZTA / 07</b><span>{s.review?'Powtórka · '+s.wrong.length:i+' / '+end}</span></div>
+  <div className="dispatch"><b>TRASA {extra?2:1}</b><span>{s.review?'Powtórka · '+s.wrong.length:i+' / '+end}</span></div>
   <Road i={i} stamp={stamp}/>
   <div className="parcel">
   {offline&&<p role="alert">Brak zapisu na tym urządzeniu.</p>}
@@ -86,7 +96,7 @@ export function Courier(){
   s.welcome?<><small>ODCINEK {q.stage+1} / 4</small><h2>{phases[q.stage]}</h2><p>{rules[q.stage]}</p><button className="drive" onClick={()=>move({...s,welcome:false})}>Ruszaj →</button></>:
   <><small>{phases[q.stage]} · {q.title}</small>
   {q.label&&<><h2>{q.label.split(/\[|\]/).map((w,n)=>n===1?<mark key={n}>{w}</mark>:w)}</h2>
-  <div className="stamps">{['Przypadek','Liczba','Rodzaj'].map((v,n)=><span key={v} className={n===stamp?'active':''}>{n<stamp?'✓ '+question(i,n).answer:v}</span>)}</div></>}
+  <div className="stamps">{['Przypadek','Liczba','Rodzaj'].map((v,n)=><span key={v} className={n===stamp?'active':''}>{n<stamp?'✓ '+question(i,n,extra).answer:v}</span>)}</div></>}
   <p><b>{q.task}</b></p>
   <div className="depots">{q.options.map(x=><button key={x} onClick={()=>deliver(x)}>{x}</button>)}</div>
   <p role="status">{tip}</p></>}

@@ -2098,3 +2098,46 @@ details.smart.learn-fold{padding:0;border:0;background:transparent;box-shadow:no
 .learn-arrow{width:32px;height:32px;padding:6px;border-radius:50%;background:#ffffff24;transition:transform .18s ease}
 .learn-fold[open] .learn-arrow{transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){.learn-arrow{transition:none}}
+/* 1.2 · Misja Wiedza */
+html body details.smart.learn-fold,html body details.smart.learn-fold[open]{padding:0}
+.learn-fold .learn-inside{padding:0;border:0;background:transparent}
+.learn-fold .learn-banner strong{font-size:clamp(17px,6cqi,26px)}
+.learn-fold .learn-inside>.sm-focus,.learn-fold .ku-day{padding:14px;background:var(--card);border-radius:18px}
+.ku-day button small,.pos-grid small,.ku-cards small{display:block;color:inherit;margin-top:5px;font-weight:600;line-height:1.35;font-size:.85rem}
+.ku-day .seg{display:flex;flex-wrap:wrap}
+.ku-day .seg button{flex:1;padding:8px;min-width:60px}
+.ku-subjects{display:grid;grid-template-columns:1fr}
+.ku-subjects button,.ku-cards{display:grid;grid-template-columns:clamp(60px,23%,92px) minmax(0,1fr) 12px;gap:10px;align-items:center;text-align:left;background:linear-gradient(125deg,var(--bright,#9758ff),var(--badge,#45209e) 65%);color:white;border:0;border-radius:22px;padding:10px 13px 10px 6px;min-height:98px;width:100%;margin:0;box-shadow:0 6px 12px #16004f1a;text-shadow:0 1px 3px #1c164855}
+.ku-subjects img,.ku-cards img{width:100%;height:auto}
+.ku-subjects button span,.ku-subjects button small,.ku-subjects button b{color:#fff;overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+.ku-subjects button small{font-size:.8rem;margin:3px 0}
+.ku-subjects button progress{height:6px;display:block;margin:7px 0;width:100%;accent-color:white;appearance:none;background:#22155580;border:0;border-radius:8px;overflow:hidden}
+.ku-subjects progress::-webkit-progress-bar{background:transparent}
+.ku-subjects progress::-webkit-progress-value{background:white;border-radius:8px}
+.ku-cards{font-size:1.25rem;font-weight:850;grid-template-columns:80px minmax(0,1fr)}
+.ku-summary summary{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:750}
+.ku-summary summary img{width:48px}
+.ku-meter{display:flex;height:15px;border-radius:10px;overflow:hidden;background:#d5c9ff}
+.ku-meter i{background:#08a774}.ku-meter i+i{background:#ffa62a}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px;margin-top:12px}
+.pos-grid button{border-top:5px solid #8252ff;overflow-wrap:anywhere;font-size:.94rem;padding:10px 4px}
+.pos-grid button:nth-child(n+6){border-color:#00ab90}
+.gr .pair-qr svg{display:block;width:min(100%,290px);margin:auto}
+.web-plus{padding:12px;background:#eeeaff;color:#281468;border-radius:14px}
+.web-plus input,.gr .parent-confirm input{display:block;max-width:100%;width:100%;min-width:0;font-size:16px;padding:9px}
+dialog.time-gate{max-height:92dvh;overflow-y:auto}
+.tabbar{grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:color-mix(in srgb,var(--card) 93%,transparent)}
+.tabbar button.tab{min-width:0;font-size:clamp(10px,3vw,13px);padding-inline:0;gap:2px}
+.tabbar button.ku-start img{width:clamp(42px,13vw,52px);height:auto;margin-top:-17px;border-radius:23%;box-shadow:0 3px 8px #2c156b44;transition:transform .18s}
+.tabbar button.ku-start:active img{transform:scale(.91)}
+body.ku-playing .tabbar{display:none}
+.mm-card .ku-face{padding:20px 12px;background:var(--card);border-radius:22px;box-shadow:0 7px 0 -2px #cfc4fa,0 13px 0 -5px #a597e4;margin:6px 0 18px;border:2px solid #9777fd65}
+.ku-face>small{font-size:.72rem;letter-spacing:.14em;color:var(--fg);font-weight:800}
+.mm-rate3 button:nth-child(1){background:#ffedcb;color:#883706}
+.mm-rate3 button:nth-child(2){background:#ebe5ff;color:#5127ba}
+.mm-rate3 button:nth-child(3){background:#d6f8ec;color:#066143}
+.mm-rate3 button small{color:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .ku-face.turned{animation:kuFlip .27s ease-out}
+ @keyframes kuFlip{from{transform:perspective(700px) rotateY(-80deg)}to{transform:perspective(700px) rotateY(0)}}
+}

@@ -7,7 +7,7 @@ import { INSTALL_KEY } from '../infra/install';
 export const APP_ID = 'szkolne-sprawdziany';
 export const FORMAT = 2;
 /** klucze starej wersji (moduł matematyki i stare przedmioty) – też trafiają do kopii */
-const LEGACY_KEYS = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2', 'kontakt-v1'];
+const LEGACY_KEYS = ['gramma-kurier-v1', 'gramma-kurier-route2-v1', 'lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2', 'kontakt-v1'];
 const PREFIX = 'sprawdziany-';
 const PREV = 'sprawdziany-backup-prev';
 const PLAN_KEY = 'sprawdziany-plan';

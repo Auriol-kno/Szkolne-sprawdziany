@@ -1,4 +1,4 @@
-import { SmartMath, smartAction, SubjectChoices, finishSmart, showSmartPlan } from './smartMath';
+import { MissionSummary, SmartMath, smartAction, SubjectChoices, finishSmart, showSmartPlan } from './smartMath';
 import type { SmartRun } from './core/smartMath';
 import {Smart} from './smart';
 import {markImported,recordImport,backup as backupSchedule} from './core/classPlan';
@@ -1506,6 +1506,7 @@ function Hub() {
     const asV = cu && !m.due;
     return <button key={id} className="prep-r" data-act={asV ? 'csubj' : 'mem-start'} {...{ [asV ? 'data-v' : 'data-s']: id }} style={{ '--c': cu ? 'var(--ink)' : `var(--c-${id})` }}><span className="prep-ic" {...raw(ico(cu ? CUSTOM_ICON : ICONS[id], 24))} /><span className="prep-t"><b>{name}</b><small>{`${e ? `Sprawdzian ${shortDate(e.date)} · ` : ''}${m.due ? `${m.due} ${plural(m.due, 'fiszka', 'fiszki', 'fiszek')} · ${Math.max(2, Math.round(m.due * 0.5))} min` : cu && !m.total ? 'Zobacz materiały' : 'Fiszki powtórzone ✓'}`}</small></span><span className="prep-ch" aria-hidden="true">›</span></button>; });
   return <>{isViewer() ? <p className="viewer-note">👀 Podgląd rodzica – dane z urządzenia dziecka (tylko do odczytu)</p> : null}{DRAFT_INFO ? <section className="card draft"><span>⏸ Masz niedokończone ćwiczenie: <b>{DRAFT_INFO.label}</b></span><div className="row"><button className="primary" data-act="draft">Wróć do niego</button><button className="soft" data-act="draft-del">Usuń</button></div></section> : null}
+    {!hc.other&&<button className="soft" data-act="mission-today">🎯 Misja Wiedza · plan na dziś →</button>}
     {hc.other ? <section className="card hub-other" role="status" {...raw(hubOtherHtml(hc).replace(/^<section[^>]*>|<\/section>$/g, ''))} /> : null}<PlanWelcome />
     <button className={'day-card' + (hc.other ? ' other' : '')} data-act="go" data-v="plan" aria-label={`${dEb} – otwórz plan lekcji`}>
       <span className="day-eb">{dEb}</span>
@@ -1524,7 +1525,7 @@ function Progress() {
   const MODE: Record<string, string> = { train: 'Trening', test: 'Sprawdzian', school: 'Sprawdzian powtórkowy', quiz: 'Kartkówka', game: 'Gra' };
   return <><section className="hello"><span className="eyebrow">Postępy</span><h1>Jak idzie nauka</h1><p className="lead">Procent to średnia z ostatnich prób w każdej umiejętności.</p>
       <div><button className="soft" data-act="send-open">✉️ Wyślij wyniki rodzicowi</button></div></section>
-    <MemoryPanel fold="pg-mem" />
+    <MissionSummary/><MemoryPanel fold="pg-mem" />
     {SUBJECTS.map(s => <Fold key={s.id} k={'pg-' + s.id} title={`${s.icon} ${s.name}`}>{s.dzialy.filter(d => !d.legacy || d.schoolTests?.length || gamesPlayed(d).length).map(d => { const m = mastery(s.id, skillsOf(d)); const gp = gamesPlayed(d);
       return <Fragment key={d.id}><div className="pg-row"><span>{d.name}</span><b>{d.legacy ? (d.schoolTests || []).map(t => VARIANTS.map(k => S.school[`${t.id}/${k}`]).filter(x => x != null).length + ' podejść do sprawdzianu').join('') : m.pct == null ? 'jeszcze nie ćwiczone' : `${m.pct}% · ${m.top}/${m.n} opanowane`}</b></div>{gp.length ? <div className="pg-games">{gp.map(([g, st]) => <span className="pg-g" key={g.id}>{`${g.icon} ${g.name}: `}<b>{`${st.best}%`}</b>{' '}<small>{`(${st.plays}×)`}</small></span>)}</div> : null}</Fragment>; })}</Fold>)}
     <Fold k="pg-sess" title="Ostatnie sesje">{S.sessions.length ? S.sessions.slice(0, 12).map((x, i) => <div className="pg-row" key={i}><span>{`${new Date(x.d).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' })} · ${MODE[x.mode]} · ${x.label}`}</span><b>{`${spts(x.pts)}/${x.max} · ${x.pct}%`}</b></div>) : <p className="note">Jeszcze nic.</p>}</Fold></>;
@@ -1857,7 +1858,7 @@ function Settings() {
     </SetSec>
     {!isViewer()?<SetSec fold="class" title={'Synchronizacja danych klasy'} ic="▦" c="math"><SmartScanner/></SetSec>:null}
     <SetSec fold="parent" title={'Kontrola rodzicielska'} ic="🔒" c="hist">
-      <button className="soft" data-act="parent-games">{'Limity czasu, dostęp i reset gier'}</button>
+      <button className="soft" data-act="parent-games">{'Panel rodzica · kod web, limity i gry'}</button>
     </SetSec>
     <ReportSec />
     <p className="drawer-build">{document.getElementById('build')?.textContent || ''}</p>
@@ -1872,6 +1873,7 @@ const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hu
 let parentGames = false;
 let RSEQ = 0, OBWK = 0, KSTK = 0, GRK = 0;
 function render() {
+  document.body.classList.toggle('ku-playing',['game','obw','konst'].includes(VIEW))
   const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && VIEW !== 'konst' && VIEW !== 'gramma' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
@@ -1881,7 +1883,7 @@ function render() {
   const now = new Date();
   showReact($('#brand'), isAdv() ? <><span className="ic" aria-hidden="true" {...raw(advEmblem(28, 'top'))} /> Misje</> : inSubj ? <><span className="ic" {...raw(SUBJ.icon)} />{` ${SUBJ.name} `}<small>kl. 4</small></> : <><span className="ic" aria-hidden="true"><img className="brand-logo" src="icon-512.png?v=9" alt="" width={32} height={32} /></span> KlasaUp 4</>);
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
-  const tabOf: View = VIEW === 'home' ? 'hub' : VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
+  const tabOf: View = VIEW === 'home' ? 'home' : VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const V: Record<View, () => string> = { home: () => '', hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', konst: () => '', gramma: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
   RSEQ++;
@@ -1907,6 +1909,10 @@ function syncSubj() { if (DZ && !SUBJ.dzialy.includes(DZ)) { const o = SUBJECTS.
 function go(v: View) { if(v!=='math') smartRun=undefined; CONFIRM = false; if (v === 'dzial' || v === 'run' || v === 'result' || v === 'school' || v === 'math') syncSubj(); VIEW = v; render(); scrollTo(0, 0); if (v === 'adv') advScroll(); }
 /** zakładka w dolnym pasku: zawsze strona startowa zakładki – także z gry, treningu, sprawdzianu, misji czy sesji fiszek (rozpoczęte ćwiczenie zostaje w szkicu) */
 function tabGo(v: View) {
+  if(VIEW==='run'||VIEW==='school'){saveDraft();loadDraft()}
+  if(v==='home'&&VIEW!=='home') {
+    try{navigator.vibrate?.(8)}catch{}
+  }
   SETTINGS = false; CAL.open = false; EXF = null; CONFIRM = false; ADVTAB = 'map';
   if (v === 'memory') { openMemory('learn'); MFROM = 'hub'; }
   go(v);
@@ -1934,8 +1940,15 @@ function act(a: string, el: HTMLElement, confirmed = false) {
   if (syncAct(a, el)) return;
   if (memAct(a, el)) return;
   switch (a) {
+    case 'mission-today': {
+      try{const o=JSON.parse(sessionStorage.getItem(HOME_FOLD)||'{}');o['smart-learning']=true;sessionStorage.setItem(HOME_FOLD,JSON.stringify(o))}catch{}
+      tabGo('memory')
+      const panel=document.querySelector<HTMLDetailsElement>('.learn-fold')
+      if(panel){panel.open=true;smartAction('closed','',render,()=>{},returnSmart);const d=document.querySelector<HTMLDetailsElement>('.learn-fold');if(d)d.open=true}
+      break
+    }
     case 'home': tabGo('home'); break;
-    case 'home-go': if (v === 'memory') { try { const o = JSON.parse(sessionStorage.getItem(HOME_FOLD) || '{}'); o.subj = true; sessionStorage.setItem(HOME_FOLD, JSON.stringify(o)); } catch { /* */ } } tabGo(v as View); break;
+    case 'home-go': if (v === 'memory') { try { const o = JSON.parse(sessionStorage.getItem(HOME_FOLD) || '{}'); o['smart-learning'] = true; sessionStorage.setItem(HOME_FOLD, JSON.stringify(o)); } catch { /* */ } } tabGo(v as View); break;
     case 'home-acc': openSyncPanel(); break;
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; LOPEN = ''; render(); break;

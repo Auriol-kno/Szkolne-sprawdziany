@@ -1,3 +1,4 @@
+import {BONUS,PAIR,pair,redeem,dayKey} from './bonus'
 import {browserKV,type KV} from './storage';
 export const BUDGET=900000;
 export const CLOCK_KEY='ku-web-minutes-v1';
@@ -16,9 +17,10 @@ export function account(store:KV,from:number,now:number){
   const valid=rec?.day===day && Number.isFinite(rec.used)&&Number.isFinite(rec.until);
   const old=valid?Math.max(0,rec.used):0;
   const start=Math.max(day,from,valid?Math.min(now,rec.until):day);
-  const used=Math.min(BUDGET,old+Math.max(0,now-start));
+  const limit=BUDGET+(store.getItem(BONUS)===dayKey(now)?1800000:0);
+  const used=Math.min(limit,old+Math.max(0,now-start));
   if(used!==old||!valid)store.setItem(CLOCK_KEY,JSON.stringify({day,used,until:now}));
-  return BUDGET-used;
+  return limit-used;
 }
 function gate(){
   const el=document.createElement('dialog');
@@ -29,12 +31,38 @@ function gate(){
     '<p class="gate-save">Zapisane postępy czekają w tej przeglądarce.</p>'+
     '<div class="time-ios"><h2>Chcesz uczyć się dalej?</h2><p>W aplikacji na iOS możesz korzystać z KlasaUp 4 bez dziennego limitu wersji web.</p>'+
     '<a href="'+STORE_URL+'" target="_blank" rel="noopener noreferrer">Pobierz w App Store ↗</a></div></section>';
+  const store=browserKV()
+  if(store.getItem(BONUS)===dayKey(Date.now())){
+    el.querySelector('strong')!.textContent='45 / 45 min'
+    el.querySelector('p')!.textContent='Wykorzystano 15 minut i dodatkowe 30 minut. Wróć jutro!'
+  }else{
+    const form=document.createElement('form')
+    form.className='stack web-plus'
+    form.innerHTML='<label>Kod rodzica · +30 min<input type="password" maxlength="16" autocomplete="off" required></label><button class="primary">Odblokuj</button><small role="status"></small><small>Przy pierwszym użyciu otwórz na tym urządzeniu link z panelu rodzica → Wersja web. Zadziała także po wyczerpaniu czasu.</small>'
+    const msg=form.querySelector('small')!
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      const field=form.querySelector('input')!, value=field.value
+      field.value=''
+      try{
+        if(!store.getItem(PAIR)){msg.textContent='Najpierw połącz przeglądarkę linkiem rodzica.';return}
+        if(await redeem(store,value,Date.now())){document.dispatchEvent(new Event('ku-plus'));return}
+        msg.textContent='Kod nie pasuje do tej przeglądarki.'
+      }catch{msg.textContent='Nie można zapisać dodatkowego czasu.'}
+    }
+    el.querySelector('.time-ios')!.before(form)
+  }
   el.addEventListener('cancel',e=>e.preventDefault());
   document.body.append(el);
   return el;
 }
 export function startWebTime(boot:()=>void){
   if(!webOnly(location.protocol,(window as any).Capacitor)){boot();return}
+  function connect(){
+    try{if(pair(browserKV(),location.hash))history.replaceState(null,'',location.pathname+location.search)}catch{}
+  }
+  connect()
+  window.addEventListener('hashchange',connect)
   let from=Date.now(), visible=!document.hidden, started=false;
   let dialog:HTMLDialogElement|undefined;
   const clock=document.createElement('span');
@@ -65,6 +93,8 @@ export function startWebTime(boot:()=>void){
     if(dialog){dialog.close();dialog.remove();dialog=undefined;document.documentElement.classList.remove('ku-locked')}
     if(!started){started=true;boot()}
   }
+  document.addEventListener('ku-plus',()=>tick())
+  window.addEventListener('storage',e=>{if(e.key===BONUS)tick()})
   tick();
   setInterval(()=>{if(!document.hidden)tick()},1000);
   document.addEventListener('visibilitychange',()=>tick());

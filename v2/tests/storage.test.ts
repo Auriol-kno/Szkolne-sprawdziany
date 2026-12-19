@@ -54,14 +54,14 @@ describe('StoragePort', () => {
 });
 
 describe('migracje V2 → V3', () => {
-  test('migracja 1: schema=1, dane V2 bajt w bajt bez zmian, snapshot zapisany', async () => {
+  test('migracje 1–2: schema=2, dane V2 bajt w bajt bez zmian, snapshot zapisany', async () => {
     const before = snapshotOf(store), snaps = new MemorySnapshots();
     const r = await runMigrations({ store, snaps, now: 1 });
-    expect(r.ok).toBe(true); expect(r.from).toBe(0); expect(r.to).toBe(1);
-    expect(store.getItem(SCHEMA_KEY)).toBe('1');
+    expect(r.ok).toBe(true); expect(r.from).toBe(0); expect(r.to).toBe(2);
+    expect(store.getItem(SCHEMA_KEY)).toBe('2');
     expect(snapshotOf(store)).toEqual(before);
     expect(r.sumBefore).toBe(r.sumAfter!);
-    const ids = await snaps.list(); expect(ids.length).toBe(1);
+    const ids = await snaps.list(); expect(ids.length).toBe(2);
     const snap = (await snaps.get(ids[0]))!;
     expect(snap['klasaup-sync-auth']).toBeUndefined();
     expect(checksum(snap)).toBe(checksum(before));
@@ -71,7 +71,7 @@ describe('migracje V2 → V3', () => {
     const snaps = new MemorySnapshots();
     await runMigrations({ store, snaps });
     const r2 = await runMigrations({ store, snaps });
-    expect(r2.steps.length).toBe(0); expect(r2.to).toBe(1); expect((await snaps.list()).length).toBe(1);
+    expect(r2.steps.length).toBe(0); expect(r2.to).toBe(2); expect((await snaps.list()).length).toBe(2);
   });
   test('błąd w trakcie kroku → przywrócenie danych, wersja bez zmian', async () => {
     const before = snapshotOf(store);
@@ -94,7 +94,7 @@ describe('migracje V2 → V3', () => {
     store.setItem(JOURNAL_KEY, JSON.stringify({ from: 0, to: 1, snap: 's1', sum, t: 1, status: 'running' }));
     store.setItem('sprawdziany-v2', 'POŁOWA ZAPISU');
     const r = await runMigrations({ store, snaps });
-    expect(r.restored).toBe(true); expect(r.ok).toBe(true); expect(r.to).toBe(1);
+    expect(r.restored).toBe(true); expect(r.ok).toBe(true); expect(r.to).toBe(2);
     expect(snapshotOf(store)).toEqual(before);
   });
   test('brak miejsca na snapshot → migracja odłożona, dane bez zmian', async () => {
