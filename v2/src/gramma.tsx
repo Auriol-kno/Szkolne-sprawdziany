@@ -1,3 +1,4 @@
+import {WebParent} from './webParent'
 import {PlayGate} from './playGate';
 import {Courier} from './kurier';
 import { ParentConfirm, OtherGames, ChronoParent } from './parentGames';
@@ -26,6 +27,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const [save, setSaveS] = useState<GSave>(() => gLoad());
   const [scr, setScr] = useState<Scr>(parent ? 'stats' : 'home');
   const [lvl, setLvl] = useState<Lvl>(() => suggestLevel(gLoad()));
+  const [extra,setExtra]=useState(false);
   const [lid, setLid] = useState<string>('');
   const [run, setRun] = useState<Run | null>(null);
   const [q, setQ] = useState('');
@@ -51,7 +53,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const shell = (title: string, back: () => void, body: any) => <div className="gr" data-scr={scr}>
     <div className="gr-bar"><button className="soft gr-back" onClick={back} aria-label="Wróć">←</button><b>{title}</b><span className="gr-xp" aria-label={`Poziom ${L.lv}, ${xp} punktów doświadczenia`}>{`Poz. ${L.lv} · ${xp} XP`}</span></div>{body}</div>;
 
-  if(scr==='kurier')return shell('Kurier · rzeczownik',()=>setScr('home'),<PlayGate id="kurier"><Courier/></PlayGate>);
+  if(scr==='kurier')return shell('Kurier · rzeczownik',()=>setScr('home'),<PlayGate id="kurier"><Courier extra={extra}/></PlayGate>);
   if (scr === 'play' && run && !run.done) return shell('GRAMMA', () => setScr('home'), <PlayGate id="gramma"><Play key={run.tasks[run.i].id} t={run.tasks[run.i]} idx={run.i} n={run.tasks.length} timer={save.timer} dzName={DZ[run.tasks[run.i].d].short}
     onAnswer={(ok, sec, picked) => { const t = run.tasks[run.i]; const nr = { ...run }; sv(s => { nr.xp += answer(s, t, ok, run.mode, sec, picked); refreshBadges(s, bank); }); if (ok) nr.ok++; else nr.wrongIds = [...nr.wrongIds, t.id]; setRun(nr); }}
     onNext={() => { if (run.i + 1 >= run.tasks.length) finish(run); else setRun({ ...run, i: run.i + 1 }); }}
@@ -102,7 +104,13 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
     <div className="gr-card gr-hero"><div aria-hidden="true" className="realm ink-book" /><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
-    <button className="deliveryStart" onClick={()=>setScr('kurier')}>✉　Kurier · Rzeczownik <small>7 przypadków · ok. 30 min →</small></button>
+    <button className="deliveryStart" onClick={()=>{setExtra(false);setScr('kurier')}}>✉　Kurier · Rzeczownik <small>Trasa 1 · 92 kroki →</small></button>
+    <button className="deliveryStart" onClick={()=>{setExtra(true);setScr('kurier')}}>✉ Kurier · Nowa trasa <small>Trasa 2 · 92 kroki →</small></button>
+    <details className="gr-card"><summary>10 części mowy · ćwiczenia</summary>
+     <div className="pos-grid">{([['rz','Rzeczownik'],['cz','Czasownik'],['pm','Przymiotnik'],['lb','Liczebnik'],['zm','Zaimek'],['ps','Przysłówek'],['nd','Przyimek','pi'],['nd','Spójnik','sp'],['nd','Partykuła','pt'],['nd','Wykrzyknik','wy']] as const).map(([d,title,sd],i)=>{
+      const list=pool.filter(x=>x.d===d&&(!sd||x.sd===sd))
+      return <button key={title} className="soft" onClick={()=>start({d,sd,mode:'train',n:8})}>{title}<small>{i<5?'Odmienny':'Nieodmienny'} · {list.length} zadań</small></button>
+     })}</div></details>
     <div className="gr-big2"><button className="gr-main gr-nauka" onClick={() => setScr('nauka')}><span aria-hidden="true">📖</span><b>NAUKA</b><small>Encyklopedia gramatyki</small></button><button className="gr-main gr-gra" onClick={() => setScr('level')}><span aria-hidden="true">🎮</span><b>GRA</b><small>Ćwicz i zdobywaj XP</small></button></div>
     <div className="gr-card"><div className="gr-chips">
       {last?.lesson && LESSON[last.lesson] ? <button className="soft" onClick={() => { setLid(last.lesson!); setScr('lesson'); }}>{`▶ Wróć do: ${LESSON[last.lesson].title}`}</button> : last ? <button className="soft" onClick={() => start({ d: last.d, n: 10, mode: 'train' })}>{`▶ Kontynuuj: ${DZ[last.d].short}`}</button> : null}
@@ -117,7 +125,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
 function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string; snapshot: string | null; op: string } | null; cancel: () => void; confirm: () => void }) {
   const due = reviewGroups(save);
   const pv = rs ? resetPreview(save, rs.sc, bank) : null; const acc = (n: number, ok: number) => n ? Math.round(100 * ok / n) + '%' : '–';
-  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica</b></div><div className="gr-stack"><ChronoParent />
+  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica</b></div><div className="gr-stack"><WebParent/><ChronoParent />
     <div className="gr-card"><h3>Ogółem</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
     <section className="gr-card"><h3>Do powtórki</h3>
       <p>Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.</p>

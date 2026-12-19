@@ -10,7 +10,7 @@ export const SCHEMA_KEY = 'klasaup-v3-schema';
 export const JOURNAL_KEY = 'klasaup-v3-migration';
 const META = /^klasaup-v3-/;
 /** nie trafia do snapshotu: token logowania (zostaje tylko tam, gdzie był) */
-const NO_SNAP = new Set(['klasaup-sync-auth']);
+const NO_SNAP = new Set(['klasaup-sync-auth','ku-parent-web-device','ku-web-minutes-v1','ku-web-pair-v1','ku-web-plus-v1']);
 
 export interface SnapshotStore {
   put(id: string, data: Record<string, string>): Promise<void>;
@@ -80,6 +80,11 @@ export const MIGRATIONS: Migration[] = [
     to: 1, name: 'V3: rejestracja danych V2 (format bez zmian, snapshot i suma kontrolna)',
     up: () => { /* świadomie bez zmian danych – V2 nadal czyta wszystko po powrocie */ },
     verify: (before, store) => checksum(before) === checksum(snapshotOf(store)) ? null : 'dane zmieniły się w migracji 1',
+  },
+  {
+    to: 2, name: 'Misja Wiedza 1.2 · punkt przywracania przed rozszerzeniem GRAMMY',
+    up: () => { /* nowe trasy mają osobne klucze, zachowujemy zapis bez konwersji */ },
+    verify: (before, store) => checksum(before) === checksum(snapshotOf(store)) ? null : 'dane zmieniły się podczas aktualizacji',
   },
 ];
 

@@ -1,3 +1,4 @@
+import {moreForms} from './moreForms'
 import { retired } from './retired';
 /* GRAMMA – bank zadań. Treści napisane ręcznie (bez losowych podmian wyrazów i imion).
    Zapis skrócony, parsowany przy ładowaniu działu. Status `ai` = dwa przejścia kontroli merytorycznej przez AI
@@ -535,7 +536,7 @@ fo|upod@7-8|4|Jak wymawiamy wyraz „chleb”?|[chlep]*;[chleb];[chleba]|Na koń
 fo|upod@7-8|4|Jakie upodobnienie zachodzi w wyrazie „łódka”?|wsteczne (d → t przed k)*;postępowe;nie zachodzi|„d” upodabnia się do następnego, bezdźwięcznego „k”: [łutka].
 fo|upod@7-8|5|Jakie upodobnienie zachodzi w wyrazie „twój”?|postępowe*;wsteczne;nie zachodzi|„w” po bezdźwięcznym „t” brzmi jak [f]: [tfuj].
 fo|upod@7-8|5|Co zachodzi w wyrazie „prośba”?|udźwięcznienie wsteczne (ś → ź)*;ubezdźwięcznienie postępowe;nic – wymawiamy tak, jak piszemy|„ś” przed dźwięcznym „b” brzmi jak [ź]: [proźba].`;
-const choiceTasks = () => lines(CHOICE + '\n' + XCHOICE).map(line => {
+const choiceTasks = () => lines(CHOICE + '\n' + XCHOICE + '\n' + moreForms).map(line => {
   const [d, sd0, lv, text, opts, ex, err] = line.split('|'); const [sd, kl] = sdKl(sd0);
   const o = opts.split(';'); const ok = o.map((x, i) => x.endsWith('*') ? i : -1).filter(i => i >= 0);
   return mk('choice', { d: d as DzId, sd, lvl: L(lv), kl, cmd: 'Wybierz poprawną odpowiedź.', ex, err }, { text, opts: o.map(x => x.replace(/\*$/, '')), ok });
@@ -673,6 +674,8 @@ const mapTasks = () => lines(MAP + '\n' + XMAP).map(line => {
 });
 
 /** bank budowany przy pierwszym wejściu do GRAMMA (nie przy starcie aplikacji) */
+import {practice} from './trasa'
+const moreNouns=()=>practice.map(({ex,level,...body})=>mk<GTask>('choice',{d:'rz',sd:'rodz',lvl:level as Lvl,cmd:'Wybierz poprawną odpowiedź.',ex},body))
 let _bank: GTask[] | null = null;
-export function getBank(): GTask[] { return _bank ||= [...pickTasks(), ...caseTasks(), ...gapTasks(), ...fixTasks(), ...choiceTasks(), ...sortTasks(), ...pairTasks(), ...buildTasks(), ...mapTasks()].filter(t => !retired[t.id]); }
+export function getBank(): GTask[] { return _bank ||= [...pickTasks(), ...caseTasks(), ...gapTasks(), ...fixTasks(), ...choiceTasks(), ...sortTasks(), ...pairTasks(), ...buildTasks(), ...mapTasks(),...moreNouns()].filter(t => !retired[t.id]); }
 export { POS, POS_CODE };

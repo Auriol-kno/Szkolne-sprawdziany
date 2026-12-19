@@ -46,7 +46,9 @@ export function updateChapter(c: Chapter, mode: Mode, answers: Attempt[], now = 
     const group=answers.filter(a=>a.id===id);
     const right=group.every(a=>a.ok);
     if(mode==='learn'||mode==='scan'){
+      if(!right&&old?.step){c.skills[id]={...old,missed:true};continue}
       if(!right)c.skills[id]={...old,step:0,missed:true,due:undefined,since:undefined,confirmed:0};
+      else if(old?.step&&old.missed&&mode==='learn')c.skills[id]={...old,missed:false};
       else if((!old?.due||old.missed) && !(mode==='scan'&&old?.missed))c.skills[id]={...old,missed:false,due:undefined,step:0,evidence:old?.evidence||[]};
       continue;
     }
@@ -60,6 +62,7 @@ export function updateChapter(c: Chapter, mode: Mode, answers: Attempt[], now = 
     }
     const correct=evidence.filter(x=>x[1]).length;
     if(evidence.length<10||correct<8){
+      if(old?.step&&!old.missed&&!right){c.skills[id]={...old,evidence,missed:true};continue}
       c.skills[id]={step:0,evidence,missed:!right};
       continue;
     }
@@ -87,6 +90,8 @@ export function suggested(ids:string[], c:Chapter, recent:Record<string,{recent:
   const sorted=[...ids].sort((a,b)=>rank(a)-rank(b)||
     (c.skills[a]?.evidence?.length||0)-(c.skills[b]?.evidence?.length||0)||avg(a)-avg(b));
   const first=sorted[0], k=rank(first);
+  if(k===2&&(c.skills[first]?.evidence?.length||0)>=2&&sorted.some(id=>rank(id)===3))
+    return {mode:'scan' as Mode,topics:sorted.filter(id=>rank(id)===3).slice(0,3)};
   if(k===3) return {mode:'scan' as Mode,topics:sorted.filter(id=>rank(id)===3).slice(0,3)};
   if(k===4) return {mode:'mock' as Mode,topics:ids};
   return {mode:(k===0?'learn':'verify') as Mode,topics:[first]};

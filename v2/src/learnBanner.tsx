@@ -44,7 +44,7 @@ function Emblem({n}:{n:number}){
 export function LearnBanner({variant=5,children,style}:{variant?:number;children?:any;style:any}){
  return <details className="subj-panel smart learn-fold" data-home-fold="smart-learning" open={foldIsOpen('smart-learning')} style={style}>
    <summary className={'learn-banner lb-'+variant}>
-     <Emblem n={variant}/><span className="learn-caption"><strong>Uczymy się<br/>inteligentnie</strong><small>5 przedmiotów</small></span>
+     <Emblem n={variant}/><span className="learn-caption"><strong>Misja Wiedza</strong><small>Twój plan i powtórki</small></span>
      <svg className="learn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
    </summary>
    <div className="learn-inside stack">{children}</div>
