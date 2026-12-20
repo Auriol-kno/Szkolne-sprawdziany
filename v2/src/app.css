@@ -2193,3 +2193,15 @@ html body .my-subj .ms.ms-c b{overflow-wrap:anywhere}
 @media(max-width:365px){
  html body .my-subj .ms:not(.ms-c) b{font-size:clamp(.72rem,3.55vw,.83rem);white-space:nowrap;letter-spacing:-.02em}
 }
+
+/* Start – stałe skróty i jednorazowa nowość */
+.home-news{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.home .home-news-close{position:absolute;right:4px;top:3px;z-index:1;min-width:44px;min-height:44px;padding:4px;border:0;border-radius:12px;background:transparent;color:var(--fg);box-shadow:none;font:24px/1 system-ui}
+.home-news-open{display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:center;width:100%;padding:14px 40px 14px 16px;gap:8px;text-align:left;background:transparent;color:var(--fg);border:0;box-shadow:none}
+.home-news-open>span{display:grid;gap:3px}
+.home-news-open small{font:700 .65rem/1.3 system-ui;letter-spacing:.08em;color:var(--muted)}
+.home-news-open b{font:750 clamp(14px,4vw,18px)/1.25 system-ui}
+.home-news-open span span{font:500 .78rem/1.3 system-ui}
+.home-news-open img{width:100%;pointer-events:none}
+.home-r1,.home-r2{min-width:0}
+.home-r1 .home-t,.home-r2 .home-t{min-width:0;width:100%;overflow:hidden}

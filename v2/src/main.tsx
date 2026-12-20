@@ -12,7 +12,7 @@ import { ParentConfirm } from './parentGames';
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
-import { HOME_HERO, HOME_GRY } from './homeArt';
+import { HOME_HERO, HOME_GRY, HOME_NAUKA, HOME_DZIEN, HOME_PLANER, HOME_POSTEPY } from './homeArt';
 import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, NMETA, NOTE_COLORS, dayNoteKeys, newDayNoteKey, isDayNote, noteColor, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH, ENDS, endMin, setBells } from '../content/plan';
 import { parseShot, mergeShots, buildBells, toMin as tMin, hm as hmm } from './core/planOcr';
 import { SHOTS, loadShots, addFiles, setPick, delShot, ocrAvailable, readShots } from './planShots';
@@ -1472,6 +1472,9 @@ function WebDemo(){
     </dialog></>;
 }
 function Home() {
+  const [news,setNews]=useState(()=>{try{return !kv.getItem('sprawdziany-news-kurier-seen')}catch{return true}})
+  const tile=(v:View,a:{src:string;w:number;h:number},label:string)=><button className="home-t" data-act="home-go" data-v={v} aria-label={label} style={{aspectRatio:a.w+'/'+a.h}}><img src={a.src} alt="" draggable={false}/></button>
+
   if(firstRun&&!syncOn()&&!DEMO)return <section className="card stack setup">
     <img width="74" height="74" src="icon-512.png?v=9" alt="KlasaUp"/>
     <h1>KlasaUp 4</h1>
@@ -1485,11 +1488,9 @@ function Home() {
     <div id="web-clock-slot" />
     {DRAFT_INFO?<button className="soft" data-act="draft">Wznów · {DRAFT_INFO.label}</button>:null}
     <button className="home-t home-hero-b" data-act="mission-today" aria-label="Czas na naukę – Misja Wiedza na dziś"><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false}/></button>
-    <div className="home-r1 quick-pair">
-      <button className="home-t quick-flash" data-act="mem-start" data-n="8"><img src={art[6]} alt=""/><span>Fiszki</span><small>Krótka seria →</small></button>
-      <button className="home-t quick-games" data-act="home-go" data-v="games" aria-label="Gry tematyczne"><img src={HOME_GRY.src} alt="" draggable={false}/></button>
-    </div>
-    <button className="city-entry home-courier" data-act="open-city"><span><b>Kurier</b><small>GRAMMA · 10 dzielnic →</small></span><img src={assets[0]} alt=""/></button>
+    <div className="home-r1">{tile('memory',HOME_NAUKA,'Nauka')}{tile('games',HOME_GRY,'Gry')}</div>
+    <div className="home-r2">{tile('hub',HOME_DZIEN,'Dzisiaj')}{tile('plan',HOME_PLANER,'Plan')}{tile('progress',HOME_POSTEPY,'Postępy')}</div>
+    {news&&<aside className="home-news" aria-label="Nowości"><button className="home-news-close" aria-label="Zamknij nowość o Kurierze" onClick={()=>{try{kv.setItem('sprawdziany-news-kurier-seen','1')}catch{}setNews(false)}}>×</button><button className="home-news-open" data-act="open-city" onClick={()=>{try{kv.setItem('sprawdziany-news-kurier-seen','1')}catch{}setNews(false)}}><span><small>NOWOŚĆ W GRAMMIE</small><b>Kurier · 10 części mowy</b><span>Poznaj nowe ćwiczenia →</span></span><img src={assets[0]} alt=""/></button></aside>}
     {DEMO?<p className="card">Demo · 15 minut dziennie. Wróć w tej samej przeglądarce, aby zachować postępy.</p>:     <div className="home-foot connections"><button className="home-acc" data-act="home-acc"><img src={assets[1]} alt=""/><span>Konto rodzica<small>{syncOn()?'Połączono · synchronizacja':'Logowanie i synchronizacja'}</small></span><i>›</i></button><WebDemo/></div>}
   </section>;
 }
