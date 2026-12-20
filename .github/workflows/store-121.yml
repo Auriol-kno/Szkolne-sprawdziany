@@ -11,7 +11,7 @@ jobs:
     if: github.repository == 'Auriol-kno/Szkolne-sprawdziany'
     runs-on: ubuntu-latest
     environment: testflight
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,4 +22,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: python3 ios-app/appstore/tools/store121.py submit
+        run: python3 ios-app/appstore/tools/store121.py replace

@@ -22,7 +22,12 @@ versions=api(root+'appStoreVersions',**{'filter[platform]':'IOS','limit':20})
 for v in versions[:6]:
     a=attrs(v)
     info('version',a['versionString'],a.get('appStoreState'),a.get('appVersionState'),a['releaseType'])
-builds=api('builds',**{'filter[app]':app,'filter[version]':'92.1'})
+build_number=os.environ.get('STORE_BUILD','93.1')
+for attempt in range(90):
+    builds=api('builds',**{'filter[app]':app,'filter[version]':build_number})
+    if any(attrs(b)['processingState']=='VALID' for b in builds):break
+    if attempt%4==0:info('waiting for build',build_number)
+    time.sleep(10)
 for b in builds:
     info('build',attrs(b)['version'],attrs(b)['processingState'],attrs(b)['expired'],attrs(b).get('usesNonExemptEncryption'),attrs(api('builds/'+b['id']+'/preReleaseVersion'))['version'])
 for v in versions[:2]:
@@ -34,7 +39,7 @@ for v in versions[:2]:
     if detail:info('review fields present',[k for k,x in attrs(detail).items() if x])
 mode=sys.argv[1]
 if mode=='inspect':sys.exit()
-assert mode in ('prepare','submit')
+assert mode in ('prepare','submit','replace')
 ver='1.2.1'
 folder=Path('ios-app/appstore')
 def rel(t,id):
@@ -52,20 +57,21 @@ def findVer(v):
     return one([x for x in versions if attrs(x)['versionString']==v])
 previous=findVer('1.1.0')
 if not any(attrs(x)['versionString']==ver for x in versions):
-    assert mode=='prepare'
+    assert mode in ('prepare','replace')
     v=change('appStoreVersions',dict(versionString=ver,platform='IOS',releaseType='MANUAL'),dict(app=rel('apps',app)))
 else:v=findVer(ver)
 vid=v['id']
 assert vid!=previous['id'] and attrs(v)['releaseType']=='MANUAL'
-assert attrs(v)['appStoreState'] in ['PREPARE_FOR_SUBMISSION','READY_FOR_REVIEW']
+v=api('appStoreVersions/'+vid)
+assert attrs(v)['appStoreState'] in ['PREPARE_FOR_SUBMISSION','READY_FOR_REVIEW','DEVELOPER_REJECTED']
 vp='appStoreVersions/'+vid+'/'
-if mode=='prepare':change('appStoreVersions',{'releaseType':'MANUAL'},dict(build=rel('builds',build['id'])),vid)
+if mode in ('prepare','replace'):change('appStoreVersions',{'releaseType':'MANUAL'},dict(build=rel('builds',build['id'])),vid)
 assert api(vp+'build')['id']==build['id']
-info('attached',ver,'92.1','MANUAL')
+info('attached',ver,build_number,'MANUAL')
 loc=one([l for l in api(vp+'appStoreVersionLocalizations') if attrs(l)['locale']=='pl'])
 def read(name):return (folder/'metadata'/(name+'.txt')).read_text().strip()
 fields={k:read('pl/'+f) for k,f in [('description','description'),('whatsNew','release_notes'),('keywords','keywords'),('promotionalText','promotional_text')]}
-if mode=='prepare':change('appStoreVersionLocalizations',fields,id=loc['id'])
+if mode in ('prepare','replace'):change('appStoreVersionLocalizations',fields,id=loc['id'])
 saved=attrs(api('appStoreVersionLocalizations/'+loc['id']))
 assert all(saved[k].strip()==value for k,value in fields.items())
 info('metadata confirmed')
@@ -73,7 +79,7 @@ ref=attrs(api('appStoreVersions/'+previous['id']+'/appStoreReviewDetail'))
 contact={k:ref[k] for k in ['contactFirstName','contactLastName','contactPhone','contactEmail']}
 detail=api(vp+'appStoreReviewDetail')
 note=read('review_information/notes')
-if mode=='prepare':
+if mode in ('prepare','replace'):
     if detail:change('appStoreReviewDetails',dict(notes=note,**{k:x for k,x in contact.items() if not attrs(detail).get(k)}),id=detail['id'])
     else:change('appStoreReviewDetails',dict(notes=note,**contact),dict(appStoreVersion=rel('appStoreVersions',vid)))
 saved=attrs(api(vp+'appStoreReviewDetail'))
@@ -99,7 +105,7 @@ def sync(display,pattern):
     hashes={f.name:hashlib.md5(f.read_bytes()).hexdigest() for f in files}
     existing=[s for s in sets if attrs(s)['screenshotDisplayType']==display]
     if not existing:
-        assert mode=='prepare'
+        assert mode in ('prepare','replace')
         existing=[change('appScreenshotSets',dict(screenshotDisplayType=display),dict(appStoreVersionLocalization=rel('appStoreVersionLocalizations',loc['id'])))]
     sid=one(existing)['id']
     url='appScreenshotSets/'+sid+'/appScreenshots'
@@ -111,10 +117,10 @@ def sync(display,pattern):
         if a['fileName'] not in ok and state(s)=='COMPLETE' and a.get('sourceFileChecksum')==hashes.get(a['fileName']) and a['fileName'] in hashes:
             ok[a['fileName']]=s
         else:
-            assert mode=='prepare'
+            assert mode in ('prepare','replace')
             api('appScreenshots/'+s['id'],'DELETE')
-    if mode=='prepare':
-        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+    if mode in ('prepare','replace'):
+        with concurrent.futures.ThreadPoolExecutor(1) as pool:
             list(pool.map(lambda f:upload(f,sid),[f for f in files if f.name not in ok]))
     for _ in range(35):
         batch=shots()
@@ -124,31 +130,31 @@ def sync(display,pattern):
     assert len(batch)==10 and all(state(s)=='COMPLETE' for s in batch)
     assert {attrs(s)['fileName']:attrs(s)['sourceFileChecksum'] for s in batch}==hashes
     if [attrs(s)['fileName'] for s in batch]!=list(hashes):
-        assert mode=='prepare'
+        assert mode in ('prepare','replace')
         order=sorted(batch,key=lambda s:attrs(s)['fileName'])
         api('appScreenshotSets/'+sid+'/relationships/appScreenshots','PATCH',{'data':[rel('appScreenshots',s['id'])['data'] for s in order]})
     assert [attrs(s)['fileName'] for s in shots()]==list(hashes)
     info(display,'10 COMPLETE verified')
 sync('APP_IPHONE_67','[0-9]*.jpg')
 sync('APP_IPAD_PRO_3GEN_129','ipad-*.jpg')
-if mode=='submit':
+if mode in ('submit','replace'):
     # The version has already passed all metadata, build and screenshot checks above.
     pending=api('reviewSubmissions',**{'filter[app]':app,'filter[platform]':'IOS'})
     active=[r for r in pending if attrs(r)['state'] in ['WAITING_FOR_REVIEW','IN_REVIEW']]
     if active:
         assert len(active)==1
-        items=api('reviewSubmissions/'+active[0]['id']+'/items')
-        assert any(api('reviewSubmissionItems/'+x['id']+'/appStoreVersion')['id']==vid for x in items)
+        items=api('reviewSubmissions/'+active[0]['id']+'/items',include='appStoreVersion')
+        assert any(x['relationships']['appStoreVersion']['data']['id']==vid for x in items)
         info('SUBMITTED',ver,attrs(active[0])['state'],'MANUAL')
     else:
         ready=[r for r in pending if attrs(r)['state']=='READY_FOR_REVIEW']
         submission=one(ready) if ready else change('reviewSubmissions',{'platform':'IOS'},dict(app=rel('apps',app)))
         rid=submission['id']
-        items=api('reviewSubmissions/'+rid+'/items')
+        items=api('reviewSubmissions/'+rid+'/items',include='appStoreVersion')
         if not items:
             change('reviewSubmissionItems',{},dict(reviewSubmission=rel('reviewSubmissions',rid),appStoreVersion=rel('appStoreVersions',vid)))
         else:
-            assert len(items)==1 and api('reviewSubmissionItems/'+items[0]['id']+'/appStoreVersion')['id']==vid
+            assert len(items)==1 and items[0]['relationships']['appStoreVersion']['data']['id']==vid
         change('reviewSubmissions',{'submitted':True},id=rid)
         final=api('reviewSubmissions/'+rid)
         info('SUBMITTED',ver,attrs(final)['state'],'MANUAL')

@@ -1,5 +1,5 @@
 • Misja Wiedza proponuje krótkie treningi i pomaga zaplanować powtórki przed sprawdzianem.
 • Kurier w GRAMMIE ma teraz jedną mapę z 10 dzielnicami. Obie trasy rzeczownika połączyliśmy w 184 kroki z zachowaniem wcześniejszych wyników.
 • W Postępach widać, co już umiesz, co ćwiczysz i ile zostało do opanowania.
-• Z ekranu Start szybciej przejdziesz do fiszek, gier i Kuriera. Do Startu wrócisz, dotykając logo na dolnym pasku.
+• Na ekranie Start znajdziesz duże skróty Dzisiaj, Plan, Nauka, Gry i Postępy. Kurier pojawia się w zamykanym banerze nowości. Do Startu wrócisz, dotykając logo na dolnym pasku.
 • Odświeżyliśmy kafle przedmiotów i fiszki. Po treningu możesz powtórzyć tylko trudniejsze karty.
