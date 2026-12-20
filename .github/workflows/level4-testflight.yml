@@ -5,7 +5,7 @@ on:
   # Only the explicitly approved merge of 1.2.1. Future versions stay manual.
   push:
     branches: [main]
-    paths: ['ios-app/VERSION']
+    paths: ['ios-app/VERSION', '.github/workflows/level4-testflight.yml']
 permissions:
   contents: read
 jobs:
