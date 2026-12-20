@@ -23,3 +23,5 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: python3 ios-app/appstore/tools/replace-start.py
+
+# Weryfikuj relację wersji przez listę pozycji zgłoszenia.

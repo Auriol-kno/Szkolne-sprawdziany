@@ -26,8 +26,8 @@ assert attrs(v)['releaseType']=='MANUAL'
 subs=api('reviewSubmissions',**{'filter[app]':app,'filter[platform]':'IOS'})
 for r in subs:
  if attrs(r)['state'] in ['WAITING_FOR_REVIEW','IN_REVIEW']:
-  items=api('reviewSubmissions/'+r['id']+'/items')
-  ids=[api('reviewSubmissionItems/'+x['id']+'/appStoreVersion')['id'] for x in items]
+  items=api('reviewSubmissions/'+r['id']+'/items',include='appStoreVersion')
+  ids=[x['relationships']['appStoreVersion']['data']['id'] for x in items]
   if v['id'] not in ids:continue
   assert ids==[v['id']]
   api('reviewSubmissions/'+r['id'],'PATCH',{'data':{'type':'reviewSubmissions','id':r['id'],'attributes':{'canceled':True}}})
