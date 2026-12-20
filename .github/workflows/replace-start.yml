@@ -1,0 +1,25 @@
+name: KlasaUp 4 – podmiana ekranu Start
+on:
+  push:
+    branches: [fix/start-review]
+    paths: ['.github/workflows/replace-start.yml']
+permissions:
+  contents: read
+concurrency: store-klasaup-121
+jobs:
+  store:
+    if: github.repository == 'Auriol-kno/Szkolne-sprawdziany'
+    runs-on: ubuntu-latest
+    environment: testflight
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install 'pyjwt[crypto]==2.10.1' 'requests==2.32.5'
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: python3 ios-app/appstore/tools/replace-start.py
