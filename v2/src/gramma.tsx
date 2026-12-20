@@ -1,6 +1,8 @@
 import {WebParent} from './webParent'
 import {PlayGate} from './playGate';
-import {Courier} from './kurier';
+import {assets} from './courierArt'
+import {areas,district,receipts,delivered,stages} from './core/courier'
+import {Courier,nounSummary} from './kurier';
 import { ParentConfirm, OtherGames, ChronoParent } from './parentGames';
 import { reviewGroups } from './core/parentGames';
 import { kv } from './infra/storage';
@@ -12,7 +14,7 @@ import { getBank } from '../content/gramma/bank';
 import { DZIALY, DZ, LEVELS, ANAL } from '../content/gramma/dzialy';
 import { LESSONS, LESSON } from '../content/gramma/lessons';
 import type { DzId, GTask, Lvl } from '../content/gramma/types';
-import { MECHS, answer, check, daily, doReset, endSession, gLoad, gStore, levelOf, mastery, mechOf, pickTasks, playable, refreshBadges, resetPreview, streakNow, suggestLevel, timeTotal, xpTotal, BADGES, type Answer, type GSave, type Mech, type Mode, type ResetScope } from './core/gramma';
+import { addBonus, MECHS, answer, check, daily, doReset, endSession, gLoad, gStore, levelOf, mastery, mechOf, pickTasks, playable, refreshBadges, resetPreview, streakNow, suggestLevel, timeTotal, xpTotal, BADGES, type Answer, type GSave, type Mech, type Mode, type ResetScope } from './core/gramma';
 import { addSession, recordGame } from './core/store';
 import { logHist } from './core/history';
 
@@ -23,11 +25,11 @@ const minsOf = (sec: number) => sec < 90 ? `${sec} s` : `${Math.round(sec / 60)}
 const shuf = <T,>(a: T[], seed: number) => { const r = [...a]; let x = seed || 1; for (let i = r.length - 1; i > 0; i--) { x = (x * 1664525 + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => void }) {
+export function Gramma({ onBack, parent, cityStart }: { cityStart?:boolean; parent?: boolean; onBack: () => void }) {
   const [save, setSaveS] = useState<GSave>(() => gLoad());
-  const [scr, setScr] = useState<Scr>(parent ? 'stats' : 'home');
+  const [scr, setScr] = useState<Scr>(parent ? 'stats' : cityStart?'kurier':'home');
   const [lvl, setLvl] = useState<Lvl>(() => suggestLevel(gLoad()));
-  const [extra,setExtra]=useState(false);
+
   const [lid, setLid] = useState<string>('');
   const [run, setRun] = useState<Run | null>(null);
   const [q, setQ] = useState('');
@@ -53,7 +55,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const shell = (title: string, back: () => void, body: any) => <div className="gr" data-scr={scr}>
     <div className="gr-bar"><button className="soft gr-back" onClick={back} aria-label="Wróć">←</button><b>{title}</b><span className="gr-xp" aria-label={`Poziom ${L.lv}, ${xp} punktów doświadczenia`}>{`Poz. ${L.lv} · ${xp} XP`}</span></div>{body}</div>;
 
-  if(scr==='kurier')return shell('Kurier · rzeczownik',()=>setScr('home'),<PlayGate id="kurier"><Courier extra={extra}/></PlayGate>);
+  if(scr==='kurier')return shell('Kurier',()=>setScr('home'),<PlayGate id="kurier"><CourierCity pool={pool} award={id=>sv(s=>{addBonus(s,id,2,'rz');refreshBadges(s,bank)})} record={(t,ok,sec,picked)=>sv(s=>{answer(s,t,ok,'train',sec,picked);refreshBadges(s,bank)})}/></PlayGate>);
   if (scr === 'play' && run && !run.done) return shell('GRAMMA', () => setScr('home'), <PlayGate id="gramma"><Play key={run.tasks[run.i].id} t={run.tasks[run.i]} idx={run.i} n={run.tasks.length} timer={save.timer} dzName={DZ[run.tasks[run.i].d].short}
     onAnswer={(ok, sec, picked) => { const t = run.tasks[run.i]; const nr = { ...run }; sv(s => { nr.xp += answer(s, t, ok, run.mode, sec, picked); refreshBadges(s, bank); }); if (ok) nr.ok++; else nr.wrongIds = [...nr.wrongIds, t.id]; setRun(nr); }}
     onNext={() => { if (run.i + 1 >= run.tasks.length) finish(run); else setRun({ ...run, i: run.i + 1 }); }}
@@ -104,8 +106,7 @@ export function Gramma({ onBack, parent }: { parent?: boolean; onBack: () => voi
   const wrongCount = pool.filter(t => save.wrong.includes(t.id)).length;
   return shell('GRAMMA', onBack, <div className="gr-stack">
     <div className="gr-card gr-hero"><div aria-hidden="true" className="realm ink-book" /><div><b>{`Poziom ${L.lv}`}</b><div className="gr-bar2" role="img" aria-label={`${L.rest} z ${L.need} XP do następnego poziomu`}><i style={{ width: `${Math.round(100 * L.rest / L.need)}%` }} /></div><small>{`${xp} XP · seria: ${streakNow(save)} dni · opanowanie ${m.pct}%`}</small></div></div>
-    <button className="deliveryStart" onClick={()=>{setExtra(false);setScr('kurier')}}>✉　Kurier · Rzeczownik <small>Trasa 1 · 92 kroki →</small></button>
-    <button className="deliveryStart" onClick={()=>{setExtra(true);setScr('kurier')}}>✉ Kurier · Nowa trasa <small>Trasa 2 · 92 kroki →</small></button>
+    <button className="deliveryStart city-entry" onClick={()=>setScr('kurier')}><span><b>Kurier</b><small>10 dzielnic · części mowy</small><small>Rzeczownik · {nounSummary().done}/184 →</small></span><img src={assets[0]} alt=""/></button>
     <details className="gr-card"><summary>10 części mowy · ćwiczenia</summary>
      <div className="pos-grid">{([['rz','Rzeczownik'],['cz','Czasownik'],['pm','Przymiotnik'],['lb','Liczebnik'],['zm','Zaimek'],['ps','Przysłówek'],['nd','Przyimek','pi'],['nd','Spójnik','sp'],['nd','Partykuła','pt'],['nd','Wykrzyknik','wy']] as const).map(([d,title,sd],i)=>{
       const list=pool.filter(x=>x.d===d&&(!sd||x.sd===sd))
@@ -159,7 +160,7 @@ function LessonView({ l, saved, onSave, onVisit, onPractice }: { l: (typeof LESS
 }
 
 /* ---- jedno zadanie: wszystkie typy rozwiązywane dotykiem */
-function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTask; idx: number; n: number; timer: boolean; dzName: string; onAnswer: (ok: boolean, sec: number, picked?: string) => void; onNext: () => void; onLesson: (id: string) => void }) {
+function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson, retry }: { retry?:boolean; t: GTask; idx: number; n: number; timer: boolean; dzName: string; onAnswer: (ok: boolean, sec: number, picked?: string) => void; onNext: () => void; onLesson: (id: string) => void }) {
   const t0 = useRef(Date.now()); const [A, setA] = useState<Answer>({}); const [res, setRes] = useState<boolean | null>(null); const [tick, setTick] = useState(0);
   const seed = hash(t.id);
   // Mieszamy tylko prezentację. Indeksy klucza i identyfikatory zadań są stałe.
@@ -193,5 +194,71 @@ function Play({ t, idx, n, timer, dzName, onAnswer, onNext, onLesson }: { t: GTa
     <p className="gr-meta">{`${idx + 1}/${n} · ${dzName} · ${MECHS.find(m => m.id === mechOf(t, 'train'))!.name}`}{timer ? ` · ⏱ ${Math.round((Date.now() - t0.current) / 1000) + 0 * tick} s` : ''}<span className="gr-kl">{`poziom ${t.lvl} · kl. ${t.kl[0]}–${t.kl[1]}`}{t.ext ? ' · rozszerzenie' : ''}</span></p>
     <h3 className="gr-cmd">{t.cmd}</h3>{t.t === 'build' && t.first ? <p>Zacznij od „{t.first}”.</p> : null}{body}
     {lock ? <div className={'gr-fb ' + (res ? 'good' : 'bad')} role="status"><b>{res ? '✓ Dobrze!' : 'Jeszcze nie – to się zdarza każdemu.'}</b><p>{t.ex}</p>{!res && t.err ? <p><i>{t.err}</i></p> : null}<div className="gr-chips"><button className="soft" onClick={() => onLesson(t.lesson)}>📖 Zobacz lekcję</button></div></div> : null}
-    <div className="row">{lock ? <button className="primary" onClick={onNext}>{idx + 1 >= n ? 'Zakończ' : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>Sprawdź</button>}</div></div>;
+    <div className="row">{lock ? <button className="primary" onClick={onNext}>{retry?'Spróbuj ponownie':idx + 1 >= n ? 'Zakończ' : 'Dalej →'}</button> : <button className="primary" disabled={!ready} onClick={submit}>Sprawdź</button>}</div></div>;
+}
+function CourierCity({pool,record,award}:{pool:GTask[],award:(id:string)=>void,record:(t:GTask,ok:boolean,sec:number,picked?:string)=>void}){
+ const [zone,go]=useState(-1)
+ const [page,setPage]=useState<'map'|'area'|'run'>('map')
+ const [attempt,retry]=useState(0)
+ const [batch,queue]=useState<GTask[]>([])
+ const [idx,at]=useState(0)
+ const [status,mark]=useState<'ok'|'wrong'|'error'|''>('')
+ const [notice,notify]=useState('')
+ const [lesson,learn]=useState('')
+ const [seen,update]=useState(()=>{try{return receipts()}catch{return null}})
+ const cards=useMemo(()=>areas.map(([code,name,desc],i)=>{
+  const list=i?district(pool,code):[]
+  const done=i?list.filter(t=>seen?.has(t.id)).length:nounSummary().done
+  return {name,desc,list,done,total:i?list.length:184}
+ }),[pool,seen,page])
+ if(!seen)return <p role="alert">Nie udało się odczytać postępów. Zapis pozostał bez zmian.</p>
+ const done=cards.reduce((n,x)=>n+x.done,0),total=cards.reduce((n,x)=>n+x.total,0)
+ const area=cards[zone]
+ function open(where:'map'|'area'|'run'){
+  setPage(where);learn('');mark('')
+  requestAnimationFrame(()=>document.querySelector('.gr-bar')?.scrollIntoView({block:'start'}))
+ }
+ if(page==='map')return <section className="city">
+  <header className="city-head"><div><small>MAPA MIASTA</small><h2>{done} / {total}</h2><span>Dostarczone przesyłki</span></div><img src={assets[8]} alt=""/></header>
+  <div className="city-route">{cards.map(({name,desc,done,total},i)=><button key={name} onClick={()=>{go(i);notify('');open('area')}}>
+    <span className="city-pin">{String(i+1).padStart(2,'0')}</span>
+    <span><b>{name}</b><small>{desc}</small><progress max={total||1} value={done}/></span>
+    <span>{done}/{total} ›</span>
+  </button>)}</div></section>
+ const map=<button className="soft" onClick={()=>open('map')}>‹ Mapa miasta</button>
+ if(page==='area'){
+  const noun=nounSummary(),parts=stages(area.list,seen)
+  const active=parts.find(p=>p.pending.length)
+  return <section className="city">{map}<div className="gr-card city-stage">
+   <h2>{area.name}</h2><b>{area.done} / {area.total} · Zostało {area.total-area.done}</b>
+   {notice&&<p role="status">{notice}</p>}
+   {(zone?parts.map(p=>({name:p.label,done:p.done,n:p.total})):noun.parts).map((p,i)=>{
+     const locked=zone?!!active&&parts.indexOf(active)<i:noun.parts.slice(0,i).some(k=>k.done<k.n)&&p.done===0
+     return <div key={p.name}><small>{i+1}. {p.name} · {p.done}/{p.n} {locked?'· później':p.done===p.n?'· gotowe':''}</small><progress max={p.n} value={p.done}/></div>
+   })}
+   <button className="primary" disabled={!area.total} onClick={()=>{
+    if(zone){queue((active?.pending||area.list).slice(0,8));at(0);retry(0)}
+    open('run')
+   }}>{area.done===area.total?(zone?'Powtórz serię':'Podsumowanie'):area.done?'Kontynuuj':'Rozpocznij'} {zone&&active?'· '+Math.min(8,active.pending.length)+' przesyłek':''} →</button>
+  </div></section>
+ }
+ if(!zone)return <section className="city">{map}<Courier award={award} onMap={()=>open('map')}/></section>
+ const t=batch[idx]
+ return <section className="city">{map}
+ <Play key={t.id+'-'+attempt} t={t} retry={status==='wrong'||status==='error'} idx={idx} n={batch.length} timer={false} dzName={area.name}
+  onLesson={learn} onAnswer={(ok,sec,picked)=>{
+   try{
+    if(ok)update(delivered(t.id))
+    record(t,ok,sec,picked);mark(ok?'ok':'wrong')
+   }catch{mark('error')}
+  }} onNext={()=>{
+   learn('')
+   if(status!=='ok'){retry(attempt+1);mark('');return}
+   if(idx+1===batch.length){notify('Seria zakończona · '+batch.length+' przesyłek');open('area')}
+   else{at(idx+1);mark('')}
+  }}/>
+  {status==='wrong'&&<small>Po przeczytaniu wyjaśnienia spróbuj ponownie.</small>}
+  {status==='error'&&<p role="alert">Błąd zapisu. Sprawdź wolne miejsce.</p>}
+  {lesson&&LESSON[lesson]&&<div className="gr-card"><h3>{LESSON[lesson].title}</h3><p>{LESSON[lesson].def}</p></div>}
+ </section>
 }
