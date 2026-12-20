@@ -22,4 +22,4 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-        run: python3 ios-app/appstore/tools/store121.py inspect
+        run: python3 ios-app/appstore/tools/store121.py prepare

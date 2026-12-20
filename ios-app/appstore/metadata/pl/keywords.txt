@@ -1,1 +1,1 @@
-nauka,szkoła,matematyka,fiszki,powtórki,sprawdzian,historia,przyroda,angielski,plan lekcji,uczeń
+plan lekcji,matematyka,polski,gramatyka,fiszki,sprawdziany,angielski,historia,przyroda,szkoła

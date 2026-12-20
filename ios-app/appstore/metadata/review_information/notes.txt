@@ -1,4 +1,6 @@
-KlasaUp 4 is a Polish-language study app for 4th-grade students. No sign-in is required: every feature works offline right after launch, and all data stays on the device.
+KlasaUp 4 is a Polish study planner and practice app for fourth-grade students. Core lessons, games, flashcards and the planner work offline without an account. On first launch select "Rozpocznij bez konta" to explore the app.
+Version 1.2.1: tap "Kurier" on Start to explore 10 grammar districts. Choose "Rzeczownik" and "Rozpocznij" to try the combined noun course. Tap "Start" in the bottom bar and the top book banner to try "Misja Wiedza". The "Postępy" tab shows progress.
+The optional web demo opens via a QR code. Its 15-minute daily limit and optional extra 30 minutes granted by a parent apply only to the browser. The iOS app has no such demo limit. The parent web code is free and does not unlock any iOS features.
 
 Account (optional, for syncing between devices): Settings (gear icon, top right) → "Synchronizacja i kopia zapasowa" → "Synchronizacja" → enter any email and a password of at least 8 characters → "Załóż konto". You can also join a family without email using a one-time family code: a parent opens "Dodaj do rodziny", picks a role and shows a QR code (generated on the device); the other phone scans it with the Camera app, or types the code under "Mam kod rodzinny".
 Account deletion (Guideline 5.1.1(v)): same screen → "Usuń konto" → "Tak, usuń konto". The parent account is deleted together with all family data in the cloud; data on the device remains.
