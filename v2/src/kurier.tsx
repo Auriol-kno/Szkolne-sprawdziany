@@ -1,9 +1,11 @@
 import * as second from '../content/gramma/trasa'
+import {kv} from './infra/storage'
 import {useState} from 'react'
 import {cases,loads,tables,deliveries,numbers,families} from '../content/gramma/kurier'
 const first={loads,tables,deliveries}
 const key='gramma-kurier-v1'
-const phases=['Sortownia','Siedem ulic','Odmiana','Dostawy']
+const keys=[key,'gramma-kurier-route2-v1']
+export const phases=['Sortownia','Siedem ulic','Odmiana','Dostawy']
 const stops=[0,loads.length,loads.length+14,loads.length+14+28]
 const end=stops[3]+deliveries.length
 const rules=[
@@ -16,7 +18,7 @@ const initial={i:0,stamp:0,miss:false,wrong:[] as number[],review:false,welcome:
 type Progress=typeof initial
 function read(key:string):Progress{
  try{
-  const s=JSON.parse(localStorage.getItem(key)||'null')
+  const s=JSON.parse(kv.getItem(key)||'null')
   if(s&&Number.isInteger(s.i)&&s.i>=0&&s.i<=end&&Array.isArray(s.wrong))return s
  }catch{}
  return initial
@@ -65,13 +67,45 @@ function Road({i,stamp}:{i:number,stamp:number}){
    </div>
  </div>
 }
-export function Courier({extra=false}:{extra?:boolean}){
+export function nounSummary(states=keys.map(read)){
+ const counts=states.map(s=>s.review?end:s.i)
+ const done=counts[0]+counts[1]
+ const parts=stops.map((start,i)=>{
+  const size=(stops[i+1]??end)-start
+  return {name:phases[i],n:size*2,done:counts.reduce((sum,c)=>sum+Math.max(0,Math.min(size,c-start)),0)}
+ })
+ // An existing delivery or review is resumed before choosing the earliest incomplete phase.
+ let next=states.findIndex(s=>s.review||s.stamp>0||s.miss)
+ const phase=(n:number)=>n===end?4:stops.filter(x=>x<=n).length-1
+ if(next<0)next=phase(counts[1])<phase(counts[0])||phase(counts[1])===phase(counts[0])&&counts[1]>counts[0]?1:0
+ return {done,parts,next,states}
+}
+export function Courier({onMap,award}:{onMap:()=>void;award:(id:string)=>void}){
+ const [step,advance]=useState(0)
+ const [review,select]=useState(-1)
+ const {done,parts,next,states}=nounSummary()
+ const current=review>=0?review:next
+ const reviewing=states[current].review
+ if(done===2*end&&!reviewing&&review<0)return <div className="gr-card city-finish"><h2>Rzeczownik dostarczony!</h2><p>184 / 184 · Wszystkie przesyłki są na miejscu.</p>
+ {states.map((s,i)=>s.wrong.length>0?<button key={i} className="soft" onClick={()=>select(i)}>Powtórz trudne miejsca · {s.wrong.length} ({i+1})</button>:null)}
+ <button className="primary" onClick={onMap}>Wróć na mapę miasta</button></div>
+ return <><details className="gr-card"><summary>Rzeczownik · {done}/184 · zostało {184-done}</summary>
+ {parts.map(p=><p key={p.name}>{p.name} · {p.done}/{p.n}</p>)}</details>
+ <NounRun award={award} key={step+'-'+current} extra={!!current} count={done-states[current].i} review={review>=0} change={()=>{select(-1);advance(x=>x+1)}}/></>
+}
+function NounRun({extra,count,review,change,award}:{award:(id:string)=>void;extra:boolean;count:number;review:boolean;change:()=>void}){
  const storage=extra?'gramma-kurier-route2-v1':key
  const {deliveries,tables}=extra?second:first
- const [s,set]=useState(()=>read(storage)),[tip,show]=useState(''),[offline,error]=useState(false)
+ const [s,set]=useState(()=>{
+  const saved=read(storage)
+  return review&&saved.wrong.length?{...saved,i:saved.wrong[0],review:true,stamp:0}:saved
+ }),[tip,show]=useState(''),[offline,error]=useState(false)
  function move(next:Progress){
   show('');set(next)
-  try{localStorage.setItem(storage,JSON.stringify(next))}catch{error(true)}
+  try{kv.setItem(storage,JSON.stringify(next))
+   if(!s.review&&next.i===s.i+1)award(storage+'-'+s.i)
+   if(next.i===end||(!next.review&&next.i!==s.i&&stops.includes(next.i)))change()
+  }catch{error(true)}
  }
  const {i,stamp}=s
  const q=i<end?question(i,stamp,extra):null
@@ -87,12 +121,12 @@ export function Courier({extra=false}:{extra?:boolean}){
   if(!s.review&&!stops.includes(next)&&next<end)show(q.stage===3?'Dostarczono! '+deliveries[i-stops[3]][0].split(/\[|\]/)[1]+' · '+cases[deliveries[i-stops[3]][2]][3]+' · '+(deliveries[i-stops[3]][3]?'lm.':'lp.')+' · r. '+q.answer:'Dobrze! '+q.answer)
  }
  return <section className="courier">
-  <div className="dispatch"><b>TRASA {extra?2:1}</b><span>{s.review?'Powtórka · '+s.wrong.length:i+' / '+end}</span></div>
+  <div className="dispatch"><b>Rzeczownik</b><span>{s.review?'Powtórka · '+s.wrong.length:(count+i)+' / 184'}</span></div>
   <Road i={i} stamp={stamp}/>
   <div className="parcel">
   {offline&&<p role="alert">Brak zapisu na tym urządzeniu.</p>}
   {!q?<><h2>Trasa ukończona!</h2><p>42 zdania dostarczone do siedmiu dzielnic.</p>
-   {s.wrong.length?<button onClick={()=>move({...s,i:s.wrong[0],review:true})}>Powtórz trudne miejsca ({s.wrong.length})</button>:<button onClick={()=>move(initial)}>Jeszcze jedna trasa</button>}</>:
+   {s.wrong.length?<button onClick={()=>move({...s,i:s.wrong[0],review:true})}>Powtórz trudne miejsca ({s.wrong.length})</button>:<button onClick={change}>Wróć</button>}</>:
   s.welcome?<><small>ODCINEK {q.stage+1} / 4</small><h2>{phases[q.stage]}</h2><p>{rules[q.stage]}</p><button className="drive" onClick={()=>move({...s,welcome:false})}>Ruszaj →</button></>:
   <><small>{phases[q.stage]} · {q.title}</small>
   {q.label&&<><h2>{q.label.split(/\[|\]/).map((w,n)=>n===1?<mark key={n}>{w}</mark>:w)}</h2>

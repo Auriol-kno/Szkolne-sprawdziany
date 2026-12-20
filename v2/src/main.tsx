@@ -1,3 +1,5 @@
+import {assets} from './courierArt'
+import {art} from './missionArt'
 import { MissionSummary, SmartMath, smartAction, SubjectChoices, finishSmart, showSmartPlan } from './smartMath';
 import type { SmartRun } from './core/smartMath';
 import {Smart} from './smart';
@@ -10,7 +12,7 @@ import { ParentConfirm } from './parentGames';
 /* Szkolne sprawdziany v2 – jeden silnik dla wszystkich przedmiotów.
    Widoki: hub (przedmioty) → przedmiot (działy) → dział (lekcje, umiejętności, sprawdziany) → trening / sprawdzian / sprawdzian szkolny. */
 import { SUBJECTS } from '../content/index';
-import { HOME_HERO, HOME_NAUKA, HOME_GRY, HOME_DZIEN, HOME_POSTEPY, HOME_PLANER } from './homeArt';
+import { HOME_HERO, HOME_GRY } from './homeArt';
 import { type Lesson, PLAN, PSUBJ, HOURS, DAYS, DAYS_SHORT, EXTRAS, ICONS, todayIdx, isWeekend, nextLessonDay, loadPlan, loadNotes, setNote, LNOTES, NMETA, NOTE_COLORS, dayNoteKeys, newDayNoteKey, isDayNote, noteColor, lessonKey, notesInPlan, savePlan, resetPlan, planEdited, LUNCH, ENDS, endMin, setBells } from '../content/plan';
 import { parseShot, mergeShots, buildBells, toMin as tMin, hm as hmm } from './core/planOcr';
 import { SHOTS, loadShots, addFiles, setPick, delShot, ocrAvailable, readShots } from './planShots';
@@ -1441,9 +1443,7 @@ function Homework() {
     return <div key={e.id} className={'hw-r' + (n <= 1 ? ' soon' : '')}><span className="hw-dot" aria-hidden="true" {...raw(HW_IC)} /><span className="hw-t"><b>{si.name}</b><small>{`${whenTxt(e.date).replace('!', '')} · ${shortDate(e.date)}${e.note ? ' · ' + e.note : ''}`}</small></span><button className="hw-ok" data-act="hw-done" data-v={e.id} aria-label={`Oznacz jako zrobione: ${si.name}`}>✓</button></div>; })}</div>{list.length > 5 ? <p className="note-s">{`i jeszcze ${list.length - 5} w kalendarzu`}</p> : null}</section>;
 }
 /** STRONA STARTOWA (projekt rodzica 11.12.2026): szybkie przejście do sekcji; pokazuje się po uruchomieniu i po dotknięciu logo */
-const HOME_TILES: { v: View; art: { src: string; w: number; h: number }; label: string }[] = [
-  { v: 'memory', art: HOME_NAUKA, label: 'Nauka przedmiotów' }, { v: 'games', art: HOME_GRY, label: 'Gry tematyczne' },
-  { v: 'hub', art: HOME_DZIEN, label: 'Mój dzień' }, { v: 'progress', art: HOME_POSTEPY, label: 'Postępy' }, { v: 'plan', art: HOME_PLANER, label: 'Planer' }];
+const planArt:Record<string,string>={wf:assets[3],muz:assets[4],pla:assets[5],inf:assets[6],zdr:assets[7]}
 let firstRun=false;
 try {firstRun=sessionStorage.getItem('ku-welcome')==='1'&&!planEdited();}catch{}
 function finishSetup(){
@@ -1462,7 +1462,7 @@ function SmartScanner({welcome=false}:{welcome?:boolean}){
 }
 function WebDemo(){
   const modal=useRef<HTMLDialogElement|null>(null);
-  return <><button className="home-acc" data-web-demo="" onClick={()=>modal.current?.showModal()} aria-haspopup="dialog">🌐 Wersja web</button>
+  return <><button className="home-acc" data-web-demo="" onClick={()=>modal.current?.showModal()} aria-haspopup="dialog"><img src={assets[2]} alt=""/><span>Wersja web<small>Otwórz na komputerze · QR</small></span><i>›</i></button>
     <dialog className="web-demo" ref={modal} aria-labelledby="demo-h" onClick={(e:any)=>{if(e.target===modal.current)modal.current?.close();}}>
       <div className="stack"><h2 id="demo-h">KlasaUp 4 · demo</h2>
       <p>Zeskanuj kod aparatem na drugim urządzeniu.</p>
@@ -1480,15 +1480,17 @@ function Home() {
     <button className="soft" onClick={()=>{finishSetup();render();}}>{'Rozpocznij bez konta'}</button>
     <button className="ghost" onClick={()=>{finishSetup();render();openSyncPanel();}}>{'Mam konto – zaloguj się'}</button>
     </section>;
-  const tile = (t: typeof HOME_TILES[number]) => <button key={t.v} className="home-t" data-act="home-go" data-v={t.v} aria-label={t.label} style={{ aspectRatio: `${t.art.w} / ${t.art.h}` }}><img src={t.art.src} alt="" width={t.art.w} height={t.art.h} draggable={false} /></button>;
   return <section className="home" aria-label="Strona startowa">
     <h1 className="sr-only">Czas na naukę!</h1>
     <div id="web-clock-slot" />
     {DRAFT_INFO?<button className="soft" data-act="draft">Wznów · {DRAFT_INFO.label}</button>:null}
-    <button className="home-t home-hero-b" data-act="home-go" data-v="memory" aria-label="Czas na naukę – Nauka przedmiotów" style={{ aspectRatio: `${HOME_HERO.w} / ${HOME_HERO.h}` }}><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false} /></button>
-    <div className="home-r1">{HOME_TILES.slice(0, 2).map(tile)}</div>
-    <div className="home-r2">{HOME_TILES.slice(2).map(tile)}</div>
-    {DEMO?<p className="card">Demo · 15 minut dziennie. Wróć w tej samej przeglądarce, aby zachować postępy.</p>:     <div className="home-foot"><button className="home-acc" data-act="home-acc">{syncOn() ? <>👪 Konto rodzica · połączone</> : <>🔐 Zaloguj do konta rodzica</>}</button><WebDemo/></div>}
+    <button className="home-t home-hero-b" data-act="mission-today" aria-label="Czas na naukę – Misja Wiedza na dziś"><img className="home-hero" src={HOME_HERO.src} alt="" width={HOME_HERO.w} height={HOME_HERO.h} draggable={false}/></button>
+    <div className="home-r1 quick-pair">
+      <button className="home-t quick-flash" data-act="mem-start" data-n="8"><img src={art[6]} alt=""/><span>Fiszki</span><small>Krótka seria →</small></button>
+      <button className="home-t quick-games" data-act="home-go" data-v="games" aria-label="Gry tematyczne"><img src={HOME_GRY.src} alt="" draggable={false}/></button>
+    </div>
+    <button className="city-entry home-courier" data-act="open-city"><span><b>Kurier</b><small>GRAMMA · 10 dzielnic →</small></span><img src={assets[0]} alt=""/></button>
+    {DEMO?<p className="card">Demo · 15 minut dziennie. Wróć w tej samej przeglądarce, aby zachować postępy.</p>:     <div className="home-foot connections"><button className="home-acc" data-act="home-acc"><img src={assets[1]} alt=""/><span>Konto rodzica<small>{syncOn()?'Połączono · synchronizacja':'Logowanie i synchronizacja'}</small></span><i>›</i></button><WebDemo/></div>}
   </section>;
 }
 
@@ -1648,15 +1650,15 @@ function MySubjects() {
     <div className="subj-grid my-subj" data-sort="subj">{myTiles().map(({ s, c }) => { if (s) { const m = mastery(s.id, s.dzialy.flatMap(skillsOf)); const f = memSubject(s.id as any);
       const pct = m.pct != null ? Math.round((m.pct + f.pct) / 2) : f.pct; const e = upcoming(s.id)[0];
       return <button key={s.id} className="subj sq ms" data-act="subj" data-v={s.id} data-sort-id={s.id} style={{ '--c': `var(--c-${s.id})`, '--cs': `var(--cs-${s.id})` }} aria-label={`${s.name}, opanowanie ${pct}%${e ? `, sprawdzian ${shortDate(e.date)}` : ''}`}>
-        <span className="ms-top"><span className="ms-ic" {...raw(ICONS[s.id] ? ico(ICONS[s.id], 26) : s.icon)} /><ExamBadge subj={s.id} /></span><b>{s.name}</b>
+        <span className="ms-top"><img className="ms-art" src={art[SUBJECTS.indexOf(s)]} alt="" draggable={false}/><ExamBadge subj={s.id} /></span><b>{s.name}</b>
         <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, pct)}%` }} /></span><span className="ms-pct">{`Opanowanie: ${pct}%`}</span></button>; }
       const f = memSubject(c!.id as any); return <button key={c!.id} className="subj sq ms ms-c" style={{ '--c': 'var(--ink)', '--cs': 'var(--ink-soft)' }} data-act="csubj" data-v={c!.id} data-sort-id={c!.id} aria-label={`${c!.name}, opanowanie ${f.pct}%`}>
-        <span className="ms-top"><span className="ms-ic" {...raw(ico(CUSTOM_ICON, 26))} /></span><b>{c!.name}</b>
+        <span className="ms-top"><img className="ms-art" src={art[6]} alt="" draggable={false}/></span><b>{c!.name}</b>
         <span className="ms-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, f.pct)}%` }} /></span><span className="ms-pct">{`${c!.materials.length} ${plural(c!.materials.length, 'materiał', 'materiały', 'materiałów')} · ${f.total} fiszek`}</span></button>; })}</div><OtherSubjects /></details>;
 }
 function OtherSubjects() {
   const ks = otherSubjects(); if (!ks.length) return null;
-  return <><h3 className="ps-oh">Inne przedmioty z planu</h3><div className="subj-grid ps-grid" data-sort="psubj">{ks.map(k => <button key={k} className="subj sq ps" data-act="psubj" data-v={k} data-sort-id={k} aria-label={`${PSUBJ[k].name}: ${psMeta(k)}`}><span className="ps-ic" aria-hidden="true" {...raw(ico(PSUBJ[k].icon, 24))} /><span className="ps-t"><b>{PSUBJ[k].name}</b><small>{psMeta(k)}</small><ExamBadge subj={'p:' + k} /></span></button>)}</div></>;
+  return <><h3 className="ps-oh">Inne przedmioty z planu</h3><div className="subj-grid ps-grid" data-sort="psubj">{ks.map(k => <button key={k} className="subj sq ps" data-act="psubj" data-v={k} data-sort-id={k} aria-label={`${PSUBJ[k].name}: ${psMeta(k)}`}>{planArt[k]?<img className="ps-art" src={planArt[k]} alt="" draggable={false}/>:<span className="ps-ic" aria-hidden="true" {...raw(ico(PSUBJ[k].icon, 24))} />}<span className="ps-t"><b>{PSUBJ[k].name}</b><small>{psMeta(k)}</small><ExamBadge subj={'p:' + k} /></span></button>)}</div></>;
 }
 function PSubjectView() {
   const k = PSID, p = PSUBJ[k]; if (!p || p.subj) return <Hub />;
@@ -1866,11 +1868,11 @@ function Settings() {
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma key={'gr' + GRK} parent={parentGames} onBack={() => parentGames ? (SETTINGS=true, go('home')) : go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma cityStart={cityStart} key={'gr' + GRK} parent={parentGames} onBack={() => parentGames ? (SETTINGS=true, go('home')) : go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
-let parentGames = false;
+let parentGames = false, cityStart=false;
 let RSEQ = 0, OBWK = 0, KSTK = 0, GRK = 0;
 function render() {
   document.body.classList.toggle('ku-playing',['game','obw','konst'].includes(VIEW))
@@ -1879,9 +1881,9 @@ function render() {
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
   const ROOT: View[] = ['home', 'hub', 'plan', 'progress', 'memory'];
-  $('#back').hidden = ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
+  $('#back').hidden = VIEW==='gramma'||ROOT.includes(VIEW) && (VIEW !== 'memory' || ROOT.includes(MFROM));
   const now = new Date();
-  showReact($('#brand'), isAdv() ? <><span className="ic" aria-hidden="true" {...raw(advEmblem(28, 'top'))} /> Misje</> : inSubj ? <><span className="ic" {...raw(SUBJ.icon)} />{` ${SUBJ.name} `}<small>kl. 4</small></> : <><span className="ic" aria-hidden="true"><img className="brand-logo" src="icon-512.png?v=9" alt="" width={32} height={32} /></span> KlasaUp 4</>);
+  showReact($('#brand'), isAdv() ? <><span className="ic" aria-hidden="true" {...raw(advEmblem(28, 'top'))} /> Misje</> : inSubj ? <><span className="ic" {...raw(SUBJ.icon)} />{` ${SUBJ.name} `}<small>kl. 4</small></> : <>KlasaUp 4</>);
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'home' ? 'home' : VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -1949,6 +1951,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     }
     case 'home': tabGo('home'); break;
     case 'home-go': if (v === 'memory') { try { const o = JSON.parse(sessionStorage.getItem(HOME_FOLD) || '{}'); o['smart-learning'] = true; sessionStorage.setItem(HOME_FOLD, JSON.stringify(o)); } catch { /* */ } } tabGo(v as View); break;
+    case 'open-city': SETTINGS=false;parentGames=false;cityStart=true;GRK++;go('gramma');break;
     case 'home-acc': openSyncPanel(); break;
     case 'go': if (el.closest('#tabbar')) { tabGo(v as View); break; } if (v === 'memory' && VIEW !== 'memory') MFROM = 'hub'; go(v as View); break;
     case 'pday': PDAY = +v; NEDIT = null; LOPEN = ''; render(); break;
@@ -2041,7 +2044,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'konst': KSTK++; go('konst'); break;
     case 'signal': openSignal(); break;
     case 'chrono': openChrono(); break;
-    case 'parent-games': case 'gramma': SETTINGS=false; parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
+    case 'parent-games': case 'gramma': cityStart=false;SETTINGS=false; parentGames = a === 'parent-games'; GRK++; go('gramma'); break;
     case 'adv': ADVTAB = 'map'; ADVMSG = ''; SUBJ = MATH(); go('adv'); break;
     case 'adv-tab': ADVTAB = v; ADVMSG = ''; render(); if (v === 'map') advScroll(); break;
     case 'adv-planet': { const p = advPlanets(advCtx()).find(x => x.d.id === v); if (!p) break;
