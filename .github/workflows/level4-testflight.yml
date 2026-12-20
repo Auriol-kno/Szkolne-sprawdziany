@@ -5,12 +5,12 @@ on:
   # Only the explicitly approved merge of 1.2.1. Future versions stay manual.
   push:
     branches: [main]
-    paths: ['ios-app/VERSION']
+    paths: ['ios-app/VERSION', '.github/workflows/level4-testflight.yml']
 permissions:
   contents: read
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || (github.event.before == '8c519bebe3d53dde5cc9618cf94382ec79b5a651' && startsWith(github.event.head_commit.message, 'LEVEL 4 1.2.1 [testflight-8c519be]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.before == 'a03dd4eae521ea87745ad6e5c9675e761406f671' && startsWith(github.event.head_commit.message, 'LEVEL 4 1.2.1 [testflight-a03dd4e]'))
     runs-on: macos-26
     environment: testflight
     steps:
