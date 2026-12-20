@@ -131,3 +131,25 @@ def sync(display,pattern):
     info(display,'10 COMPLETE verified')
 sync('APP_IPHONE_67','[0-9]*.jpg')
 sync('APP_IPAD_PRO_3GEN_129','ipad-*.jpg')
+if mode=='submit':
+    # The version has already passed all metadata, build and screenshot checks above.
+    pending=api('reviewSubmissions',**{'filter[app]':app,'filter[platform]':'IOS'})
+    active=[r for r in pending if attrs(r)['state'] in ['WAITING_FOR_REVIEW','IN_REVIEW']]
+    if active:
+        assert len(active)==1
+        items=api('reviewSubmissions/'+active[0]['id']+'/items')
+        assert any(api('reviewSubmissionItems/'+x['id']+'/appStoreVersion')['id']==vid for x in items)
+        info('SUBMITTED',ver,attrs(active[0])['state'],'MANUAL')
+    else:
+        ready=[r for r in pending if attrs(r)['state']=='READY_FOR_REVIEW']
+        submission=one(ready) if ready else change('reviewSubmissions',{'platform':'IOS'},dict(app=rel('apps',app)))
+        rid=submission['id']
+        items=api('reviewSubmissions/'+rid+'/items')
+        if not items:
+            change('reviewSubmissionItems',{},dict(reviewSubmission=rel('reviewSubmissions',rid),appStoreVersion=rel('appStoreVersions',vid)))
+        else:
+            assert len(items)==1 and api('reviewSubmissionItems/'+items[0]['id']+'/appStoreVersion')['id']==vid
+        change('reviewSubmissions',{'submitted':True},id=rid)
+        final=api('reviewSubmissions/'+rid)
+        info('SUBMITTED',ver,attrs(final)['state'],'MANUAL')
+    assert attrs(api('appStoreVersions/'+vid))['releaseType']=='MANUAL'
