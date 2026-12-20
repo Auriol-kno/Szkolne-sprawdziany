@@ -23,20 +23,21 @@
   .contact { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--lime); border-radius: 16px; padding: 14px 18px; margin: 16px 0; }
   .muted { color: var(--muted); font-size: .95rem; }
   a { color: var(--brand); font-weight: 600; }
+  .download {display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:12px;background:var(--brand);color:var(--paper);text-decoration:none;}
   nav a { margin-right: 16px; }
 </style>
 </head>
 <body>
 <header><div class="in">
   <img src="icon-512.png?v=9" alt=""><h1>KlasaUp 4 – pomoc</h1>
-  <p>Nauka i powtórki do klasy 4: plan lekcji, fiszki, ćwiczenia i gry z matematyki, historii, przyrody i angielskiego.</p>
+  <p>Nauka i powtórki do klasy 4: plan lekcji, fiszki, ćwiczenia i gry z matematyki, języka polskiego, historii, przyrody i angielskiego.</p>
 </div></header>
 <main>
 <nav class="muted" style="margin-top:16px"><a href="privacy.html">Polityka prywatności</a><a href="./">Strona KlasaUp 4</a><a href="app/">Aplikacja w przeglądarce</a></nav>
 
 <div class="contact">
   <b>Kontakt:</b> <a href="mailto:tomek.kno@gmail.com?subject=KlasaUp%204">tomek.kno@gmail.com</a><br>
-  <span class="muted">Odpowiadamy zwykle w ciągu kilku dni roboczych. Napisz, na jakim urządzeniu korzystasz z aplikacji (iPhone czy przeglądarka) i co się dzieje.</span>
+  <span class="muted">Odpowiadamy zwykle w ciągu kilku dni roboczych. Napisz, na jakim urządzeniu korzystasz z aplikacji (iPhone, iPad, Android lub przeglądarka) i co się dzieje.</span>
 </div>
 
 <h2>Najczęstsze pytania</h2>
@@ -44,9 +45,14 @@
   <p>Nie. Aplikacja działa od razu i bez internetu, a wszystkie dane zostają w telefonie. Konto rodzica przydaje się tylko do synchronizacji między urządzeniami.</p></details>
 <details><summary>Jak wpisać plan lekcji?</summary>
   <p>Zakładka Plan → „Uzupełnij plan lekcji” albo Ustawienia (⚙️) → Plan lekcji. Dodaj lekcje na każdy dzień, godziny dzwonków i żółte karteczki z zajęciami poza szkołą. Przy przedmiotach z ćwiczeniami pojawi się przycisk „Ćwicz”.</p></details>
-<details><summary>Jak zainstalować na Androidzie?</summary>
-  <p>Na telefonie z Androidem otwórz w Chrome link <a href="https://github.com/Auriol-kno/Szkolne-sprawdziany/releases/latest/download/KlasaUp4.apk">KlasaUp4.apk</a> i pobierz plik. Otwórz go z powiadomienia albo z folderu Pobrane. Android poprosi o zgodę na instalację z tego źródła: Ustawienia → „Zezwalaj z tego źródła”, wróć i dotknij „Zainstaluj”. Jeśli pojawi się ostrzeżenie Play Protect o nieznanej aplikacji, wybierz „Więcej szczegółów” → „Zainstaluj mimo to”.</p>
-  <p>Aktualizacja: pobierz plik z tego samego linku i zainstaluj ponownie – postępy zostają. Budzik i prywatne archiwum zdjęć są na razie tylko na iPhonie.</p></details>
+<details id="android" open><summary>Jak pobrać i zaktualizować wersję na Androida?</summary>
+  <p><a class="download" href="https://github.com/Auriol-kno/Szkolne-sprawdziany/releases/download/android/KlasaUp4.apk">Pobierz KlasaUp 4 na Androida · APK</a></p>
+  <ol><li>Pobierz plik na telefonie z Androidem.</li><li>Otwórz KlasaUp4.apk z folderu Pobrane.</li><li>Jeśli telefon poprosi o uprawnienie do instalowania aplikacji z tego źródła, zezwól dla używanej przeglądarki lub menedżera plików.</li><li>Wróć do instalatora i wybierz „Zainstaluj”.</li></ol>
+  <p>Aktualizacja — pobierz APK z tego samego linku i zainstaluj na dotychczasowej aplikacji. Zachowaj obecną instalację i wykonaj kopię postępów w Ustawieniach przed aktualizacją.</p>
+  <p>To plik do samodzielnej instalacji. Budzik i prywatne archiwum zdjęć z Face ID są dostępne na iPhonie.</p>
+</details>
+<details><summary>Gdzie są Misja Wiedza i Kurier?</summary><p>Wybierz „Nauka” i rozwiń Misję Wiedza. Na ekranie Start jest skrót do Kuriera — mapy 10 części mowy w GRAMMIE. Rzeczownik obejmuje 184 kroki, a wcześniejsze wyniki obu tras są zachowane.</p></details>
+<details><summary>Jak działa limit w wersji webowej?</summary><p>W przeglądarce masz 15 minut dziennie. Rodzic może jednorazowo dodać 30 minut na dany dzień. Kod i link do połączenia przeglądarki znajdziesz w Ustawieniach → Kontrola rodzicielska → Panel rodzica → Wersja web. Przy pierwszym użyciu otwórz link lub zeskanuj QR na docelowym urządzeniu.</p></details>
 <details><summary>Jak włączyć synchronizację dla rodziny?</summary>
   <p>Ustawienia → Synchronizacja i kopia zapasowa → Synchronizacja. Rodzic zakłada konto (e-mail i hasło), a potem tworzy jednorazowy kod dla urządzenia dziecka albo podglądu. Na drugim urządzeniu wybierz „Mam kod rodzinny”.</p></details>
 <details><summary>Jak usunąć konto?</summary>
