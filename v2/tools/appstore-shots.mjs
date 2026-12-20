@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import http from 'node:http'; import { readFile, mkdir } from 'node:fs/promises'; import { join, extname } from 'node:path';
 import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
 const pw = (() => { try { return require('playwright'); } catch { return require('/opt/npm-tools/node_modules/playwright'); } })();
-const sharp = (() => { try { return require('sharp'); } catch { return require('/opt/npm-tools/node_modules/sharp'); } })();
+import {execFileSync} from 'node:child_process';
 const [ROOT = '..', OUT = '/tmp/appstore-shots'] = process.argv.slice(2);
 const IPAD = process.argv.includes('--ipad'); // iPad 13": 1032×1376 @2x = 2064 × 2752
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
@@ -25,7 +25,7 @@ const PLAN = [
 const SEED = {
   'klasaup-install-v1': 'new',
   'sprawdziany-plan': JSON.stringify({ v: 1, hours: HOURS, plan: PLAN, extras: [[['16:00', 'Basen']], [], [['17:00', 'Piłka nożna']], [], []], lunch: [null, null, null, null, null] }),
-  'sprawdziany-exams': JSON.stringify([{ id: 'e1', subj: 'math', dz: 'c5', date: '2026-12-09', note: 'ułamki dziesiętne' }, { id: 'h1', kind: 'hw', subj: 'hist', date: '2026-12-08', done: false, note: 'zad. 3' }]),
+  'sprawdziany-exams': JSON.stringify([{ id: 'e1', subj: 'math', dz: 'mat-c1', date: '2026-12-09', note: 'Liczby i działania' }, { id: 'h1', kind: 'hw', subj: 'hist', date: '2026-12-08', done: false, note: 'zad. 3' }]),
   'sprawdziany-lnotes': JSON.stringify({ v: 1, notes: { 'info-2026-12-07': 'strój na W-F', 'info-2026-12-07~a1': 'oddać książkę do biblioteki', 'info-2026-12-10': 'wycieczka – 20 zł', '0-1-mat': 'cyrkiel' },
     meta: { 'info-2026-12-07~a1': { s: 'pol', c: 'b' }, 'info-2026-12-10': { c: 'g' } } }),
   'sprawdziany-notepad': JSON.stringify({ v: 1, items: [
@@ -37,38 +37,35 @@ const SEED = {
   'sprawdziany-obwod': JSON.stringify({ v: 1, stars: { 'mul-1': 3, 'mul-2': 2, 'robot-1': 3, 'gear-1': 2 }, best: { 'mul-1': 640, 'mul-2': 420 }, lb: {}, pairs: {}, gates: {}, bin: {}, pw: {}, nick: '',
     pl: { mul: [6, 3120, Date.parse('2026-12-06T17:00:00+01:00')], robot: [2, 200, Date.parse('2026-12-05T18:00:00+01:00')], gear: [1, 67, Date.parse('2026-12-04T18:00:00+01:00')] } }),
   'sprawdziany-mode': 'light',
+  'gramma-kurier-v1': JSON.stringify({i:54,stamp:0,wrong:[],review:false,welcome:false}),
+  'gramma-kurier-route2-v1': JSON.stringify({i:50,stamp:0,wrong:[],review:false,welcome:false}),
 };
-const openAll = p => p.evaluate(() => { for (const d of document.querySelectorAll('#main details')) d.open = true; });
-const subj = n => async p => { await openAll(p); await p.evaluate(n => [...document.querySelectorAll('#main [data-act]')].find(x => (x.textContent || '').includes(n) && /subj/.test(x.dataset.act || ''))?.click(), n); };
 const SCENES = [
-  ['01-dzisiaj', 'hub', []],
-  ['02-plan', 'plan', [p => p.locator('#main .les.lc.on').nth(1).click()]],
-  ['03-kalendarz', 'hub', [p => p.click('[data-act="cal"]'), p => p.click('[data-act="cal-mode"][data-v="m"]'), p => p.click('[data-act="cal-day"][data-v="2026-12-09"]')]],
-  ['04-komunikacja', 'hub', [p => p.locator('.np').evaluate(e => { e.scrollIntoView({ block: 'start' }); scrollBy(0, -110); })], true],
-  ['05-matematyka', 'memory', [subj('Matematyka')]],
-  ['06-trening', 'memory', [subj('Matematyka'), p => p.locator('#main [data-act]', { hasText: 'Liczby i działania' }).first().click(), p => p.waitForFunction(() => document.querySelector('#math-host')?.shadowRoot?.querySelector('#main')?.textContent.length > 50)]],
-  ['07-fiszki', 'memory', [openAll, p => p.click('#main .mm-panel [data-act="mem-start"]'), async p => { const b = p.locator('#main [data-act="mem-intro"]').first(); if (await b.count()) await b.click(); }]],
-  ['08-math-lab', 'memory', [openAll, p => p.click('#main [data-act="obw"]'), p => p.click('.obw-circ >> nth=0'), p => p.click('.obw-lvl >> nth=1'),
-    ...[0, 1, 2].map(k => async p => { const q = await p.locator('.obw-eq span').first().textContent(); const m = q.match(/(\d+)\s*[×x·]\s*(\d+)/) || q.match(/(\d+)\s*:\s*(\d+)/);
-      const ans = !m ? '' : /:/.test(q) && !/×/.test(q) ? String(+m[1] / +m[2]) : String(+m[1] * +m[2]);
-      for (const ch of ans) await p.click(`.obw-keys button[aria-label="${ch}"]`); if (k < 2) await p.click('.obw-keys .go'); })]],
-  ['09-math-adventure', 'memory', [openAll, p => p.click('#main [data-act*="adv"] >> nth=0')]],
-  ['10-gry', 'memory', [openAll, p => p.locator('.gtop').evaluate(e => e.scrollIntoView({ block: 'center' }))], true],
+ ['01-start','home',[]],
+ ['03-misja','home',[p=>p.click('[data-act="mission-today"]'),p=>p.locator('.learn-banner').evaluate(e=>scrollBy(0,e.getBoundingClientRect().top-98))],true],
+ ['02-plan','plan',[]],
+ ['04-kurier','home',[p=>p.click('.home-courier')]],
+ ['05-odmiana','home',[p=>p.click('.home-courier'),p=>p.locator('.city-route button').first().click(),p=>p.click('.city-stage .primary')]],
+ ['06-math-lab','home',[p=>p.click('.quick-games'),p=>p.locator('[data-act="obw"]').first().click(),p=>p.locator('.obw-circ').first().click(),p=>p.locator('.obw-lvl').nth(1).click()]],
+ ['07-dzisiaj','hub',[]],
+ ['08-fiszki','home',[p=>p.click('.quick-flash'),async p=>{for(let i=0;i<8 && await p.locator('[data-act="mem-intro"]').count();i++)await p.click('[data-act="mem-intro"]')},p=>p.click('button[data-act="mem-flip"]')]],
+ ['09-kalendarz','hub',[p=>p.click('[data-act="cal"]'),p=>p.click('[data-act="cal-mode"][data-v="m"]'),p=>p.click('[data-act="cal-day"][data-v="2026-12-09"]')]],
+ ['10-gramma','home',[p=>p.click('.home-courier'),p=>p.click('.gr-back')]]
 ];
 await mkdir(OUT, { recursive: true });
-const browser = await pw.chromium.launch();
+const browser = await pw.chromium.launch({executablePath:process.env.CHROMIUM || undefined,args:['--disable-dev-shm-usage']});
 for (const [name, tab, acts, keepScroll] of SCENES) {
   if (ONLY && !name.includes(ONLY)) continue;
   const ctx = await browser.newContext({ viewport: IPAD ? { width: 1032, height: 1376 } : { width: 440, height: 956 }, deviceScaleFactor: IPAD ? 2 : 3, colorScheme: 'light', locale: 'pl-PL', timezoneId: 'Europe/Warsaw' });
-  await ctx.addInitScript(s => { if (sessionStorage.getItem('seed')) return; sessionStorage.setItem('seed', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
-  const page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2026-12-07T09:30:00+01:00'));
+  await ctx.addInitScript(s => { window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'}; if (sessionStorage.getItem('seed')) return; sessionStorage.setItem('seed', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
+  const page = await ctx.newPage(); page.setDefaultTimeout(4500);page.on('pageerror',e=>{throw e}); await page.clock.setFixedTime(new Date('2026-12-07T09:30:00+01:00'));
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   await page.goto(BASE); await page.waitForTimeout(800);
   await page.click(`#tabbar [data-v="${tab}"]`); await page.waitForTimeout(300);
   for (const a of acts) { await a(page); await page.waitForTimeout(400); }
   if (!keepScroll) await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
   const png = await page.screenshot({ animations: 'disabled' });
-  await sharp(png).flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toFile(join(OUT, (IPAD ? 'ipad-' : '') + name + '.jpg'));
+  execFileSync('convert',['png:-','-alpha','off','-colorspace','sRGB','-quality','94',join(OUT,(IPAD?'ipad-':'')+name+'.jpg')],{input:png});
   console.log('✓', (IPAD ? 'ipad-' : '') + name); await ctx.close();
 }
 await browser.close(); srv.close();

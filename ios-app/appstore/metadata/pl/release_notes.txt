@@ -1,4 +1,5 @@
-Nowość w wersji 1.0.3:
-• Język polski – nowy przedmiot: siedem działów i lektury (wiersz, części mowy, ortografia ó/u, rz/ż, ch/h, pisownia „nie”, typy zdań, opowiadanie, podziękowanie), ćwiczenia na trzech poziomach i gry.
-• Strona startowa – szybkie przejście do Nauki, Gier, Mojego dnia, Postępów i Planera. Wraca po dotknięciu logo.
-• Konto rodzica prosto ze strony startowej – logowanie lub założenie rodziny.
+• Misja Wiedza proponuje krótkie treningi i pomaga zaplanować powtórki przed sprawdzianem.
+• Kurier w GRAMMIE ma teraz jedną mapę z 10 dzielnicami. Obie trasy rzeczownika połączyliśmy w 184 kroki z zachowaniem wcześniejszych wyników.
+• W Postępach widać, co już umiesz, co ćwiczysz i ile zostało do opanowania.
+• Na ekranie Start znajdziesz duże skróty Dzisiaj, Plan, Nauka, Gry i Postępy. Kurier pojawia się w zamykanym banerze nowości. Do Startu wrócisz, dotykając logo na dolnym pasku.
+• Odświeżyliśmy kafle przedmiotów i fiszki. Po treningu możesz powtórzyć tylko trudniejsze karty.
