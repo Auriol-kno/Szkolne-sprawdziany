@@ -1,0 +1,50 @@
+pl|miejsce|W Wieliczce i Bochni pod ziemią kryją się kaplice i posągi wykute w soli.|Z czego wykuto posągi w kopalniach Wieliczki i Bochni?|Z soli|Z bazaltu|Z marmuru
+pl|historia|Mikołaj Kopernik, urodzony w Toruniu, opisał, jak Ziemia i inne planety krążą wokół Słońca.|Który astronom z Torunia opisał ruch Ziemi wokół Słońca?|Mikołaj Kopernik|Galileusz|Johannes Kepler
+pl|przyroda|W Puszczy Białowieskiej żyją na wolności żubry, największe lądowe ssaki Europy.|Które wielkie ssaki są symbolem Puszczy Białowieskiej?|Żubry|Renifery|Wielbłądy
+pl|kultura|Fryderyk Chopin zachwycał się wiejskimi tańcami. Skomponował na fortepian dziesiątki mazurków i wiele polonezów.
+pl|historia|Maria Skłodowska-Curie zdobyła dwie Nagrody Nobla, z fizyki i z chemii. Odkryty pierwiastek nazwała polonem, na cześć Polski.
+jp|przyroda|Ośnieżony szczyt Fudżi od wieków inspiruje artystów. To wulkan, który widać nawet na japońskich drzeworytach.|Jakim rodzajem góry jest Fudżi?|Wulkanem|Wydmą|Koralowym atolem
+jp|historia|Szybki pociąg shinkansen wyruszył w pierwszą trasę w 1964 roku. Połączył Tokio z Osaką.|Czym jest japoński shinkansen?|Szybkim pociągiem|Statkiem rybackim|Balonem na gorące powietrze
+jp|kultura|Wiosną Japończycy urządzają hanami, czyli pikniki, podczas których podziwiają kwitnące wiśnie.|Jakie kwitnące drzewa podziwia się w Japonii podczas hanami?|Wiśnie|Kasztanowce|Drzewa oliwne
+jp|kultura|Origami to sztuka składania papieru. Złożony z kartki żuraw jest w Japonii znakiem szczęścia i długiego życia.
+jp|przyroda|W górach koło Nagano makaki wchodzą zimą do gorących źródeł. Tak grzeją się, gdy wokół leży śnieg.
+se|historia|W czasach wikingów kupcy spotykali się w Birce, na wyspie Björkö na jeziorze Melar.|Gdzie powstała Birka?|Na wyspie na jeziorze|Na szczycie wulkanu|Na pustyni
+se|kultura|Szwedzka pisarka Astrid Lindgren wymyśliła Pippi Pończoszankę, rudą dziewczynkę o niezwykłej sile.|Którą bohaterkę wymyśliła szwedzka pisarka Astrid Lindgren?|Pippi Pończoszankę|Małą Syrenkę|Alicję z Krainy Czarów
+se|miejsce|W Jukkasjärvi na dalekiej północy co zimę powstaje hotel, w którym nawet łóżka są z lodu.|Z czego co zimę buduje się słynny hotel w szwedzkim Jukkasjärvi?|Z lodu i śniegu|Z piasku i gliny|Ze szkła i stali
+se|historia|Okręt Vasa zatonął w 1628 roku w swoim pierwszym rejsie. Wydobyto go po 333 latach i ustawiono w muzeum.
+se|życie|Szwedzkie prawo pozwala każdemu wędrować po lasach i zbierać jagody. Trzeba tylko szanować przyrodę i spokój mieszkańców.
+it|miejsce|Wenecja rozrosła się na 118 małych wyspach. Między nimi zamiast ulic często płyną kanały.|Na ilu wyspach rozrosła się Wenecja?|118|18|81
+it|przyroda|Etna to czynny wulkan na Sycylii. Na jej zboczach rosną sady, bo gleba z popiołu jest żyzna.|Na której włoskiej wyspie wznosi się wulkan Etna?|Na Sycylii|Na Sardynii|Na Elbie
+it|życie|Pizza w dzisiejszej postaci narodziła się w Neapolu. Klasyczna margherita ma sos pomidorowy, mozzarellę i bazylię.|Z którego włoskiego miasta pochodzi pizza margherita?|Z Neapolu|Z Wenecji|Z Turynu
+it|historia|Rzymskie Koloseum ma prawie 2000 lat. Na jego widowni mieściły się dziesiątki tysięcy osób.
+it|miejsce|Krzywa Wieża w Pizie zaczęła się przechylać już podczas budowy, ponieważ stoi na miękkim gruncie.
+cz|miejsce|Praskie Nowe Miasto ma już setki lat. W Pradze znajdziesz też most Karola i katedrę św. Wita.|Który most znajdziesz w Pradze?|Most Karola|Tower Bridge|Most Brookliński
+cz|kultura|Słowo „robot” pojawiło się w 1920 roku w sztuce czeskiego pisarza Karela Čapka. Podsunął mu je brat Josef.|Które słowo trafiło do świata ze sztuki Czecha Karela Čapka?|Robot|Komputer|Rakieta
+cz|przyroda|W Morawskim Krasie ziemia nagle opada w przepaść Macocha. Na jej dnie, ponad 130 metrów niżej, płynie rzeka Punkva.|Czym jest Macocha w czeskim Morawskim Krasie?|Głęboką przepaścią|Wygasłym wulkanem|Słonym jeziorem
+cz|kultura|Krecik z czeskiej kreskówki prawie nic nie mówi, tylko się śmieje i wzdycha. Dlatego rozumieją go dzieci w wielu krajach.
+cz|historia|Zegar astronomiczny Orloj działa w Pradze od 1410 roku. Pokazuje między innymi położenie Słońca i Księżyca.
+fr|miejsce|Płynąc Sekwaną przez Paryż, zobaczysz budowle z różnych epok, w tym Luwr i wieżę Eiffla.|Która rzeka płynie obok paryskiego Luwru?|Sekwana|Tamiza|Wisła
+fr|historia|W jaskini Lascaux prehistoryczni artyści namalowali konie, jelenie i ogromne byki. Malowidła powstały ponad 15 tysięcy lat temu.|Co namalowali pradawni artyści we francuskiej jaskini Lascaux?|Zwierzęta|Statki|Zamki
+fr|życie|Tour de France to wieloetapowy wyścig kolarski. Lider klasyfikacji jedzie w żółtej koszulce.|Jaki kolor ma koszulka lidera wyścigu Tour de France?|Żółty|Fioletowy|Czarny
+fr|historia|W 1783 roku balon braci Montgolfier uniósł nad Wersalem owcę, kaczkę i koguta. Wszystkie wróciły na ziemię.
+fr|przyroda|Wokół skalistej wyspy Mont Saint-Michel morze co dzień cofa się i wraca. Przypływy są tu wyjątkowo wysokie.
+de|miejsce|Budowę katedry w Kolonii rozpoczęto w 1248 roku. Po wielu przerwach skończono ją w 1880 roku.|Ile lat dzieli rozpoczęcie i zakończenie budowy katedry w Kolonii?|Ponad 600|Około 60|Mniej niż 200
+de|historia|W XV wieku Jan Gutenberg z Moguncji zaczął drukować książki za pomocą ruchomych metalowych czcionek.|Co w XV wieku udoskonalił Jan Gutenberg z niemieckiej Moguncji?|Druk książek|Budowę lunet|Wyrób porcelany
+de|kultura|Bracia Grimm zbierali ludowe opowieści. Dzięki nim znamy niemieckie wersje baśni o Jasiu i Małgosi oraz Śnieżce.|Co zbierali i wydawali niemieccy bracia Grimm?|Ludowe baśnie|Mapy nieba|Przepisy kucharskie
+de|przyroda|Podczas odpływu dno Morza Wattowego się odsłania. Z przewodnikiem można wtedy wędrować po nim pieszo.
+de|historia|Carl Benz opatentował w 1886 roku trójkołowy pojazd z silnikiem. W pierwszą dłuższą podróż takim autem ruszyła jego żona Bertha.
+es|kultura|W Barcelonie i okolicy aż siedem dzieł architekta Antoniego Gaudíego tworzy jeden wpis na liście UNESCO.|Z którym miastem kojarzymy siedem dzieł Gaudíego?|Z Barceloną|Z Lizboną|Z Atenami
+es|przyroda|Najwyższy szczyt Hiszpanii nie leży w Europie kontynentalnej. To wulkan Teide na Teneryfie, wyspie na Atlantyku.|Na której hiszpańskiej wyspie wznosi się wulkan Teide?|Na Teneryfie|Na Majorce|Na Ibizie
+es|kultura|Miguel de Cervantes opisał przygody Don Kichota, który wziął wiatraki za groźne olbrzymy.|Z czym walczył Don Kichot, bohater hiszpańskiej powieści?|Z wiatrakami|Ze smokami|Z piratami
+es|miejsce|Alhambra w Grenadzie to pałace z czasów muzułmańskich władców. Zdobią je misterne wzory, dziedzińce i fontanny.
+es|kultura|Flamenco z Andaluzji łączy śpiew, gitarę i taniec. Rytm wybija się dłońmi i obcasami.
+gb|miejsce|W Stonehenge i Avebury tysiące lat temu ustawiono ogromne kamienie w kręgi.|Jaki kształt tworzą głazy w Stonehenge?|Krąg|Gwiazdę|Trójkąt
+gb|miejsce|Big Ben to przydomek wielkiego dzwonu, który wybija godziny w wieży z zegarem nad Tamizą.|Co pierwotnie nazwano Big Benem w Londynie?|Wielki dzwon|Królewski statek|Most nad Tamizą
+gb|kultura|William Szekspir ze Stratfordu nad Avonem napisał „Hamleta” oraz „Romea i Julię”. Teatry grają te sztuki do dziś.|Kto z brytyjskich pisarzy stworzył „Romea i Julię”?|William Szekspir|Charles Dickens|Lewis Carroll
+gb|przyroda|Groblę Olbrzyma w Irlandii Północnej tworzy około 40 tysięcy bazaltowych kolumn. Powstały ze stygnącej lawy.
+gb|życie|W 1863 roku w Londynie kluby spisały wspólne zasady piłki nożnej. Z nich wyrosły dzisiejsze przepisy gry.
+pt|historia|Wieża Belém przy wejściu do portu w Lizbonie upamiętnia wyprawę żeglarza Vasco da Gamy.|Czyją wyprawę upamiętnia wieża Belém?|Vasco da Gamy|Jamesa Cooka|Marco Polo
+pt|przyroda|W Portugalii rosną dęby korkowe. Ich korę zdejmuje się co dziewięć lat, a drzewo żyje dalej i tworzy nową.|Z czego w Portugalii otrzymuje się korek?|Z kory dębu|Z liści palmy|Z szyszek sosny
+pt|kultura|Portugalskie domy, kościoły i dworce zdobią azulejos, czyli malowane płytki ceramiczne.|Czym są portugalskie azulejos?|Płytkami ceramicznymi|Wełnianymi dywanami|Łodziami rybackimi
+pt|przyroda|Koło Nazaré podmorski kanion wzmacnia oceaniczne fale. Zimą surferzy pływają tam na falach wysokich jak bloki mieszkalne.
+pt|miejsce|Przylądek Roca to najdalej na zachód wysunięty punkt lądowej części Europy. Dalej widać już tylko Atlantyk.

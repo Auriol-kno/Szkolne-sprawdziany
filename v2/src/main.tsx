@@ -25,6 +25,8 @@ import { makeXlsx, type Cell } from './core/xlsx';
 import { mountGame, stopGames, type GameDef } from './core/games';
 import { Obwod, obwBack, obwOpen } from './obwod';
 import { Konst } from './konstelacja';
+import {FlagamiFrame} from './flagami/FlagamiFrame';
+import {flagamiEntry} from './flagami/entry';
 import { Gramma } from './gramma';
 import { R_KINDS, R_BLANK, R_MAX, REPORT_TO, rLoad, rStore, rCheck, rBody, rSubject, rMailto, type RDraft, type RKind } from './core/report';
 import { load as obwLoad, type Circ } from './core/obwod';
@@ -56,7 +58,7 @@ import { defaultName, isNewInstall } from './infra/install';
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 
 /* ---------- stan ---------- */
-type View = 'home' | 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw' | 'konst' | 'gramma';
+type View = 'home' | 'custom' | 'psubj' | 'plan' | 'hub' | 'subject' | 'dzial' | 'run' | 'result' | 'school' | 'progress' | 'math' | 'game' | 'memory' | 'games' | 'adv' | 'advp' | 'obw' | 'konst' | 'gramma' | 'flagami';
 let GAME: GameDef | null = null;
 let VIEW: View = 'home'; /* strona startowa po uruchomieniu (logo w lewym górnym rogu wraca na nią) */
 let MFROM: View = 'hub';
@@ -491,6 +493,7 @@ const gameEntries = [
   { act:'gramma', cls:'gr-entry', label:grEntryLabel, html:grEntryArt },
   { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 1000 gwiazd, gwiazdozbiory i Księżyc',
     html:`${constellation}<span><b>Konstelacja wiedzy</b><small>1000 gwiazd · Niebo i Księżyc</small></span><i class="planet" aria-hidden="true"></i>` },
+  flagamiEntry,
   { act:'obw', cls:'obw-entry', label:'Math Lab – tabliczka mnożenia, potęgi, bramki logiczne i systemy 0/1',
     html:`<i aria-hidden="true">${OBW_CHIP}</i><span><b>Math Lab</b><small>Mnożenie, potęgi i logika</small></span><i aria-hidden="true">${circuit}</i><strong class="obw-new">NOWOŚĆ</strong>` },
   { act:'adv', cls:'adv-entry', label:'Math Adventure – misje z matematyki w KlasaUp 4',
@@ -1162,7 +1165,7 @@ function renderSettings() {
 }
 
 /* ---------- render i nawigacja ---------- */
-const PARENT: Record<View, View> = { home: 'home', custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory', konst: 'games', gramma: 'games' };
+const PARENT: Record<View, View> = { home: 'home', custom: 'memory', psubj: 'memory', plan: 'hub', hub: 'hub', subject: 'memory', dzial: 'subject', run: 'dzial', result: 'dzial', school: 'dzial', progress: 'hub', math: 'dzial', game: 'subject', memory: 'hub', games: 'memory', adv: 'games', advp: 'adv', obw: 'memory', konst: 'games', gramma: 'games', flagami: 'games' };
 /* ---------- fragmenty w React (dawne funkcje zwracające HTML zostają jako wzorzec testu zgodności) ---------- */
 const Mini = ({ p }: { p: number | null }) => <div className="mini"><i className={`c-${status(p == null ? null : p / 100)[0]}`} style={{ width: `${p ?? 0}%` }} /></div>;
 function QBody({ q, ns, v, locked, show }: { q: Question; ns: number; v: any[]; locked: boolean; show: boolean }) {
@@ -1869,15 +1872,15 @@ function Settings() {
 }
 /** widoki przepisane na React (pozostałe – dawne v*() z innerHTML, migracja ekran po ekranie) */
 const REACT_VIEWS: Partial<Record<View, () => any>> = { home: () => <Home />, hub: () => <Hub />, plan: () => <PlanView />, progress: () => <Progress />, subject: () => <SubjectView />, dzial: () => <DzialView />, games: () => <AllGames />, run: () => <RunView />, result: () => <ResultView />, school: () => <SchoolView />, custom: () => <CustomView />, psubj: () => <PSubjectView />, memory: () => memoryReact(),
-  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma cityStart={cityStart} key={'gr' + GRK} parent={parentGames} onBack={() => parentGames ? (SETTINGS=true, go('home')) : go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />,
+  adv: () => <AdvMap c={advCtx()} tab={ADVTAB} msg={ADVMSG} />, obw: () => <Obwod key={'obw' + OBWK} />, konst: () => <Konst key={'kst' + KSTK} />, gramma: () => <Gramma cityStart={cityStart} key={'gr' + GRK} parent={parentGames} onBack={() => parentGames ? (SETTINGS=true, go('home')) : go('games')} />, advp: () => <AdvPlanet c={advCtx()} id={ADVP} />, flagami: () => <FlagamiFrame onBack={() => go('games')} />,
   /* kontenery silników (gra, moduł matematyki) – wnętrze tworzy silnik, React go nie dotyka */
   game: () => { const host = GAME ? <GameView key={`${GAME.id}@${DZ.id}`} /> : null; return isAdv() ? <div className="adv adv-game">{host}</div> : host; }, math: () => <div id="embed-wrap"><div id="math-host" /></div> };
 
 let parentGames = false, cityStart=false;
 let RSEQ = 0, OBWK = 0, KSTK = 0, GRK = 0;
 function render() {
-  document.body.classList.toggle('ku-playing',['game','obw','konst'].includes(VIEW))
-  const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && VIEW !== 'konst' && VIEW !== 'gramma' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
+  document.body.classList.toggle('ku-playing',['game','obw','konst','flagami'].includes(VIEW))
+  const inSubj = VIEW !== 'home' && VIEW !== 'hub' && VIEW !== 'plan' && VIEW !== 'custom' && VIEW !== 'psubj' && VIEW !== 'progress' && VIEW !== 'memory' && VIEW !== 'games' && VIEW !== 'obw' && VIEW !== 'konst' && VIEW !== 'gramma' && VIEW !== 'flagami' && !(VIEW === 'game' && (GAME_FROM === 'games' || GAME_FROM === 'memory')) && !isAdv();
   if (isAdv()) document.documentElement.dataset.adv = '1'; else delete document.documentElement.dataset.adv;
   if (VIEW === 'obw') document.documentElement.dataset.obw = '1'; else delete document.documentElement.dataset.obw;
   if (inSubj) document.documentElement.dataset.subj = SUBJ.id; else delete document.documentElement.dataset.subj;
@@ -1888,11 +1891,11 @@ function render() {
   $('#brand-d').textContent = inSubj ? '' : `${WDAY[now.getDay()]}, ${now.getDate()} ${MONTH[now.getMonth()]}`;
   const tabOf: View = VIEW === 'home' ? 'home' : VIEW === 'plan' || VIEW === 'progress' || VIEW === 'hub' ? VIEW : 'memory';
   document.querySelectorAll<HTMLElement>('#tabbar button').forEach(b => { const on = b.dataset.v === tabOf; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  const V: Record<View, () => string> = { home: () => '', hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', konst: () => '', gramma: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
+  const V: Record<View, () => string> = { home: () => '', hub: vHub, subject: vSubject, dzial: vDzial, run: vRun, result: vResult, school: vSchool, progress: vProgress, math: vMath, game: () => isAdv() ? `<div class="adv adv-game"><div id="game-root"></div></div>` : `<div id="game-root"></div>`, adv: () => vAdvMap(advCtx(), ADVTAB, ADVMSG), obw: () => '', konst: () => '', gramma: () => '', flagami: () => '', advp: () => vAdvPlanet(advCtx(), ADVP), memory: vMemory, games: vAllGames, plan: vPlanView, custom: vCustomView, psubj: vPSubject };
   RSEQ++;
   const RVn = REACT_VIEWS[VIEW]?.() ?? null, RV = RVn != null;
   /* V3: każdy widok to komponent React (REACT_VIEWS); dawne funkcje v*() służą tylko jako wzorzec testu zgodności */
-  const clock = VIEW==='obw'?'lab':VIEW==='konst'?'stars':isAdv()?'adventure':null;
+  const clock = VIEW==='flagami'?'flagami':VIEW==='obw'?'lab':VIEW==='konst'?'stars':isAdv()?'adventure':null;
   const specific = VIEW==='game'&&GAME ? gameClock(SUBJ.id,DZ.id,GAME.id) : null;
   const gameNode = specific ? <PlayGate key={specific} id={specific}>{RVn}</PlayGate> : RVn;
   showReact($('#main'), clock ? <PlayGate key={clock} id={clock}>{gameNode}</PlayGate> : gameNode);
@@ -2042,6 +2045,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': if (syncOn() && !confirmed) break; CONFIRM = false; reset(); location.reload(); break;
     case 'obw': OBWK++; go('obw'); break;
+    case 'flagami': SETTINGS=false; go('flagami'); break;
     case 'konst': KSTK++; go('konst'); break;
     case 'signal': openSignal(); break;
     case 'chrono': openChrono(); break;

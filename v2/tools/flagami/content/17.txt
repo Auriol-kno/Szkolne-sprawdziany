@@ -1,0 +1,50 @@
+cu|historia|W XVII wieku Hawana była jednym z najważniejszych miejsc budowy statków na Karaibach.|Co w XVII wieku budowano w stoczniach Hawany?|Statki|Samoloty|Lokomotywy
+cu|przyroda|Na Kubie żyje koliberek hawański, najmniejszy ptak świata. Razem z dziobem i ogonem mierzy tylko 5–6 centymetrów.|Czym wyróżnia się koliberek hawański z Kuby?|Jest najmniejszym ptakiem|Jest ptakiem bez skrzydeł|Jest najszybszym biegaczem
+cu|kultura|Na wschodzie Kuby narodził się son, muzyka do tańca. Splata hiszpańskie gitary z rytmami przywiezionymi z Afryki.|Jak nazywa się taneczna muzyka ze wschodu Kuby?|Son|Polka|Flamenco
+cu|przyroda|W dolinie Viñales z płaskich pól wyrastają mogoty: strome wapienne wzgórza porośnięte bujną zielenią.
+cu|życie|Po kubańskich ulicach jeżdżą kolorowe amerykańskie auta z połowy XX wieku. Właściciele sami je naprawiają i odnawiają.
+jm|kultura|Na Jamajce w latach 60. XX wieku powstało reggae. Tę muzykę rozsławił na całym świecie Bob Marley.|Jaki gatunek muzyki z Jamajki rozsławił Bob Marley?|Reggae|Sambę|Operę
+jm|historia|W 1988 roku tropikalna Jamajka wystąpiła na zimowych igrzyskach w Calgary. Jej bobsleiści zdobyli sympatię kibiców.|W jakim sporcie Jamajka wystąpiła na zimowych igrzyskach w 1988 roku?|W bobslejach|W hokeju na lodzie|W skokach narciarskich
+jm|przyroda|Góry Błękitne na Jamajce często spowija mgła. Na ich chłodnych stokach dojrzewa ceniona kawa.|Co uprawia się na stokach jamajskich Gór Błękitnych?|Kawę|Pszenicę|Oliwki
+jm|życie|Jamajczycy kochają sprint. Usain Bolt wygrał biegi na 100 i 200 metrów na trzech kolejnych letnich igrzyskach.
+jm|miejsce|Port Royal był kiedyś gwarnym portem. Po trzęsieniu ziemi w 1692 roku część miasta znalazła się pod wodą, gdzie badają ją archeolodzy.
+ht|miejsce|Cytadela Laferrière na Haiti to potężna twierdza z początku XIX wieku. Zbudowano ją wysoko, na szczycie góry.|Gdzie wzniesiono Cytadelę Laferrière na Haiti?|Na szczycie góry|Na dnie wąwozu|Na pustynnej wydmie
+ht|historia|W 1804 roku Haiti ogłosiło niepodległość. Wywalczyli ją ludzie, których wcześniej zmuszano do niewolniczej pracy.|W którym roku Haiti ogłosiło niepodległość?|W 1804 roku|W 1492 roku|W 1960 roku
+ht|życie|Pierwszego stycznia Haitańczycy jedzą joumou, gęstą zupę z dyni. Przypomina im ona o odzyskanej wolności.|Z jakiego warzywa gotuje się haitańską zupę joumou?|Z dyni|Z buraków|Z ogórków
+ht|kultura|Tap-tapy to haitańskie minibusy i ciężarówki do przewozu ludzi. Artyści pokrywają je barwnymi obrazami i napisami.
+ht|kultura|W mieście Croix-des-Bouquets rzemieślnicy wycinają ze starych metalowych beczek ptaki, drzewa i syreny.
+do|przyroda|Pico Duarte na Dominikanie wznosi się na około 3100 metrów. To najwyższa góra całych Karaibów.|Jak nazywa się najwyższa góra Dominikany i całych Karaibów?|Pico Duarte|Aconcagua|Mont Blanc
+do|przyroda|Larimar to ozdobny kamień wydobywany na Dominikanie. Jego niebieski kolor przypomina płytkie, ciepłe morze.|Jakiego koloru jest larimar, ozdobny kamień z Dominikany?|Niebieskiego|Czerwonego|Czarnego
+do|kultura|Merengue to żywy taniec i muzyka z Dominikany. Rytm wybijają bęben i metalowa tarka, a melodię często gra akordeon.|Jaki żywy taniec pochodzi z Dominikany?|Merengue|Walc|Krakowiak
+do|przyroda|Zimą do zatoki Samaná przypływają z północy humbaki. W ciepłej wodzie rodzą się tu młode wieloryby.
+do|historia|W Santo Domingo stoi najstarsza katedra obu Ameryk. Budowano ją w pierwszej połowie XVI wieku.
+bs|przyroda|Przy wyspie Big Major Cay na Bahamach żyją świnie, które lubią pływać. Podpływają nawet do łodzi z turystami.|Jakie zwierzęta pływają przy plaży wyspy Big Major Cay na Bahamach?|Świnie|Owce|Wielbłądy
+bs|kultura|Junkanoo to wielka parada na Bahamach po Bożym Narodzeniu i w Nowy Rok. Grają bębny, dzwonki i rogi.|Jak nazywa się barwna parada uliczna na Bahamach?|Junkanoo|Oktoberfest|Lajkonik
+bs|miejsce|Dean’s Blue Hole przy wyspie Long Island to studnia w dnie morza. Ma około 200 metrów głębokości.|Czym jest Dean’s Blue Hole na Bahamach?|Głęboką studnią w dnie morza|Wysokim górskim wodospadem|Kraterem czynnego wulkanu
+bs|historia|W 1492 roku Krzysztof Kolumb po raz pierwszy dotarł do lądu za Atlantykiem. Była to jedna z wysp Bahamów.
+bs|przyroda|Na wyspie Wielka Inagua leży słone jezioro, nad którym żyją tysiące różowoczerwonych flamingów. Chroni je park narodowy.
+bb|przyroda|Barbados nie jest wyspą wulkaniczną jak wielu sąsiadów. Pokrywa go wapień, który powstał z dawnych raf koralowych.|Z czego powstał wapień pokrywający Barbados?|Z raf koralowych|Z lawy wulkanów|Z piasku pustyni
+bb|kultura|Na Barbadosie urodziła się piosenkarka Rihanna. W 2021 roku otrzymała tytuł bohaterki narodowej.|Która piosenkarka otrzymała tytuł bohaterki narodowej Barbadosu?|Rihanna|Shakira|Adele
+bb|życie|Narodowe danie Barbadosu to ryba latająca z cou-cou, czyli gęstą masą z mąki kukurydzianej i okry.|Jaka ryba trafia do narodowego dania Barbadosu?|Ryba latająca|Karp|Szczupak
+bb|miejsce|Jaskinię Harrisona zwiedza się elektryczną kolejką. Mija się podziemne strumienie, jeziorka i lśniące stalaktyty.
+bb|kultura|Festiwal Crop Over wyrósł ze święta końca zbiorów trzciny cukrowej. Dziś to tygodnie muzyki, tańca i strojów z piórami.
+tt|kultura|Steelpan to melodyjny bęben wynaleziony na Trynidadzie w XX wieku. Wyrabia się go z metalowej beczki.|Z czego wyrabia się steelpan, bęben z Trynidadu?|Z metalowej beczki|Z pnia palmy|Z glinianego garnka
+tt|przyroda|Pitch Lake na Trynidadzie to jezioro naturalnego asfaltu. Po jego twardszych miejscach można chodzić.|Co wypełnia jezioro Pitch Lake na Trynidadzie?|Naturalny asfalt|Gorąca lawa|Słodki miód
+tt|kultura|Taniec limbo wywodzi się z Trynidadu. Tancerz odchyla się do tyłu i przechodzi pod coraz niżej zawieszoną poprzeczką.|Jak nazywa się taniec z Trynidadu, w którym przechodzi się pod poprzeczką?|Limbo|Tango|Mazurek
+tt|przyroda|Na mokradłach Caroni o zachodzie słońca drzewa robią się czerwone. To setki ibisów szkarłatnych wracają na noc.
+tt|historia|Las Main Ridge na Tobago objęto ochroną już w 1776 roku. To jeden z najstarszych rezerwatów leśnych na świecie.
+gd|życie|Grenadę nazywa się Wyspą Przypraw. Rolnicy uprawiają tu gałkę muszkatołową, cynamon i goździki.|Z której przyprawy słynie Grenada, zwana Wyspą Przypraw?|Z gałki muszkatołowej|Z lawendy|Z szafranu
+gd|miejsce|Przy zatoce Molinière na Grenadzie rzeźby stoją na dnie morza. Z czasem porastają je koralowce i gąbki.|Gdzie ustawiono rzeźby w parku Molinière na Grenadzie?|Na dnie morza|Na szczycie góry|W starej kopalni
+gd|przyroda|Jezioro Grand Etang na Grenadzie wypełnia krater dawnego wulkanu. Dookoła rośnie wilgotny las.|Co wypełnia jezioro Grand Etang na Grenadzie?|Krater wulkanu|Dolinę lodowca|Kopalnię soli
+gd|historia|Biegacz Kirani James zdobył w Londynie w 2012 roku złoto na 400 metrów. Był to pierwszy medal olimpijski Grenady.
+gd|przyroda|Na północ od Grenady ukrywa się pod wodą czynny wulkan. Nosi zabawną nazwę Kick ’em Jenny.
+lc|przyroda|Pitony to dwa strome szczyty nad brzegiem morza na Saint Lucia. Powstały dzięki dawnym wulkanom.|Czym są Pitony na wyspie Saint Lucia?|Dwoma stromymi szczytami|Dwoma długimi rzekami|Dwoma podwodnymi jaskiniami
+lc|kultura|Poeta Derek Walcott z Saint Lucia pisał o morzu i Karaibach. W 1992 roku dostał literacką Nagrodę Nobla.|Kim był noblista Derek Walcott z Saint Lucia?|Poetą|Chemikiem|Lekarzem
+lc|miejsce|W Sulphur Springs na Saint Lucia bulgoczą gorące źródła i błoto. Ogrzewa je ciepło wulkanu.|Co ogrzewa źródła Sulphur Springs na wyspie Saint Lucia?|Ciepło wulkanu|Wielka elektrownia|Pustynny wiatr
+lc|przyroda|W lasach Saint Lucia mieszka barwna papuga, amazonka, która w naturze nie żyje nigdzie indziej. Udało się ją ocalić od wyginięcia.
+lc|historia|Ekonomista Arthur Lewis z Saint Lucia badał, jak biedniejsze kraje mogą się rozwijać. W 1979 roku otrzymał Nagrodę Nobla.
+vc|przyroda|La Soufrière na wyspie Saint Vincent to czynny wulkan. W 2021 roku jego popiół doleciał aż na Barbados.|Czym jest La Soufrière na wyspie Saint Vincent?|Czynnym wulkanem|Słonym jeziorem|Piaszczystą plażą
+vc|kultura|W zatoce Wallilabou na wyspie Saint Vincent zbudowano portowe dekoracje do filmu „Piraci z Karaibów”.|Do jakiego filmu powstały dekoracje w zatoce Wallilabou?|„Piraci z Karaibów”|„Kraina lodu”|„Król Lew”
+vc|przyroda|Tobago Cays to grupa małych, niezamieszkanych wysepek otoczonych rafami. Na podwodnych łąkach pasą się tam żółwie morskie.|Jakie gady pasą się na podwodnych łąkach przy wysepkach Tobago Cays?|Żółwie morskie|Kameleony|Jaszczurki pustynne
+vc|historia|Ogród botaniczny w Kingstown założono w 1765 roku. To jeden z najstarszych takich ogrodów po zachodniej stronie Atlantyku.
+vc|życie|Na wyspie Bequia od pokoleń buduje się drewniane łodzie. Miejscowi rzemieślnicy robią też ich dokładne modele.

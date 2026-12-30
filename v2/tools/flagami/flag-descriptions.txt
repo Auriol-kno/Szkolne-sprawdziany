@@ -1,0 +1,196 @@
+pl Biały pas nad czerwonym.
+jp Czerwone koło na białym tle.
+se Żółty krzyż przesunięty w lewo na niebieskim tle.
+it Trzy pionowe pasy od lewej — zielony, biały i czerwony.
+cz Niebieski trójkąt z lewej strony, u góry biel, na dole czerwień.
+fr Trzy pionowe pasy od lewej — niebieski, biały i czerwony.
+de Trzy poziome pasy od góry — czarny, czerwony i złoty.
+es Szeroki żółty pas między dwoma czerwonymi, herb po lewej.
+gb Czerwone i białe krzyże proste oraz ukośne na granatowym tle.
+pt Zielona część po lewej, szersza czerwona po prawej. Na ich styku herb.
+no Granatowy krzyż w białej obwódce na czerwonym tle.
+dk Biały krzyż przesunięty w lewo na czerwonym tle.
+fi Niebieski krzyż przesunięty w lewo na białym tle.
+is Czerwony krzyż w białej obwódce na niebieskim tle.
+ie Trzy pionowe pasy od lewej — zielony, biały i pomarańczowy.
+at Trzy równe poziome pasy — czerwony, biały i czerwony.
+ch Biały równoramienny krzyż na czerwonym kwadracie.
+hu Trzy poziome pasy od góry — czerwony, biały i zielony.
+sk Biały, niebieski i czerwony pas, na tarczy podwójny krzyż.
+hr Czerwony, biały i niebieski pas, herb z czerwono-białą szachownicą.
+gr Niebiesko-białe paski i biały krzyż w niebieskim polu w lewym górnym rogu.
+bg Trzy poziome pasy od góry — biały, zielony i czerwony.
+ro Trzy pionowe pasy od lewej — niebieski, żółty i czerwony.
+lt Trzy poziome pasy od góry — żółty, zielony i czerwony.
+ee Trzy poziome pasy od góry — niebieski, czarny i biały.
+cn Pięć żółtych gwiazd, jedna duża i cztery małe, na czerwonym tle.
+in Pas szafranowy, biały i zielony, w środku granatowe koło ze szprychami.
+kr Na białym tle czerwono-niebieskie koło i cztery grupy czarnych kresek.
+th Szeroki granatowy pas pomiędzy białymi i czerwonymi paskami.
+vn Żółta pięcioramienna gwiazda na czerwonym tle.
+eg Pasy czerwony, biały i czarny ze złotym orłem pośrodku.
+ma Zielona pięcioramienna gwiazda z przeplatających się linii na czerwonym tle.
+ke Pasy czarny, czerwony i zielony z białymi liniami. Pośrodku tarcza i włócznie.
+tz Czarny ukośny pas ze złotymi brzegami rozdziela zielony i niebieski trójkąt.
+tn Na czerwonym tle białe koło z czerwonym półksiężycem i gwiazdą.
+ca Czerwony liść klonu na białym polu między dwoma czerwonymi pasami.
+us Trzynaście biało-czerwonych pasów i pięćdziesiąt białych gwiazd na granatowym polu.
+mx Pionowe pasy zielony, biały i czerwony, pośrodku orzeł z wężem.
+cu Niebieskie i białe pasy, z lewej czerwony trójkąt z białą gwiazdą.
+cr Szeroki czerwony pas w środku, po bokach białe i niebieskie pasy poziome.
+br Żółty romb na zielonym tle, w środku granatowa kula z gwiazdami.
+ar Dwa jasnoniebieskie pasy, a pomiędzy nimi biały ze złotym słońcem.
+pe Pionowe pasy czerwony, biały i czerwony.
+cl Biała gwiazda na niebieskim kwadracie obok białego pasa, u dołu czerwony pas.
+co Szeroki żółty pas u góry, pod nim niebieski i czerwony.
+au Na granatowym tle brytyjska flaga w rogu i sześć białych gwiazd.
+nz Na granatowym tle brytyjska flaga w rogu i cztery czerwone gwiazdy z białą obwódką.
+np Dwa połączone czerwone trójkąty z niebieskim brzegiem, białym księżycem i słońcem.
+kh Biała świątynia na czerwonym pasie między dwoma niebieskimi.
+mn Pionowe pasy czerwony, niebieski i czerwony. Po lewej złoty symbol z płomieniem.
+nl Trzy poziome pasy od góry — czerwony, biały i ciemnoniebieski.
+be Trzy pionowe pasy od lewej — czarny, żółty i czerwony.
+lv Wąski biały pas między dwoma szerokimi pasami w kolorze ciemnej czerwieni.
+ua Dwa równe poziome pasy — niebieski u góry i żółty u dołu.
+by Szeroki czerwony pas nad węższym zielonym, przy lewym brzegu biało-czerwony ornament.
+md Pionowe pasy niebieski, żółty i czerwony, pośrodku brązowy orzeł z tarczą na piersi.
+ru Trzy poziome pasy od góry — biały, niebieski i czerwony.
+si Biały, niebieski i czerwony pas, z lewej tarcza z białymi szczytami i trzema gwiazdami.
+rs Czerwony, niebieski i biały pas, z lewej herb z białym dwugłowym orłem i koroną.
+ba Żółty trójkąt na granatowym tle, a wzdłuż jego skosu rząd białych gwiazd.
+me Złoty dwugłowy orzeł z koroną na czerwonym tle ze złotą ramką.
+mk Żółte słońce z ośmioma rozszerzającymi się promieniami na czerwonym tle.
+al Czarny dwugłowy orzeł z rozłożonymi skrzydłami na czerwonym tle.
+xk Złoty kontur obszaru na niebieskim tle, nad nim łuk z sześciu białych gwiazd.
+cy Pomarańczowy kontur wyspy na białym tle, pod nim dwie zielone gałązki.
+va Żółta połowa po lewej i biała po prawej, na białej skrzyżowane klucze pod tiarą.
+sm Biały pas nad błękitnym, pośrodku herb z trzema wieżami, koroną i wieńcem.
+mc Dwa równe poziome pasy, czerwony nad białym, na niemal kwadratowej fladze.
+li Granatowy pas nad czerwonym, w lewym górnym rogu złota korona.
+ad Pionowe pasy niebieski, żółty i czerwony, na żółtym herb z czterema polami.
+lu Trzy poziome pasy od góry — czerwony, biały i jasnoniebieski.
+mt Biała połowa po lewej i czerwona po prawej, w lewym górnym rogu szary krzyż.
+ge Duży czerwony krzyż na białym tle i cztery małe czerwone krzyże w narożnych polach.
+am Trzy poziome pasy od góry — czerwony, niebieski i pomarańczowy.
+az Pas niebieski, czerwony i zielony, w środku biały półksiężyc i ośmioramienna gwiazda.
+kp Szeroki czerwony pas między niebieskimi, z lewej czerwona gwiazda w białym kole.
+la Białe koło na szerokim granatowym pasie między dwoma czerwonymi.
+mm Duża biała gwiazda na trzech poziomych pasach — żółtym, zielonym i czerwonym.
+ph Niebieski pas nad czerwonym, z lewej biały trójkąt z żółtym słońcem i trzema gwiazdami.
+id Dwa równe poziome pasy, czerwony nad białym, na wyraźnie podłużnej fladze.
+my Czerwono-białe paski, w granatowym rogu żółty półksiężyc i gwiazda o wielu ramionach.
+sg Czerwony pas nad białym, z lewej u góry biały półksiężyc i pięć małych gwiazd.
+bn Biały i czarny pas biegną skosem przez żółte tło, a pośrodku jest czerwone godło.
+tl Czarny trójkąt z białą gwiazdą nałożony na dłuższy żółty, reszta tła czerwona.
+lk Złoty lew z mieczem na bordowym polu, z lewej pas zielony i pomarańczowy, żółta rama.
+bd Czerwone koło przesunięte nieco w lewo na ciemnozielonym tle.
+bt Biały smok na tle podzielonym skosem na część żółtą i pomarańczową.
+tr Biały półksiężyc i biała pięcioramienna gwiazda na czerwonym tle.
+ir Zielony, biały i czerwony pas, na brzegach pasów drobny biały wzór, w środku czerwony znak.
+af Pionowe pasy czarny, czerwony i zielony, pośrodku białe okrągłe godło z budowlą.
+pk Biały pionowy pas z lewej, na ciemnozielonym polu biały półksiężyc i gwiazda.
+kz Złote słońce nad lecącym orłem na błękitnym tle, przy lewym brzegu złoty ornament.
+uz Pas niebieski, biały i zielony z czerwonymi liniami, u góry półksiężyc i dwanaście gwiazd.
+tm Na zielonym tle pionowy czerwony pas z wzorami dywanowymi, obok biały półksiężyc i gwiazdy.
+kg Żółte słońce z wieloma promieniami i skrzyżowanymi liniami w środku na czerwonym tle.
+tj Pas czerwony, szerszy biały i zielony, w środku złota korona pod łukiem siedmiu gwiazd.
+mv Biały półksiężyc na zielonym prostokącie otoczonym szeroką czerwoną ramą.
+iq Trzy poziome pasy — czerwony, biały i czarny, a na białym zielony napis.
+sy Pas zielony, biały i czarny, a na białym trzy czerwone gwiazdy w rzędzie.
+lb Zielone drzewo iglaste na szerokim białym pasie między dwoma czerwonymi.
+il Niebieska sześcioramienna gwiazda na białym tle między dwoma niebieskimi pasami.
+ps Pas czarny, biały i zielony, z lewej strony gładki czerwony trójkąt.
+jo Pas czarny, biały i zielony, z lewej czerwony trójkąt z małą białą gwiazdą.
+sa Biały ozdobny napis na zielonym tle, a pod nim poziomo leżący biały miecz.
+kw Pas zielony, biały i czerwony, z lewej strony czarny trapez.
+bh Biała część po lewej łączy się z czerwoną zygzakiem o pięciu dużych zębach.
+qa Biała część po lewej łączy się z bordową zygzakiem o wielu drobnych zębach.
+dz Zielona połowa po lewej, biała po prawej, na styku czerwony półksiężyc z gwiazdą.
+ly Szeroki czarny pas z białym półksiężycem i gwiazdą, nad nim czerwony, pod nim zielony.
+sd Pas czerwony, biały i czarny, z lewej strony gładki zielony trójkąt.
+ae Czerwony pionowy pas z lewej, obok poziome pasy zielony, biały i czarny.
+om Czerwony pionowy pas z białym godłem u góry, obok poziome pasy biały, czerwony i zielony.
+ye Trzy równe poziome pasy od góry — czerwony, biały i czarny, bez żadnego znaku.
+sn Pionowe pasy zielony, żółty i czerwony, na żółtym zielona gwiazda.
+gm Poziome pasy czerwony, niebieski i zielony, rozdzielone wąskimi białymi pasami.
+gn Trzy pionowe pasy od lewej — czerwony, żółty i zielony.
+gw Czerwony pionowy pas z czarną gwiazdą, obok żółty pas nad zielonym.
+sl Trzy poziome pasy od góry — zielony, biały i niebieski.
+lr Jedenaście czerwono-białych pasków, w granatowym rogu jedna biała gwiazda.
+ml Trzy pionowe pasy od lewej — zielony, żółty i czerwony.
+mr Złota gwiazda nad leżącym złotym półksiężycem na zielonym tle, u góry i u dołu czerwony pas.
+ne Pas pomarańczowy, biały i zielony, w środku pomarańczowe koło.
+cv Na niebieskim tle biało-czerwono-białe paski i krąg z dziesięciu żółtych gwiazd.
+ng Trzy równe pionowe pasy — zielony, biały i zielony.
+gh Poziome pasy czerwony, żółty i zielony, na żółtym czarna gwiazda.
+ci Trzy pionowe pasy od lewej — pomarańczowy, biały i zielony.
+bf Czerwony pas nad zielonym, a pośrodku żółta pięcioramienna gwiazda.
+tg Zielone i żółte poziome pasy, w czerwonym kwadracie w rogu biała gwiazda.
+bj Zielony pionowy pas z lewej, obok żółty pas nad czerwonym.
+cm Pionowe pasy zielony, czerwony i żółty, na czerwonym żółta gwiazda.
+gq Pas zielony, biały i czerwony, z lewej niebieski trójkąt, w środku herb z drzewem.
+ga Trzy poziome pasy od góry — zielony, żółty i niebieski.
+st Szeroki żółty pas z dwiema czarnymi gwiazdami między zielonymi, z lewej czerwony trójkąt.
+et Pas zielony, żółty i czerwony, w środku niebieskie koło z żółtą gwiazdą i promieniami.
+er Długi czerwony trójkąt ze złotym wieńcem, nad nim zielone pole, pod nim niebieskie.
+dj Błękitny pas nad zielonym, z lewej biały trójkąt z czerwoną gwiazdą.
+so Jedna biała pięcioramienna gwiazda pośrodku jasnoniebieskiego tła.
+ug Sześć pasów na przemian czarnych, żółtych i czerwonych, w białym kole ptak z czubem.
+ss Czarny, czerwony i zielony pas z białymi liniami, w niebieskim trójkącie żółta gwiazda.
+cd Czerwony ukośny pas z żółtymi brzegami na niebieskim tle, w lewym rogu żółta gwiazda.
+cg Żółty ukośny pas rozdziela zielony trójkąt u góry i czerwony u dołu.
+cf Pas niebieski, biały, zielony i żółty przecięte pionowym czerwonym, w rogu żółta gwiazda.
+td Trzy pionowe pasy od lewej — bardzo ciemny granatowy, żółty i czerwony.
+rw Szeroki błękitny pas ze złotym słońcem po prawej, pod nim żółty i zielony.
+bi Biały ukośny krzyż dzieli czerwone i zielone pola, w białym kole trzy czerwone gwiazdy.
+zm Zielone tło, po prawej pomarańczowy orzeł nad pasami czerwonym, czarnym i pomarańczowym.
+mw Pas czarny, czerwony i zielony, na czarnym czerwone wschodzące słońce z promieniami.
+mz Zielony, czarny i żółty pas, w czerwonym trójkącie gwiazda z książką, motyką i karabinem.
+zw Siedem pasów zielonych, żółtych, czerwonych i czarny, w białym trójkącie złoty ptak na gwieździe.
+km Pas żółty, biały, czerwony i niebieski, w zielonym trójkącie półksiężyc i cztery gwiazdy.
+za Zielony kształt leżącej litery Y, z lewej czarny trójkąt, u góry czerwień, u dołu granat.
+na Czerwony ukośny pas z białymi brzegami dzieli granat ze złotym słońcem i zieleń.
+bw Czarny poziomy pas z białymi brzegami pośrodku jasnoniebieskiego tła.
+ao Czerwony pas nad czarnym, w środku żółta połówka koła zębatego, maczeta i gwiazda.
+ls Pas niebieski, biały i zielony, a na białym czarny stożkowy kapelusz.
+sz Czarno-biała tarcza i włócznie na czerwonym pasie z żółtymi brzegami, dalej pasy niebieskie.
+mg Biały pionowy pas z lewej, obok czerwony pas nad zielonym.
+mu Cztery równe poziome pasy od góry — czerwony, granatowy, żółty i zielony.
+sc Pięć barwnych klinów z lewego dolnego rogu — niebieski, żółty, czerwony, biały i zielony.
+gt Pionowe pasy błękitny, biały i błękitny, w środku zielony ptak na zwoju i wieniec.
+bz Granatowe tło z czerwonym pasem u góry i u dołu, w białym kole dwaj ludzie przy drzewie.
+sv Poziome pasy niebieski, biały i niebieski, w środku okrągły herb z wieńcem i złotym napisem.
+hn Poziome pasy błękitny, biały i błękitny, na białym pięć błękitnych gwiazd.
+ni Poziome pasy niebieski, biały i niebieski, w środku trójkąt w kręgu ze złotych liter.
+pa Cztery pola — białe z niebieską gwiazdą, czerwone, niebieskie i białe z czerwoną gwiazdą.
+jm Żółty ukośny krzyż, pola u góry i u dołu zielone, a po bokach czarne.
+ht Niebieski pas nad czerwonym, w środku biały prostokąt z palmą i sztandarami.
+do Biały krzyż z herbem w środku dzieli tło na dwa granatowe i dwa czerwone pola.
+bs Żółty pas między dwoma morskoniebieskimi, z lewej strony czarny trójkąt.
+bb Pionowe pasy granatowy, żółty i granatowy, na żółtym czarny trójząb.
+tt Czarny ukośny pas z białymi brzegami biegnie w dół przez czerwone tło.
+gd Żółte i zielone trójkąty w czerwonej ramie z sześcioma gwiazdami, siódma w środku w kole.
+lc Żółty trójkąt na tle wyższego czarnego z białym brzegiem, wokół błękitne tło.
+vc Pas niebieski, szeroki żółty i zielony ułożone pionowo, na żółtym trzy zielone romby.
+ag Na czerwonym tle odwrócony trójkąt z czernią, żółtym słońcem, błękitem i bielą.
+dm Zielone tło z żółto-czarno-białym krzyżem, w czerwonym kole papuga i dziesięć gwiazd.
+kn Czarny ukośny pas z żółtymi brzegami i dwiema białymi gwiazdami między zielenią a czerwienią.
+ve Równe pasy żółty, granatowy i czerwony, na środkowym łuk z ośmiu białych gwiazd.
+ec Szeroki żółty pas, pod nim niebieski i czerwony, w środku herb z ptakiem na szczycie.
+gy Zielone tło, z lewej czerwony trójkąt z czarnym brzegiem na długim żółtym z białym brzegiem.
+sr Szeroki czerwony pas z żółtą gwiazdą, po obu stronach pasy białe i zielone.
+bo Pas czerwony, żółty i zielony, a na żółtym herb ze sztandarami i ptakiem.
+uy Biało-niebieskie poziome paski, w białym rogu złote słońce z twarzą.
+py Pas czerwony, biały i niebieski, w środku mały okrągły znak z gwiazdą i wieńcem.
+pg Tło podzielone skosem, na czerwonym żółty ptak, na czarnym pięć białych gwiazd.
+fj Na błękitnym tle brytyjska flaga w rogu, a po prawej tarcza z czerwonym krzyżem.
+sb Żółty ukośny pasek dzieli niebieskie pole z pięcioma białymi gwiazdami i pole zielone.
+vu Żółta litera Y w czarnej obwódce, z lewej żółty kieł, u góry czerwień, u dołu zieleń.
+to Czerwone tło, a w białym prostokącie w lewym górnym rogu czerwony krzyż.
+ws Czerwone tło, a w granatowym prostokącie w lewym górnym rogu pięć białych gwiazd.
+ki Żółty ptak nad wschodzącym słońcem na czerwonym tle, u dołu biało-niebieskie fale.
+tv Na błękitnym tle brytyjska flaga w rogu i dziewięć żółtych gwiazd po prawej.
+nr Wąski żółty pas na granatowym tle, pod nim z lewej biała dwunastoramienna gwiazda.
+mh Pomarańczowy i biały promień biegną skosem przez granat, w lewym rogu biała gwiazda.
+fm Cztery białe gwiazdy rozstawione jak rogi rombu na jasnoniebieskim tle.
+pw Żółte koło przesunięte nieco w lewo na błękitnym tle.

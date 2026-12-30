@@ -47,6 +47,12 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0 sharp
           npx playwright install --with-deps chromium webkit
+      - name: Flagami w pełnej aplikacji (Chromium + WebKit)
+        working-directory: v2
+        run: |
+          node tools/flagami/tests/engine.cjs
+          node tools/flagami-e2e.mjs --browser chromium
+          node tools/flagami-e2e.mjs --browser webkit --shots ../e2e/flagami-webkit
       - name: E2E production build (Chromium + WebKit, 320–1280 px, light/dark) + start time
         working-directory: v2
         run: node tools/e2e.mjs --root .. --browsers chromium,webkit --shots ../e2e/shots --perf 9 --json ../e2e/prod.json

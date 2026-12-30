@@ -1,0 +1,50 @@
+va|miejsce|Watykan to najmniejsze państwo świata. Zajmuje mniej niż pół kilometra kwadratowego.|Jak duży jest Watykan?|Ma mniej niż pół km²|Ma około 50 km²|Ma ponad 500 km²
+va|kultura|Sklepienie Kaplicy Sykstyńskiej ozdobił Michał Anioł. Malował je przez kilka lat, stojąc na wysokim rusztowaniu.|Kto namalował freski na sklepieniu Kaplicy Sykstyńskiej?|Michał Anioł|Vincent van Gogh|Claude Monet
+va|historia|Od 1506 roku papieża strzeże Gwardia Szwajcarska. Jej żołnierze noszą barwne, pasiaste mundury.|Jak nazywa się straż, która chroni papieża w Watykanie?|Gwardia Szwajcarska|Legia Rzymska|Straż Wenecka
+va|miejsce|Plac Świętego Piotra otaczają dwa łuki potężnych kolumn. Zaprojektował je Gian Lorenzo Bernini w XVII wieku.
+va|historia|Radio Watykańskie nadaje od 1931 roku. Stację pomógł zbudować Guglielmo Marconi, pionier radia.
+sm|miejsce|Na grzbiecie góry Titano stoją trzy średniowieczne wieże. To najsłynniejszy widok San Marino.|Ile słynnych wież stoi na górze Titano w San Marino?|Trzy|Siedem|Dwanaście
+sm|historia|Według legendy San Marino założył w 301 roku kamieniarz Maryn, który osiadł na górze Titano.|Kim z zawodu był Maryn, legendarny założyciel San Marino?|Kamieniarzem|Żeglarzem|Piekarzem
+sm|życie|Na czele San Marino stoją dwaj kapitanowie regenci. Nowa para obejmuje urząd co sześć miesięcy.|Jak często zmieniają się kapitanowie regenci w San Marino?|Co sześć miesięcy|Co cztery lata|Co dziesięć lat
+sm|kultura|Mieszkańcy San Marino podtrzymują średniowieczną sztukę strzelania z kuszy. Pokazy odbywają się w dawnych strojach.
+sm|kultura|San Marino słynie wśród kolekcjonerów z pięknych znaczków pocztowych. Pierwsze wydano tu w 1877 roku.
+mc|życie|Wyścig Formuły 1 w Monako odbywa się na zwykłych ulicach miasta. Bolidy przejeżdżają nawet przez tunel.|Gdzie ścigają się bolidy Formuły 1 w Monako?|Na ulicach miasta|Na torze na pustyni|Na lotnisku
+mc|historia|Muzeum Oceanograficzne w Monako stoi na skale nad samym morzem. Założył je książę Albert I, badacz oceanów.|Co badał książę Albert I, założyciel słynnego muzeum w Monako?|Oceany|Wulkany|Gwiazdy
+mc|miejsce|Monako ma mało miejsca, dlatego powiększa się w stronę morza. Dzielnica Fontvieille powstała na sztucznym lądzie.|Na czym zbudowano dzielnicę Fontvieille w Monako?|Na sztucznym lądzie|Na szczycie góry|Na dawnym jeziorze
+mc|historia|Ród Grimaldich pojawił się w Monako już w 1297 roku. Z nim związana jest cała historia księstwa.
+mc|przyroda|W Ogrodzie Egzotycznym na zboczu skały rosną setki gatunków kaktusów i innych roślin znoszących suszę.
+li|życie|Szlak Liechtensteinu ma około 75 km i łączy wszystkie gminy. Cały kraj można więc przejść pieszo w kilka dni.|Co łączy pieszy Szlak Liechtensteinu?|Wszystkie gminy kraju|Porty nad morzem|Dwa lotniska
+li|miejsce|Na skale nad Vaduz stoi zamek z basztą i grubymi murami. Mieszka w nim rodzina książęca.|Kto mieszka w zamku nad Vaduz w Liechtensteinie?|Rodzina książęca|Zakon rycerzy|Uczniowie szkoły
+li|historia|W 1868 roku Liechtenstein rozwiązał swoje wojsko, bo było zbyt kosztowne dla małego państwa.|Co Liechtenstein rozwiązał w 1868 roku?|Wojsko|Pocztę|Straż pożarną
+li|życie|W dolinie Malbun wysoko w Alpach Liechtensteinu zimą jeździ się na nartach, a latem wędruje po górach.
+li|przyroda|Liechtenstein leży głęboko w lądzie. Aby dotrzeć stąd nad morze, trzeba przejechać przez co najmniej dwa inne kraje.
+ad|historia|Andora ma jednocześnie dwóch współksiążąt: prezydenta Francji i biskupa Urgell z Hiszpanii.|Ilu współksiążąt ma Andora?|Dwóch|Pięciu|Dziesięciu
+ad|przyroda|Najwyższy szczyt Andory to Coma Pedrosa. Ma ponad 2900 metrów i wznosi się w Pirenejach.|W jakich górach leży Coma Pedrosa, najwyższy szczyt Andory?|W Pirenejach|W Karpatach|W Himalajach
+ad|kultura|Wśród gór Andory stoją małe kamienne kościoły sprzed setek lat. Zbudowano je w stylu romańskim.|W jakim stylu zbudowano dawne kamienne kościoły Andory?|Romańskim|Barokowym|Secesyjnym
+ad|życie|Zimą doliny Andory zmieniają się w wielkie ośrodki narciarskie. Trasy ciągną się po zboczach na wiele kilometrów.
+ad|przyroda|Dolina Madriu-Perafita-Claror zachowała lodowcowe jeziora, pastwiska i stare chaty pasterzy. Chroni ją UNESCO.
+lu|historia|Pod miastem Luksemburg ciągną się kazamaty. To dawne obronne tunele wykute w skale.|Czym są kazamaty w Luksemburgu?|Tunelami w skale|Mostami nad rzeką|Wieżami ratusza
+lu|życie|W 2020 roku Luksemburg zniósł opłaty za zwykłe przejazdy autobusami, tramwajami i pociągami w całym kraju.|Za co Luksemburg zniósł opłaty w 2020 roku?|Za transport publiczny|Za bilety do kina|Za rozmowy telefoniczne
+lu|historia|W 1985 roku w luksemburskiej wsi Schengen podpisano umowę, która otworzyła drogę do podróży bez kontroli na granicach.|W jakiej luksemburskiej wsi podpisano umowę o podróżach bez kontroli granic?|W Schengen|W Vianden|W Clervaux
+lu|kultura|Co roku w Echternach ludzie idą ulicami w tanecznej procesji. Skaczą w rytm muzyki, trzymając się za chusteczki.
+lu|przyroda|Region Mullerthal nazywa się Małą Szwajcarią. Szlaki prowadzą tam między wysokimi skałami i przez wąskie szczeliny.
+mt|historia|Kamienne świątynie Ġgantija na wyspie Gozo mają ponad 5000 lat. Są starsze niż piramidy w Gizie.|Ile lat mają świątynie Ġgantija na Malcie?|Ponad 5000|Około 500|Niecałe 100
+mt|kultura|Rybacy na Malcie malują na dziobach kolorowych łodzi parę oczu. Według tradycji strzegą one na morzu.|Co maltańscy rybacy malują na dziobach łodzi?|Parę oczu|Koronę króla|Mapę wyspy
+mt|miejsce|Vallettę zbudowali w XVI wieku rycerze zakonu joannitów. Miasto otoczyli potężnymi murami.|Kto zbudował Vallettę na Malcie?|Joannici|Wikingowie|Aztekowie
+mt|przyroda|Między wyspami Comino i Cominotto leży Błękitna Laguna. Jej płytka woda ma jasny, turkusowy kolor.
+mt|miejsce|Mdina to dawna stolica Malty, zwana Cichym Miastem. Za jej murami wąskie uliczki są wyjątkowo spokojne.
+ge|miejsce|W górskiej Swanetii obok domów stoją wysokie kamienne wieże. Dawniej chroniły rodziny w razie zagrożenia.|Co stoi obok domów w gruzińskiej Swanetii?|Kamienne wieże|Wiatraki|Latarnie morskie
+ge|historia|Wardzia to miasto wykute w skalnym zboczu. Miało setki komnat, a powstało głównie w XII wieku.|Gdzie powstało gruzińskie miasto Wardzia?|W skalnym zboczu|Na dnie jeziora|Na wydmach
+ge|życie|Chaczapuri to gruziński placek zapiekany z serem. W Adżarii ma kształt łódki i żółtko w środku.|Z czym zapieka się gruzińskie chaczapuri?|Z serem|Z czekoladą|Z rybą
+ge|kultura|Gruzini śpiewają pieśni na kilka różnych głosów naraz. Tę dawną tradycję doceniło UNESCO.
+ge|historia|W Dmanisi znaleziono szczątki dawnych ludzi sprzed około 1,8 miliona lat. To niezwykle ważne odkrycie dla nauki.
+am|kultura|Chaczkary to kamienne płyty z misternie rzeźbionym krzyżem. W Armenii powstają od ponad tysiąca lat.|Z czego wykonuje się ormiańskie chaczkary?|Z kamienia|Ze szkła|Z wełny
+am|przyroda|Sewan to ogromne górskie jezioro. Leży na wysokości około 1900 metrów nad poziomem morza.|Jak nazywa się wielkie górskie jezioro w Armenii?|Sewan|Bajkał|Balaton
+am|życie|W Armenii szachy są przedmiotem szkolnym. Od 2011 roku uczą się ich dzieci w szkołach podstawowych.|Jakiej gry uczą się dzieci na lekcjach w szkołach Armenii?|Szachów|Bilarda|Golfa
+am|historia|Około 405 roku uczony Mesrop Masztoc stworzył alfabet ormiański. Ormianie używają go do dziś.
+am|życie|Lawasz to cienki ormiański chleb. Ciasto przykleja się do rozgrzanej ściany glinianego pieca.
+az|przyroda|W Azerbejdżanie są setki wulkanów błotnych. Zamiast gorącej lawy wypływa z nich szare błoto.|Co zamiast lawy wypływa z setek niezwykłych wulkanów w Azerbejdżanie?|Błoto|Miód|Rtęć
+az|przyroda|Na zboczu Yanar Dağ koło Baku płonie ogień. Podsyca go gaz ziemny, który wydobywa się spod ziemi.|Co podsyca ogień na zboczu Yanar Dağ w Azerbejdżanie?|Gaz ziemny|Suche liście|Węgiel drzewny
+az|historia|Na skałach Gobustanu zachowały się tysiące dawnych rysunków. Widać na nich ludzi, zwierzęta i łodzie.|Co pradawni ludzie pozostawili na skałach Gobustanu?|Rysunki|Zegary|Monety
+az|miejsce|Baszta Dziewicza w Baku to tajemnicza kamienna wieża. Naukowcy wciąż badają, do czego kiedyś służyła.
+az|kultura|Azerbejdżan słynie z ręcznie tkanych dywanów. Wzory przekazuje się w rodzinach z pokolenia na pokolenie.

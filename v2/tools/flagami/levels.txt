@@ -1,0 +1,218 @@
+# nazwa etapu
+#   kod|kraj|stolica (nazwy według wykazu KSNG)
+= Pierwszy lot
+pl|Polska|Warszawa
+jp|Japonia|Tokio
+se|Szwecja|Sztokholm
+it|Włochy|Rzym
+cz|Czechy|Praga
+fr|Francja|Paryż
+de|Niemcy|Berlin
+es|Hiszpania|Madryt
+gb|Wielka Brytania|Londyn
+pt|Portugalia|Lizbona
+= Północ i zachód
+no|Norwegia|Oslo
+dk|Dania|Kopenhaga
+fi|Finlandia|Helsinki
+is|Islandia|Reykjavík
+ie|Irlandia|Dublin
+nl|Holandia|Amsterdam
+be|Belgia|Bruksela
+ch|Szwajcaria|Berno
+at|Austria|Wiedeń
+hu|Węgry|Budapeszt
+= Od Bałtyku po Morze Czarne
+lt|Litwa|Wilno
+lv|Łotwa|Ryga
+ee|Estonia|Tallinn
+ua|Ukraina|Kijów
+by|Białoruś|Mińsk
+md|Mołdawia|Kiszyniów
+sk|Słowacja|Bratysława
+ro|Rumunia|Bukareszt
+bg|Bułgaria|Sofia
+ru|Rosja|Moskwa
+= Bałkański szlak
+hr|Chorwacja|Zagrzeb
+si|Słowenia|Lublana
+rs|Serbia|Belgrad
+ba|Bośnia i Hercegowina|Sarajewo
+me|Czarnogóra|Podgorica
+mk|Macedonia Północna|Skopje
+al|Albania|Tirana
+xk|Kosowo|Prisztina
+gr|Grecja|Ateny
+cy|Cypr|Nikozja
+= Małe państwa i Kaukaz
+va|Watykan|Watykan
+sm|San Marino|San Marino
+mc|Monako|Monako
+li|Liechtenstein|Vaduz
+ad|Andora|Andora
+lu|Luksemburg|Luksemburg
+mt|Malta|Valletta
+ge|Gruzja|Tbilisi
+am|Armenia|Erywań
+az|Azerbejdżan|Baku
+= W stronę Azji
+cn|Chiny|Pekin
+mn|Mongolia|Ułan Bator
+kr|Korea Południowa|Seul
+kp|Korea Północna|Pjongjang
+vn|Wietnam|Hanoi
+la|Laos|Wientian
+kh|Kambodża|Phnom Penh
+th|Tajlandia|Bangkok
+mm|Mjanma|Naypyidaw
+ph|Filipiny|Manila
+= Dżungle i Himalaje
+id|Indonezja|Dżakarta
+my|Malezja|Kuala Lumpur
+sg|Singapur|Singapur
+bn|Brunei|Bandar Seri Begawan
+tl|Timor Wschodni|Dili
+in|Indie|Nowe Delhi
+lk|Sri Lanka|Sri Dźajawardanapura Kotte
+bd|Bangladesz|Dhaka
+np|Nepal|Katmandu
+bt|Bhutan|Thimphu
+= Jedwabny szlak
+tr|Turcja|Ankara
+ir|Iran|Teheran
+af|Afganistan|Kabul
+pk|Pakistan|Islamabad
+kz|Kazachstan|Astana
+uz|Uzbekistan|Taszkent
+tm|Turkmenistan|Aszchabad
+kg|Kirgistan|Biszkek
+tj|Tadżykistan|Duszanbe
+mv|Malediwy|Male
+= Między morzami a pustynią
+iq|Irak|Bagdad
+sy|Syria|Damaszek
+lb|Liban|Bejrut
+il|Izrael|Jerozolima
+ps|Palestyna|Ramallah
+jo|Jordania|Amman
+sa|Arabia Saudyjska|Rijad
+kw|Kuwejt|Kuwejt
+bh|Bahrajn|Manama
+qa|Katar|Doha
+= Pustynny szlak
+eg|Egipt|Kair
+ma|Maroko|Rabat
+tn|Tunezja|Tunis
+dz|Algieria|Algier
+ly|Libia|Trypolis
+sd|Sudan|Chartum
+ae|Zjednoczone Emiraty Arabskie|Abu Zabi
+om|Oman|Maskat
+ye|Jemen|Sana
+= Zachód Afryki
+sn|Senegal|Dakar
+gm|Gambia|Bandżul
+gn|Gwinea|Konakry
+gw|Gwinea Bissau|Bissau
+sl|Sierra Leone|Freetown
+lr|Liberia|Monrovia
+ml|Mali|Bamako
+mr|Mauretania|Nawakszut
+ne|Niger|Niamey
+cv|Republika Zielonego Przylądka|Praia
+= Zatoka Gwinejska
+ng|Nigeria|Abudża
+gh|Ghana|Akra
+ci|Wybrzeże Kości Słoniowej|Jamusukro
+bf|Burkina Faso|Wagadugu
+tg|Togo|Lomé
+bj|Benin|Porto Novo
+cm|Kamerun|Jaunde
+gq|Gwinea Równikowa|Malabo
+ga|Gabon|Libreville
+st|Wyspy Świętego Tomasza i Książęca|São Tomé
+= Serce Afryki
+et|Etiopia|Addis Abeba
+er|Erytrea|Asmara
+dj|Dżibuti|Dżibuti
+so|Somalia|Mogadiszu
+ug|Uganda|Kampala
+ss|Sudan Południowy|Dżuba
+cd|Demokratyczna Republika Konga|Kinszasa
+cg|Kongo|Brazzaville
+cf|Republika Środkowoafrykańska|Bangi
+td|Czad|Ndżamena
+= Wielkie jeziora i sawanny
+ke|Kenia|Nairobi
+tz|Tanzania|Dodoma
+rw|Rwanda|Kigali
+bi|Burundi|Gitega
+zm|Zambia|Lusaka
+mw|Malawi|Lilongwe
+mz|Mozambik|Maputo
+zw|Zimbabwe|Harare
+km|Komory|Moroni
+= Południe Afryki
+za|Republika Południowej Afryki|Pretoria
+na|Namibia|Windhuk
+bw|Botswana|Gaborone
+ao|Angola|Luanda
+ls|Lesotho|Maseru
+sz|Eswatini|Mbabane
+mg|Madagaskar|Antananarywa
+mu|Mauritius|Port Louis
+sc|Seszele|Victoria
+= Za Atlantykiem
+us|Stany Zjednoczone|Waszyngton
+ca|Kanada|Ottawa
+mx|Meksyk|Meksyk
+gt|Gwatemala|Gwatemala
+bz|Belize|Belmopan
+sv|Salwador|San Salvador
+hn|Honduras|Tegucigalpa
+ni|Nikaragua|Managua
+cr|Kostaryka|San José
+pa|Panama|Panama
+= Karaibskie wyspy
+cu|Kuba|Hawana
+jm|Jamajka|Kingston
+ht|Haiti|Port-au-Prince
+do|Dominikana|Santo Domingo
+bs|Bahamy|Nassau
+bb|Barbados|Bridgetown
+tt|Trynidad i Tobago|Port-of-Spain
+gd|Grenada|Saint George’s
+lc|Saint Lucia|Castries
+vc|Saint Vincent i Grenadyny|Kingstown
+= Od Karaibów do Amazonii
+ag|Antigua i Barbuda|Saint John’s
+dm|Dominika|Roseau
+kn|Saint Kitts i Nevis|Basseterre
+br|Brazylia|Brasília
+co|Kolumbia|Bogota
+ve|Wenezuela|Caracas
+ec|Ekwador|Quito
+gy|Gujana|Georgetown
+sr|Surinam|Paramaribo
+= Andy i Antypody
+pe|Peru|Lima
+bo|Boliwia|Sucre
+cl|Chile|Santiago
+ar|Argentyna|Buenos Aires
+uy|Urugwaj|Montevideo
+py|Paragwaj|Asunción
+au|Australia|Canberra
+nz|Nowa Zelandia|Wellington
+pg|Papua-Nowa Gwinea|Port Moresby
+fj|Fidżi|Suva
+= Wielki finał Pacyfiku
+sb|Wyspy Salomona|Honiara
+vu|Vanuatu|Port Vila
+to|Tonga|Nukuʻalofa
+ws|Samoa|Apia
+ki|Kiribati|Tarawa Południowa
+tv|Tuvalu|Funafuti
+nr|Nauru|Yaren
+mh|Wyspy Marshalla|Majuro
+fm|Mikronezja|Palikir
+pw|Palau|Ngerulmud

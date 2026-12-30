@@ -1,4 +1,5 @@
 import { MemoryKV } from '../infra/storage';
+import { FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES, mergeFlagami, mergeScores } from './flagami';
 /* Opcjonalna synchronizacja przez Supabase (web + iPhone, rodzina).
    Dane dalej żyją w localStorage – baza to tylko wspólna kopia jednej rodziny (wiersz app_state).
    Łączenie: klucz zmieniony tylko po jednej stronie → ta strona wygrywa; po obu → fiszki i wyniki łączone
@@ -11,7 +12,7 @@ export const SB_KEY = 'sb_publishable_zEelm_NcRFHaRAgDKFMB0g_58YZElNl';
 const PREFIX = 'sprawdziany-';
 const LEGACY = ['lid4-v1', 'hist4-v1', 'prz4-v1', 'ang4-v1', 'school-tests-v1', 'subj-order-v1', 'subj-order-v2', 'kontakt-v1'];
 /** klucze tylko dla tego urządzenia – nie wędrują do chmury */
-const LOCAL_ONLY = new Set(['sprawdziany-backup-prev', 'sprawdziany-draft', 'sprawdziany-look-ident-v1', 'sprawdziany-last-backup', 'sprawdziany-migrated-legacy']);
+const LOCAL_ONLY = new Set(['sprawdziany-backup-prev', 'sprawdziany-draft', 'sprawdziany-look-ident-v1', 'sprawdziany-last-backup', 'sprawdziany-migrated-legacy', FLAGAMI_DRAFT]);
 export const AUTH_KEY = 'klasaup-sync-auth';
 /** własny projekt Supabase (inna rodzina): { url, key } – gdy brak, domyślny projekt aplikacji */
 export const SERVER_KEY = 'klasaup-sync-server';
@@ -71,10 +72,12 @@ export function mergeStore(a: any, b: any): any {
   }
   return { ...b, ...a, ...(Object.keys(gameResets).length ? { gameResets } : {}), sessions, skills, school, games, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
 }
-export const mergeable = (k: string) => k === MEM_KEY || k === STORE_KEY;
+export const mergeable = (k: string) => k === MEM_KEY || k === STORE_KEY || k === FLAGAMI_KEY || k === FLAGAMI_SCORES;
 export function mergeValue(k: string, local: string, remote: string): string {
   try {
     if (k === MEM_KEY) return JSON.stringify(mergeMem(JSON.parse(local), JSON.parse(remote)));
+    if (k === FLAGAMI_KEY) return JSON.stringify(mergeFlagami(JSON.parse(local), JSON.parse(remote)));
+    if (k === FLAGAMI_SCORES) return JSON.stringify(mergeScores(JSON.parse(local), JSON.parse(remote)));
     if (k === STORE_KEY) return JSON.stringify(mergeStore(JSON.parse(local), JSON.parse(remote)));
   } catch { /* uszkodzone dane – wygrywa to urządzenie */ }
   return local;

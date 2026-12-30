@@ -75,7 +75,7 @@ export function OtherGames() {
 
 const choices=[
   ['chrono','CHRONO'],['signal','SIGNAL'],['gramma','GRAMMA · zadania'],['kurier','Kurier · rzeczownik'],
-  ['lab','Math Lab'],['adventure','Math Adventure'],['stars','Konstelacja wiedzy'],
+  ['lab','Math Lab'],['adventure','Math Adventure'],['stars','Konstelacja wiedzy'],['flagami','Flagami'],
   ...SUBJECTS.flatMap(s=>s.dzialy.flatMap(d=>(d.games||[]).map(g=>[gameClock(s.id,d.id,g.id),s.name+' · '+d.name+' · '+g.name])))
 ]
 export function ChronoParent(){
@@ -99,7 +99,7 @@ export function ChronoParent(){
     <label>Minuty dziennie<input type="text" inputMode="numeric" placeholder="Bez limitu" value={minutes} disabled={!!action} onChange={(e:{target:HTMLInputElement})=>{setMinutes(e.target.value);report('')}} /></label>
     {!valid&&<p>Wpisz liczbę całkowitą od 0 do 1440.</p>}
     {!action?<><button className="soft" disabled={!valid} onClick={()=>ask('limit')}>Ustaw limit</button>
-    <button className="soft" onClick={()=>ask('test')}>{id==='stars'?'Konstelacja':id==='signal'?'SIGNAL':'CHRONO'} · sprawdź plansze bez zapisu</button></>:
+    {id!=='flagami'&&<button className="soft" onClick={()=>ask('test')}>{id==='stars'?'Konstelacja':id==='signal'?'SIGNAL':'CHRONO'} · sprawdź plansze bez zapisu</button>}</>:
     <ParentConfirm label={action==='test'?'Otwórz tryb rodzica':'Zatwierdź limit'} cancel={()=>ask(null)} commit={()=>{
       if(action==='test'){if(id==='stars')setPreview(true);else if(id==='signal')openSignal(true);else openChrono(true)}
       else {

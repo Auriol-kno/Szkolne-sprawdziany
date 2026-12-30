@@ -32,3 +32,14 @@ test('limit działa tylko w przeglądarce',()=>{
   expect(webOnly('https:',{getPlatform:()=> 'ios'})).toBe(false);
   expect(webOnly('http:',{isNativePlatform:()=>true})).toBe(false);
 });
+import {openDay,OPEN} from '../src/infra/bonus';
+test('kod dostępu zdejmuje limit do północy, zły kod nic nie zmienia',()=>{
+  const store=new MemoryKV();
+  expect(account(store,t,t+BUDGET)).toBe(0);
+  for(const bad of ['','0000','000000','00001'])expect(openDay(store,bad,t)).toBe(false);
+  expect(store.getItem(OPEN)).toBe(null);
+  expect(openDay(store,' 00000 ',t+BUDGET)).toBe(true);
+  expect(account(store,t+BUDGET,t+BUDGET*3)).toBe(Infinity);
+  const next=new Date(2026,11,19).getTime();
+  expect(account(store,next,next+1000)).toBe(BUDGET-1000);
+});

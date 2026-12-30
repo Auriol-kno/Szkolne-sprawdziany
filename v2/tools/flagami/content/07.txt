@@ -1,0 +1,50 @@
+id|przyroda|Na kilku wyspach Indonezji żyją warany z Komodo. Te największe jaszczurki świata dorastają do około 3 metrów.|Jakie wielkie jaszczurki żyją na kilku wyspach Indonezji?|Warany z Komodo|Legwany morskie|Kameleony lamparcie
+id|miejsce|Borobudur na Jawie to ogromna buddyjska świątynia z kamienia. Zbudowano ją ponad tysiąc lat temu.|Na jakiej wyspie Indonezji stoi świątynia Borobudur?|Na Jawie|Na Bali|Na Sumatrze
+id|kultura|Batik to sztuka zdobienia tkanin. Wzór rysuje się gorącym woskiem, a potem materiał zanurza się w barwniku.|Czym rysuje się wzór na indonezyjskim batiku?|Gorącym woskiem|Zimnym klejem|Białą kredą
+id|przyroda|Indonezja leży na ponad 17 tysiącach wysp. To największe państwo wyspiarskie świata.
+id|kultura|Gamelan to indonezyjska orkiestra złożona głównie z gongów, bębnów i metalowych płytek uderzanych młoteczkami.
+my|miejsce|Petronas Towers w Kuala Lumpur to dwie bliźniacze wieże o wysokości 452 metrów. W połowie łączy je most.|Co łączy wieże Petronas w stolicy Malezji?|Most|Zjeżdżalnia|Wodospad
+my|przyroda|W lasach Malezji kwitnie raflezja. Jej kwiat bywa szeroki na metr i pachnie jak zepsute mięso.|Jaki zapach ma wielki kwiat raflezji z lasów Malezji?|Zepsutego mięsa|Świeżej wanilii|Dojrzałych cytryn
+my|kultura|Do świątyni w jaskiniach Batu prowadzą 272 kolorowe schody. Obok nich stoi ogromny złoty posąg.|Ile schodów prowadzi do świątyni w malezyjskich jaskiniach Batu?|272|27|2720
+my|przyroda|Na malezyjskiej części Borneo żyją orangutany. W ośrodku Sepilok osierocone młode uczą się życia w lesie.
+my|przyroda|W parku Gunung Mulu na Borneo znajduje się Komora Sarawak, jedna z największych podziemnych sal świata.
+sg|kultura|Symbolem Singapuru jest Merlion. Ma głowę lwa i ciało ryby, a jego posąg tryska wodą do zatoki.|Jakie ciało ma Merlion, symbol Singapuru?|Ryby|Orła|Konia
+sg|miejsce|W ogrodach Gardens by the Bay stoją ogromne sztuczne drzewa. Porastają je żywe rośliny, a nocą świecą.|Co świeci nocą w singapurskich Gardens by the Bay?|Sztuczne drzewa|Lodowe rzeźby|Stare wiatraki
+sg|przyroda|W 1994 roku w Singapurze otwarto Night Safari. To zoo, które zwiedza się po zmroku, gdy zwierzęta są aktywne.|Kiedy zwiedza się singapurskie zoo Night Safari?|Po zmroku|O świcie|W samo południe
+sg|miejsce|W budynku Jewel przy lotnisku w Singapurze woda spada z wysokości 40 metrów. To wielki wodospad pod dachem.
+sg|życie|W Singapurze posiłki jada się często w hawker centres. Pod jednym dachem gotuje tam wielu kucharzy z różnych kultur.
+bn|miejsce|Kampong Ayer to wioska na wodzie w Brunei. Domy, szkoły i meczety stoją tam na palach i łączą je kładki.|Na czym stoją domy w wiosce Kampong Ayer w Brunei?|Na palach|Na lodowcu|Na wydmach
+bn|życie|Ambuyat to kleista potrawa z mączki z palmy sagowej. W Brunei nawija się ją na bambusowe widełki i macza w sosie.|Z jakiej rośliny robi się ambuyat, potrawę z Brunei?|Z palmy sagowej|Z buraka cukrowego|Ze słonecznika
+bn|przyroda|W lasach namorzynowych Brunei żyją nosacze sundajskie. Samce tych małp mają wielkie, zwisające nosy.|Z czego słyną samce nosaczy, małp żyjących w Brunei?|Z wielkich nosów|Z długich rogów|Z pasiastych ogonów
+bn|przyroda|W parku Ulu Temburong wysoko nad ziemią wisi metalowa kładka. Można z niej oglądać korony drzew deszczowego lasu.
+bn|miejsce|Meczet Omara Alego Saifuddiena ma złotą kopułę. Na otaczającej go lagunie stoi kopia dawnej królewskiej łodzi.
+tl|kultura|Według legendy wyspa Timor powstała z krokodyla. Zwierzę odwdzięczyło się tak chłopcu, który mu pomógł.|Z jakiego zwierzęcia według legendy powstała wyspa Timor?|Z krokodyla|Ze słonia|Z orła
+tl|historia|Timor Wschodni uzyskał niepodległość w 2002 roku. Był pierwszym nowym państwem XXI wieku.|W którym roku Timor Wschodni stał się niepodległy?|W 2002 roku|W 1902 roku|W 1822 roku
+tl|kultura|Tais to barwna tkanina z Timoru Wschodniego. Kobiety tkają ją ręcznie, a noszona jest podczas ważnych uroczystości.|Czym jest tais z Timoru Wschodniego?|Ręcznie tkaną tkaniną|Glinianym garnkiem|Drewnianym bębnem
+tl|przyroda|Wokół Timoru Wschodniego rosną bogate rafy koralowe. W pobliskich wodach pływają też wieloryby i delfiny.
+tl|życie|W górach Timoru Wschodniego rolnicy uprawiają kawę. Krzewy rosną często w cieniu wysokich drzew.
+in|miejsce|Tadź Mahal w Agrze zbudowano z białego marmuru. Władca kazał go wznieść ku pamięci swojej żony.|Z czego zbudowano główną część Tadź Mahal?|Z białego marmuru|Z drewna|Z czarnego bazaltu
+in|kultura|Podczas wiosennego święta Holi ludzie w Indiach obsypują się kolorowymi proszkami i razem tańczą.|Czym ludzie w Indiach obsypują się podczas święta Holi?|Kolorowymi proszkami|Płatkami śniegu|Ziarnami kawy
+in|historia|Szachy wywodzą się ze starej indyjskiej gry czaturanga. Były w niej słonie, konie, rydwany i piechota.|Jaka gra wywodzi się z indyjskiej czaturangi?|Szachy|Domino|Bierki
+in|przyroda|W indyjskich lasach żyje tygrys bengalski. Każdy ma inny układ pasków, tak jak ludzie mają różne odciski palców.
+in|przyroda|Ganges wypływa z Himalajów i płynie przez północne Indie. Dla hinduistów jest świętą rzeką.
+lk|historia|Na szczycie skały Sigirija król zbudował w V wieku pałac. Wejście prowadziło między łapami kamiennego lwa.|Jakie zwierzę z kamienia strzegło wejścia na skałę Sigirija na Sri Lance?|Lew|Niedźwiedź|Delfin
+lk|życie|Sri Lanka nazywała się dawniej Cejlon. Pod tą nazwą do dziś słynie herbata z jej zielonych wzgórz.|Jaki napój ze Sri Lanki słynie pod nazwą „cejlon”?|Herbata|Kakao|Lemoniada
+lk|kultura|Podczas święta Esala Perahera przez Kandy idą tancerze, bębniści i słonie w ozdobnych szatach.|Jakie zwierzęta idą w ozdobnych szatach przez Kandy na Sri Lance?|Słonie|Wielbłądy|Renifery
+lk|przyroda|Cynamon cejloński pochodzi ze Sri Lanki. Ta przyprawa to zwinięta w ruloniki wysuszona kora drzewa.
+lk|życie|Na południu Sri Lanki rybacy dawniej łowili, siedząc na palach wbitych w dno morza.
+bd|przyroda|Sundarbany to olbrzymie lasy namorzynowe w delcie Gangesu. Żyją w nich tygrysy, które świetnie pływają.|Jakie wielkie koty żyją w lasach Sundarbanów w Bangladeszu?|Tygrysy|Lwy|Pumy
+bd|kultura|Riksze w Dhace są jak ruchome obrazy. Artyści malują na nich kwiaty, zwierzęta i gwiazdy filmowe.|Jakie pojazdy w Bangladeszu zdobią artyści z Dhaki?|Riksze|Sterowce|Sanie
+bd|przyroda|Plaża w Cox’s Bazar ciągnie się przez około 120 km. To jedna z najdłuższych naturalnych plaż na świecie.|Z czego słynie Cox’s Bazar w Bangladeszu?|Z bardzo długiej plaży|Z wysokiego lodowca|Z głębokiego kanionu
+bd|historia|W Paharpurze zachowały się ruiny ogromnego klasztoru buddyjskiego z VIII wieku. Miał ponad 170 cel dla mnichów.
+bd|kultura|Dźamdani to delikatny bawełniany materiał z okolic Dhaki. Tkacze wplatają wzory ręcznie, nitka po nitce.
+np|miejsce|Dolina Katmandu kryje siedem zespołów zabytków objętych jednym wpisem UNESCO. Są wśród nich dawne place pałacowe.|Ile zespołów zabytków obejmuje wpis UNESCO w Dolinie Katmandu?|Siedem|Trzy|Dwanaście
+np|przyroda|Mount Everest ma około 8849 metrów i jest najwyższą górą świata. Nepalczycy nazywają go Sagarmatha.|Jak Nepalczycy nazywają Mount Everest?|Sagarmatha|Kilimandżaro|Aconcagua
+np|historia|Według tradycji w Lumbini w Nepalu urodził się Budda. Przybywają tam pielgrzymi z wielu krajów.|Kto według tradycji urodził się w Lumbini w Nepalu?|Budda|Konfucjusz|Marco Polo
+np|przyroda|W Parku Narodowym Chitwan żyją nosorożce indyjskie. Mają jeden róg i grubą skórę ułożoną w fałdy.
+np|życie|Szerpowie mieszkają wysoko w Himalajach. Słyną jako doskonali przewodnicy i wspinacze.
+bt|miejsce|Klasztor Taktsang, czyli Tygrysie Gniazdo, przylega do stromej skały. Leży około 900 metrów nad dnem doliny Paro.|Jak nazywa się słynny klasztor na skale w Bhutanie?|Tygrysie Gniazdo|Orla Wieża|Smocza Brama
+bt|życie|Bhutan mierzy swój rozwój między innymi szczęściem ludzi. Bierze pod uwagę zdrowie, przyrodę i kulturę.|Co Bhutan mierzy, sprawdzając swój rozwój?|Szczęście mieszkańców|Wysokość domów|Długość autostrad
+bt|przyroda|Narodowym zwierzęciem Bhutanu jest takin. Wygląda trochę jak skrzyżowanie kozy z krową.|Jakie zwierzę jest narodowym symbolem Bhutanu?|Takin|Kangur|Żyrafa
+bt|kultura|Łucznictwo to narodowy sport Bhutanu. Tarcza stoi około 140 metrów od strzelca, a trafienia świętuje się tańcem.
+bt|historia|Dzongi to bhutańskie twierdze o grubych białych murach. Mieszczą i klasztory, i urzędy.

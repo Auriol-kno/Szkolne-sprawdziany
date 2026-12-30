@@ -3,6 +3,8 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'fs';
 /* Wersja web aplikacji: /app/ (strona główna / to strona KlasaUp 4 dla App Store – ręcznie pisany index.html w katalogu głównym). */
 import { mathHtml } from './tools/lib/mathSource';
+import { writeFlagami } from './tools/lib/flagamiSource';
+writeFlagami();
 
 /** --preview: podgląd V3 do v2/dist-preview/ (nigdy nie nadpisuje produkcyjnego /index.html) */
 const PREVIEW = process.argv.includes('--preview');

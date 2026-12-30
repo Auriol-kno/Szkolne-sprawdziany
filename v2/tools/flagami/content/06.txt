@@ -1,0 +1,50 @@
+cn|miejsce|Wielki Mur powstawał etapami. Około 220 roku p.n.e. połączono starsze umocnienia, by chronić kraj od północy.|Z której strony miał chronić Chiny Wielki Mur?|Od północy|Od wschodu|Od południa
+cn|historia|Koło miasta Xi’an odkryto tysiące glinianych żołnierzy naturalnej wielkości. Strzegli grobowca pierwszego cesarza.|Z czego zrobiono armię strzegącą grobowca pierwszego cesarza Chin?|Z gliny|Ze złota|Z lodu
+cn|przyroda|Panda wielka żyje dziko w górskich lasach Chin. Niemal całe jej pożywienie to bambus.|Co je przede wszystkim panda wielka w lasach Chin?|Bambus|Ryby|Orzechy
+cn|przyroda|Jangcy to najdłuższa rzeka Azji. Ma około 6300 km i wpada do Morza Wschodniochińskiego.
+cn|historia|Papier wynaleziono w Chinach około dwóch tysięcy lat temu. Wytwarzano go między innymi z kory i starych szmat.
+mn|historia|W dolinie rzeki Orchon leżało Karakorum, dawna stolica imperium mongolskiego.|Jak nazywała się dawna stolica w dolinie Orchonu?|Karakorum|Angkor|Memfis
+mn|przyroda|Na pustyni Gobi w 1923 roku naukowcy odkryli gniazda dinozaurów. Były w nich skamieniałe jaja.|Co znaleziono w gniazdach dinozaurów na pustyni Gobi?|Skamieniałe jaja|Złote monety|Muszle ostryg
+mn|kultura|Naadam to letnie święto Mongolii. Zawodnicy mierzą się w zapasach, łucznictwie i wyścigach konnych.|Które zawody należą do mongolskiego święta Naadam?|Zapasy i łucznictwo|Tenis i pływanie|Hokej i szermierka
+mn|życie|Mongolscy pasterze mieszkają w ger, czyli okrągłych jurtach krytych wojłokiem. Łatwo je złożyć i przewieźć.
+mn|przyroda|W mongolskim parku Chustajn Nuruu żyją konie Przewalskiego. Wróciły na step dzięki hodowli w ogrodach zoologicznych.
+kr|miejsce|Koreańskie wioski Hahoe i Yangdong mają za sobą zalesione góry, a przed sobą rzekę i pola.|Co osłania od tyłu wioski Hahoe i Yangdong?|Zalesione góry|Pustynne wydmy|Lodowce
+kr|historia|W XV wieku król Sejong wprowadził hangul, proste pismo dla wszystkich. Wcześniej używano trudnych chińskich znaków.|Co wprowadził koreański król Sejong w XV wieku?|Nowe pismo|Papierowe banknoty|Kolej parową
+kr|życie|Kimchi to kiszone warzywa, najczęściej kapusta z ostrą papryką. W Korei Południowej jada się je niemal codziennie.|Z czego najczęściej robi się koreańskie kimchi?|Z kapusty|Z jabłek|Z ziemniaków
+kr|kultura|Taekwondo to koreańska sztuka walki słynna z wysokich kopnięć. Od 2000 roku jest sportem olimpijskim.
+kr|przyroda|Wyspa Czedżu powstała dzięki wulkanom. Pod ziemią kryją się tam długie tunele, którymi kiedyś płynęła lawa.
+kp|przyroda|Na szczycie wulkanu Pektu leży jezioro. Woda wypełniła krater po dawnej wielkiej erupcji.|Co wypełnia krater wulkanu Pektu w Korei Północnej?|Jezioro|Las palmowy|Piasek pustyni
+kp|historia|W grobowcach królestwa Koguryo zachowały się barwne malowidła. Pokazują stroje, tańce i polowania sprzed wieków.|Co zdobi ściany grobowców Koguryo w Korei Północnej?|Barwne malowidła|Witraże|Mozaiki z muszli
+kp|życie|Naengmyeon to cienki makaron podawany w zimnym bulionie. Najsłynniejsza jego odmiana pochodzi z Pjongjangu.|Jak podaje się słynny makaron naengmyeon z Pjongjangu?|W zimnym bulionie|W gorącym mleku|Z bitą śmietaną
+kp|miejsce|Kaesong był przed wiekami stolicą królestwa Korjo. To od nazwy tego państwa pochodzi słowo „Korea”.
+kp|przyroda|Nazwa Kumgang-san znaczy „Góry Diamentowe”. Słyną one z ostrych skał, wodospadów i lasów, które jesienią stają się czerwone.
+vn|przyroda|Wpis UNESCO obejmujący zatokę Ha Long i archipelag Cat Ba liczy aż 1133 wyspy i wysepki.|Ile wysp i wysepek w zatoce Ha Long i archipelagu Cat Ba obejmuje wpis UNESCO?|1133|113|33
+vn|przyroda|Jaskinia Sơn Đoòng w Wietnamie jest tak ogromna, że w jej wnętrzu rośnie las i płynie rzeka.|Co rośnie we wnętrzu wietnamskiej jaskini Sơn Đoòng?|Las|Rafa koralowa|Pole pszenicy
+vn|kultura|W wietnamskim teatrze lalki tańczą na wodzie. Aktorzy poruszają nimi za pomocą długich tyczek ukrytych pod powierzchnią.|Gdzie występują lalki w tradycyjnym teatrze Wietnamu?|Na wodzie|Na linie|Na lodzie
+vn|miejsce|Hội An to dawny port kupiecki. Wieczorem jego stare uliczki rozświetlają setki kolorowych lampionów.
+vn|życie|Phở to aromatyczna zupa z makaronem ryżowym i ziołami. Wietnamczycy chętnie jedzą ją już na śniadanie.
+la|historia|Na Równinie Dzbanów w Laosie stoją setki ogromnych kamiennych naczyń. Wykuto je już w starożytności.|Co stoi od starożytności na słynnej równinie w Laosie?|Kamienne dzbany|Szklane wieże|Żelazne mosty
+la|przyroda|Wodospad Kuang Si spływa po skalnych stopniach. Tworzy turkusowe baseny, w których można się kąpać.|Jaki kolor ma woda w basenach wodospadu Kuang Si w Laosie?|Turkusowy|Czarny|Czerwony
+la|kultura|Khaen to laotański instrument z bambusowych rurek. Muzyk dmucha w niego i wciąga powietrze, podobnie jak w harmonijce.|Z czego zrobione są rurki laotańskiego instrumentu khaen?|Z bambusa|Z porcelany|Z kryształu
+la|historia|Dawne królestwo na terenie Laosu nazywało się Lan Xang, czyli „milion słoni”.
+la|życie|Podstawą posiłków w Laosie jest kleisty ryż. Formuje się go palcami w kulki i macza w sosach.
+kh|historia|Na terenie Angkoru można zobaczyć pozostałości kilku kolejnych stolic imperium Khmerów.|Czyje dawne stolice kryje Angkor?|Khmerów|Inków|Wikingów
+kh|przyroda|Rzeka Tonle Sap co roku zmienia kierunek. W porze deszczowej wezbrany Mekong wpycha jej wody z powrotem do jeziora.|Co niezwykłego robi co roku rzeka Tonle Sap w Kambodży?|Zmienia kierunek|Zamarza do dna|Staje się słona
+kh|kultura|Tancerki apsary w Kambodży opowiadają historie gestami dłoni. Każde wygięcie palców ma swoje znaczenie.|Czym opowiadają historie tancerki apsary w Kambodży?|Gestami dłoni|Grą na trąbce|Rysunkami w piasku
+kh|życie|Krama to bawełniana chusta w kratkę. W Kambodży chroni przed słońcem, a nosi się w niej nawet zakupy lub dziecko.
+kh|życie|Na jeziorze Tonle Sap są pływające wioski. Domy, sklepy, a nawet szkoły unoszą się tam na wodzie.
+th|historia|W XIII i XIV wieku miasto Sukhothai było stolicą pierwszego królestwa Syjamu.|Jak nazywało się królestwo ze stolicą w Sukhothai?|Syjam|Persja|Nubia
+th|kultura|Songkran to tajski Nowy Rok obchodzony w kwietniu. Ludzie na ulicach radośnie polewają się wodą.|Czym polewają się ludzie podczas tajskiego święta Songkran?|Wodą|Sokiem z mango|Farbą olejną
+th|przyroda|W jaskiniach Tajlandii żyje świnionos malutki. To nietoperz wielkości trzmiela, ważący około 2 gramów.|Jakim zwierzęciem jest maleńki świnionos z Tajlandii?|Nietoperzem|Żabą|Kolibrem
+th|życie|Na pływających targach w Tajlandii sprzedawcy oferują owoce i gorące dania prosto z drewnianych łodzi.
+th|kultura|W święto Loy Krathong Tajowie puszczają na wodę małe tratwy z liści. Zdobią je kwiatami i świeczkami.
+mm|miejsce|Na równinie Bagan stoją ponad dwa tysiące dawnych świątyń i pagód. Większość zbudowano między XI a XIII wiekiem.|Jakie budowle rozsławiły równinę Bagan w Mjanmie?|Świątynie i pagody|Zamki krzyżackie|Rzymskie termy
+mm|życie|Rybacy na jeziorze Inle wiosłują nogą. Stoją na końcu łodzi, a ręce mają wolne do sieci.|Czym wiosłują rybacy na jeziorze Inle w Mjanmie?|Nogą|Łokciem|Ogonem bawołu
+mm|kultura|Thanaka to jasna pasta z utartej kory drzewa. Mieszkańcy Mjanmy nakładają ją na twarz dla ozdoby i ochrony przed słońcem.|Z czego robi się pastę thanaka w Mjanmie?|Z kory drzewa|Z mąki ryżowej|Z mleka kokosowego
+mm|miejsce|Pagoda Szwedagon w Rangunie lśni złotem. Jej wysoką kopułę pokrywają złote płyty, a szczyt zdobią klejnoty.
+mm|kultura|Chinlone to gra zespołowa z lekką, plecioną piłką. Gracze odbijają ją w kręgu tak, by nie spadła na ziemię.
+ph|przyroda|Filipiny to archipelag, który tworzy ponad 7000 wysp. Na wielu z nich nikt nie mieszka.|Z ilu wysp składają się Filipiny?|Z ponad 7000|Z około 70|Z dokładnie 700
+ph|historia|Na stromych zboczach w Ifugao Filipińczycy od wieków uprawiają ryż. Pola układają się w zielone tarasy.|Co uprawia się na górskich tarasach Ifugao na Filipinach?|Ryż|Pszenicę|Winogrona
+ph|przyroda|Na wyspie Bohol wznosi się ponad tysiąc kopulastych pagórków. W porze suchej brązowieją i dlatego zwą się Czekoladowymi.|Jak nazywają się brązowiejące wzgórza na filipińskiej wyspie Bohol?|Czekoladowe|Kawowe|Miodowe
+ph|życie|Jeepney to kolorowo malowany filipiński minibus. Pierwsze powstały z samochodów terenowych pozostawionych przez wojsko.
+ph|przyroda|Na Filipinach żyje wyrak, mały ssak o ogromnych oczach. Nie może nimi poruszać, więc szeroko obraca głowę.
