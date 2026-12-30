@@ -17,7 +17,7 @@ export const defaultName = () => isNewInstall() ? 'Uczeń' : 'Franek';
 export function emptyProfile(){
   for(let i=0;i<kv.length;i++){
     const key=kv.key(i);
-    if(key && key!=='ku-web-minutes-v1' && !key.startsWith('ku-demo:'))return false;
+    if(key && key!=='ku-web-minutes-v1' && key!=='ku-web-open-v1' && !key.startsWith('ku-demo:'))return false;
   }
   return true;
 }

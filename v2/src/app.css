@@ -2205,3 +2205,10 @@ html body .my-subj .ms.ms-c b{overflow-wrap:anywhere}
 .home-news-open img{width:100%;pointer-events:none}
 .home-r1,.home-r2{min-width:0}
 .home-r1 .home-t,.home-r2 .home-t{min-width:0;width:100%;overflow:hidden}
+
+/* Flagami (tylko web): papierowy kafel i ramka gry */
+.ent-row>button.flagami-entry{--edge:#e6d7bd;background:#fff6e5;color:#132864;box-shadow:0 3px 0 #e7d6bc}
+.ent-row>button.flagami-entry b{color:#132864;letter-spacing:-.04em}
+.ent-row>button.flagami-entry small{color:#24304d}
+.ent-row>button.flagami-entry svg{max-width:50px}
+.flagami-frame{display:block;width:100%;height:max(320px,calc(100dvh - 130px));border:0;border-radius:18px;background:#fff7e9}

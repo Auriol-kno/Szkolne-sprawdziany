@@ -1,0 +1,50 @@
+pl Biały pas nad czerwonym.
+jp Czerwone koło na białym tle.
+se Żółty krzyż przesunięty w lewo na niebieskim tle.
+it Trzy pionowe pasy od lewej — zielony, biały i czerwony.
+cz Niebieski trójkąt z lewej strony, u góry biel, na dole czerwień.
+fr Trzy pionowe pasy od lewej — niebieski, biały i czerwony.
+de Trzy poziome pasy od góry — czarny, czerwony i złoty.
+es Szeroki żółty pas między dwoma czerwonymi, herb po lewej.
+gb Czerwone i białe krzyże proste oraz ukośne na granatowym tle.
+pt Zielona część po lewej, szersza czerwona po prawej. Na ich styku herb.
+no Granatowy krzyż w białej obwódce na czerwonym tle.
+dk Biały krzyż przesunięty w lewo na czerwonym tle.
+fi Niebieski krzyż przesunięty w lewo na białym tle.
+is Czerwony krzyż w białej obwódce na niebieskim tle.
+ie Trzy pionowe pasy od lewej — zielony, biały i pomarańczowy.
+at Trzy równe poziome pasy — czerwony, biały i czerwony.
+ch Biały równoramienny krzyż na czerwonym kwadracie.
+hu Trzy poziome pasy od góry — czerwony, biały i zielony.
+sk Biały, niebieski i czerwony pas, na tarczy podwójny krzyż.
+hr Czerwony, biały i niebieski pas, herb z czerwono-białą szachownicą.
+gr Niebiesko-białe paski i biały krzyż w niebieskim polu w lewym górnym rogu.
+bg Trzy poziome pasy od góry — biały, zielony i czerwony.
+ro Trzy pionowe pasy od lewej — niebieski, żółty i czerwony.
+lt Trzy poziome pasy od góry — żółty, zielony i czerwony.
+ee Trzy poziome pasy od góry — niebieski, czarny i biały.
+cn Pięć żółtych gwiazd, jedna duża i cztery małe, na czerwonym tle.
+in Pas szafranowy, biały i zielony, w środku granatowe koło ze szprychami.
+kr Na białym tle czerwono-niebieskie koło i cztery grupy czarnych kresek.
+th Szeroki granatowy pas pomiędzy białymi i czerwonymi paskami.
+vn Żółta pięcioramienna gwiazda na czerwonym tle.
+eg Pasy czerwony, biały i czarny ze złotym orłem pośrodku.
+ma Zielona pięcioramienna gwiazda z przeplatających się linii na czerwonym tle.
+ke Pasy czarny, czerwony i zielony z białymi liniami. Pośrodku tarcza i włócznie.
+tz Czarny ukośny pas ze złotymi brzegami rozdziela zielony i niebieski trójkąt.
+tn Na czerwonym tle białe koło z czerwonym półksiężycem i gwiazdą.
+ca Czerwony liść klonu na białym polu między dwoma czerwonymi pasami.
+us Trzynaście biało-czerwonych pasów i pięćdziesiąt białych gwiazd na granatowym polu.
+mx Pionowe pasy zielony, biały i czerwony, pośrodku orzeł z wężem.
+cu Niebieskie i białe pasy, z lewej czerwony trójkąt z białą gwiazdą.
+cr Szeroki czerwony pas w środku, po bokach białe i niebieskie pasy poziome.
+br Żółty romb na zielonym tle, w środku granatowa kula z gwiazdami.
+ar Dwa jasnoniebieskie pasy, a pomiędzy nimi biały ze złotym słońcem.
+pe Pionowe pasy czerwony, biały i czerwony.
+cl Biała gwiazda na niebieskim kwadracie obok białego pasa, u dołu czerwony pas.
+co Szeroki żółty pas u góry, pod nim niebieski i czerwony.
+au Na granatowym tle brytyjska flaga w rogu i sześć białych gwiazd.
+nz Na granatowym tle brytyjska flaga w rogu i cztery czerwone gwiazdy z białą obwódką.
+np Dwa połączone czerwone trójkąty z niebieskim brzegiem, białym księżycem i słońcem.
+kh Biała świątynia na czerwonym pasie między dwoma niebieskimi.
+mn Pionowe pasy czerwony, niebieski i czerwony. Po lewej złoty symbol z płomieniem.

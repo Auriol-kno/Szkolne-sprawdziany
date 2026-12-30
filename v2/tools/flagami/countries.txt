@@ -1,0 +1,50 @@
+Polska|Warszawa|32|W Wieliczce i Bochni pod ziemią kryją się kaplice i posągi wykute w soli.|Z czego wykuto posągi w kopalniach Wieliczki i Bochni?|Z soli|Z bazaltu|Z marmuru
+Japonia|Tokio|1418|Ośnieżony szczyt Fudżi od wieków inspiruje artystów. To wulkan, który widać nawet na japońskich drzeworytach.|Jakim rodzajem góry jest Fudżi?|Wulkanem|Wydmą|Koralowym atolem
+Szwecja|Sztokholm|555|W czasach wikingów kupcy spotykali się w Birce, na wyspie Björkö na jeziorze Melar.|Gdzie powstała Birka?|Na wyspie na jeziorze|Na szczycie wulkanu|Na pustyni
+Włochy|Rzym|394|Wenecja rozrosła się na 118 małych wyspach. Między nimi zamiast ulic często płyną kanały.|Na ilu wyspach rozrosła się Wenecja?|118|18|81
+Czechy|Praga|616|Praskie Nowe Miasto ma już setki lat. W Pradze znajdziesz też most Karola i katedrę św. Wita.|Który most znajdziesz w Pradze?|Most Karola|Tower Bridge|Most Brookliński
+Francja|Paryż|600|Płynąc Sekwaną przez Paryż, zobaczysz budowle z różnych epok, w tym Luwr i wieżę Eiffla.|Która rzeka płynie obok paryskiego Luwru?|Sekwana|Tamiza|Wisła
+Niemcy|Berlin|292|Budowę katedry w Kolonii rozpoczęto w 1248 roku. Po wielu przerwach skończono ją w 1880 roku.|Ile lat dzieli rozpoczęcie i zakończenie budowy katedry w Kolonii?|Ponad 600|Około 60|Mniej niż 200
+Hiszpania|Madryt|320|W Barcelonie i okolicy aż siedem dzieł architekta Antoniego Gaudíego tworzy jeden wpis na liście UNESCO.|Z którym miastem kojarzymy siedem dzieł Gaudíego?|Z Barceloną|Z Lizboną|Z Atenami
+Wielka Brytania|Londyn|373|W Stonehenge i Avebury tysiące lat temu ustawiono ogromne kamienie w kręgi.|Jaki kształt tworzą głazy w Stonehenge?|Krąg|Gwiazdę|Trójkąt
+Portugalia|Lizbona|263|Wieża Belém przy wejściu do portu w Lizbonie upamiętnia wyprawę żeglarza Vasco da Gamy.|Czyją wyprawę upamiętnia wieża Belém?|Vasco da Gamy|Jamesa Cooka|Marco Polo
+Norwegia|Oslo|59|Drewniane nabrzeże Bryggen w Bergen wiele razy płonęło. Domy odbudowywano według dawnych wzorów.|Z czego zbudowano domy na nabrzeżu Bryggen?|Z drewna|Z marmuru|Z lodu
+Dania|Kopenhaga|697|W Jelling stoją dwa kamienie z napisami wykonanymi runami, dawnym pismem ludów północy.|Jak nazywają się znaki na kamieniach w Jelling?|Runy|Hieroglify|Nuty
+Finlandia|Helsinki|583|U wejścia do portu w Helsinkach leży twierdza Suomenlinna. Jej budowniczowie wykorzystali kilka wysp.|Gdzie zbudowano twierdzę Suomenlinna?|Na kilku wyspach|W kraterze wulkanu|Pod lodowcem
+Islandia|Reykjavík|1152|Już w 930 roku w Thingvellir zbierało się islandzkie zgromadzenie. Obrady odbywały się pod gołym niebem.|Gdzie obradowali uczestnicy zgromadzenia w Thingvellir?|Na świeżym powietrzu|W pałacu|W kopalni
+Irlandia|Dublin|659|W dolinie rzeki Boyne zachowały się trzy wielkie prehistoryczne stanowiska. Jedno z nich to Newgrange.|Nad którą rzeką leży Newgrange?|Boyne|Dunaj|Nil
+Austria|Wiedeń|786|Pałac Schönbrunn z rozległymi ogrodami do 1918 roku był rezydencją cesarskiej rodziny Habsburgów.|Który ród mieszkał w Schönbrunnie?|Habsburgowie|Piastowie|Jagiellonowie
+Szwajcaria|Berno|1037|W Alpach Berneńskich leży Aletsch, największy lodowiec Alp. Jego lód bardzo powoli spływa doliną.|Czym jest Aletsch?|Lodowcem|Wodospadem|Wulkanem
+Węgry|Budapeszt|400|W Budapeszcie widać ślady starożytnego rzymskiego miasta Aquincum i zamek w Budzie z późniejszych czasów.|Kto zbudował starożytne Aquincum?|Rzymianie|Wikingowie|Majowie
+Słowacja|Bratysława|618|Bańska Szczawnica rozwinęła się dzięki kopalniom. Przyjeżdżali tu inżynierowie i naukowcy.|Co napędzało rozwój Bańskiej Szczawnicy?|Górnictwo|Połowy wielorybów|Budowa statków morskich
+Chorwacja|Zagrzeb|95|Dubrownik nazywa się perłą Adriatyku. Już w XIII wieku był ważnym ośrodkiem morskim.|Nad którym morzem leży Dubrownik?|Adriatyckim|Bałtyckim|Czarnym
+Grecja|Ateny|404|Na ateńskim Akropolu stoi Partenon. Wzniesiono go ponad dwa tysiące lat temu.|Która budowla stoi na ateńskim Akropolu?|Partenon|Koloseum|Tadź Mahal
+Bułgaria|Sofia|217|Nesebyr leży na skalistym półwyspie nad Morzem Czarnym. Ludzie mieszkali tam już ponad 3000 lat temu.|Na czym leży stary Nesebyr?|Na skalistym półwyspie|Na lodowcu|Na rafie koralowej
+Rumunia|Bukareszt|588|Dunaj rozdziela się na wiele odnóg, zanim wpłynie do Morza Czarnego. Jego delta to raj dla ptaków.|Do którego morza uchodzi Dunaj?|Czarnego|Północnego|Czerwonego
+Litwa|Wilno|994|Mierzeja Kurońska to wąski pas piasku długości 98 km. Tylko część mierzei leży na Litwie.|Jak długa jest cała Mierzeja Kurońska?|98 km|9 km|980 km
+Estonia|Tallinn|822|Średniowieczny Tallinn bogacił się na handlu. Należał do związku miast kupieckich zwanego Hanzą.|Do jakiego związku należał Tallinn?|Do Hanzy|Do unii kalmarskiej|Do Związku Morskiego Aten
+Chiny|Pekin|438|Wielki Mur powstawał etapami. Około 220 roku p.n.e. połączono starsze umocnienia, by chronić kraj od północy.|Z której strony miał chronić Chiny Wielki Mur?|Od północy|Od wschodu|Od południa
+Indie|Nowe Delhi|252|Tadź Mahal w Agrze zbudowano z białego marmuru. Władca kazał go wznieść ku pamięci swojej żony.|Z czego zbudowano główną część Tadź Mahal?|Z białego marmuru|Z drewna|Z czarnego bazaltu
+Korea Południowa|Seul|1324|Koreańskie wioski Hahoe i Yangdong mają za sobą zalesione góry, a przed sobą rzekę i pola.|Co osłania od tyłu wioski Hahoe i Yangdong?|Zalesione góry|Pustynne wydmy|Lodowce
+Tajlandia|Bangkok|574|W XIII i XIV wieku miasto Sukhothai było stolicą pierwszego królestwa Syjamu.|Jak nazywało się królestwo ze stolicą w Sukhothai?|Syjam|Persja|Nubia
+Wietnam|Hanoi|672|Wpis UNESCO obejmujący zatokę Ha Long i archipelag Cat Ba liczy aż 1133 wyspy i wysepki.|Ile wysp i wysepek w zatoce Ha Long i archipelagu Cat Ba obejmuje wpis UNESCO?|1133|113|33
+Egipt|Kair|86|W okolicy dawnej stolicy Memfis ciągną się pola piramid. Do tego obszaru należą słynne piramidy w Gizie.|Jakie budowle rozsławiły Gizę?|Piramidy|Pagody|Amfiteatry
+Maroko|Rabat|170|Miasto Fez założono w IX wieku. Kilka stuleci później zastąpiło Marrakesz jako stolica kraju.|Które miasto zostało dawniej stolicą po Marrakeszu?|Fez|Kair|Tunis
+Kenia|Nairobi|801|Przy jeziorze Turkana zatrzymują się wędrowne ptaki wodne. To także miejsce rozrodu krokodyli nilowych.|Które gady rozmnażają się nad jeziorem Turkana?|Krokodyle nilowe|Legwany morskie|Warany z Komodo
+Tanzania|Dodoma|403|Kilimandżaro ma 5895 m wysokości. Ten masyw wulkaniczny jest najwyższym punktem Afryki.|Jak wysoko sięga Kilimandżaro?|5895 m|3776 m|8849 m
+Tunezja|Tunis|499|Miasto Kairuan założono w 670 roku. Jego rozkwit przypadł na IX wiek.|W którym wieku założono Kairuan?|W VII wieku|W VI wieku|W IX wieku
+Kanada|Ottawa|304|W łupkach z Burgess w kanadyjskich Górach Skalistych odkryto skamieniałości zwierząt morskich o miękkich ciałach.|Czyje skamieniałości znaleziono w łupkach z Burgess?|Zwierząt morskich|Pustynnych wielbłądów|Ptaków polarnych
+Stany Zjednoczone|Waszyngton|75|Wielki Kanion w Arizonie wyrzeźbiła rzeka Kolorado. Jego głębokość sięga około półtora kilometra.|Która rzeka wyrzeźbiła Wielki Kanion?|Kolorado|Missisipi|Jukon
+Meksyk|Meksyk|483|Na półwyspie Jukatan leży Chichén Itzá, jedno z najważniejszych dawnych miast Majów.|Na którym półwyspie leży Chichén Itzá?|Jukatan|Apenińskim|Iberyjskim
+Kuba|Hawana|204|W XVII wieku Hawana była jednym z najważniejszych miejsc budowy statków na Karaibach.|Co w XVII wieku budowano w stoczniach Hawany?|Statki|Samoloty|Lokomotywy
+Kostaryka|San José|820|Wyspa Kokosowa leży na Pacyfiku, aż 550 km od wybrzeża Kostaryki. Porasta ją las deszczowy.|Na którym oceanie leży kostarykańska Wyspa Kokosowa?|Spokojnym|Indyjskim|Atlantyckim
+Brazylia|Brasília|445|Projektowanie nowej stolicy Brazylii rozpoczęto w głębi kraju w latach 50. XX wieku. Brasília powstała od podstaw.|Gdzie zaplanowano nową stolicę Brazylii?|W głębi kraju|Na wyspie oceanicznej|Na wybrzeżu Atlantyku
+Argentyna|Buenos Aires|303|Wodospady Iguazú leżą na granicy Argentyny i Brazylii. Woda spada tam z wysokości około 80 metrów.|Z jakim krajem Argentyna dzieli wodospady Iguazú?|Z Brazylią|Z Chile|Z Peru
+Peru|Lima|274|Machu Picchu leży w górskim lesie na wysokości około 2430 m. Miasto zbudowali Inkowie.|Kto zbudował Machu Picchu?|Inkowie|Majowie|Rzymianie
+Chile|Santiago|715|Rapa Nui to miejscowa nazwa Wyspy Wielkanocnej. Jej mieszkańcy wyrzeźbili wielkie kamienne posągi moai.|Jak nazywają się kamienne posągi na Rapa Nui?|Moai|Runy|Pagody
+Kolumbia|Bogota|285|Cartagena nad Morzem Karaibskim ma potężne fortyfikacje, które chroniły jej port.|Nad którym morzem leży kolumbijska Cartagena?|Karaibskim|Śródziemnym|Czarnym
+Australia|Canberra|154|Wielka Rafa Koralowa ciągnie się wzdłuż północno-wschodniego wybrzeża Australii.|Przy którym wybrzeżu Australii leży Wielka Rafa Koralowa?|Północno-wschodnim|Południowo-zachodnim|Południowym
+Nowa Zelandia|Wellington|551|W południowo-zachodniej części Nowej Zelandii lodowce wyrzeźbiły doliny, które po zalaniu przez morze stały się fiordami.|Co wyrzeźbiło doliny dzisiejszych fiordów Nowej Zelandii?|Lodowce|Wiatr na pustyni|Rafy koralowe
+Nepal|Katmandu|121|Dolina Katmandu kryje siedem zespołów zabytków objętych jednym wpisem UNESCO. Są wśród nich dawne place pałacowe.|Ile zespołów zabytków obejmuje wpis UNESCO w Dolinie Katmandu?|Siedem|Trzy|Dwanaście
+Kambodża|Phnom Penh|668|Na terenie Angkoru można zobaczyć pozostałości kilku kolejnych stolic imperium Khmerów.|Czyje dawne stolice kryje Angkor?|Khmerów|Inków|Wikingów
+Mongolia|Ułan Bator|1081|W dolinie rzeki Orchon leżało Karakorum, dawna stolica imperium mongolskiego.|Jak nazywała się dawna stolica w dolinie Orchonu?|Karakorum|Angkor|Memfis

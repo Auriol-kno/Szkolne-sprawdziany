@@ -10,7 +10,7 @@ export const SCHEMA_KEY = 'klasaup-v3-schema';
 export const JOURNAL_KEY = 'klasaup-v3-migration';
 const META = /^klasaup-v3-/;
 /** nie trafia do snapshotu: token logowania (zostaje tylko tam, gdzie był) */
-const NO_SNAP = new Set(['klasaup-sync-auth','ku-parent-web-device','ku-web-minutes-v1','ku-web-pair-v1','ku-web-plus-v1']);
+const NO_SNAP = new Set(['klasaup-sync-auth','ku-parent-web-device','ku-web-minutes-v1','ku-web-pair-v1','ku-web-plus-v1','ku-web-open-v1']);
 
 export interface SnapshotStore {
   put(id: string, data: Record<string, string>): Promise<void>;

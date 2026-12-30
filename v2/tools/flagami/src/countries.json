@@ -1,0 +1,902 @@
+[
+  {
+    "id": "pl",
+    "flagAlt": "Biały pas nad czerwonym.",
+    "iso3": "POL",
+    "level": 1,
+    "name": "Polska",
+    "capital": "Warszawa",
+    "region": "Europa",
+    "view": [
+      19.12,
+      51.93,
+      8.73
+    ],
+    "fact": "W Wieliczce i Bochni pod ziemią kryją się kaplice i posągi wykute w soli.",
+    "source": "https://whc.unesco.org/en/list/32/",
+    "flagSource": "https://flagcdn.com/pl.svg",
+    "review": "draft"
+  },
+  {
+    "id": "jp",
+    "flagAlt": "Czerwone koło na białym tle.",
+    "iso3": "JPN",
+    "level": 1,
+    "name": "Japonia",
+    "capital": "Tokio",
+    "region": "Azja",
+    "view": [
+      137,
+      36,
+      26
+    ],
+    "fact": "Ośnieżony szczyt Fudżi od wieków inspiruje artystów. To wulkan, który widać nawet na japońskich drzeworytach.",
+    "source": "https://whc.unesco.org/en/list/1418/",
+    "flagSource": "https://flagcdn.com/jp.svg",
+    "review": "draft"
+  },
+  {
+    "id": "se",
+    "flagAlt": "Żółty krzyż przesunięty w lewo na niebieskim tle.",
+    "iso3": "SWE",
+    "level": 1,
+    "name": "Szwecja",
+    "capital": "Sztokholm",
+    "region": "Europa",
+    "view": [
+      16,
+      62,
+      20
+    ],
+    "fact": "W czasach wikingów kupcy spotykali się w Birce, na wyspie Björkö na jeziorze Melar.",
+    "source": "https://whc.unesco.org/en/list/555/",
+    "flagSource": "https://flagcdn.com/se.svg",
+    "review": "draft"
+  },
+  {
+    "id": "it",
+    "flagAlt": "Trzy pionowe pasy od lewej — zielony, biały i czerwony.",
+    "iso3": "ITA",
+    "level": 1,
+    "name": "Włochy",
+    "capital": "Rzym",
+    "region": "Europa",
+    "view": [
+      12,
+      42,
+      16
+    ],
+    "fact": "Wenecja rozrosła się na 118 małych wyspach. Między nimi zamiast ulic często płyną kanały.",
+    "source": "https://whc.unesco.org/en/list/394/",
+    "flagSource": "https://flagcdn.com/it.svg",
+    "review": "draft"
+  },
+  {
+    "id": "cz",
+    "flagAlt": "Niebieski trójkąt z lewej strony, u góry biel, na dole czerwień.",
+    "iso3": "CZE",
+    "level": 1,
+    "name": "Czechy",
+    "capital": "Praga",
+    "region": "Europa",
+    "view": [
+      15.46,
+      49.81,
+      7
+    ],
+    "fact": "Praskie Nowe Miasto ma już setki lat. W Pradze znajdziesz też most Karola i katedrę św. Wita.",
+    "source": "https://whc.unesco.org/en/list/616/",
+    "flagSource": "https://flagcdn.com/cz.svg",
+    "review": "draft"
+  },
+  {
+    "id": "fr",
+    "flagAlt": "Trzy pionowe pasy od lewej — niebieski, biały i czerwony.",
+    "iso3": "FRA",
+    "level": 2,
+    "name": "Francja",
+    "capital": "Paryż",
+    "region": "Europa",
+    "view": [
+      2,
+      46,
+      16
+    ],
+    "fact": "Płynąc Sekwaną przez Paryż, zobaczysz budowle z różnych epok, w tym Luwr i wieżę Eiffla.",
+    "source": "https://whc.unesco.org/en/list/600/",
+    "flagSource": "https://flagcdn.com/fr.svg",
+    "review": "draft"
+  },
+  {
+    "id": "de",
+    "flagAlt": "Trzy poziome pasy od góry — czarny, czerwony i złoty.",
+    "iso3": "DEU",
+    "level": 2,
+    "name": "Niemcy",
+    "capital": "Berlin",
+    "region": "Europa",
+    "view": [
+      10.44,
+      51.09,
+      11.44
+    ],
+    "fact": "Budowę katedry w Kolonii rozpoczęto w 1248 roku. Po wielu przerwach skończono ją w 1880 roku.",
+    "source": "https://whc.unesco.org/en/list/292/",
+    "flagSource": "https://flagcdn.com/de.svg",
+    "review": "draft"
+  },
+  {
+    "id": "es",
+    "flagAlt": "Szeroki żółty pas między dwoma czerwonymi, herb po lewej.",
+    "iso3": "ESP",
+    "level": 2,
+    "name": "Hiszpania",
+    "capital": "Madryt",
+    "region": "Europa",
+    "view": [
+      -2.96,
+      39.9,
+      11.61
+    ],
+    "fact": "W Barcelonie i okolicy aż siedem dzieł architekta Antoniego Gaudíego tworzy jeden wpis na liście UNESCO.",
+    "source": "https://whc.unesco.org/en/list/320/",
+    "flagSource": "https://flagcdn.com/es.svg",
+    "review": "draft"
+  },
+  {
+    "id": "gb",
+    "flagAlt": "Czerwone i białe krzyże proste oraz ukośne na granatowym tle.",
+    "iso3": "GBR",
+    "level": 2,
+    "name": "Wielka Brytania",
+    "capital": "Londyn",
+    "region": "Europa",
+    "view": [
+      -3,
+      54,
+      15
+    ],
+    "fact": "W Stonehenge i Avebury tysiące lat temu ustawiono ogromne kamienie w kręgi.",
+    "source": "https://whc.unesco.org/en/list/373/",
+    "flagSource": "https://flagcdn.com/gb.svg",
+    "review": "draft"
+  },
+  {
+    "id": "pt",
+    "flagAlt": "Zielona część po lewej, szersza czerwona po prawej. Na ich styku herb.",
+    "iso3": "PRT",
+    "level": 2,
+    "name": "Portugalia",
+    "capital": "Lizbona",
+    "region": "Europa",
+    "view": [
+      -8,
+      39,
+      11
+    ],
+    "fact": "Wieża Belém przy wejściu do portu w Lizbonie upamiętnia wyprawę żeglarza Vasco da Gamy.",
+    "source": "https://whc.unesco.org/en/list/263/",
+    "flagSource": "https://flagcdn.com/pt.svg",
+    "review": "draft"
+  },
+  {
+    "id": "no",
+    "flagAlt": "Granatowy krzyż w białej obwódce na czerwonym tle.",
+    "iso3": "NOR",
+    "level": 3,
+    "name": "Norwegia",
+    "capital": "Oslo",
+    "region": "Europa",
+    "view": [
+      15,
+      64,
+      23
+    ],
+    "fact": "Drewniane nabrzeże Bryggen w Bergen wiele razy płonęło. Domy odbudowywano według dawnych wzorów.",
+    "source": "https://whc.unesco.org/en/list/59/",
+    "flagSource": "https://flagcdn.com/no.svg",
+    "review": "draft"
+  },
+  {
+    "id": "dk",
+    "flagAlt": "Biały krzyż przesunięty w lewo na czerwonym tle.",
+    "iso3": "DNK",
+    "level": 3,
+    "name": "Dania",
+    "capital": "Kopenhaga",
+    "region": "Europa",
+    "view": [
+      10,
+      56,
+      8
+    ],
+    "fact": "W Jelling stoją dwa kamienie z napisami wykonanymi runami, dawnym pismem ludów północy.",
+    "source": "https://whc.unesco.org/en/list/697/",
+    "flagSource": "https://flagcdn.com/dk.svg",
+    "review": "draft"
+  },
+  {
+    "id": "fi",
+    "flagAlt": "Niebieski krzyż przesunięty w lewo na białym tle.",
+    "iso3": "FIN",
+    "level": 3,
+    "name": "Finlandia",
+    "capital": "Helsinki",
+    "region": "Europa",
+    "view": [
+      26.08,
+      64.94,
+      15.37
+    ],
+    "fact": "U wejścia do portu w Helsinkach leży twierdza Suomenlinna. Jej budowniczowie wykorzystali kilka wysp.",
+    "source": "https://whc.unesco.org/en/list/583/",
+    "flagSource": "https://flagcdn.com/fi.svg",
+    "review": "draft"
+  },
+  {
+    "id": "is",
+    "flagAlt": "Czerwony krzyż w białej obwódce na niebieskim tle.",
+    "iso3": "ISL",
+    "level": 3,
+    "name": "Islandia",
+    "capital": "Reykjavík",
+    "region": "Europa",
+    "view": [
+      -19,
+      65,
+      8
+    ],
+    "fact": "Już w 930 roku w Thingvellir zbierało się islandzkie zgromadzenie. Obrady odbywały się pod gołym niebem.",
+    "source": "https://whc.unesco.org/en/list/1152/",
+    "flagSource": "https://flagcdn.com/is.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ie",
+    "flagAlt": "Trzy pionowe pasy od lewej — zielony, biały i pomarańczowy.",
+    "iso3": "IRL",
+    "level": 3,
+    "name": "Irlandia",
+    "capital": "Dublin",
+    "region": "Europa",
+    "view": [
+      -8.21,
+      53.42,
+      7
+    ],
+    "fact": "W dolinie rzeki Boyne zachowały się trzy wielkie prehistoryczne stanowiska. Jedno z nich to Newgrange.",
+    "source": "https://whc.unesco.org/en/list/659/",
+    "flagSource": "https://flagcdn.com/ie.svg",
+    "review": "draft"
+  },
+  {
+    "id": "at",
+    "flagAlt": "Trzy równe poziome pasy — czerwony, biały i czerwony.",
+    "iso3": "AUT",
+    "level": 4,
+    "name": "Austria",
+    "capital": "Wiedeń",
+    "region": "Europa",
+    "view": [
+      13.34,
+      47.7,
+      7
+    ],
+    "fact": "Pałac Schönbrunn z rozległymi ogrodami do 1918 roku był rezydencją cesarskiej rodziny Habsburgów.",
+    "source": "https://whc.unesco.org/en/list/786/",
+    "flagSource": "https://flagcdn.com/at.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ch",
+    "flagAlt": "Biały równoramienny krzyż na czerwonym kwadracie.",
+    "iso3": "CHE",
+    "level": 4,
+    "name": "Szwajcaria",
+    "capital": "Berno",
+    "region": "Europa",
+    "view": [
+      8.21,
+      46.8,
+      7
+    ],
+    "fact": "W Alpach Berneńskich leży Aletsch, największy lodowiec Alp. Jego lód bardzo powoli spływa doliną.",
+    "source": "https://whc.unesco.org/en/list/1037/",
+    "flagSource": "https://flagcdn.com/ch.svg",
+    "review": "draft"
+  },
+  {
+    "id": "hu",
+    "flagAlt": "Trzy poziome pasy od góry — czerwony, biały i zielony.",
+    "iso3": "HUN",
+    "level": 4,
+    "name": "Węgry",
+    "capital": "Budapeszt",
+    "region": "Europa",
+    "view": [
+      19.48,
+      47.15,
+      7
+    ],
+    "fact": "W Budapeszcie widać ślady starożytnego rzymskiego miasta Aquincum i zamek w Budzie z późniejszych czasów.",
+    "source": "https://whc.unesco.org/en/list/400/",
+    "flagSource": "https://flagcdn.com/hu.svg",
+    "review": "draft"
+  },
+  {
+    "id": "sk",
+    "flagAlt": "Biały, niebieski i czerwony pas, na tarczy podwójny krzyż.",
+    "iso3": "SVK",
+    "level": 4,
+    "name": "Słowacja",
+    "capital": "Bratysława",
+    "region": "Europa",
+    "view": [
+      19.7,
+      48.68,
+      7
+    ],
+    "fact": "Bańska Szczawnica rozwinęła się dzięki kopalniom. Przyjeżdżali tu inżynierowie i naukowcy.",
+    "source": "https://whc.unesco.org/en/list/618/",
+    "flagSource": "https://flagcdn.com/sk.svg",
+    "review": "draft"
+  },
+  {
+    "id": "hr",
+    "flagAlt": "Czerwony, biały i niebieski pas, herb z czerwono-białą szachownicą.",
+    "iso3": "HRV",
+    "level": 4,
+    "name": "Chorwacja",
+    "capital": "Zagrzeb",
+    "region": "Europa",
+    "view": [
+      16,
+      45,
+      9
+    ],
+    "fact": "Dubrownik nazywa się perłą Adriatyku. Już w XIII wieku był ważnym ośrodkiem morskim.",
+    "source": "https://whc.unesco.org/en/list/95/",
+    "flagSource": "https://flagcdn.com/hr.svg",
+    "review": "draft"
+  },
+  {
+    "id": "gr",
+    "flagAlt": "Niebiesko-białe paski i biały krzyż w niebieskim polu w lewym górnym rogu.",
+    "iso3": "GRC",
+    "level": 5,
+    "name": "Grecja",
+    "capital": "Ateny",
+    "region": "Europa",
+    "view": [
+      23,
+      38,
+      12
+    ],
+    "fact": "Na ateńskim Akropolu stoi Partenon. Wzniesiono go ponad dwa tysiące lat temu.",
+    "source": "https://whc.unesco.org/en/list/404/",
+    "flagSource": "https://flagcdn.com/gr.svg",
+    "review": "draft"
+  },
+  {
+    "id": "bg",
+    "flagAlt": "Trzy poziome pasy od góry — biały, zielony i czerwony.",
+    "iso3": "BGR",
+    "level": 5,
+    "name": "Bułgaria",
+    "capital": "Sofia",
+    "region": "Europa",
+    "view": [
+      25.46,
+      42.74,
+      7
+    ],
+    "fact": "Nesebyr leży na skalistym półwyspie nad Morzem Czarnym. Ludzie mieszkali tam już ponad 3000 lat temu.",
+    "source": "https://whc.unesco.org/en/list/217/",
+    "flagSource": "https://flagcdn.com/bg.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ro",
+    "flagAlt": "Trzy pionowe pasy od lewej — niebieski, żółty i czerwony.",
+    "iso3": "ROU",
+    "level": 5,
+    "name": "Rumunia",
+    "capital": "Bukareszt",
+    "region": "Europa",
+    "view": [
+      24.97,
+      45.97,
+      7
+    ],
+    "fact": "Dunaj rozdziela się na wiele odnóg, zanim wpłynie do Morza Czarnego. Jego delta to raj dla ptaków.",
+    "source": "https://whc.unesco.org/en/list/588/",
+    "flagSource": "https://flagcdn.com/ro.svg",
+    "review": "draft"
+  },
+  {
+    "id": "lt",
+    "flagAlt": "Trzy poziome pasy od góry — żółty, zielony i czerwony.",
+    "iso3": "LTU",
+    "level": 5,
+    "name": "Litwa",
+    "capital": "Wilno",
+    "region": "Europa",
+    "view": [
+      23.91,
+      55.15,
+      7
+    ],
+    "fact": "Mierzeja Kurońska to wąski pas piasku długości 98 km. Tylko część mierzei leży na Litwie.",
+    "source": "https://whc.unesco.org/en/list/994/",
+    "flagSource": "https://flagcdn.com/lt.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ee",
+    "flagAlt": "Trzy poziome pasy od góry — niebieski, czarny i biały.",
+    "iso3": "EST",
+    "level": 5,
+    "name": "Estonia",
+    "capital": "Tallinn",
+    "region": "Europa",
+    "view": [
+      25.79,
+      58.58,
+      7
+    ],
+    "fact": "Średniowieczny Tallinn bogacił się na handlu. Należał do związku miast kupieckich zwanego Hanzą.",
+    "source": "https://whc.unesco.org/en/list/822/",
+    "flagSource": "https://flagcdn.com/ee.svg",
+    "review": "draft"
+  },
+  {
+    "id": "cn",
+    "flagAlt": "Pięć żółtych gwiazd, jedna duża i cztery małe, na czerwonym tle.",
+    "iso3": "CHN",
+    "level": 6,
+    "name": "Chiny",
+    "capital": "Pekin",
+    "region": "Azja",
+    "view": [
+      104.18,
+      36.91,
+      49.94
+    ],
+    "fact": "Wielki Mur powstawał etapami. Około 220 roku p.n.e. połączono starsze umocnienia, by chronić kraj od północy.",
+    "source": "https://whc.unesco.org/en/list/438/",
+    "flagSource": "https://flagcdn.com/cn.svg",
+    "review": "draft"
+  },
+  {
+    "id": "in",
+    "flagAlt": "Pas szafranowy, biały i zielony, w środku granatowe koło ze szprychami.",
+    "iso3": "IND",
+    "level": 6,
+    "name": "Indie",
+    "capital": "Nowe Delhi",
+    "region": "Azja",
+    "view": [
+      82.75,
+      21.79,
+      41.13
+    ],
+    "fact": "Tadź Mahal w Agrze zbudowano z białego marmuru. Władca kazał go wznieść ku pamięci swojej żony.",
+    "source": "https://whc.unesco.org/en/list/252/",
+    "flagSource": "https://flagcdn.com/in.svg",
+    "review": "draft"
+  },
+  {
+    "id": "kr",
+    "flagAlt": "Na białym tle czerwono-niebieskie koło i cztery grupy czarnych kresek.",
+    "iso3": "KOR",
+    "level": 6,
+    "name": "Korea Południowa",
+    "capital": "Seul",
+    "region": "Azja",
+    "view": [
+      127.87,
+      36.47,
+      7
+    ],
+    "fact": "Koreańskie wioski Hahoe i Yangdong mają za sobą zalesione góry, a przed sobą rzekę i pola.",
+    "source": "https://whc.unesco.org/en/list/1324/",
+    "flagSource": "https://flagcdn.com/kr.svg",
+    "review": "draft"
+  },
+  {
+    "id": "th",
+    "flagAlt": "Szeroki granatowy pas pomiędzy białymi i czerwonymi paskami.",
+    "iso3": "THA",
+    "level": 6,
+    "name": "Tajlandia",
+    "capital": "Bangkok",
+    "region": "Azja",
+    "view": [
+      101.51,
+      13.03,
+      22.18
+    ],
+    "fact": "W XIII i XIV wieku miasto Sukhothai było stolicą pierwszego królestwa Syjamu.",
+    "source": "https://whc.unesco.org/en/list/574/",
+    "flagSource": "https://flagcdn.com/th.svg",
+    "review": "draft"
+  },
+  {
+    "id": "vn",
+    "flagAlt": "Żółta pięcioramienna gwiazda na czerwonym tle.",
+    "iso3": "VNM",
+    "level": 6,
+    "name": "Wietnam",
+    "capital": "Hanoi",
+    "region": "Azja",
+    "view": [
+      105.79,
+      15.96,
+      22.14
+    ],
+    "fact": "Wpis UNESCO obejmujący zatokę Ha Long i archipelag Cat Ba liczy aż 1133 wyspy i wysepki.",
+    "source": "https://whc.unesco.org/en/list/672/",
+    "flagSource": "https://flagcdn.com/vn.svg",
+    "review": "draft"
+  },
+  {
+    "id": "eg",
+    "flagAlt": "Pasy czerwony, biały i czarny ze złotym orłem pośrodku.",
+    "iso3": "EGY",
+    "level": 7,
+    "name": "Egipt",
+    "capital": "Kair",
+    "region": "Afryka",
+    "view": [
+      30.79,
+      26.82,
+      14.49
+    ],
+    "fact": "W okolicy dawnej stolicy Memfis ciągną się pola piramid. Do tego obszaru należą słynne piramidy w Gizie.",
+    "source": "https://whc.unesco.org/en/list/86/",
+    "flagSource": "https://flagcdn.com/eg.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ma",
+    "flagAlt": "Zielona pięcioramienna gwiazda z przeplatających się linii na czerwonym tle.",
+    "iso3": "MAR",
+    "level": 7,
+    "name": "Maroko",
+    "capital": "Rabat",
+    "region": "Afryka",
+    "view": [
+      -7,
+      31,
+      16
+    ],
+    "fact": "Miasto Fez założono w IX wieku. Kilka stuleci później zastąpiło Marrakesz jako stolica kraju.",
+    "source": "https://whc.unesco.org/en/list/170/",
+    "flagSource": "https://flagcdn.com/ma.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ke",
+    "flagAlt": "Pasy czarny, czerwony i zielony z białymi liniami. Pośrodku tarcza i włócznie.",
+    "iso3": "KEN",
+    "level": 7,
+    "name": "Kenia",
+    "capital": "Nairobi",
+    "region": "Afryka",
+    "view": [
+      37.89,
+      0.4,
+      15.28
+    ],
+    "fact": "Przy jeziorze Turkana zatrzymują się wędrowne ptaki wodne. To także miejsce rozrodu krokodyli nilowych.",
+    "source": "https://whc.unesco.org/en/list/801/",
+    "flagSource": "https://flagcdn.com/ke.svg",
+    "review": "draft"
+  },
+  {
+    "id": "tz",
+    "flagAlt": "Czarny ukośny pas ze złotymi brzegami rozdziela zielony i niebieski trójkąt.",
+    "iso3": "TZA",
+    "level": 7,
+    "name": "Tanzania",
+    "capital": "Dodoma",
+    "region": "Afryka",
+    "view": [
+      34.89,
+      -6.36,
+      16.08
+    ],
+    "fact": "Kilimandżaro ma 5895 m wysokości. Ten masyw wulkaniczny jest najwyższym punktem Afryki.",
+    "source": "https://whc.unesco.org/en/list/403/",
+    "flagSource": "https://flagcdn.com/tz.svg",
+    "review": "draft"
+  },
+  {
+    "id": "tn",
+    "flagAlt": "Na czerwonym tle białe koło z czerwonym półksiężycem i gwiazdą.",
+    "iso3": "TUN",
+    "level": 7,
+    "name": "Tunezja",
+    "capital": "Tunis",
+    "region": "Afryka",
+    "view": [
+      9.52,
+      33.78,
+      10.67
+    ],
+    "fact": "Miasto Kairuan założono w 670 roku. Jego rozkwit przypadł na IX wiek.",
+    "source": "https://whc.unesco.org/en/list/499/",
+    "flagSource": "https://flagcdn.com/tn.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ca",
+    "flagAlt": "Czerwony liść klonu na białym polu między dwoma czerwonymi pasami.",
+    "iso3": "CAN",
+    "level": 8,
+    "name": "Kanada",
+    "capital": "Ottawa",
+    "region": "Ameryka Północna",
+    "view": [
+      -100,
+      59,
+      57
+    ],
+    "fact": "W łupkach z Burgess w kanadyjskich Górach Skalistych odkryto skamieniałości zwierząt morskich o miękkich ciałach.",
+    "source": "https://whc.unesco.org/en/list/304/",
+    "flagSource": "https://flagcdn.com/ca.svg",
+    "review": "draft"
+  },
+  {
+    "id": "us",
+    "flagAlt": "Trzynaście biało-czerwonych pasów i pięćdziesiąt białych gwiazd na granatowym polu.",
+    "iso3": "USA",
+    "level": 8,
+    "name": "Stany Zjednoczone",
+    "capital": "Waszyngton",
+    "region": "Ameryka Północna",
+    "view": [
+      -99,
+      39,
+      45
+    ],
+    "fact": "Wielki Kanion w Arizonie wyrzeźbiła rzeka Kolorado. Jego głębokość sięga około półtora kilometra.",
+    "source": "https://whc.unesco.org/en/list/75/",
+    "flagSource": "https://flagcdn.com/us.svg",
+    "review": "draft"
+  },
+  {
+    "id": "mx",
+    "flagAlt": "Pionowe pasy zielony, biały i czerwony, pośrodku orzeł z wężem.",
+    "iso3": "MEX",
+    "level": 8,
+    "name": "Meksyk",
+    "capital": "Meksyk",
+    "region": "Ameryka Północna",
+    "view": [
+      -101.95,
+      23.63,
+      27.25
+    ],
+    "fact": "Na półwyspie Jukatan leży Chichén Itzá, jedno z najważniejszych dawnych miast Majów.",
+    "source": "https://whc.unesco.org/en/list/483/",
+    "flagSource": "https://flagcdn.com/mx.svg",
+    "review": "draft"
+  },
+  {
+    "id": "cu",
+    "flagAlt": "Niebieskie i białe pasy, z lewej czerwony trójkąt z białą gwiazdą.",
+    "iso3": "CUB",
+    "level": 8,
+    "name": "Kuba",
+    "capital": "Hawana",
+    "region": "Ameryka Północna",
+    "view": [
+      -79.51,
+      21.52,
+      8.0
+    ],
+    "fact": "W XVII wieku Hawana była jednym z najważniejszych miejsc budowy statków na Karaibach.",
+    "source": "https://whc.unesco.org/en/list/204/",
+    "flagSource": "https://flagcdn.com/cu.svg",
+    "review": "draft"
+  },
+  {
+    "id": "cr",
+    "flagAlt": "Szeroki czerwony pas w środku, po bokach białe i niebieskie pasy poziome.",
+    "iso3": "CRI",
+    "level": 8,
+    "name": "Kostaryka",
+    "capital": "San José",
+    "region": "Ameryka Północna",
+    "view": [
+      -84.24,
+      9.63,
+      7
+    ],
+    "fact": "Wyspa Kokosowa leży na Pacyfiku, aż 550 km od wybrzeża Kostaryki. Porasta ją las deszczowy.",
+    "source": "https://whc.unesco.org/en/list/820/",
+    "flagSource": "https://flagcdn.com/cr.svg",
+    "review": "draft"
+  },
+  {
+    "id": "br",
+    "flagAlt": "Żółty romb na zielonym tle, w środku granatowa kula z gwiazdami.",
+    "iso3": "BRA",
+    "level": 9,
+    "name": "Brazylia",
+    "capital": "Brasília",
+    "region": "Ameryka Południowa",
+    "view": [
+      -54.4,
+      -14.24,
+      58.5
+    ],
+    "fact": "Projektowanie nowej stolicy Brazylii rozpoczęto w głębi kraju w latach 50. XX wieku. Brasília powstała od podstaw.",
+    "source": "https://whc.unesco.org/en/list/445/",
+    "flagSource": "https://flagcdn.com/br.svg",
+    "review": "draft"
+  },
+  {
+    "id": "ar",
+    "flagAlt": "Dwa jasnoniebieskie pasy, a pomiędzy nimi biały ze złotym słońcem.",
+    "iso3": "ARG",
+    "level": 9,
+    "name": "Argentyna",
+    "capital": "Buenos Aires",
+    "region": "Ameryka Południowa",
+    "view": [
+      -63.62,
+      -37.08,
+      45.83
+    ],
+    "fact": "Wodospady Iguazú leżą na granicy Argentyny i Brazylii. Woda spada tam z wysokości około 80 metrów.",
+    "source": "https://whc.unesco.org/en/list/303/",
+    "flagSource": "https://flagcdn.com/ar.svg",
+    "review": "draft"
+  },
+  {
+    "id": "pe",
+    "flagAlt": "Pionowe pasy czerwony, biały i czerwony.",
+    "iso3": "PER",
+    "level": 9,
+    "name": "Peru",
+    "capital": "Lima",
+    "region": "Ameryka Południowa",
+    "view": [
+      -75.01,
+      -9.19,
+      27.46
+    ],
+    "fact": "Machu Picchu leży w górskim lesie na wysokości około 2430 m. Miasto zbudowali Inkowie.",
+    "source": "https://whc.unesco.org/en/list/274/",
+    "flagSource": "https://flagcdn.com/pe.svg",
+    "review": "draft"
+  },
+  {
+    "id": "cl",
+    "flagAlt": "Biała gwiazda na niebieskim kwadracie obok białego pasa, u dołu czerwony pas.",
+    "iso3": "CHL",
+    "level": 9,
+    "name": "Chile",
+    "capital": "Santiago",
+    "region": "Ameryka Południowa",
+    "view": [
+      -72,
+      -36,
+      53
+    ],
+    "fact": "Rapa Nui to miejscowa nazwa Wyspy Wielkanocnej. Jej mieszkańcy wyrzeźbili wielkie kamienne posągi moai.",
+    "source": "https://whc.unesco.org/en/list/715/",
+    "flagSource": "https://flagcdn.com/cl.svg",
+    "review": "draft"
+  },
+  {
+    "id": "co",
+    "flagAlt": "Szeroki żółty pas u góry, pod nim niebieski i czerwony.",
+    "iso3": "COL",
+    "level": 9,
+    "name": "Kolumbia",
+    "capital": "Bogota",
+    "region": "Ameryka Południowa",
+    "view": [
+      -72.95,
+      4.1,
+      25.01
+    ],
+    "fact": "Cartagena nad Morzem Karaibskim ma potężne fortyfikacje, które chroniły jej port.",
+    "source": "https://whc.unesco.org/en/list/285/",
+    "flagSource": "https://flagcdn.com/co.svg",
+    "review": "draft"
+  },
+  {
+    "id": "au",
+    "flagAlt": "Na granatowym tle brytyjska flaga w rogu i sześć białych gwiazd.",
+    "iso3": "AUS",
+    "level": 10,
+    "name": "Australia",
+    "capital": "Canberra",
+    "region": "Australia i Oceania",
+    "view": [
+      134,
+      -27,
+      46
+    ],
+    "fact": "Wielka Rafa Koralowa ciągnie się wzdłuż północno-wschodniego wybrzeża Australii.",
+    "source": "https://whc.unesco.org/en/list/154/",
+    "flagSource": "https://flagcdn.com/au.svg",
+    "review": "draft"
+  },
+  {
+    "id": "nz",
+    "flagAlt": "Na granatowym tle brytyjska flaga w rogu i cztery czerwone gwiazdy z białą obwódką.",
+    "iso3": "NZL",
+    "level": 10,
+    "name": "Nowa Zelandia",
+    "capital": "Wellington",
+    "region": "Australia i Oceania",
+    "view": [
+      172,
+      -41,
+      20
+    ],
+    "fact": "W południowo-zachodniej części Nowej Zelandii lodowce wyrzeźbiły doliny, które po zalaniu przez morze stały się fiordami.",
+    "source": "https://whc.unesco.org/en/list/551/",
+    "flagSource": "https://flagcdn.com/nz.svg",
+    "review": "draft"
+  },
+  {
+    "id": "np",
+    "flagAlt": "Dwa połączone czerwone trójkąty z niebieskim brzegiem, białym księżycem i słońcem.",
+    "iso3": "NPL",
+    "level": 10,
+    "name": "Nepal",
+    "capital": "Katmandu",
+    "region": "Azja",
+    "view": [
+      84.11,
+      28.37,
+      7
+    ],
+    "fact": "Dolina Katmandu kryje siedem zespołów zabytków objętych jednym wpisem UNESCO. Są wśród nich dawne place pałacowe.",
+    "source": "https://whc.unesco.org/en/list/121/",
+    "flagSource": "https://flagcdn.com/np.svg",
+    "review": "draft"
+  },
+  {
+    "id": "kh",
+    "flagAlt": "Biała świątynia na czerwonym pasie między dwoma niebieskimi.",
+    "iso3": "KHM",
+    "level": 10,
+    "name": "Kambodża",
+    "capital": "Phnom Penh",
+    "region": "Azja",
+    "view": [
+      104.96,
+      12.56,
+      7
+    ],
+    "fact": "Na terenie Angkoru można zobaczyć pozostałości kilku kolejnych stolic imperium Khmerów.",
+    "source": "https://whc.unesco.org/en/list/668/",
+    "flagSource": "https://flagcdn.com/kh.svg",
+    "review": "draft"
+  },
+  {
+    "id": "mn",
+    "flagAlt": "Pionowe pasy czerwony, niebieski i czerwony. Po lewej złoty symbol z płomieniem.",
+    "iso3": "MNG",
+    "level": 10,
+    "name": "Mongolia",
+    "capital": "Ułan Bator",
+    "region": "Azja",
+    "view": [
+      103.82,
+      46.86,
+      17.59
+    ],
+    "fact": "W dolinie rzeki Orchon leżało Karakorum, dawna stolica imperium mongolskiego.",
+    "source": "https://whc.unesco.org/en/list/1081/",
+    "flagSource": "https://flagcdn.com/mn.svg",
+    "review": "draft"
+  }
+]

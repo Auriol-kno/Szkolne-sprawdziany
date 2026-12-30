@@ -1,0 +1,2202 @@
+[
+  {
+    "id": "pl-flag",
+    "country": "pl",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Polska",
+    "wrong": [
+      "Japonia",
+      "Czechy"
+    ]
+  },
+  {
+    "id": "pl-capital",
+    "country": "pl",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Warszawa",
+    "wrong": [
+      "Sztokholm",
+      "Rzym"
+    ]
+  },
+  {
+    "id": "pl-fact",
+    "country": "pl",
+    "kind": "fact",
+    "prompt": "Z czego wykuto posągi w kopalniach Wieliczki i Bochni?",
+    "answer": "Z soli",
+    "wrong": [
+      "Z bazaltu",
+      "Z marmuru"
+    ]
+  },
+  {
+    "id": "pl-reverse",
+    "country": "pl",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Polska",
+    "wrong": [
+      "Szwecja",
+      "Włochy"
+    ]
+  },
+  {
+    "id": "jp-flag",
+    "country": "jp",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Japonia",
+    "wrong": [
+      "Szwecja",
+      "Polska"
+    ]
+  },
+  {
+    "id": "jp-capital",
+    "country": "jp",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Tokio",
+    "wrong": [
+      "Rzym",
+      "Praga"
+    ]
+  },
+  {
+    "id": "jp-fact",
+    "country": "jp",
+    "kind": "fact",
+    "prompt": "Jakim rodzajem góry jest Fudżi?",
+    "answer": "Wulkanem",
+    "wrong": [
+      "Wydmą",
+      "Koralowym atolem"
+    ]
+  },
+  {
+    "id": "jp-reverse",
+    "country": "jp",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Japonia",
+    "wrong": [
+      "Włochy",
+      "Czechy"
+    ]
+  },
+  {
+    "id": "se-flag",
+    "country": "se",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Szwecja",
+    "wrong": [
+      "Włochy",
+      "Japonia"
+    ]
+  },
+  {
+    "id": "se-capital",
+    "country": "se",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Sztokholm",
+    "wrong": [
+      "Praga",
+      "Warszawa"
+    ]
+  },
+  {
+    "id": "se-fact",
+    "country": "se",
+    "kind": "fact",
+    "prompt": "Gdzie powstała Birka?",
+    "answer": "Na wyspie na jeziorze",
+    "wrong": [
+      "Na szczycie wulkanu",
+      "Na pustyni"
+    ]
+  },
+  {
+    "id": "se-reverse",
+    "country": "se",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Szwecja",
+    "wrong": [
+      "Czechy",
+      "Polska"
+    ]
+  },
+  {
+    "id": "it-flag",
+    "country": "it",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Włochy",
+    "wrong": [
+      "Czechy",
+      "Szwecja"
+    ]
+  },
+  {
+    "id": "it-capital",
+    "country": "it",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Rzym",
+    "wrong": [
+      "Warszawa",
+      "Tokio"
+    ]
+  },
+  {
+    "id": "it-fact",
+    "country": "it",
+    "kind": "fact",
+    "prompt": "Na ilu wyspach rozrosła się Wenecja?",
+    "answer": "118",
+    "wrong": [
+      "18",
+      "81"
+    ]
+  },
+  {
+    "id": "it-reverse",
+    "country": "it",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Włochy",
+    "wrong": [
+      "Polska",
+      "Japonia"
+    ]
+  },
+  {
+    "id": "cz-flag",
+    "country": "cz",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Czechy",
+    "wrong": [
+      "Polska",
+      "Włochy"
+    ]
+  },
+  {
+    "id": "cz-capital",
+    "country": "cz",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Praga",
+    "wrong": [
+      "Tokio",
+      "Sztokholm"
+    ]
+  },
+  {
+    "id": "cz-fact",
+    "country": "cz",
+    "kind": "fact",
+    "prompt": "Który most znajdziesz w Pradze?",
+    "answer": "Most Karola",
+    "wrong": [
+      "Tower Bridge",
+      "Most Brookliński"
+    ]
+  },
+  {
+    "id": "cz-reverse",
+    "country": "cz",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Czechy",
+    "wrong": [
+      "Japonia",
+      "Szwecja"
+    ]
+  },
+  {
+    "id": "fr-flag",
+    "country": "fr",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Francja",
+    "wrong": [
+      "Niemcy",
+      "Portugalia"
+    ]
+  },
+  {
+    "id": "fr-capital",
+    "country": "fr",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Paryż",
+    "wrong": [
+      "Madryt",
+      "Londyn"
+    ]
+  },
+  {
+    "id": "fr-fact",
+    "country": "fr",
+    "kind": "fact",
+    "prompt": "Która rzeka płynie obok paryskiego Luwru?",
+    "answer": "Sekwana",
+    "wrong": [
+      "Tamiza",
+      "Wisła"
+    ]
+  },
+  {
+    "id": "fr-reverse",
+    "country": "fr",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Francja",
+    "wrong": [
+      "Hiszpania",
+      "Wielka Brytania"
+    ]
+  },
+  {
+    "id": "de-flag",
+    "country": "de",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Niemcy",
+    "wrong": [
+      "Hiszpania",
+      "Francja"
+    ]
+  },
+  {
+    "id": "de-capital",
+    "country": "de",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Berlin",
+    "wrong": [
+      "Londyn",
+      "Lizbona"
+    ]
+  },
+  {
+    "id": "de-fact",
+    "country": "de",
+    "kind": "fact",
+    "prompt": "Ile lat dzieli rozpoczęcie i zakończenie budowy katedry w Kolonii?",
+    "answer": "Ponad 600",
+    "wrong": [
+      "Około 60",
+      "Mniej niż 200"
+    ]
+  },
+  {
+    "id": "de-reverse",
+    "country": "de",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Niemcy",
+    "wrong": [
+      "Wielka Brytania",
+      "Portugalia"
+    ]
+  },
+  {
+    "id": "es-flag",
+    "country": "es",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Hiszpania",
+    "wrong": [
+      "Wielka Brytania",
+      "Niemcy"
+    ]
+  },
+  {
+    "id": "es-capital",
+    "country": "es",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Madryt",
+    "wrong": [
+      "Lizbona",
+      "Paryż"
+    ]
+  },
+  {
+    "id": "es-fact",
+    "country": "es",
+    "kind": "fact",
+    "prompt": "Z którym miastem kojarzymy siedem dzieł Gaudíego?",
+    "answer": "Z Barceloną",
+    "wrong": [
+      "Z Lizboną",
+      "Z Atenami"
+    ]
+  },
+  {
+    "id": "es-reverse",
+    "country": "es",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Hiszpania",
+    "wrong": [
+      "Portugalia",
+      "Francja"
+    ]
+  },
+  {
+    "id": "gb-flag",
+    "country": "gb",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Wielka Brytania",
+    "wrong": [
+      "Portugalia",
+      "Hiszpania"
+    ]
+  },
+  {
+    "id": "gb-capital",
+    "country": "gb",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Londyn",
+    "wrong": [
+      "Paryż",
+      "Berlin"
+    ]
+  },
+  {
+    "id": "gb-fact",
+    "country": "gb",
+    "kind": "fact",
+    "prompt": "Jaki kształt tworzą głazy w Stonehenge?",
+    "answer": "Krąg",
+    "wrong": [
+      "Gwiazdę",
+      "Trójkąt"
+    ]
+  },
+  {
+    "id": "gb-reverse",
+    "country": "gb",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Wielka Brytania",
+    "wrong": [
+      "Francja",
+      "Niemcy"
+    ]
+  },
+  {
+    "id": "pt-flag",
+    "country": "pt",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Portugalia",
+    "wrong": [
+      "Francja",
+      "Wielka Brytania"
+    ]
+  },
+  {
+    "id": "pt-capital",
+    "country": "pt",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Lizbona",
+    "wrong": [
+      "Berlin",
+      "Madryt"
+    ]
+  },
+  {
+    "id": "pt-fact",
+    "country": "pt",
+    "kind": "fact",
+    "prompt": "Czyją wyprawę upamiętnia wieża Belém?",
+    "answer": "Vasco da Gamy",
+    "wrong": [
+      "Jamesa Cooka",
+      "Marco Polo"
+    ]
+  },
+  {
+    "id": "pt-reverse",
+    "country": "pt",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Portugalia",
+    "wrong": [
+      "Niemcy",
+      "Hiszpania"
+    ]
+  },
+  {
+    "id": "no-flag",
+    "country": "no",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Norwegia",
+    "wrong": [
+      "Dania",
+      "Irlandia"
+    ]
+  },
+  {
+    "id": "no-capital",
+    "country": "no",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Oslo",
+    "wrong": [
+      "Helsinki",
+      "Reykjavík"
+    ]
+  },
+  {
+    "id": "no-fact",
+    "country": "no",
+    "kind": "fact",
+    "prompt": "Z czego zbudowano domy na nabrzeżu Bryggen?",
+    "answer": "Z drewna",
+    "wrong": [
+      "Z marmuru",
+      "Z lodu"
+    ]
+  },
+  {
+    "id": "no-reverse",
+    "country": "no",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Norwegia",
+    "wrong": [
+      "Finlandia",
+      "Islandia"
+    ]
+  },
+  {
+    "id": "dk-flag",
+    "country": "dk",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Dania",
+    "wrong": [
+      "Finlandia",
+      "Norwegia"
+    ]
+  },
+  {
+    "id": "dk-capital",
+    "country": "dk",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Kopenhaga",
+    "wrong": [
+      "Reykjavík",
+      "Dublin"
+    ]
+  },
+  {
+    "id": "dk-fact",
+    "country": "dk",
+    "kind": "fact",
+    "prompt": "Jak nazywają się znaki na kamieniach w Jelling?",
+    "answer": "Runy",
+    "wrong": [
+      "Hieroglify",
+      "Nuty"
+    ]
+  },
+  {
+    "id": "dk-reverse",
+    "country": "dk",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Dania",
+    "wrong": [
+      "Islandia",
+      "Irlandia"
+    ]
+  },
+  {
+    "id": "fi-flag",
+    "country": "fi",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Finlandia",
+    "wrong": [
+      "Islandia",
+      "Dania"
+    ]
+  },
+  {
+    "id": "fi-capital",
+    "country": "fi",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Helsinki",
+    "wrong": [
+      "Dublin",
+      "Oslo"
+    ]
+  },
+  {
+    "id": "fi-fact",
+    "country": "fi",
+    "kind": "fact",
+    "prompt": "Gdzie zbudowano twierdzę Suomenlinna?",
+    "answer": "Na kilku wyspach",
+    "wrong": [
+      "W kraterze wulkanu",
+      "Pod lodowcem"
+    ]
+  },
+  {
+    "id": "fi-reverse",
+    "country": "fi",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Finlandia",
+    "wrong": [
+      "Irlandia",
+      "Norwegia"
+    ]
+  },
+  {
+    "id": "is-flag",
+    "country": "is",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Islandia",
+    "wrong": [
+      "Irlandia",
+      "Finlandia"
+    ]
+  },
+  {
+    "id": "is-capital",
+    "country": "is",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Reykjavík",
+    "wrong": [
+      "Oslo",
+      "Kopenhaga"
+    ]
+  },
+  {
+    "id": "is-fact",
+    "country": "is",
+    "kind": "fact",
+    "prompt": "Gdzie obradowali uczestnicy zgromadzenia w Thingvellir?",
+    "answer": "Na świeżym powietrzu",
+    "wrong": [
+      "W pałacu",
+      "W kopalni"
+    ]
+  },
+  {
+    "id": "is-reverse",
+    "country": "is",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Islandia",
+    "wrong": [
+      "Norwegia",
+      "Dania"
+    ]
+  },
+  {
+    "id": "ie-flag",
+    "country": "ie",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Irlandia",
+    "wrong": [
+      "Norwegia",
+      "Islandia"
+    ]
+  },
+  {
+    "id": "ie-capital",
+    "country": "ie",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Dublin",
+    "wrong": [
+      "Kopenhaga",
+      "Helsinki"
+    ]
+  },
+  {
+    "id": "ie-fact",
+    "country": "ie",
+    "kind": "fact",
+    "prompt": "Nad którą rzeką leży Newgrange?",
+    "answer": "Boyne",
+    "wrong": [
+      "Dunaj",
+      "Nil"
+    ]
+  },
+  {
+    "id": "ie-reverse",
+    "country": "ie",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Irlandia",
+    "wrong": [
+      "Dania",
+      "Finlandia"
+    ]
+  },
+  {
+    "id": "at-flag",
+    "country": "at",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Austria",
+    "wrong": [
+      "Szwajcaria",
+      "Chorwacja"
+    ]
+  },
+  {
+    "id": "at-capital",
+    "country": "at",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Wiedeń",
+    "wrong": [
+      "Budapeszt",
+      "Bratysława"
+    ]
+  },
+  {
+    "id": "at-fact",
+    "country": "at",
+    "kind": "fact",
+    "prompt": "Który ród mieszkał w Schönbrunnie?",
+    "answer": "Habsburgowie",
+    "wrong": [
+      "Piastowie",
+      "Jagiellonowie"
+    ]
+  },
+  {
+    "id": "at-reverse",
+    "country": "at",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Austria",
+    "wrong": [
+      "Węgry",
+      "Słowacja"
+    ]
+  },
+  {
+    "id": "ch-flag",
+    "country": "ch",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Szwajcaria",
+    "wrong": [
+      "Węgry",
+      "Austria"
+    ]
+  },
+  {
+    "id": "ch-capital",
+    "country": "ch",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Berno",
+    "wrong": [
+      "Bratysława",
+      "Zagrzeb"
+    ]
+  },
+  {
+    "id": "ch-fact",
+    "country": "ch",
+    "kind": "fact",
+    "prompt": "Czym jest Aletsch?",
+    "answer": "Lodowcem",
+    "wrong": [
+      "Wodospadem",
+      "Wulkanem"
+    ]
+  },
+  {
+    "id": "ch-reverse",
+    "country": "ch",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Szwajcaria",
+    "wrong": [
+      "Słowacja",
+      "Chorwacja"
+    ]
+  },
+  {
+    "id": "hu-flag",
+    "country": "hu",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Węgry",
+    "wrong": [
+      "Słowacja",
+      "Szwajcaria"
+    ]
+  },
+  {
+    "id": "hu-capital",
+    "country": "hu",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Budapeszt",
+    "wrong": [
+      "Zagrzeb",
+      "Wiedeń"
+    ]
+  },
+  {
+    "id": "hu-fact",
+    "country": "hu",
+    "kind": "fact",
+    "prompt": "Kto zbudował starożytne Aquincum?",
+    "answer": "Rzymianie",
+    "wrong": [
+      "Wikingowie",
+      "Majowie"
+    ]
+  },
+  {
+    "id": "hu-reverse",
+    "country": "hu",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Węgry",
+    "wrong": [
+      "Chorwacja",
+      "Austria"
+    ]
+  },
+  {
+    "id": "sk-flag",
+    "country": "sk",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Słowacja",
+    "wrong": [
+      "Chorwacja",
+      "Węgry"
+    ]
+  },
+  {
+    "id": "sk-capital",
+    "country": "sk",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Bratysława",
+    "wrong": [
+      "Wiedeń",
+      "Berno"
+    ]
+  },
+  {
+    "id": "sk-fact",
+    "country": "sk",
+    "kind": "fact",
+    "prompt": "Co napędzało rozwój Bańskiej Szczawnicy?",
+    "answer": "Górnictwo",
+    "wrong": [
+      "Połowy wielorybów",
+      "Budowa statków morskich"
+    ]
+  },
+  {
+    "id": "sk-reverse",
+    "country": "sk",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Słowacja",
+    "wrong": [
+      "Austria",
+      "Szwajcaria"
+    ]
+  },
+  {
+    "id": "hr-flag",
+    "country": "hr",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Chorwacja",
+    "wrong": [
+      "Austria",
+      "Słowacja"
+    ]
+  },
+  {
+    "id": "hr-capital",
+    "country": "hr",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Zagrzeb",
+    "wrong": [
+      "Berno",
+      "Budapeszt"
+    ]
+  },
+  {
+    "id": "hr-fact",
+    "country": "hr",
+    "kind": "fact",
+    "prompt": "Nad którym morzem leży Dubrownik?",
+    "answer": "Adriatyckim",
+    "wrong": [
+      "Bałtyckim",
+      "Czarnym"
+    ]
+  },
+  {
+    "id": "hr-reverse",
+    "country": "hr",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Chorwacja",
+    "wrong": [
+      "Szwajcaria",
+      "Węgry"
+    ]
+  },
+  {
+    "id": "gr-flag",
+    "country": "gr",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Grecja",
+    "wrong": [
+      "Bułgaria",
+      "Estonia"
+    ]
+  },
+  {
+    "id": "gr-capital",
+    "country": "gr",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Ateny",
+    "wrong": [
+      "Bukareszt",
+      "Wilno"
+    ]
+  },
+  {
+    "id": "gr-fact",
+    "country": "gr",
+    "kind": "fact",
+    "prompt": "Która budowla stoi na ateńskim Akropolu?",
+    "answer": "Partenon",
+    "wrong": [
+      "Koloseum",
+      "Tadź Mahal"
+    ]
+  },
+  {
+    "id": "gr-reverse",
+    "country": "gr",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Grecja",
+    "wrong": [
+      "Rumunia",
+      "Litwa"
+    ]
+  },
+  {
+    "id": "bg-flag",
+    "country": "bg",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Bułgaria",
+    "wrong": [
+      "Rumunia",
+      "Grecja"
+    ]
+  },
+  {
+    "id": "bg-capital",
+    "country": "bg",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Sofia",
+    "wrong": [
+      "Wilno",
+      "Tallinn"
+    ]
+  },
+  {
+    "id": "bg-fact",
+    "country": "bg",
+    "kind": "fact",
+    "prompt": "Na czym leży stary Nesebyr?",
+    "answer": "Na skalistym półwyspie",
+    "wrong": [
+      "Na lodowcu",
+      "Na rafie koralowej"
+    ]
+  },
+  {
+    "id": "bg-reverse",
+    "country": "bg",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Bułgaria",
+    "wrong": [
+      "Litwa",
+      "Estonia"
+    ]
+  },
+  {
+    "id": "ro-flag",
+    "country": "ro",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Rumunia",
+    "wrong": [
+      "Litwa",
+      "Bułgaria"
+    ]
+  },
+  {
+    "id": "ro-capital",
+    "country": "ro",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Bukareszt",
+    "wrong": [
+      "Tallinn",
+      "Ateny"
+    ]
+  },
+  {
+    "id": "ro-fact",
+    "country": "ro",
+    "kind": "fact",
+    "prompt": "Do którego morza uchodzi Dunaj?",
+    "answer": "Czarnego",
+    "wrong": [
+      "Północnego",
+      "Czerwonego"
+    ]
+  },
+  {
+    "id": "ro-reverse",
+    "country": "ro",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Rumunia",
+    "wrong": [
+      "Estonia",
+      "Grecja"
+    ]
+  },
+  {
+    "id": "lt-flag",
+    "country": "lt",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Litwa",
+    "wrong": [
+      "Estonia",
+      "Rumunia"
+    ]
+  },
+  {
+    "id": "lt-capital",
+    "country": "lt",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Wilno",
+    "wrong": [
+      "Ateny",
+      "Sofia"
+    ]
+  },
+  {
+    "id": "lt-fact",
+    "country": "lt",
+    "kind": "fact",
+    "prompt": "Jak długa jest cała Mierzeja Kurońska?",
+    "answer": "98 km",
+    "wrong": [
+      "9 km",
+      "980 km"
+    ]
+  },
+  {
+    "id": "lt-reverse",
+    "country": "lt",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Litwa",
+    "wrong": [
+      "Grecja",
+      "Bułgaria"
+    ]
+  },
+  {
+    "id": "ee-flag",
+    "country": "ee",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Estonia",
+    "wrong": [
+      "Grecja",
+      "Litwa"
+    ]
+  },
+  {
+    "id": "ee-capital",
+    "country": "ee",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Tallinn",
+    "wrong": [
+      "Sofia",
+      "Bukareszt"
+    ]
+  },
+  {
+    "id": "ee-fact",
+    "country": "ee",
+    "kind": "fact",
+    "prompt": "Do jakiego związku należał Tallinn?",
+    "answer": "Do Hanzy",
+    "wrong": [
+      "Do unii kalmarskiej",
+      "Do Związku Morskiego Aten"
+    ]
+  },
+  {
+    "id": "ee-reverse",
+    "country": "ee",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Estonia",
+    "wrong": [
+      "Bułgaria",
+      "Rumunia"
+    ]
+  },
+  {
+    "id": "cn-flag",
+    "country": "cn",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Chiny",
+    "wrong": [
+      "Indie",
+      "Wietnam"
+    ]
+  },
+  {
+    "id": "cn-capital",
+    "country": "cn",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Pekin",
+    "wrong": [
+      "Seul",
+      "Bangkok"
+    ]
+  },
+  {
+    "id": "cn-fact",
+    "country": "cn",
+    "kind": "fact",
+    "prompt": "Z której strony miał chronić Chiny Wielki Mur?",
+    "answer": "Od północy",
+    "wrong": [
+      "Od wschodu",
+      "Od południa"
+    ]
+  },
+  {
+    "id": "cn-reverse",
+    "country": "cn",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Chiny",
+    "wrong": [
+      "Korea Południowa",
+      "Tajlandia"
+    ]
+  },
+  {
+    "id": "in-flag",
+    "country": "in",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Indie",
+    "wrong": [
+      "Korea Południowa",
+      "Chiny"
+    ]
+  },
+  {
+    "id": "in-capital",
+    "country": "in",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Nowe Delhi",
+    "wrong": [
+      "Bangkok",
+      "Hanoi"
+    ]
+  },
+  {
+    "id": "in-fact",
+    "country": "in",
+    "kind": "fact",
+    "prompt": "Z czego zbudowano główną część Tadź Mahal?",
+    "answer": "Z białego marmuru",
+    "wrong": [
+      "Z drewna",
+      "Z czarnego bazaltu"
+    ]
+  },
+  {
+    "id": "in-reverse",
+    "country": "in",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Indie",
+    "wrong": [
+      "Tajlandia",
+      "Wietnam"
+    ]
+  },
+  {
+    "id": "kr-flag",
+    "country": "kr",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Korea Południowa",
+    "wrong": [
+      "Tajlandia",
+      "Indie"
+    ]
+  },
+  {
+    "id": "kr-capital",
+    "country": "kr",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Seul",
+    "wrong": [
+      "Hanoi",
+      "Pekin"
+    ]
+  },
+  {
+    "id": "kr-fact",
+    "country": "kr",
+    "kind": "fact",
+    "prompt": "Co osłania od tyłu wioski Hahoe i Yangdong?",
+    "answer": "Zalesione góry",
+    "wrong": [
+      "Pustynne wydmy",
+      "Lodowce"
+    ]
+  },
+  {
+    "id": "kr-reverse",
+    "country": "kr",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Korea Południowa",
+    "wrong": [
+      "Wietnam",
+      "Chiny"
+    ]
+  },
+  {
+    "id": "th-flag",
+    "country": "th",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Tajlandia",
+    "wrong": [
+      "Wietnam",
+      "Korea Południowa"
+    ]
+  },
+  {
+    "id": "th-capital",
+    "country": "th",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Bangkok",
+    "wrong": [
+      "Pekin",
+      "Nowe Delhi"
+    ]
+  },
+  {
+    "id": "th-fact",
+    "country": "th",
+    "kind": "fact",
+    "prompt": "Jak nazywało się królestwo ze stolicą w Sukhothai?",
+    "answer": "Syjam",
+    "wrong": [
+      "Persja",
+      "Nubia"
+    ]
+  },
+  {
+    "id": "th-reverse",
+    "country": "th",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Tajlandia",
+    "wrong": [
+      "Chiny",
+      "Indie"
+    ]
+  },
+  {
+    "id": "vn-flag",
+    "country": "vn",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Wietnam",
+    "wrong": [
+      "Chiny",
+      "Tajlandia"
+    ]
+  },
+  {
+    "id": "vn-capital",
+    "country": "vn",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Hanoi",
+    "wrong": [
+      "Nowe Delhi",
+      "Seul"
+    ]
+  },
+  {
+    "id": "vn-fact",
+    "country": "vn",
+    "kind": "fact",
+    "prompt": "Ile wysp i wysepek w zatoce Ha Long i archipelagu Cat Ba obejmuje wpis UNESCO?",
+    "answer": "1133",
+    "wrong": [
+      "113",
+      "33"
+    ]
+  },
+  {
+    "id": "vn-reverse",
+    "country": "vn",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Wietnam",
+    "wrong": [
+      "Indie",
+      "Korea Południowa"
+    ]
+  },
+  {
+    "id": "eg-flag",
+    "country": "eg",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Egipt",
+    "wrong": [
+      "Maroko",
+      "Tunezja"
+    ]
+  },
+  {
+    "id": "eg-capital",
+    "country": "eg",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Kair",
+    "wrong": [
+      "Nairobi",
+      "Dodoma"
+    ]
+  },
+  {
+    "id": "eg-fact",
+    "country": "eg",
+    "kind": "fact",
+    "prompt": "Jakie budowle rozsławiły Gizę?",
+    "answer": "Piramidy",
+    "wrong": [
+      "Pagody",
+      "Amfiteatry"
+    ]
+  },
+  {
+    "id": "eg-reverse",
+    "country": "eg",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Egipt",
+    "wrong": [
+      "Kenia",
+      "Tanzania"
+    ]
+  },
+  {
+    "id": "ma-flag",
+    "country": "ma",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Maroko",
+    "wrong": [
+      "Kenia",
+      "Egipt"
+    ]
+  },
+  {
+    "id": "ma-capital",
+    "country": "ma",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Rabat",
+    "wrong": [
+      "Dodoma",
+      "Tunis"
+    ]
+  },
+  {
+    "id": "ma-fact",
+    "country": "ma",
+    "kind": "fact",
+    "prompt": "Które miasto zostało dawniej stolicą po Marrakeszu?",
+    "answer": "Fez",
+    "wrong": [
+      "Kair",
+      "Tunis"
+    ]
+  },
+  {
+    "id": "ma-reverse",
+    "country": "ma",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Maroko",
+    "wrong": [
+      "Tanzania",
+      "Tunezja"
+    ]
+  },
+  {
+    "id": "ke-flag",
+    "country": "ke",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Kenia",
+    "wrong": [
+      "Tanzania",
+      "Maroko"
+    ]
+  },
+  {
+    "id": "ke-capital",
+    "country": "ke",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Nairobi",
+    "wrong": [
+      "Tunis",
+      "Kair"
+    ]
+  },
+  {
+    "id": "ke-fact",
+    "country": "ke",
+    "kind": "fact",
+    "prompt": "Które gady rozmnażają się nad jeziorem Turkana?",
+    "answer": "Krokodyle nilowe",
+    "wrong": [
+      "Legwany morskie",
+      "Warany z Komodo"
+    ]
+  },
+  {
+    "id": "ke-reverse",
+    "country": "ke",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Kenia",
+    "wrong": [
+      "Tunezja",
+      "Egipt"
+    ]
+  },
+  {
+    "id": "tz-flag",
+    "country": "tz",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Tanzania",
+    "wrong": [
+      "Tunezja",
+      "Kenia"
+    ]
+  },
+  {
+    "id": "tz-capital",
+    "country": "tz",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Dodoma",
+    "wrong": [
+      "Kair",
+      "Rabat"
+    ]
+  },
+  {
+    "id": "tz-fact",
+    "country": "tz",
+    "kind": "fact",
+    "prompt": "Jak wysoko sięga Kilimandżaro?",
+    "answer": "5895 m",
+    "wrong": [
+      "3776 m",
+      "8849 m"
+    ]
+  },
+  {
+    "id": "tz-reverse",
+    "country": "tz",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Tanzania",
+    "wrong": [
+      "Egipt",
+      "Maroko"
+    ]
+  },
+  {
+    "id": "tn-flag",
+    "country": "tn",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Tunezja",
+    "wrong": [
+      "Egipt",
+      "Tanzania"
+    ]
+  },
+  {
+    "id": "tn-capital",
+    "country": "tn",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Tunis",
+    "wrong": [
+      "Rabat",
+      "Nairobi"
+    ]
+  },
+  {
+    "id": "tn-fact",
+    "country": "tn",
+    "kind": "fact",
+    "prompt": "W którym wieku założono Kairuan?",
+    "answer": "W VII wieku",
+    "wrong": [
+      "W VI wieku",
+      "W IX wieku"
+    ]
+  },
+  {
+    "id": "tn-reverse",
+    "country": "tn",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Tunezja",
+    "wrong": [
+      "Maroko",
+      "Kenia"
+    ]
+  },
+  {
+    "id": "ca-flag",
+    "country": "ca",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Kanada",
+    "wrong": [
+      "Stany Zjednoczone",
+      "Kostaryka"
+    ]
+  },
+  {
+    "id": "ca-capital",
+    "country": "ca",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Ottawa",
+    "wrong": [
+      "Meksyk",
+      "Hawana"
+    ]
+  },
+  {
+    "id": "ca-fact",
+    "country": "ca",
+    "kind": "fact",
+    "prompt": "Czyje skamieniałości znaleziono w łupkach z Burgess?",
+    "answer": "Zwierząt morskich",
+    "wrong": [
+      "Pustynnych wielbłądów",
+      "Ptaków polarnych"
+    ]
+  },
+  {
+    "id": "ca-reverse",
+    "country": "ca",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Kanada",
+    "wrong": [
+      "Meksyk",
+      "Kuba"
+    ]
+  },
+  {
+    "id": "us-flag",
+    "country": "us",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Stany Zjednoczone",
+    "wrong": [
+      "Meksyk",
+      "Kanada"
+    ]
+  },
+  {
+    "id": "us-capital",
+    "country": "us",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Waszyngton",
+    "wrong": [
+      "Hawana",
+      "San José"
+    ]
+  },
+  {
+    "id": "us-fact",
+    "country": "us",
+    "kind": "fact",
+    "prompt": "Która rzeka wyrzeźbiła Wielki Kanion?",
+    "answer": "Kolorado",
+    "wrong": [
+      "Missisipi",
+      "Jukon"
+    ]
+  },
+  {
+    "id": "us-reverse",
+    "country": "us",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Stany Zjednoczone",
+    "wrong": [
+      "Kuba",
+      "Kostaryka"
+    ]
+  },
+  {
+    "id": "mx-flag",
+    "country": "mx",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Meksyk",
+    "wrong": [
+      "Kuba",
+      "Stany Zjednoczone"
+    ]
+  },
+  {
+    "id": "mx-capital",
+    "country": "mx",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Meksyk",
+    "wrong": [
+      "San José",
+      "Ottawa"
+    ]
+  },
+  {
+    "id": "mx-fact",
+    "country": "mx",
+    "kind": "fact",
+    "prompt": "Na którym półwyspie leży Chichén Itzá?",
+    "answer": "Jukatan",
+    "wrong": [
+      "Apenińskim",
+      "Iberyjskim"
+    ]
+  },
+  {
+    "id": "mx-reverse",
+    "country": "mx",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Meksyk",
+    "wrong": [
+      "Kostaryka",
+      "Kanada"
+    ]
+  },
+  {
+    "id": "cu-flag",
+    "country": "cu",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Kuba",
+    "wrong": [
+      "Kostaryka",
+      "Meksyk"
+    ]
+  },
+  {
+    "id": "cu-capital",
+    "country": "cu",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Hawana",
+    "wrong": [
+      "Ottawa",
+      "Waszyngton"
+    ]
+  },
+  {
+    "id": "cu-fact",
+    "country": "cu",
+    "kind": "fact",
+    "prompt": "Co w XVII wieku budowano w stoczniach Hawany?",
+    "answer": "Statki",
+    "wrong": [
+      "Samoloty",
+      "Lokomotywy"
+    ]
+  },
+  {
+    "id": "cu-reverse",
+    "country": "cu",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Kuba",
+    "wrong": [
+      "Kanada",
+      "Stany Zjednoczone"
+    ]
+  },
+  {
+    "id": "cr-flag",
+    "country": "cr",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Kostaryka",
+    "wrong": [
+      "Kanada",
+      "Kuba"
+    ]
+  },
+  {
+    "id": "cr-capital",
+    "country": "cr",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "San José",
+    "wrong": [
+      "Waszyngton",
+      "Meksyk"
+    ]
+  },
+  {
+    "id": "cr-fact",
+    "country": "cr",
+    "kind": "fact",
+    "prompt": "Na którym oceanie leży kostarykańska Wyspa Kokosowa?",
+    "answer": "Spokojnym",
+    "wrong": [
+      "Indyjskim",
+      "Atlantyckim"
+    ]
+  },
+  {
+    "id": "cr-reverse",
+    "country": "cr",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Kostaryka",
+    "wrong": [
+      "Stany Zjednoczone",
+      "Meksyk"
+    ]
+  },
+  {
+    "id": "br-flag",
+    "country": "br",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Brazylia",
+    "wrong": [
+      "Argentyna",
+      "Kolumbia"
+    ]
+  },
+  {
+    "id": "br-capital",
+    "country": "br",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Brasília",
+    "wrong": [
+      "Lima",
+      "Santiago"
+    ]
+  },
+  {
+    "id": "br-fact",
+    "country": "br",
+    "kind": "fact",
+    "prompt": "Gdzie zaplanowano nową stolicę Brazylii?",
+    "answer": "W głębi kraju",
+    "wrong": [
+      "Na wyspie oceanicznej",
+      "Na wybrzeżu Atlantyku"
+    ]
+  },
+  {
+    "id": "br-reverse",
+    "country": "br",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Brazylia",
+    "wrong": [
+      "Peru",
+      "Chile"
+    ]
+  },
+  {
+    "id": "ar-flag",
+    "country": "ar",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Argentyna",
+    "wrong": [
+      "Peru",
+      "Brazylia"
+    ]
+  },
+  {
+    "id": "ar-capital",
+    "country": "ar",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Buenos Aires",
+    "wrong": [
+      "Santiago",
+      "Bogota"
+    ]
+  },
+  {
+    "id": "ar-fact",
+    "country": "ar",
+    "kind": "fact",
+    "prompt": "Z jakim krajem Argentyna dzieli wodospady Iguazú?",
+    "answer": "Z Brazylią",
+    "wrong": [
+      "Z Chile",
+      "Z Peru"
+    ]
+  },
+  {
+    "id": "ar-reverse",
+    "country": "ar",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Argentyna",
+    "wrong": [
+      "Chile",
+      "Kolumbia"
+    ]
+  },
+  {
+    "id": "pe-flag",
+    "country": "pe",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Peru",
+    "wrong": [
+      "Chile",
+      "Argentyna"
+    ]
+  },
+  {
+    "id": "pe-capital",
+    "country": "pe",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Lima",
+    "wrong": [
+      "Bogota",
+      "Brasília"
+    ]
+  },
+  {
+    "id": "pe-fact",
+    "country": "pe",
+    "kind": "fact",
+    "prompt": "Kto zbudował Machu Picchu?",
+    "answer": "Inkowie",
+    "wrong": [
+      "Majowie",
+      "Rzymianie"
+    ]
+  },
+  {
+    "id": "pe-reverse",
+    "country": "pe",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Peru",
+    "wrong": [
+      "Kolumbia",
+      "Brazylia"
+    ]
+  },
+  {
+    "id": "cl-flag",
+    "country": "cl",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Chile",
+    "wrong": [
+      "Kolumbia",
+      "Peru"
+    ]
+  },
+  {
+    "id": "cl-capital",
+    "country": "cl",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Santiago",
+    "wrong": [
+      "Brasília",
+      "Buenos Aires"
+    ]
+  },
+  {
+    "id": "cl-fact",
+    "country": "cl",
+    "kind": "fact",
+    "prompt": "Jak nazywają się kamienne posągi na Rapa Nui?",
+    "answer": "Moai",
+    "wrong": [
+      "Runy",
+      "Pagody"
+    ]
+  },
+  {
+    "id": "cl-reverse",
+    "country": "cl",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Chile",
+    "wrong": [
+      "Brazylia",
+      "Argentyna"
+    ]
+  },
+  {
+    "id": "co-flag",
+    "country": "co",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Kolumbia",
+    "wrong": [
+      "Brazylia",
+      "Chile"
+    ]
+  },
+  {
+    "id": "co-capital",
+    "country": "co",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Bogota",
+    "wrong": [
+      "Buenos Aires",
+      "Lima"
+    ]
+  },
+  {
+    "id": "co-fact",
+    "country": "co",
+    "kind": "fact",
+    "prompt": "Nad którym morzem leży kolumbijska Cartagena?",
+    "answer": "Karaibskim",
+    "wrong": [
+      "Śródziemnym",
+      "Czarnym"
+    ]
+  },
+  {
+    "id": "co-reverse",
+    "country": "co",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Kolumbia",
+    "wrong": [
+      "Argentyna",
+      "Peru"
+    ]
+  },
+  {
+    "id": "au-flag",
+    "country": "au",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Australia",
+    "wrong": [
+      "Nowa Zelandia",
+      "Mongolia"
+    ]
+  },
+  {
+    "id": "au-capital",
+    "country": "au",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Canberra",
+    "wrong": [
+      "Katmandu",
+      "Phnom Penh"
+    ]
+  },
+  {
+    "id": "au-fact",
+    "country": "au",
+    "kind": "fact",
+    "prompt": "Przy którym wybrzeżu Australii leży Wielka Rafa Koralowa?",
+    "answer": "Północno-wschodnim",
+    "wrong": [
+      "Południowo-zachodnim",
+      "Południowym"
+    ]
+  },
+  {
+    "id": "au-reverse",
+    "country": "au",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Australia",
+    "wrong": [
+      "Nepal",
+      "Kambodża"
+    ]
+  },
+  {
+    "id": "nz-flag",
+    "country": "nz",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Nowa Zelandia",
+    "wrong": [
+      "Nepal",
+      "Australia"
+    ]
+  },
+  {
+    "id": "nz-capital",
+    "country": "nz",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Wellington",
+    "wrong": [
+      "Phnom Penh",
+      "Ułan Bator"
+    ]
+  },
+  {
+    "id": "nz-fact",
+    "country": "nz",
+    "kind": "fact",
+    "prompt": "Co wyrzeźbiło doliny dzisiejszych fiordów Nowej Zelandii?",
+    "answer": "Lodowce",
+    "wrong": [
+      "Wiatr na pustyni",
+      "Rafy koralowe"
+    ]
+  },
+  {
+    "id": "nz-reverse",
+    "country": "nz",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Nowa Zelandia",
+    "wrong": [
+      "Kambodża",
+      "Mongolia"
+    ]
+  },
+  {
+    "id": "np-flag",
+    "country": "np",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Nepal",
+    "wrong": [
+      "Kambodża",
+      "Nowa Zelandia"
+    ]
+  },
+  {
+    "id": "np-capital",
+    "country": "np",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Katmandu",
+    "wrong": [
+      "Ułan Bator",
+      "Canberra"
+    ]
+  },
+  {
+    "id": "np-fact",
+    "country": "np",
+    "kind": "fact",
+    "prompt": "Ile zespołów zabytków obejmuje wpis UNESCO w Dolinie Katmandu?",
+    "answer": "Siedem",
+    "wrong": [
+      "Trzy",
+      "Dwanaście"
+    ]
+  },
+  {
+    "id": "np-reverse",
+    "country": "np",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Nepal",
+    "wrong": [
+      "Mongolia",
+      "Australia"
+    ]
+  },
+  {
+    "id": "kh-flag",
+    "country": "kh",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Kambodża",
+    "wrong": [
+      "Mongolia",
+      "Nepal"
+    ]
+  },
+  {
+    "id": "kh-capital",
+    "country": "kh",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Phnom Penh",
+    "wrong": [
+      "Canberra",
+      "Wellington"
+    ]
+  },
+  {
+    "id": "kh-fact",
+    "country": "kh",
+    "kind": "fact",
+    "prompt": "Czyje dawne stolice kryje Angkor?",
+    "answer": "Khmerów",
+    "wrong": [
+      "Inków",
+      "Wikingów"
+    ]
+  },
+  {
+    "id": "kh-reverse",
+    "country": "kh",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Kambodża",
+    "wrong": [
+      "Australia",
+      "Nowa Zelandia"
+    ]
+  },
+  {
+    "id": "mn-flag",
+    "country": "mn",
+    "kind": "flag",
+    "prompt": "Do którego kraju należy ta flaga?",
+    "answer": "Mongolia",
+    "wrong": [
+      "Australia",
+      "Kambodża"
+    ]
+  },
+  {
+    "id": "mn-capital",
+    "country": "mn",
+    "kind": "capital",
+    "prompt": "Które miasto jest stolicą tego kraju?",
+    "answer": "Ułan Bator",
+    "wrong": [
+      "Wellington",
+      "Katmandu"
+    ]
+  },
+  {
+    "id": "mn-fact",
+    "country": "mn",
+    "kind": "fact",
+    "prompt": "Jak nazywała się dawna stolica w dolinie Orchonu?",
+    "answer": "Karakorum",
+    "wrong": [
+      "Angkor",
+      "Memfis"
+    ]
+  },
+  {
+    "id": "mn-reverse",
+    "country": "mn",
+    "kind": "reverse",
+    "prompt": "Który kraj ma tę stolicę?",
+    "answer": "Mongolia",
+    "wrong": [
+      "Nowa Zelandia",
+      "Nepal"
+    ]
+  }
+]
