@@ -1,0 +1,50 @@
+ng|kultura|Nigeryjskie kino nazywa się Nollywood. Co roku powstają tam setki filmów oglądanych w całej Afryce.|Co powstaje w nigeryjskim Nollywood?|Filmy|Samoloty|Perfumy
+ng|historia|Ponad 2 tysiące lat temu ludzie kultury Nok lepili z gliny i wypalali niezwykłe rzeźby głów i postaci.|Z czego powstawały słynne rzeźby kultury Nok w Nigerii?|Z wypalanej gliny|Z białego marmuru|Z kolorowego szkła
+ng|przyroda|Rzeka Niger wpada w Nigerii do oceanu wieloma ramionami. Tworzy ogromną deltę porośniętą lasami namorzynowymi.|Co tworzy rzeka Niger przy ujściu do oceanu w Nigerii?|Ogromną deltę|Wysoki wodospad|Skalny kanion
+ng|kultura|Nigeryjski pisarz Wole Soyinka dostał w 1986 roku literacką Nagrodę Nobla. Pisze dramaty, wiersze i powieści.
+ng|miejsce|Święty gaj Osun w Oshogbo to stary las nad rzeką. Wśród drzew stoją rzeźby i kapliczki ludu Joruba.
+gh|kultura|Kente to barwna tkanina z Ghany, zszywana z wąskich pasków. Jej kolory i wzory mają swoje znaczenia.|Czym jest kente z Ghany?|Barwną tkaniną|Ostrą przyprawą|Drewnianą łodzią
+gh|przyroda|Jezioro Wolta jest dziełem ludzi. Powstało w latach 60. XX wieku, gdy na rzece zbudowano zaporę Akosombo.|Jak powstało wielkie jezioro Wolta w Ghanie?|Zbudowano zaporę|Wybuchł wulkan|Stopniał lodowiec
+gh|życie|W Ghanie dzieci często dostają imię od dnia tygodnia, w którym się urodziły. Kofi to chłopiec z piątku.|Od czego często pochodzi imię dziecka w Ghanie?|Od dnia tygodnia|Od koloru oczu|Od nazwy ulicy
+gh|przyroda|W parku Kakum można przejść po wiszących kładkach wśród koron drzew, wysoko nad dnem lasu deszczowego.
+gh|historia|Ghanę nazywano kiedyś Złotym Wybrzeżem. Kunsztowne ozdoby ze złota tworzyli tu mistrzowie z ludu Aszanti.
+ci|miejsce|Ogromna bazylika w Jamusukro ma kopułę i kolumny wzorowane na Bazylice Świętego Piotra w Watykanie.|Na czym wzorowano bazylikę w Jamusukro na Wybrzeżu Kości Słoniowej?|Na Bazylice Świętego Piotra|Na wieży Eiffla|Na zamku w Malborku
+ci|życie|Na Wybrzeżu Kości Słoniowej uprawia się mnóstwo kakaowców. Z ich ziaren powstają kakao i czekolada.|Co powstaje z ziaren kakaowca z Wybrzeża Kości Słoniowej?|Czekolada|Karmel|Chałwa
+ci|przyroda|W lesie deszczowym Parku Taï szympansy rozłupują twarde orzechy. Używają kamieni i gałęzi jak młotków.|Czym szympansy z Parku Taï na Wybrzeżu Kości Słoniowej tłuką orzechy?|Kamieniami i gałęziami|Kłami słoni|Muszlami żółwi
+ci|kultura|Zaouli to taniec ludu Guro. Tancerz w kolorowej masce niezwykle szybko porusza stopami w rytm bębnów.
+ci|życie|Attiéké przypomina kuskus, ale powstaje ze sfermentowanego, tartego manioku. Podaje się je często z rybą.
+bf|kultura|Co dwa lata w Burkina Faso odbywa się FESPACO, wielki festiwal afrykańskich filmów. Główną nagrodą jest złoty koń.|Co pokazuje się na festiwalu FESPACO w Burkina Faso?|Afrykańskie filmy|Rzeźby z lodu|Zabytkowe samochody
+bf|miejsce|W wiosce Tiébélé kobiety zdobią gliniane ściany domów geometrycznymi wzorami w czerni, bieli i czerwieni.|Czym ozdobione są domy w wiosce Tiébélé w Burkina Faso?|Geometrycznymi wzorami|Kolorowym szkłem|Morskimi muszlami
+bf|historia|Do 1984 roku kraj nazywał się Górna Wolta. Nowa nazwa znaczy mniej więcej „kraj prawych ludzi”.|Jak dawniej nazywało się Burkina Faso?|Górna Wolta|Złote Wybrzeże|Dahomej
+bf|przyroda|W stawie w Bazoulé żyją krokodyle uważane za święte. Mieszkańcy wioski od pokoleń otaczają je szacunkiem.
+bf|życie|Rolnik Yacouba Sawadogo zatrzymywał deszczówkę w dołkach z nawozem. Tak na jałowej ziemi wyhodował las.
+tg|miejsce|W krainie Koutammakou lud Batammariba buduje domy z gliny. Wyglądają jak małe wieże, a na dachach bywają spichlerze.|Co przypominają gliniane domy ludu Batammariba w Togo?|Małe wieże|Odwrócone łodzie|Szklane kule
+tg|kultura|Evala to święto ludu Kabije na północy Togo. Młodzi mężczyźni mierzą się wtedy w tradycyjnych zapasach.|W czym rywalizują młodzi mężczyźni podczas święta Evala w Togo?|W zapasach|W szachach|W żeglarstwie
+tg|życie|Fufu to lubiane w Togo danie. Ugotowany jams długo ubija się w moździerzu na gładkie ciasto i je z sosem.|Co robi się z ugotowanym jamsem, by powstało fufu w Togo?|Ubija się go w moździerzu|Suszy się go na dachu|Zamraża się go w lodzie
+tg|historia|Nana Benz to przydomek togijskich kupczyń. W XX wieku zbiły majątek na handlu barwnymi tkaninami.
+tg|przyroda|Najwyższy szczyt Togo to góra Agou. Ma prawie 1000 metrów, a na jej zboczach leżą wioski i pola.
+bj|miejsce|Ganvié to wioska na jeziorze Nokoué. Domy stoją na palach, a do sąsiadów i na targ pływa się łodzią.|Na czym stoją domy w wiosce Ganvié na jeziorze w Beninie?|Na palach|Na głazach|Na wielorybich kościach
+bj|historia|W Abomey zachowały się pałace królów Dahomeju. Barwne płaskorzeźby na ścianach opowiadają o ich dziejach.|Co opowiada dzieje królów na ścianach pałaców w Abomey w Beninie?|Płaskorzeźby|Lustra|Zegary
+bj|kultura|Benin uważa się za kolebkę religii wodun. W styczniu obchodzi się tu jej święto z tańcami i bębnami.|Jaka tradycyjna religia ma w Beninie święto w styczniu?|Wodun|Sintoizm|Buddyzm
+bj|przyroda|Park Narodowy Pendjari chroni rozległą sawannę. Żyją tam słonie, lwy, hipopotamy i wiele antylop.
+bj|kultura|Z Beninu pochodzi piosenkarka Angélique Kidjo. Łączy afrykańskie rytmy z popem i jazzem, zdobyła nagrody Grammy.
+cm|przyroda|Góra Kamerun ma około 4 tysięcy metrów i wznosi się blisko oceanu. To czynny wulkan.|Czym jest góra Kamerun?|Czynnym wulkanem|Wielką wydmą|Górą lodową
+cm|przyroda|W rzekach Kamerunu żyje żaba goliat. Jej ciało może mieć ponad 30 centymetrów długości.|Jakie ogromne zwierzę z rzek Kamerunu nazywa się goliat?|Żaba|Ślimak|Rak
+cm|historia|Portugalscy żeglarze zobaczyli tu mnóstwo skorupiaków i nazwali rzekę „Rio dos Camarões”, Rzeką Krewetek.|Od jakich zwierząt pochodzi nazwa Kamerun?|Od krewetek|Od kameleonów|Od wielbłądów
+cm|historia|Król Njoya z Fumbanu stworzył ponad 100 lat temu własne pismo dla języka swojego ludu, Bamumów.
+cm|życie|Piłkarzy Kamerunu nazywa się Nieposkromionymi Lwami. W 1990 roku doszli do ćwierćfinału mistrzostw świata.
+gq|przyroda|Na wulkanicznej wyspie Bioko wznosi się Pico Basilé. Szczyt ma ponad 3 tysiące metrów i często tonie w chmurach.|Na jakiej wyspie Gwinei Równikowej wznosi się Pico Basilé?|Na Bioko|Na Zanzibarze|Na Maderze
+gq|historia|Pływak Eric Moussambani uczył się pływać tylko kilka miesięcy przed igrzyskami w Sydney. Publiczność go pokochała.|W jakim sporcie zasłynął Eric Moussambani z Gwinei Równikowej?|W pływaniu|W tenisie|W szermierce
+gq|kultura|Lud Fang rzeźbi w drewnie maski i postacie o prostych kształtach. Zachwycały one malarzy w Europie.|Z czego lud Fang z Gwinei Równikowej tworzy tradycyjne maski?|Z drewna|Ze szkła|Z papieru
+gq|przyroda|W lasach wyspy Bioko żyją dryle, rzadkie małpy o czarnych pyskach. Są bliskimi krewnymi mandryli.
+gq|przyroda|Park Narodowy Monte Alén chroni górski las deszczowy. Mieszkają w nim goryle, szympansy i słonie leśne.
+ga|przyroda|W parku Loango las i sawanna sięgają oceanu. Po plaży spacerują tam słonie, a czasem i hipopotamy.|Jakie zwierzęta spacerują po plażach parku Loango w Gabonie?|Słonie i hipopotamy|Żyrafy i nosorożce|Łosie i niedźwiedzie
+ga|historia|W Oklo odkryto ślady naturalnego reaktora jądrowego. Działał sam w skałach około 2 miliardy lat temu.|Co działało miliardy lat temu w skałach Oklo w Gabonie?|Naturalny reaktor jądrowy|Podwodna latarnia|Lodowa jaskinia
+ga|historia|W 1913 roku lekarz Albert Schweitzer założył w Lambaréné szpital. Później dostał Pokojową Nagrodę Nobla.|Co założył Albert Schweitzer w Lambaréné w Gabonie?|Szpital|Ogród zoologiczny|Fabrykę zegarków
+ga|przyroda|W lasach Gabonu mieszkają mandryle. Samce mają czerwono-niebieskie pyski, a stada liczą nawet setki zwierząt.
+ga|kultura|Lud Punu rzeźbi maski o spokojnych twarzach pokrytych białą glinką. Noszą je tancerze na szczudłach.
+st|przyroda|Pico Cão Grande to skalna igła stercząca ponad lasem na setki metrów. Powstała z magmy zastygłej w wulkanie.|Z czego powstała skalna igła Pico Cão Grande na Wyspie Świętego Tomasza?|Z zastygłej magmy|Z rafy koralowej|Z morskiej soli
+st|historia|W 1919 roku na Wyspie Książęcej obserwowano zaćmienie Słońca. Pomiary potwierdziły teorię Alberta Einsteina.|Co obserwowano w 1919 roku na Wyspie Książęcej?|Zaćmienie Słońca|Pierścienie Saturna|Kratery Marsa
+st|życie|Na początku XX wieku z tych wysp wywożono bardzo dużo kakao. Dlatego nazywano je Wyspami Czekolady.|Jaka uprawa dała Wyspom Świętego Tomasza przydomek „Wyspy Czekolady”?|Kakaowce|Bananowce|Kokosy
+st|miejsce|Przez wysepkę Rolas biegnie równik. Przy pomniku z mapą świata można stanąć na obu półkulach jednocześnie.
+st|przyroda|W lasach tych wysp żyją ptaki niespotykane nigdzie indziej, na przykład olbrzymi nektarnik z Wyspy Świętego Tomasza.

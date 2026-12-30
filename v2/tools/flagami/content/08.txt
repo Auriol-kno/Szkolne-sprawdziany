@@ -1,0 +1,50 @@
+tr|miejsce|Stambuł leży na dwóch kontynentach. Cieśnina Bosfor oddziela jego część europejską od azjatyckiej.|Jaka cieśnina dzieli Stambuł na dwie części?|Bosfor|Cieśnina Gibraltarska|Cieśnina Beringa
+tr|przyroda|W Kapadocji wiatr i woda wyrzeźbiły skalne kominy. Ludzie wykuwali w miękkiej skale domy, a nawet podziemne miasta.|Z czego słynie krajobraz tureckiej Kapadocji?|Ze skalnych kominów|Z głębokich fiordów|Z raf koralowych
+tr|przyroda|Pamukkale znaczy „bawełniany zamek”. Ciepłe źródła utworzyły tam śnieżnobiałe tarasy z wapiennej skały.|Co oznacza nazwa tureckich białych tarasów Pamukkale?|Bawełniany zamek|Śnieżna góra|Mleczna rzeka
+tr|historia|Göbekli Tepe to kamienne budowle sprzed ponad 11 tysięcy lat. Na ich filarach wyrzeźbiono lisy, węże i ptaki.
+tr|historia|W Turcji odkopano ruiny Troi. To z tym miastem wiąże się grecka opowieść o drewnianym koniu.
+ir|historia|Persepolis to ruiny wspaniałego miasta królów perskich. Budowę rozpoczęto za Dariusza I, ponad 2500 lat temu.|Czyich królów siedzibą było Persepolis w dzisiejszym Iranie?|Perskich|Egipskich|Azteckich
+ir|kultura|Nouruz to perski Nowy Rok świętowany w pierwszy dzień wiosny. Rodziny układają na stole siedem symbolicznych rzeczy.|Z początkiem jakiej pory roku Irańczycy świętują Nouruz?|Wiosny|Zimy|Jesieni
+ir|życie|W pustynnym mieście Jazd domy chłodzą wieże wiatrowe. Łapią powiew i kierują go do wnętrza.|Do czego służą wieże wiatrowe w irańskim mieście Jazd?|Do chłodzenia domów|Do mielenia zboża|Do nadawania radia
+ir|przyroda|Damawand to uśpiony wulkan i najwyższy szczyt Iranu. Ma ponad 5600 metrów, a na jego wierzchołku leży śnieg.
+ir|kultura|Perskie dywany powstają z tysięcy ręcznie wiązanych węzełków. Praca nad jednym może trwać wiele miesięcy.
+af|przyroda|Band-e Amir to łańcuch błękitnych jezior w górach Afganistanu. Rozdzielają je naturalne tamy ze skały.|Co tworzy łańcuch Band-e Amir w Afganistanie?|Błękitne jeziora|Piaskowe wydmy|Czynne wulkany
+af|historia|Z gór Badachszanu od tysięcy lat pochodzi lazuryt, piękny niebieski kamień. Trafiał aż do starożytnego Egiptu.|Jaki kolor ma lazuryt wydobywany w Afganistanie?|Niebieski|Różowy|Żółty
+af|kultura|Walki latawców to dawna afgańska zabawa. Zawodnicy próbują przeciąć sznurek latawca rywala.|Co próbują przeciąć zawodnicy podczas afgańskich walk latawców?|Sznurek rywala|Metę biegu|Wstęgę na moście
+af|miejsce|Minaret w Dżam stoi w odległej górskiej dolinie. Ma około 65 metrów, a zbudowano go w XII wieku.
+af|przyroda|Z gór Afganistanu pochodzi chart afgański. Ten szybki pies ma długą, jedwabistą sierść, która chroni go przed zimnem.
+pk|historia|Mohendżo-Daro to miasto sprzed ponad 4000 lat. Miało proste ulice, studnie i kanały ściekowe.|Co miało już ponad 4000 lat temu Mohendżo-Daro w Pakistanie?|Kanały ściekowe|Latarnie elektryczne|Tory kolejowe
+pk|kultura|W Pakistanie ciężarówki są dziełami sztuki. Pokrywają je barwne kwiaty, ptaki i ozdobne napisy.|Jakie pojazdy w Pakistanie słyną z barwnych malowideł?|Ciężarówki|Łodzie podwodne|Szybowce
+pk|życie|Miasto Sialkot słynie z ręcznego szycia piłek nożnych. Grano nimi nawet na mistrzostwach świata.|Z wyrobu czego słynie pakistańskie miasto Sialkot?|Piłek nożnych|Fortepianów|Nart zjazdowych
+pk|przyroda|Narodowym zwierzęciem Pakistanu jest markur. To dzika koza o długich rogach skręconych jak korkociąg.
+pk|miejsce|W kopalni Khewra wydobywa się różową sól. Pod ziemią zbudowano z solnych cegieł nawet mały meczet.
+kz|historia|Z kosmodromu Bajkonur w Kazachstanie w 1961 roku wystartował Jurij Gagarin, pierwszy człowiek w kosmosie.|Kto w 1961 roku poleciał w kosmos z Bajkonuru w Kazachstanie?|Jurij Gagarin|Neil Armstrong|Mirosław Hermaszewski
+kz|przyroda|Przodkiem jabłek ze sklepu jest dzika jabłoń z gór Kazachstanu. Wciąż rośnie w lasach w okolicy Ałmaty.|Przodek jakich owoców rośnie dziko w górach Kazachstanu?|Jabłek|Bananów|Ananasów
+kz|przyroda|Jezioro Bałchasz jest niezwykłe: w zachodniej części ma wodę prawie słodką, a we wschodniej słoną.|Jaka woda jest we wschodniej części jeziora Bałchasz w Kazachstanie?|Słona|Wrząca|Gazowana
+kz|przyroda|Po stepach Kazachstanu wędrują suhaki. Te antylopy mają duży, miękki nos, który filtruje kurz i ogrzewa powietrze.
+kz|miejsce|W Kanionie Szaryńskim rzeka i wiatr stworzyły czerwone skalne wieże. Jego część nazywa się Doliną Zamków.
+uz|miejsce|Plac Registan w Samarkandzie otaczają trzy wielkie szkoły zwane medresami. Zdobią je niebieskie mozaiki.|Czym były wielkie budowle przy placu Registan w Samarkandzie?|Szkołami|Stajniami|Teatrami
+uz|historia|W XV wieku władca Uług Beg zbudował w Samarkandzie obserwatorium. Dokładnie opisał tam położenie ponad tysiąca gwiazd.|Co badał w Samarkandzie władca Uług Beg?|Gwiazdy|Dinozaury|Głębiny mórz
+uz|życie|Najsłynniejsze danie Uzbekistanu to płow. Ryż dusi się z marchewką, cebulą i mięsem w wielkim kotle.|W czym gotuje się słynne uzbeckie danie płow?|W wielkim kotle|W bambusowej łodydze|W liściu bananowca
+uz|miejsce|Stare miasto w Chiwie otaczają wysokie gliniane mury. Dawniej odpoczywały tu karawany przed drogą przez pustynię.
+uz|kultura|Margilan w Dolinie Fergańskiej słynie z jedwabiu. Tkacze tworzą tam ikaty, czyli tkaniny o rozmytych wzorach.
+tm|przyroda|Krater Darwaza na pustyni Kara-kum płonął przez dziesięciolecia. Ogień podsycał gaz, a miejsce nazwano Wrotami Piekieł.|Na jakiej pustyni leży turkmeński krater zwany Wrotami Piekieł?|Kara-kum|Atakama|Kalahari
+tm|przyroda|Konie achałtekińskie z Turkmenistanu są szybkie i wytrzymałe. Ich sierść lśni w słońcu jak metal.|Z czego słynie sierść koni achałtekińskich z Turkmenistanu?|Z metalicznego połysku|Z zielonych plam|Z długich kolców
+tm|historia|Merw był wielkim miastem oazą na Jedwabnym Szlaku. Zatrzymywali się tu kupcy, podróżnicy i uczeni.|Przy jakim szlaku handlowym leżało miasto Merw w Turkmenistanie?|Przy Jedwabnym Szlaku|Przy Szlaku Bursztynowym|Przy Szlaku Wikingów
+tm|kultura|Turkmeńskie dywany mają głęboką czerwoną barwę i wzory zwane gulami. Dawniej każde plemię miało własny.
+tm|życie|Telpek to wielka, puszysta czapka z owczej wełny. W Turkmenistanie chroni zarówno przed mrozem, jak i przed upałem.
+kg|przyroda|Issyk-kul to ogromne górskie jezioro w Kirgistanie. Nie zamarza zimą, bo jest głębokie i lekko słone.|Co wyróżnia zimą jezioro Issyk-kul w Kirgistanie?|Nie zamarza|Znika pod ziemią|Zmienia się w bagno
+kg|kultura|„Manas” to kirgiska opowieść o dzielnym bohaterze. Ma setki tysięcy wersów, a pieśniarze recytują ją z pamięci.|Jak nazywa się słynny kirgiski epos o dzielnym bohaterze?|„Manas”|„Odyseja”|„Kalevala”
+kg|życie|Ak-kalpak to wysoki biały kapelusz z filcu. Kirgiscy mężczyźni noszą go na co dzień i od święta.|Z czego robi się kirgiski kapelusz ak-kalpak?|Z filcu|Ze słomy|Z piór
+kg|przyroda|W okolicy Arslanbobu rosną wielkie dzikie lasy orzechowe. Jesienią całe rodziny zbierają tam orzechy włoskie.
+kg|historia|Wieża Burana to pozostałość dawnego miasta Bałasagun. Obok niej stoją stare kamienne posągi z wyrzeźbionymi twarzami.
+tj|przyroda|Większość Tadżykistanu zajmują góry. Najwyższe z nich to Pamir, nazywany Dachem Świata.|Jakie góry w Tadżykistanie nazywa się Dachem Świata?|Pamir|Pireneje|Andy
+tj|przyroda|Jezioro Sareskie powstało w 1911 roku. Podczas trzęsienia ziemi skały osunęły się i zagrodziły rzekę.|Co zagrodziło rzekę i utworzyło Jezioro Sareskie w Tadżykistanie?|Osunięte skały|Tama bobrów|Zatopione statki
+tj|historia|W Sarazm odkryto ślady osady sprzed ponad 5000 lat. Jej mieszkańcy uprawiali ziemię i wytapiali metale.|Co wytapiali dawni mieszkańcy osady Sarazm w Tadżykistanie?|Metale|Czekoladę|Plastik
+tj|miejsce|Zapora w Nureku ma około 300 metrów wysokości. Woda napędza tam turbiny, które wytwarzają prąd.
+tj|życie|Przez góry Tadżykistanu biegnie Trasa Pamirska. Na przełęczy Ak-Bajtal wspina się na ponad 4600 metrów.
+mv|przyroda|Malediwy są najbardziej płaskim krajem świata. Ich najwyższe naturalne miejsce wznosi się niecałe 3 metry nad morze.|Jak wysokie jest najwyższe naturalne miejsce na Malediwach?|Ma niecałe 3 metry|Ma około 300 metrów|Ma ponad 3000 metrów
+mv|kultura|Słowo „atol” pochodzi z języka Malediwów. Oznacza pierścień koralowych wysp wokół laguny.|Które słowo pochodzi z języka Malediwów?|Atol|Fiord|Gejzer
+mv|historia|Dawniej na Malediwach zbierano muszelki kauri. Kupcy płacili nimi w wielu krajach Azji i Afryki.|Do czego kupcy używali muszelek kauri z Malediwów?|Do płacenia|Do pisania|Do oświetlania domów
+mv|przyroda|W wodach Malediwów pływają rekiny wielorybie. To największe ryby świata, a żywią się głównie planktonem.
+mv|życie|Dhoni to tradycyjna malediwska łódź z wysoko wygiętym dziobem. Dawniej budowano ją z drewna palmy kokosowej.

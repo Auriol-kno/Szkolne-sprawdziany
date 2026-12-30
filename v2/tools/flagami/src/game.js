@@ -1,135 +1,159 @@
 const $=id=>document.getElementById(id),root=$('root'),modal=$('modal');
-const key='flagami.web.v2',host=window.frameElement?.flagamiHost;
-const initial=()=>({version:2,unlocked:1,runs:{},best:{},album:[],g:null});
+// iOS 15.0–15.3 nie zna <dialog>: ta sama treść jako zwykła warstwa
+if(!modal.showModal){modal.showModal=()=>{modal.open=true;modal.setAttribute('open','');modal.classList.add('plain')};modal.close=()=>{modal.open=false;modal.removeAttribute('open')}}
+const host=window.frameElement?.flagamiHost;
+const KEY='sprawdziany-flagami',DRAFT=KEY+'-draft',SCORES=KEY+'-wyniki';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function warn(){$('warning').textContent='Zapis niedostępny. Wynik pozostanie tylko w tej sesji.'}
-let readOnly=false;
-function valid(p){
- const int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
- const map=(m,hi)=>m&&Object.getPrototypeOf(m)===Object.prototype&&Object.entries(m).every(([k,v])=>levels.some(l=>String(l.id)===k)&&int(v,0,hi));
- const country=k=>typeof k==='string'&&Object.hasOwn(byId,k);
- if(p.version!==2||!int(p.unlocked,1,10)||!map(p.runs,1e9)||!map(p.best,5)||!Array.isArray(p.album)||!p.album.every(country)||new Set(p.album).size!==p.album.length)return false;
- const r=p.g;
- if(r===null)return true;
- if(!int(r.n,1,p.unlocked)||!['board','review','ask','feedback','result'].includes(r.stage)||!int(r.turn,0,1)||!int(r.reading,0,4))return false;
- const l=levels[r.n-1],d=r.deck,t=r.taken;
- if(!Array.isArray(d)||d.length!==l.pairs*2||!d.every(k=>country(k)&&d.filter(v=>v===k).length===2)||!l.keys.every(k=>d.includes(k)))return false;
- if(!t||Object.getPrototypeOf(t)!==Object.prototype||!Object.entries(t).every(([k,v])=>d.includes(k)&&int(v,0,1))||!Array.isArray(r.last)||r.last.length!==2||!r.last.every((k,i)=>k===null?!Object.values(t).includes(i):country(k)&&t[k]===i))return false;
- if((r.stage==='board')!==(Object.keys(t).length<l.pairs))return false;
- const free=i=>int(i,0,d.length-1)&&!(d[i] in t);
- if(!Array.isArray(r.opened)||r.opened.length>2||!r.opened.every(free)||new Set(r.opened).size!==r.opened.length||!Array.isArray(r.known)||r.known.length>l.memory||!r.known.every(o=>free(o.i)&&o.k===d[o.i]))return false;
- if(!Array.isArray(r.quiz)||r.quiz.length!==5||!l.keys.every(k=>r.quiz.some(id=>typeof id==='string'&&byQ[id]?.country===k))||!Array.isArray(r.answers)||r.answers.length>5)return false;
- const options=id=>byQ[id].wrong.concat(byQ[id].answer);
- if(!r.answers.every((a,i)=>a.id===r.quiz[i]&&(a[0]===null||options(a.id).includes(a[0]))&&options(a.id).includes(a[1])))return false;
- if(r.stage==='ask'){
-  const a=r.pending;
-  return r.answers.length<5&&a.id===r.quiz[r.answers.length]&&Array.isArray(a.choices)&&a.choices.length===3&&options(a.id).every(x=>a.choices.includes(x))&&a.choices.includes(a.bot)&&Number.isFinite(a.ms)&&a.ms>=0&&a.ms<=l.sec*1000
- }
- return r.stage==='result'?r.answers.length===5:r.stage==='feedback'?r.answers.length>0:r.answers.length===0
+const locked={};
+const read=k=>host?host.read(k):localStorage.getItem(k);
+/* Uszkodzonego zapisu nie nadpisujemy: gra działa wtedy w pamięci. */
+function load(k,ok,empty){
+ try{const raw=read(k);if(!raw)return empty();const v=JSON.parse(raw);if(ok(v))return v;throw Error()}catch{locked[k]=true;warn();return empty()}
 }
-function load(){
- try{
-  const raw=host?host.read():localStorage.getItem(key);
-  if(raw){const p=JSON.parse(raw);if(!valid(p))throw Error();return p}
-  const p=initial();
-  if(!host){
-   const old=JSON.parse(localStorage.getItem('flagami-v1')||'null');
-   if(Array.isArray(old?.album))p.album=countries.filter(c=>old.album.includes(c.iso3)).map(c=>c.id)
-  }
-  return p
- }catch{readOnly=true;warn();return initial()}
-}
-let progress=load(),g=progress.g,selected=g?.n||progress.unlocked,job=0,clock=0,deadline=0,paused=false,screen='',world=false,bookPage=0;
-function save(){if(readOnly)return;try{const s=JSON.stringify(progress);if(host)host.write(s);else localStorage.setItem(key,s)}catch{warn()}}
-const img=(k,c='')=>'<img alt="'+(['quizflag','bigflag'].includes(c)?byId[k].flagAlt:'')+'" class="'+c+'" src="'+art[k]+'">';
-const brand='<div class="brand">'+img('mark')+'Flagami</div>';
+function write(k,v){if(locked[k])return false;try{const s=JSON.stringify(v);host?host.write(k,s):localStorage.setItem(k,s);return true}catch{warn();return false}}
+let progress=load(KEY,validProgress,newProgress),book=load(SCORES,validBook,()=>({v:1,list:[],del:[]}));
+let g=load(DRAFT,d=>d===null||validRound(d,progress),()=>null);
+if(locked[DRAFT]){delete locked[DRAFT];g=null;$('warning').textContent=''} // samo rozdanie można bezpiecznie zacząć od nowa
+let selected=g?.n||progress.unlocked,mode=g?.mode||'cpu',job=0,clock=0,deadline=0,paused=false,screen='',world=false,bookPage=0,rep=null,scoreMode='all';
+const saveDraft=()=>write(DRAFT,g),save=()=>{write(KEY,progress);saveDraft()};
+const flagsN=countries.length;
+const img=(k,c='')=>'<img alt="'+(['quizflag','bigflag'].includes(c)?esc(byId[k].flagAlt):'')+'" class="'+c+'" src="'+art[k]+'">';
+const brand='<div class="brand">'+img('mark')+'<span>Flagami</span></div>';
 const btn=(a,t,c='',extra='')=>'<button data-a="'+a+'" class="'+c+'" '+extra+'>'+t+'</button>';
-const topbar=(content='')=>'<header>'+brand+content+'</header>';
-const badge=(s)=>'<span class="badge">'+s+'</span>';
+const topbar=(content='',c='')=>'<header class="'+c+'">'+brand+content+'</header>';
+const badge=(s,c='')=>'<span class="badge '+c+'">'+s+'</span>';
 const stop=()=>{clearTimeout(job);clearInterval(clock);deadline=0};
+const human=()=>g?.mode==='human';
+const nameOf=i=>human()?progress.names[i]||'Gracz '+(i+1):i?'Aero':'Ty';
+const mark='<i class="mk"></i>'; // znak gracza: koło (1) albo romb (2), kolor z klasy p0/p1
+const who=(i,t=esc(nameOf(i)))=>'<span class="who p'+i+'">'+mark+t+'</span>';
+const plural=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
+const svg=d=>'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+d+'</svg>';
+const icon={
+ pause:'<svg width="20" height="20" viewBox="0 0 20 20" fill="white" aria-hidden="true"><path d="M4 2h4v16H4zm8 0h4v16h-4z"/></svg>',
+ lock:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 1 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+ cpu:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 22 3l-6 18-4-7z" fill="currentColor"/><path d="m12 14 10-11L9 13z" fill="#fff" opacity=".45"/></svg>',
+ two:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="7" r="4"/><circle cx="17" cy="8" r="3.2"/><path d="M1 21c0-5 3-8 7-8s7 3 7 8zm15.5 0c0-3-1-5.5-2.6-7.2 1-.6 2-.8 3.1-.8 3.4 0 6 2.6 6 8z"/></svg>',
+ rep:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>',
+ book:svg('<path d="M2 4c4-1 7 0 9 2v15c-2-2-5-3-9-2zm20 0c-4-1-7 0-9 2v15c2-2 5-3 9-2z"/>'),
+ yes:'<svg class="tick" viewBox="0 0 16 16" role="img" aria-label="dobrze"><path d="m2 8.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ no:'<svg class="tick" viewBox="0 0 16 16" role="img" aria-label="źle"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+ n:svg('<path d="M21 3C9 3 3 8 3 15c0 1.5.4 2.8 1 4l-2 2 1.5 1.5 2.2-2.2C13 23 21 17 21 3zM7.5 17.5 6 16 14.5 8.5z" fill-rule="evenodd"/>'),
+ m:svg('<path d="M12 1.5A7.5 7.5 0 0 0 4.5 9c0 5.5 7.5 13.5 7.5 13.5S19.5 14.5 19.5 9A7.5 7.5 0 0 0 12 1.5zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/>'),
+ h:svg('<path d="M12 2 2 7v2h20V7zM4 11h3v7H4zm6.5 0h3v7h-3zm6.5 0h3v7h-3zM2 20h20v2H2z"/>'),
+ c:svg('<path d="M8 4v11.2A3.8 3.8 0 1 0 10 18.5V9l9-2v6.2a3.8 3.8 0 1 0 2 3.3V1z"/>'),
+ l:svg('<path d="M12 2.5 1.5 11.5H5V21h5v-6h4v6h5v-9.5h3.5z"/>'),
+ cup:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12v2h4v3c0 3-2 5-5 5.3A6 6 0 0 1 13 15v3h4v4H7v-4h4v-3a6 6 0 0 1-4-2.7C4 12 2 10 2 7V4h4zm0 4H4v1c0 1.4.7 2.4 2 2.8zm12 0v3.8c1.3-.4 2-1.4 2-2.8V6z"/></svg>'
+};
 function setPage(name,view){
  stop();screen=name;root.innerHTML=view;window.scrollTo(0,0);
  const title=root.querySelector('h1, #turn');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
 }
-function collection(){return btn('album','Album <b>'+progress.album.length+'/50</b>','book')}
-function home(){
- const l=levels[selected-1],resume=g&&g.stage!=='result'&&selected===g.n;
- const deck=l.keys.map((k,i)=>'<div class="ticket" style="--spin:'+[-10,7,-4,9,-7][i]+'deg">'+img(k)+'<span>'+byId[k].name+'</span></div>').join('');
- const path=levels.map(x=>btn('select-'+x.id,'<strong>'+x.id+'</strong><span>'+(progress.best[x.id]>=3?'✓ '+progress.best[x.id]+'/5':x.id>progress.unlocked?'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="6" width="12" height="10" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 1 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>':'•••')+'</span>',x.id===selected?'current':'','aria-label="Poziom '+x.id+' '+x.name+'" '+(x.id>progress.unlocked?'disabled':''))).join('');
- setPage('home',topbar(collection()+btn('help','?','round','aria-label="Zasady gry"')+(host?btn('exit','Wyjdź'):''))+
- '<section class="cover"><div class="intro">'+badge('POZIOM '+l.id+' / 10')+'<h1>'+l.name+'</h1><p>'+l.pairs+' par flag &nbsp;·&nbsp; 5 pytań &nbsp;·&nbsp; '+l.sec+' s na odpowiedź</p><p class="hint">Zagraj z pilotem Aero. Znajdź pary, poznaj kraje i odpowiedz na co najmniej 3 pytania, by zaliczyć etap.</p><div class="row">'+btn('start',resume?'Wznów grę':'Graj z Aero →','primary')+btn('study','Poznaj kraje')+'</div></div><div class="passports">'+deck+'</div></section><section><div class="routeTitle"><h2>Trasa wyprawy</h2><small>'+Object.values(progress.best).filter(n=>n>=3).length+' z 10 etapów</small></div><div class="route">'+path+'</div></section>')
+/* przerywana linia lotu przez środki etapów; co drugi rząd biegnie w lewo */
+function trail(cols){
+ const pt=n=>{const r=Math.floor(n/cols),c=r%2?cols-1-n%cols:n%cols;return [(c+.5)/cols*100,(r+(n%2?.41:.295))*100]};
+ const line=to=>{let d='M'+pt(0);for(let n=1;n<to;n++){const [a,b]=pt(n-1),[x,y]=pt(n),turn=n%cols===0,k=x>50?60/cols:-60/cols;d+=turn?'C'+[x+k,b,x+k,y,x,y]:'Q'+[(a+x)/2,(b+y)/2+(n%2?14:-14),x,y]}return d};
+ return '<svg class="trail t'+cols+'" viewBox="0 0 100 '+levels.length/cols*100+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+line(levels.length)+'"/><path class="flown" d="'+line(progress.unlocked)+'"/></svg>'
 }
+function home(){
+ const l=levels[selected-1],resume=g&&g.stage!=='result'&&selected===g.n&&mode===g.mode,due=dueReviews(progress,Date.now()).length;
+ const deck=l.keys.slice(0,5).map((k,i)=>'<div class="ticket" style="--spin:'+[-10,7,-4,9,-7][i]+'deg">'+img(k)+'<span>'+byId[k].name+'</span></div>').join('');
+ const path=levels.map(x=>{
+  const done=progress.best[x.id]>=3,shut=x.id>progress.unlocked,m=shut?0:levelMastered(progress,x.id),here=x.id===progress.unlocked&&!done;
+  return btn('select-'+x.id,'<strong>'+x.id+'</strong><span>'+(shut?icon.lock:done?icon.yes+progress.best[x.id]+'/5':here?'teraz':'otwarty')+'</span>'+(!m?'':'<i style="--m:'+m/x.keys.length*100+'%"></i>')+(here?icon.cpu:''),(x.id===selected?'current':'')+(done?' done':'')+(here?' here':''),'aria-label="Etap '+x.id+' '+x.name+(shut?', zamknięty':(done?', ukończony':'')+(x.id===selected?', wybrany':'')+', opanowane kraje '+m+' z '+x.keys.length)+'" '+(shut?'disabled':''))
+ }).join('');
+ setPage('home',topbar(btn('album','Album <b>'+progress.album.length+'/'+flagsN+'</b>','book')+btn('help','?','round','aria-label="Zasady gry"')+(host?btn('exit','Wyjdź','exit'):''))+
+ '<section class="cover"><div class="intro">'+badge('ETAP '+l.id+' / '+levels.length)+'<h1>'+l.name+'</h1><p><span>'+plural(l.keys.length,'kraj','kraje','krajów')+'</span> <span>'+l.pairs+' par flag</span> <span>'+l.sec+' s na odpowiedź</span></p>'+
+ '<div class="modes" role="group" aria-label="Z kim grasz?">'+btn('mode-cpu',icon.cpu+'<span>Z komputerem<small>Pilot Aero</small></span>',mode==='cpu'?'on':'','aria-pressed="'+(mode==='cpu')+'"')+btn('mode-human',icon.two+'<span>Z człowiekiem<small>Na jednym ekranie</small></span>',mode==='human'?'on':'','aria-pressed="'+(mode==='human')+'"')+'</div>'+
+ btn('start',(resume?'Wznów grę':'Graj')+icon.cpu,'primary go')+'</div><div class="passports">'+deck+'</div></section>'+
+ '<section class="tools">'+btn('study',icon.book+'<span>Poznaj kraje<small>Bez punktów</small></span>')+btn('repeats',icon.rep+'<span>Powtórki<small>'+(due?plural(due,'pytanie czeka','pytania czekają','pytań czeka'):'Dziś nic nie czeka')+'</small></span>',due?'due':'')+btn('scores',icon.cup+'<span>Wyniki<small>'+(book.list.length?plural(book.list.length,'zapisana gra','zapisane gry','zapisanych gier'):'Ranking graczy')+'</small></span>')+'</section>'+
+ '<section><div class="routeTitle"><h2>Trasa wyprawy</h2><small>'+Object.values(progress.best).filter(n=>n>=3).length+' z '+levels.length+' etapów</small></div><div class="route">'+trail(10)+trail(5)+path+'</div></section>')
+}
+const field=(i,label,v)=>'<label class="name">'+label+'<input id="name'+i+'" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" value="'+esc(v)+'" placeholder="np. Orzeł"></label>';
+function takeNames(){for(const i of [0,1]){const f=$('name'+i);if(f)progress.names[i]=cleanName(f.value)}}
+const sameNames=()=>progress.names[0]!==''&&progress.names[0].toLocaleLowerCase('pl')===progress.names[1].toLocaleLowerCase('pl');
 function start(){
  if(selected>progress.unlocked)return;
- if(g&&g.stage!=='result'&&g.n!==selected){modal.innerHTML='<h2>Zacząć inną rundę?</h2><p>Stracisz bieżące rozdanie. Album i ukończone poziomy zostaną.</p>'+btn('replace','Rozpocznij rundę','primary')+btn('close','Anuluj');modal.showModal();return}
- if(!g||g.stage==='result')fresh();else play()
+ if(g&&g.stage!=='result'&&(g.n!==selected||g.mode!==mode)){modal.innerHTML='<h2>Zacząć inną rundę?</h2><p>Stracisz bieżące rozdanie. Album, wyniki i ukończone etapy zostaną.</p>'+btn('replace','Rozpocznij rundę','primary')+btn('close','Anuluj');modal.showModal();return}
+ if(g&&g.stage!=='result')play();else begin()
 }
-function fresh(){g=progress.g=startRound(selected,progress.runs[selected]||0);save();play()}
-const duel=()=>'<div class="score"><span>Ty <b>'+points(g,0)+'</b></span><i>:</i><span>Aero <b>'+points(g,1)+'</b></span></div>';
-const bar=()=>topbar(duel()+btn('pause','<svg width="20" height="20" viewBox="0 0 20 20" fill="white"><path d="M4 2h4v16H4zm8 0h4v16h-4z"/></svg>','round','aria-label="Pauza"'));
-function play(){paused=false;switch(g.stage){
- case 'board':board();break;
- case 'review':review();break;
- case 'ask':ask();break;
- case 'feedback':feedback();break;
- case 'result':result();break;
-}}
+function begin(){
+ if(mode==='cpu'){fresh();return}
+ modal.innerHTML='<h2>Kto gra?</h2><p>Wpiszcie pseudonimy. Quiz też jest na zmianę: każdy odpowiada na to samo pytanie.</p>'+field(0,who(0,'Pierwszy gracz'),progress.names[0])+field(1,who(1,'Drugi gracz'),progress.names[1])+'<p id="duelMsg" role="status"></p>'+btn('duel','Zaczynamy','primary')+btn('close','Anuluj');
+ if(!modal.open)modal.showModal()
+}
+function fresh(){g=startRound(selected,progress,mode,Date.now());save();play()}
+const onMove=()=>g.stage==='board'?g.turn:g.stage==='ask'&&human()?g.pending.who:g.stage==='pass'?1:-1;
+const duel=()=>'<div class="score">'+[0,1].map(i=>'<span class="p'+i+(onMove()===i?' on':'')+'">'+mark+'<em>'+esc(nameOf(i))+'</em><b>'+points(g,i)+'</b></span>').join('')+'</div>';
+const bar=()=>topbar(duel()+btn('pause',icon.pause,'round','aria-label="Pauza"'),'game');
+function play(){paused=false;({board,review,ask,pass,feedback,result})[g.stage]()}
 function board(){
  setPage('board',bar()+'<div class="row spread">'+badge('ETAP '+g.n)+'<span aria-live="polite" id="turn"></span><span id="pairs"></span></div><div class="grid size'+g.deck.length+'">'+g.deck.map((k,i)=>'<button data-a="flip-'+i+'" class="card"><span class="back">'+img('plane')+'</span><span class="face" aria-hidden="true">'+img(k)+'</span></button>').join('')+'</div><footer><span id="tip" aria-live="polite"></span>'+btn('help','Zasady','small')+'</footer>');updateBoard()
 }
 function updateBoard(note){
- clearTimeout(job);save();
- $('turn').textContent=g.turn?'Ruch Aero':'Twój ruch';
+ clearTimeout(job);saveDraft();
+ const bot=!human()&&g.turn;
+ $('turn').textContent=human()?'Ruch: '+nameOf(g.turn):g.turn?'Ruch Aero':'Twój ruch';$('turn').classList.toggle('second',g.turn===1);root.querySelector('.score').outerHTML=duel();
  $('pairs').textContent='Pary '+Object.keys(g.taken).length+'/'+g.deck.length/2;
- $('tip').textContent=note||(g.turn?'Zapamiętaj, co odkrywa Aero.':'Odsłoń dwie takie same flagi.');
+ $('tip').textContent=note||(bot?'Zapamiętaj, co odkrywa Aero.':'Odsłoń dwie takie same flagi.');
  root.querySelectorAll('.card').forEach((b,i)=>{
   const k=g.deck[i],hit=k in g.taken,up=hit||g.opened.includes(i);
   b.classList.toggle('open',up);b.classList.toggle('matched',hit);b.classList.toggle('theirs',g.taken[k]===1);
-  b.lastChild.dataset.title=hit?(g.taken[k]?'Aero':'Ty')+' · '+byId[k].name:'';
-  b.setAttribute('aria-label','Karta '+(i+1)+', '+(up?byId[k].name:'zakryta')+(hit?', '+(g.taken[k]?'Aero':'Twoja'):''));
-  b.setAttribute('aria-disabled',String(Boolean(up||g.turn||g.opened.length===2)))
+  b.lastChild.dataset.title=hit?byId[k].name:'';
+  b.setAttribute('aria-label','Karta '+(i+1)+', '+(up?byId[k].name:'zakryta')+(hit?', '+nameOf(g.taken[k]):''));
+  b.setAttribute('aria-disabled',String(Boolean(up||bot||g.opened.length===2)))
  });
  if(paused)return;
- if(g.opened.length===2){job=setTimeout(()=>{
-   const k=g.deck[g.opened[0]],hit=settle(g);save();
+ if(g.opened.length===2)job=setTimeout(()=>{
+   const k=g.deck[g.opened[0]],hit=settle(g);saveDraft();
    if(g.stage==='review'){review();return}
    updateBoard(hit?'Para! '+byId[k].name+'. Kolejny ruch.':'Różne flagi. Zmiana gracza.')
- },950)}
- else if(g.turn)job=setTimeout(()=>{
+ },950);
+ else if(bot)job=setTimeout(()=>{
    const blocked=g.deck.map((k,i)=>k in g.taken?i:-1).filter(i=>i>=0);
    pick(chooseBot(g.deck.length,blocked,g.known,g.opened[0]))
  },700)
 }
 function pick(i){if(!paused&&openCard(g,i))updateBoard(byId[g.deck[i]].name)}
-function addAlbum(k){if(k&&!progress.album.includes(k))progress.album.push(k);save()}
+function addAlbum(k){if(k&&!progress.album.includes(k)){progress.album.push(k);write(KEY,progress)}}
 let studyPos=0;
 function review(study=false){
- const l=levels[study?selected-1:g.n-1],i=study?studyPos:g.reading,k=l.keys[i];world=false;
- if(!study)addAlbum(k);
- setPage(study?'study':'review',(study?topbar(btn('home','Wróć')):bar())+'<div class="row spread">'+badge((study?'TRENING':'PRZED QUIZEM')+' · '+(i+1)+' / 5')+'<small>Zapamiętaj flagę, stolicę i ciekawostkę</small></div>'+country(k)+'<div class="row spread">'+btn('prev','← Wstecz','',i?'':'disabled')+btn('next',i<4?'Następny kraj →':study?'Koniec nauki':'Rozpocznij quiz →','primary')+'</div>')
+ const keys=study?levels[selected-1].keys:g.focus,i=study?studyPos:g.reading,k=keys[i],last=i===keys.length-1;world=false;
+ if(!study){addAlbum(k);saveDraft()}
+ setPage(study?'study':'review',(study?topbar(btn('home','Wróć')):bar())+'<div class="row spread">'+badge((study?'POZNAJ KRAJE':'PRZED QUIZEM')+' · '+(i+1)+' / '+keys.length)+'<small>Zapamiętaj flagę, stolicę i ciekawostki</small></div>'+country(k)+'<div class="row spread nav">'+btn('prev','← Wstecz','',i?'':'disabled')+btn('next',!last?'Następny kraj →':study?'Koniec nauki':'Rozpocznij quiz →','primary')+'</div>')
 }
 const geo=Object.fromEntries(Object.entries(atlas).map(([k,s])=>[k,new Path2D(s)]));
 function draw(k){
  const canvas=$('atlas'),ctx=canvas.getContext('2d'),[x,y,h]=byId[k].view;
  ctx.resetTransform();ctx.fillStyle='#99d7ef';ctx.fillRect(0,0,1200,600);
- ctx.translate(600,300);const s=world?600/180:600/h;
- ctx.scale(world?s:s*Math.cos(y*Math.PI/180),s);if(!world)ctx.translate(-x,y);
+ ctx.translate(600,300);const s=world?600/180:600/h,sx=world?s:s*Math.cos(y*Math.PI/180);
+ ctx.scale(sx,s);if(!world)ctx.translate(-x,y);
  ctx.lineWidth=1.6/s;ctx.strokeStyle='#cbb7a1';ctx.fillStyle='#fff3dc';ctx.lineJoin='round';
  for(const [id,p] of Object.entries(geo)){if(id===k)continue;ctx.fill(p,'evenodd');ctx.stroke(p)}
  ctx.shadowColor='#612d1b66';ctx.shadowBlur=6;ctx.shadowOffsetY=3;ctx.fillStyle='#f53724';ctx.fill(geo[k],'evenodd');ctx.shadowColor='transparent';
- if(world){ctx.beginPath();ctx.arc(x,-y,11,0,Math.PI*2);ctx.strokeStyle='#132d81';ctx.lineWidth=1.2;ctx.stroke()}
+ if(world||byId[k].small){
+  ctx.resetTransform();const px=world?600+(x>180?x-360:x)*s:600,py=world?300-y*s:300;
+  ctx.beginPath();ctx.arc(px,py,world?36:58,0,Math.PI*2);ctx.strokeStyle='#132d81';ctx.lineWidth=world?4:6;ctx.stroke();
+  if(byId[k].small){ctx.beginPath();ctx.arc(px,py,world?5:7,0,Math.PI*2);ctx.fillStyle='#f53724';ctx.fill()}
+ }
 }
 function country(k){
- const c=byId[k];
+ const c=byId[k],row=(a,b)=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>';
  requestAnimationFrame(()=>{if($('atlas')?.dataset.k===k)draw(k)});
- return '<section class="reward"><div class="copy"><div class="row">'+img(k,'bigflag')+'<h1>'+c.name+'</h1></div><h2>'+c.region+' · stolica '+c.capital+'</h2><p>'+c.fact+'</p><small>UNESCO · wpis '+c.source.split('/').at(-2)+' &nbsp; / &nbsp; KSNG · 2025</small></div><div><canvas id="atlas" data-k="'+k+'" width="1200" height="600" role="img" aria-label="'+c.name+', '+c.region+'"></canvas><div class="row spread"><small>Natural Earth</small>'+btn('scale','Pokaż świat','small')+'</div></div></section>'
+ return '<section class="reward"><div class="copy"><div class="row">'+img(k,'bigflag')+'<h1>'+c.name+'</h1></div>'+
+ '<dl class="pass">'+row('Stolica',c.cap2||c.capital)+row('Część świata',c.region)+row('Język',c.lang.join(', '))+row('Waluta',c.cur.join(', '))+row('Sąsiedzi',c.near.length?c.near.join(', '):'brak lądowych')+'</dl></div>'+
+ '<div class="mapbox"><canvas id="atlas" data-k="'+k+'" width="1200" height="600" role="img" aria-label="Mapa: '+c.name+', '+c.region+'"></canvas><div class="row spread"><small>Mapa: Natural Earth</small>'+btn('scale','Pokaż świat','small')+'</div></div></section>'+
+ '<section class="facts"><h2>5 rzeczy, które warto wiedzieć</h2><ol>'+c.facts.map(f=>{const k={'przyroda':'n','miejsce':'m','historia':'h','kultura':'c'}[f.k]||'l';return '<li class="k-'+k+'"><b>'+icon[k]+f.k+'</b><p>'+f.t+'</p></li>'}).join('')+'</ol></section>'
 }
 function questionView(q){
  const c=byId[q.country];
  return '<section class="question">'+(q.kind==='flag'?img(c.id,'quizflag'):q.kind==='capital'?'<h2>'+c.name+'</h2>':q.kind==='reverse'?'<h2>'+c.capital+'</h2>':'')+'<h1>'+q.prompt+'</h1></section>'
 }
+const answers=(list,a)=>'<div class="answers">'+list.map((s,i)=>btn(a+'-'+i,s)).join('')+'</div>';
 function ask(){
  const r=g.pending,q=byQ[r.id],total=levels[g.n-1].sec*1000;
- setPage('ask',bar()+'<div class="row spread">'+badge('QUIZ · '+(g.answers.length+1)+' / 5')+'<span id="sec" role="timer"></span></div><progress id="time" max="'+total+'" value="'+r.ms+'"></progress>'+questionView(q)+'<div class="answers">'+r.choices.map((s,i)=>btn('answer-'+i,s)).join('')+'</div>');
+ setPage('ask',bar()+'<div class="row spread">'+badge('QUIZ · '+(g.answers.length+1)+' / 5')+(human()?who(r.who,'Odpowiada: '+esc(nameOf(r.who))):'')+'<span id="sec" role="timer"></span></div><progress id="time" max="'+total+'" value="'+r.ms+'"></progress>'+questionView(q)+answers(r.choices,'answer'));
  deadline=performance.now()+r.ms;
  function tick(){
   const left=Math.max(0,deadline-performance.now());
@@ -141,59 +165,119 @@ function ask(){
 function respond(choice){
  if(g.stage!=='ask'||paused)return;
  if(performance.now()>=deadline)choice=null;
- stop();answer(g,choice);save();feedback()
+ stop();answer(g,choice);saveDraft();play()
 }
+function pass(){
+ setPage('pass',bar()+badge('QUIZ · '+(g.answers.length+1)+' / 5')+'<div class="feedback handoff">'+icon.two+'<h1>Teraz '+big(1)+'</h1><p>Odpowiedź jest zapisana i ukryta. Podaj urządzenie. To samo pytanie, odpowiedzi w innej kolejności.</p>'+btn('ready','Odpowiadam','primary')+'</div>')
+}
+const verdict=(a,q)=>a===null?'<span class="ans">brak odpowiedzi</span>':a===q.answer?'<span class="ans ok">'+esc(a)+' '+icon.yes+' +2</span>':'<span class="ans">'+esc(a)+' '+icon.no+'</span>';
 function feedback(){
- const a=g.answers.at(-1),q=byQ[a.id],c=byId[q.country];
- setPage('feedback',bar()+badge('QUIZ · '+g.answers.length+' / 5')+'<div class="feedback"><h1>'+(a[0]===null?'Czas minął':a[0]===q.answer?'Brawo! +2 pkt':'Zapamiętaj na później')+'</h1><p>'+q.prompt+'</p><div class="row">'+img(c.id,'smallflag')+'<h2>'+q.answer+'</h2></div><p>'+(q.kind==='fact'?c.fact:c.name+' · stolica — '+c.capital)+'</p><p class="small">Ty · '+(a[0]??'brak odpowiedzi')+' &nbsp; / &nbsp; Aero · '+a[1]+(a[1]===q.answer?' (+2 pkt)':'')+'</p></div>'+btn('continue',g.answers.length===5?'Zobacz wynik':'Kolejne pytanie →','primary'))
+ const a=g.answers[g.answers.length-1],q=byQ[a.id],c=byId[q.country],hit=a[0]===q.answer;
+ const fact=q.kind.startsWith('fact')?c.facts[+q.kind.slice(4)-1].t:c.name+' · stolica: '+c.capital;
+ setPage('feedback',bar()+badge('QUIZ · '+g.answers.length+' / 5')+'<div class="feedback"><h1>'+(human()?'Prawidłowa odpowiedź':a[0]===null?'Czas minął':hit?'Brawo! +2 pkt':'Zapamiętaj na później')+'</h1><p>'+q.prompt+'</p><div class="row">'+img(c.id,'smallflag')+'<h2>'+q.answer+'</h2></div><p>'+fact+'</p><ul class="replies">'+[0,1].map(i=>'<li class="p'+i+'">'+who(i)+verdict(a[i],q)+'</li>').join('')+'</ul>'+(hit?'':'<p class="again">'+icon.rep+' To pytanie wróci w powtórkach.</p>')+'</div>'+btn('continue',g.answers.length===5?'Zobacz wynik':'Kolejne pytanie →','primary'))
 }
+const where=()=>host&&!host.family?.()?'Zapisane na tym urządzeniu. Trafią do bazy, gdy rodzic połączy konto w Ustawieniach → Synchronizacja.':host?'Wyniki trafiają do bazy Twojej rodziny i widać je na połączonych urządzeniach.':'Wyniki są zapisane w tej przeglądarce.';
+const big=i=>'<span class="who p'+i+(nameOf(i).length>9?' long':'')+'">'+esc(nameOf(i))+'</span>';
+const side=(i,me,he)=>'<span class="p'+i+(me>he?' top':'')+'"><em class="'+(nameOf(i).length>9?'long':'')+'">'+mark+esc(nameOf(i))+'</em><b>'+me+'</b><small>quiz '+correct(g,i)+'/5</small></span>';
+const party=(win,passed)=>win||passed?'<div class="party" aria-hidden="true">'+(win?Array.from({length:30},(_,i)=>'<i style="left:'+(i*37%100)+'%;--x:'+(i*53%120-60)+'px;--r:'+(i*97%540-270)+'deg;background:'+['#d4213d','#1646d8','#ffce00','#009b48','#fff','#6cace4'][i%6]+';animation-delay:'+i*41%280+'ms"></i>').join(''):'')+(passed?img('plane'):'')+'</div>':'';
 function result(){
- const a=points(g,0),b=points(g,1),k=winningCard(g),passed=correct(g)>=3,who=g.last[0]===k?'Twoja ostatnia para':'Ostatnia para Aero';
+ const a=points(g,0),b=points(g,1),k=winningCard(g),passed=correct(g,0)>=3,last=g.last[0]===k?0:1,fresh=screen==='feedback';
  addAlbum(k);world=false;
- setPage('result',topbar(duel())+'<div class="row spread"><h2>'+(a===b?'Remis':a>b?'Wygrywasz!':'Wygrywa Aero')+' · Quiz '+correct(g)+'/5</h2>'+badge(passed?g.n===10?'KAMPANIA UKOŃCZONA':'ETAP ZALICZONY':'CEL · 3/5 W QUIZIE')+'</div><div>'+who+'</div>'+country(k)+'<div class="row">'+(passed&&g.n<10?btn('advance','Poziom '+(g.n+1)+' →','primary'):'')+btn('repeat','Zagraj ponownie',passed?'':'primary')+btn('album','Album')+btn('home','Trasa')+'</div>')
+ const head=a===b?'Remis!':human()?'Wygrywa '+big(a>b?0:1):a>b?'Wygrywasz!':'Wygrywa Aero';
+ setPage('result',(fresh?party(a>b||human()&&a!==b,passed):'')+topbar(btn('home','Trasa'))+'<section class="final"><h1>'+head+'</h1><div class="big">'+side(0,a,b)+'<i class="vs">:</i>'+side(1,b,a)+'</div>'+badge(passed?g.n===levels.length?'WYPRAWA UKOŃCZONA':'ETAP ZALICZONY':'DO ZALICZENIA: 3/5 W QUIZIE'+(human()?' ('+esc(nameOf(0)).toUpperCase()+')':''),passed?'pass':'')+
+ '<form id="scoreForm">'+(g.saved?'<p class="saved">✓ Wynik zapisany</p>':'<h2>Zapisz wynik</h2><div class="names">'+field(0,human()?who(0,'Pierwszy gracz'):'Twój pseudonim',progress.names[0])+(human()?field(1,who(1,'Drugi gracz'),progress.names[1]):'')+'</div>'+btn('savescore','Zapisz w rankingu',passed?'outline':'primary','type="submit"')+'<p id="formMsg" role="status"></p>')+'<small>'+where()+'</small></form>'+
+ '<div class="row">'+(passed&&g.n<levels.length?btn('advance','Etap '+(g.n+1)+' →','primary'):'')+btn('repeat',passed?'Zagraj ponownie':'Spróbuj jeszcze raz')+btn('scores','Ranking')+btn('album','Album')+'</div></section>'+
+ '<div class="lastpair">'+(human()?'Ostatnia para: '+who(last):last?'Ostatnia para Aero':'Twoja ostatnia para')+'</div>'+country(k))
 }
+function saveScore(){
+ if(g.saved)return;takeNames();
+ if(!progress.names[0]||human()&&!progress.names[1]){$('formMsg').textContent='Wpisz '+(human()?'oba pseudonimy.':'pseudonim.');return}
+ if(human()&&sameNames()){$('formMsg').textContent='Wpiszcie dwa różne pseudonimy.';return}
+ book=load(SCORES,validBook,()=>book);book=addScore(book,makeScore(g,progress.names,Date.now()));
+ const ok=write(SCORES,book);write(KEY,progress);
+ if(ok){g.saved=true;saveDraft();result()}else $('formMsg').textContent='Nie udało się zapisać wyniku.'
+}
+let back='home',drop='';
+function scores(){
+ book=load(SCORES,validBook,()=>book);
+ const r=ranking(book,scoreMode),games=book.list.filter(s=>scoreMode==='all'||s.mode===scoreMode).slice(0,20);
+ const tab=(m,t)=>btn('tab-'+m,t,scoreMode===m?'on':'','aria-pressed="'+(scoreMode===m)+'"');
+ const day=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'short'});
+ setPage('scores',topbar(btn('leave','Wróć'))+'<h1>Wyniki</h1><div class="tabs" role="group" aria-label="Rodzaj gry">'+tab('all','Wszystkie')+tab('human','Z człowiekiem')+tab('cpu','Z Aero')+'</div>'+
+ (r.length?'<ol class="rank">'+r.slice(0,10).map((p,i)=>'<li><strong>'+(i+1)+'</strong><span>'+esc(p.name)+'<small>'+plural(p.games,'gra','gry','gier')+' · najlepszy wynik '+p.best+'</small></span><b>'+plural(p.wins,'wygrana','wygrane','wygranych')+'</b></li>').join('')+'</ol><h2>Ostatnie gry</h2><ul class="games">'+games.map(s=>'<li><span><b><span class="who p0">'+mark+esc(s.p[0].name)+' '+s.p[0].pts+'</span> : <span class="who p1">'+s.p[1].pts+' '+mark+esc(s.p[1].name)+'</span></b><small>'+day(s.at)+' · etap '+s.n+' · '+levels[s.n-1].name+'</small></span>'+(drop===s.id?btn('del-'+s.id,'Usuń','danger'):btn('drop-'+s.id,'×','x','aria-label="Usuń wynik"'))+'</li>').join('')+'</ul>':'<div class="feedback"><h2>Tu pojawi się ranking</h2><p>Zagraj rundę i na końcu wpisz pseudonim.</p></div>')+'<small>'+where()+'</small>')
+}
+function repeats(){
+ rep=startReview(progress,Date.now(),10);
+ if(!rep.list.length){const n=openReviews(progress),t=Object.values(progress.review).filter(r=>r.b<4).map(r=>r.due).sort((a,b)=>a-b)[0];
+  setPage('repeats',topbar(btn('home','Wróć'))+'<div class="feedback"><h1>Dziś nic nie czeka</h1><p>Pytanie z błędną odpowiedzią trafia tutaj od razu. Potem wraca po 1, 3 i 7 dniach, aż je zapamiętasz.</p>'+(n?'<p><b>'+plural(n,'pytanie','pytania','pytań')+'</b> w planie. Najbliższa powtórka: '+new Date(t).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})+'.</p>':'')+'</div>');return}
+ repAsk()
+}
+function repAsk(){
+ const r=reviewQuestion(rep);
+ setPage('repeats',topbar(btn('home','Zakończ'))+'<div class="row spread">'+badge('POWTÓRKI · '+(rep.i+1)+' / '+rep.list.length)+'<small>Bez limitu czasu na pytanie</small></div><progress max="'+rep.list.length+'" value="'+rep.i+'"></progress>'+questionView(r.q)+answers(r.choices,'rep'))
+}
+function repAnswer(n){
+ const {q,choices}=reviewQuestion(rep),pickd=choices[n],ok=answerReview(rep,progress,pickd,Date.now()),c=byId[q.country],b=progress.review[q.id]?.b;write(KEY,progress);
+ const next=ok?({1:'Wróci jutro.',2:'Wróci za 3 dni.',3:'Wróci za 7 dni.',4:'Zapamiętane na dobre!'}[b]||''):'Zapytamy jeszcze raz na końcu.';
+ setPage('repeats',topbar(btn('home','Zakończ'))+badge('POWTÓRKI')+'<div class="feedback"><h1>'+(ok?'Dobrze!':'Jeszcze nie')+'</h1><p>'+q.prompt+'</p><div class="row">'+img(c.id,'smallflag')+'<h2>'+q.answer+'</h2></div><p>'+(q.kind.startsWith('fact')?c.facts[+q.kind.slice(4)-1].t:c.name+' · stolica: '+c.capital)+'</p><p class="again">'+icon.rep+' '+next+'</p></div>'+btn(rep.i<rep.list.length?'repnext':'repdone',rep.i<rep.list.length?'Dalej →':'Zakończ powtórki','primary'))
+}
+function repDone(){setPage('repeats',topbar(btn('home','Trasa'))+'<div class="feedback"><h1>Powtórka gotowa</h1><p>Dobre odpowiedzi: <b>'+rep.ok+'</b> z '+rep.list.length+'.</p>'+btn(dueReviews(progress,Date.now()).length?'repeats':'home',dueReviews(progress,Date.now()).length?'Kolejna porcja':'Wróć na trasę','primary')+'</div>')}
+let fromResult=false;
 function album(){
  const l=levels[bookPage];
- setPage('album',topbar(btn('return','Wróć'))+'<h1>Album · '+progress.album.length+'/50</h1><h2>'+l.id+'. '+l.name+'</h2><div class="tiles">'+l.keys.map(k=>progress.album.includes(k)?btn('read-'+k,img(k)+byId[k].name):btn('locked',img('plane')+'Do odkrycia','','disabled')).join('')+'</div><div class="row spread">'+btn('bookprev','←','',bookPage===0?'disabled':'aria-label="Poprzednia strona"')+'<span>Strona '+(bookPage+1)+' / 10</span>'+btn('booknext','→','',bookPage===9?'disabled':'aria-label="Następna strona"')+'</div><small>Po rundzie poznasz pięć krajów. Ostatnia para zwycięzcy daje dodatkową kartę, jeśli nie masz jej jeszcze w albumie.</small>')
+ setPage('album',topbar(btn('return','Wróć'))+'<h1>Album · '+progress.album.length+'/'+flagsN+'</h1><h2>'+l.id+'. '+l.name+'</h2><div class="tiles">'+l.keys.map(k=>progress.album.includes(k)?btn('read-'+k,img(k)+byId[k].name+(mastered(progress,k)?'<small class="star">★ opanowany</small>':'')):btn('locked',img('plane')+'Do odkrycia','','disabled')).join('')+'</div><div class="row spread nav">'+btn('bookprev','←','',bookPage===0?'disabled':'aria-label="Poprzednia strona"')+'<span>Strona '+(bookPage+1)+' / '+levels.length+'</span>'+btn('booknext','→','',bookPage===levels.length-1?'disabled':'aria-label="Następna strona"')+'</div><small>W każdej rundzie poznajesz pięć krajów. Gwiazdka: trzy różne pytania o kraj zaliczone i żadnej otwartej powtórki.</small>')
 }
-let fromResult=false;
 function suspend(){
  if(paused)return;
- if(screen==='ask'&&deadline){g.pending.ms=Math.max(0,deadline-performance.now());save()}
+ if(screen==='ask'&&deadline){g.pending.ms=Math.max(0,deadline-performance.now());saveDraft()}
  paused=true;stop()
 }
 function pause(help=false){
- suspend();
- modal.innerHTML='<h2>'+(help?'Jak grać?':'Pauza')+'</h2>'+(help?'<p>Na zmianę odkrywacie po dwie karty. Para daje punkt i kolejny ruch. Aero pamięta do '+levels[selected-1].memory+' ostatnio widzianych kart.</p><p>Po planszy przeczytaj pięć kart. W quizie oboje odpowiadacie na te same pytania. Dobra odpowiedź daje 2 punkty. Czas na poziomie '+selected+' to '+levels[selected-1].sec+' s na pytanie.</p><p>Wygrywa wyższy wynik. Przy remisie zobaczysz swoją ostatnią parę. Do zaliczenia etapu wystarczą 3 trafienia w quizie, nawet jeśli Aero wygra pojedynek.</p>':'')+btn('close','Wróć','primary')+(screen!=='home'?btn('route','Zapisz i wróć na trasę'):'');
+ suspend();const l=levels[selected-1];
+ modal.innerHTML='<h2>'+(help?'Jak grać?':'Pauza')+'</h2>'+(help?'<div class="rules"><p><b>Memory.</b> Na zmianę odkrywacie po dwie karty. Para daje punkt i kolejny ruch. Aero pamięta najwyżej '+l.memory+' ostatnio widzianych kart.</p><p><b>Quiz.</b> Najpierw poznajesz pięć krajów, potem odpowiadasz na pięć pytań. Dobra odpowiedź to 2 punkty. Masz '+l.sec+' s na pytanie. W grze z człowiekiem każdy odpowiada osobno.</p><p><b>Etap</b> zaliczają 3 trafienia pierwszego gracza, nawet przy przegranym pojedynku.</p><p><b>Powtórki.</b> Pytanie z błędem wraca od razu, a potem po 1, 3 i 7 dniach.</p><small>Dane: Natural Earth, mledoze/countries (ODbL), KSNG. Flagi: domena publiczna i flag-icons (MIT).</small></div>':'')+btn('close','Wróć','primary')+(!['home','study'].includes(screen)?btn('route','Zapisz i wróć na trasę'):'');
  modal.showModal()
 }
 function closeModal(){modal.close();paused=false;if(screen==='board')updateBoard();if(screen==='ask')ask()}
 function act(command){
- const [a,v]=command.split('-'),n=Number(v);
+ const cut=command.indexOf('-'),a=cut<0?command:command.slice(0,cut),v=cut<0?'':command.slice(cut+1),n=Number(v);
+ if(!['drop','del'].includes(a))drop='';
  switch(a){
  case 'select':if(n<=progress.unlocked){selected=n;home()}break;
+ case 'mode':mode=v==='human'?'human':'cpu';home();document.querySelector('[data-a="mode-'+mode+'"]').focus();break;
  case 'exit':host?.exit();break;
  case 'start':start();break;
- case 'replace':modal.close();fresh();break;
+ case 'replace':g=null;if(mode==='cpu')modal.close();begin();break;
+ case 'duel':takeNames();if(sameNames()){$('duelMsg').textContent='Wpiszcie dwa różne pseudonimy.';break}modal.close();fresh();break;
  case 'home':home();break;
  case 'help':pause(true);break;
  case 'pause':pause();break;
  case 'close':closeModal();break;
  case 'route':modal.close();paused=false;home();break;
- case 'flip':if(screen==='board'&&!g.turn)pick(n);break;
+ case 'flip':if(screen==='board'&&(human()||!g.turn))pick(n);break;
  case 'study':studyPos=0;review(true);break;
  case 'next':case 'prev':{
  const delta=a==='next'?1:-1;
- if(screen==='study'){studyPos+=delta;studyPos>4?home():review(true)}
+ if(screen==='study'){studyPos+=delta;studyPos>=levels[selected-1].keys.length?home():review(true)}
  else if(g.stage==='review'){
-  if(g.reading===4&&delta===1){prepare(g);save();ask()}
+  if(g.reading===4&&delta===1){prepare(g);saveDraft();ask()}
   else{g.reading+=delta;review()}
  }break}
  case 'scale':world=!world;draw($('atlas').dataset.k);document.querySelector('[data-a="scale"]').textContent=world?'Pokaż region':'Pokaż świat';break;
  case 'answer':if(g.stage==='ask')respond(g.pending.choices[n]);break;
- case 'continue':if(g.stage==='feedback'){if(g.answers.length===5)complete(progress,g);else prepare(g);save();play()}break;
- case 'advance':selected=g.n+1;fresh();break;
- case 'repeat':selected=g.n;fresh();break;
+ case 'ready':if(g.stage==='pass'){passOn(g);saveDraft();ask()}break;
+ case 'continue':if(g.stage==='feedback'){if(g.answers.length===5){complete(progress,g,Date.now());save()}else{prepare(g);saveDraft()}play()}break;
+ case 'advance':selected=g.n+1;mode=g.mode;fresh();break;
+ case 'repeat':selected=g.n;mode=g.mode;fresh();break;
+ case 'savescore':saveScore();break;
+ case 'scores':back=screen==='result'?'result':'home';scores();break;
+ case 'leave':back==='result'?result():home();break;
+ case 'tab':scoreMode=v;scores();break;
+ case 'drop':drop=v;scores();break;
+ case 'del':drop='';book=removeScore(book,v);write(SCORES,book);scores();break;
+ case 'repeats':repeats();break;
+ case 'rep':repAnswer(n);break;
+ case 'repnext':repAsk();break;
+ case 'repdone':repDone();break;
  case 'album':fromResult=screen==='result';bookPage=fromResult?byId[winningCard(g)].level-1:selected-1;album();break;
  case 'bookprev':bookPage--;album();break;
  case 'booknext':bookPage++;album();break;
@@ -203,7 +287,9 @@ function act(command){
  }
 }
 modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
+document.addEventListener('submit',e=>{e.preventDefault();saveScore()});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b&&!b.disabled){e.preventDefault();act(b.dataset.a)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('dialog input')){e.preventDefault();act('duel')}});
 function background(){if(['board','ask'].includes(screen)&&!modal.open)pause()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)background()});
 window.addEventListener('pagehide',background);

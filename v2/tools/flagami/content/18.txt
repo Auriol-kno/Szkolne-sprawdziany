@@ -1,0 +1,45 @@
+ag|historia|W XVIII wieku w stoczni Nelson’s Dockyard na Antigui naprawiano brytyjskie żaglowce. Dziś cumują tam jachty.|Co naprawiano w XVIII wieku w Nelson’s Dockyard na Antigui?|Żaglowce|Parowozy|Balony
+ag|przyroda|Na lagunie Barbudy gniazdują tysiące fregat. Samce nadymają czerwony worek na gardle, by zaimponować samicom.|Jakie ptaki tworzą wielką kolonię na lagunie Barbudy?|Fregaty|Pingwiny|Strusie
+ag|miejsce|Mieszkańcy Antigui lubią mówić, że ich wyspa ma 365 plaż, czyli po jednej na każdy dzień roku.|Ile plaż ma Antigua według znanego powiedzenia?|365|12|52
+ag|przyroda|Niektóre plaże Barbudy mają różowy odcień. Barwią je drobne okruchy muszli i szkieletów morskich stworzeń.
+ag|życie|Ulubionym sportem Antigui jest krykiet. Stąd pochodzi Vivian Richards, jeden z najsłynniejszych graczy w historii.
+dm|przyroda|Boiling Lake na Dominice to zalane wodą miejsce, z którego uchodzą wulkaniczne gazy. Jezioro bulgocze i paruje jak garnek zupy.|Co dzieje się z wodą w jeziorze Boiling Lake na Dominice?|Bulgocze i paruje|Zamarza każdego lata|Świeci na fioletowo
+dm|przyroda|W głębokich wodach u wybrzeży Dominiki przez cały rok żyją kaszaloty. To największe zębate walenie.|Jakie walenie żyją przez cały rok u wybrzeży Dominiki?|Kaszaloty|Narwale|Białuchy
+dm|historia|Kalinago mieszkali na Dominice na długo przed przybyciem Kolumba. Do dziś mają na wschodzie wyspy własne terytorium.|Jaki rdzenny lud ma własne terytorium na Dominice?|Kalinago|Maorysi|Samowie
+dm|przyroda|W górskich lasach Dominiki żyje duża fioletowo-zielona papuga sisserou. W naturze nie spotkasz jej nigdzie indziej.
+dm|miejsce|Szlak Waitukubuli prowadzi przez całą Dominikę. Wędrowcy mijają lasy, wodospady i wioski na trasie długiej na ponad 180 km.
+kn|miejsce|Brimstone Hill na Saint Kitts to potężna kamienna twierdza na wzgórzu. Z jej murów wypatrywano obcych statków.|Czym jest Brimstone Hill na wyspie Saint Kitts?|Twierdzą na wzgórzu|Podwodną jaskinią|Kopalnią złota
+kn|przyroda|Na Saint Kitts i Nevis żyją dziko małpy. Ich przodków przywieziono statkami z Afryki kilkaset lat temu.|Jakie zwierzęta sprowadzone z Afryki żyją dziko na Saint Kitts?|Małpy|Zebry|Żyrafy
+kn|życie|Wąskotorowa kolej na Saint Kitts woziła dawniej trzcinę cukrową. Dziś jeżdżą nią turyści podziwiający wybrzeże.|Co woziła dawniej wąskotorowa kolej na Saint Kitts?|Trzcinę cukrową|Węgiel kamienny|Bloki lodu
+kn|historia|Na wyspie Nevis urodził się Alexander Hamilton. Później został jednym z twórców Stanów Zjednoczonych.
+kn|przyroda|Szczyt wulkanu Nevis często okrywa biała chmura. Nazwa wyspy pochodzi od hiszpańskiego słowa oznaczającego śnieg.
+br|historia|Projektowanie nowej stolicy Brazylii rozpoczęto w głębi kraju w latach 50. XX wieku. Brasília powstała od podstaw.|Gdzie zaplanowano nową stolicę Brazylii?|W głębi kraju|Na wyspie oceanicznej|Na wybrzeżu Atlantyku
+br|przyroda|Amazonka niesie więcej wody niż jakakolwiek inna rzeka. Pływają w niej słodkowodne delfiny o różowej skórze.|Jakie różowe ssaki pływają w brazylijskiej Amazonce?|Delfiny|Foki|Bobry
+br|miejsce|Nad Rio de Janeiro na górze Corcovado stoi posąg Chrystusa Odkupiciela. Ma szeroko rozłożone ramiona.|Czyj posąg stoi na górze Corcovado nad Rio de Janeiro?|Chrystusa Odkupiciela|Krzysztofa Kolumba|Juliusza Cezara
+br|kultura|W karnawale szkoły samby z Rio de Janeiro szykują wielkie ruchome platformy i kostiumy. Każda opowiada tańcem inną historię.
+br|życie|Piłka nożna to wielka pasja Brazylijczyków. Słynny Pelé aż trzy razy zdobył z drużyną mistrzostwo świata.
+co|miejsce|Cartagena nad Morzem Karaibskim ma potężne fortyfikacje, które chroniły jej port.|Nad którym morzem leży kolumbijska Cartagena?|Karaibskim|Śródziemnym|Czarnym
+co|przyroda|Kolumbijska rzeka Caño Cristales przez część roku mieni się czerwienią. Kolor nadają jej rośliny rosnące na dnie.|Co barwi na czerwono kolumbijską rzekę Caño Cristales?|Rośliny na dnie|Ławice ryb|Płatki róż
+co|historia|Nad kolumbijskim jeziorem Guatavita wódz pokryty złotym pyłem składał dary. Tak zrodziła się legenda o El Dorado.|Jaka legenda wiąże się z kolumbijskim jeziorem Guatavita?|O El Dorado|O Atlantydzie|O królu Arturze
+co|życie|Na zielonych stokach kolumbijskich Andów rosną krzewy kawowe. Na wielu małych farmach owoce zbiera się ręcznie.
+co|kultura|Pisarz Gabriel García Márquez łączył w książkach codzienność z magią. W 1982 roku dostał literacką Nagrodę Nobla.
+ve|przyroda|Salto Angel w Wenezueli to najwyższy wodospad świata. Woda spada z płaskiej góry z wysokości 979 metrów.|Jak nazywa się najwyższy wodospad świata, który leży w Wenezueli?|Salto Angel|Niagara|Siklawa
+ve|przyroda|Przy ujściu rzeki Catatumbo w Wenezueli burze szaleją przez wiele nocy w roku. Błyskawice rozświetlają wtedy niebo godzinami.|Z jakiego zjawiska słynie ujście rzeki Catatumbo w Wenezueli?|Z częstych błyskawic|Z zorzy polarnej|Z burz piaskowych
+ve|miejsce|Tepui to wenezuelskie góry o pionowych ścianach i płaskich wierzchołkach. Rosną na nich rośliny niespotykane gdzie indziej.|Jakie wierzchołki mają góry tepui w Wenezueli?|Płaskie|Ostre jak igły|Pokryte lodowcami
+ve|kultura|W 1975 roku w Wenezueli powstał program El Sistema. Dzieci uczą się w nim muzyki, grając razem w orkiestrach.
+ve|życie|Arepa to okrągły placek z mąki kukurydzianej. Wenezuelczycy rozcinają go i nadziewają serem, mięsem albo fasolą.
+ec|historia|W 1835 roku Karol Darwin badał zwierzęta na Galapagos. Te obserwacje pomogły mu stworzyć teorię ewolucji.|Który przyrodnik badał w 1835 roku zwierzęta na Galapagos?|Karol Darwin|Karol Linneusz|Mikołaj Kopernik
+ec|miejsce|Nazwa Ekwadoru pochodzi od równika, który przecina ten kraj. Można tu stanąć jedną nogą na każdej półkuli.|Od jakiej linii na globusie pochodzi nazwa Ekwadoru?|Od równika|Od koła podbiegunowego|Od zwrotnika Raka
+ec|kultura|Słomkowy kapelusz zwany panamą naprawdę pochodzi z Ekwadoru. Wyplata się go ręcznie z włókien liści.|Jak nazywa się słynny słomkowy kapelusz z Ekwadoru?|Panama|Melonik|Beret
+ec|przyroda|Szczyt wulkanu Chimborazo jest najdalej od środka Ziemi, dalej niż Mount Everest. To dlatego, że Ziemia jest wybrzuszona przy równiku.
+ec|historia|Na południu Ekwadoru archeolodzy znaleźli ślady kakao w naczyniach sprzed około pięciu tysięcy lat.
+gy|przyroda|Kaieteur to potężny wodospad w lesie deszczowym Gujany. Rzeka spada tu z progu wysokiego na 226 metrów.|Czym jest Kaieteur w Gujanie?|Wodospadem|Wulkanem|Jaskinią
+gy|przyroda|Pisklęta hoacyna, ptaka narodowego Gujany, mają na skrzydłach pazurki. Wspinają się dzięki nim po gałęziach.|Co mają na skrzydłach pisklęta hoacyna z Gujany?|Pazurki|Łuski|Kolce jadowe
+gy|miejsce|Anglikańską katedrę świętego Jerzego w Georgetown zbudowano głównie z drewna. Ma ponad 40 metrów wysokości.|Z czego zbudowano głównie katedrę świętego Jerzego w Georgetown?|Z drewna|Z czerwonej cegły|Z białego marmuru
+gy|życie|Część wybrzeża Gujany leży niżej niż morze podczas przypływu. Domy i pola chroni długi mur nadmorski.
+gy|przyroda|Na spokojnych wodach Gujany rośnie wiktoria amazońska. Jej okrągłe liście bywają szersze niż rozłożone ramiona dziecka.
+sr|przyroda|Lasy pokrywają ponad 90 procent Surinamu. Wśród drzew żyją jaguary, tapiry i mrówkojady.|Co pokrywa większość obszaru Surinamu?|Lasy|Pustynie|Lodowce
+sr|miejsce|Przy jednej z ulic Paramaribo tuż obok siebie stoją synagoga i meczet. To symbol dobrego sąsiedztwa różnych religii.|Co stoi w Paramaribo tuż obok meczetu?|Synagoga|Pagoda|Piramida
+sr|przyroda|Na południu Surinamu żyje jaskrawoniebieski drzewołaz. Barwa małej żaby ostrzega: jestem trująca!|Jakiego koloru jest słynny drzewołaz z południa Surinamu?|Niebieskiego|Różowego|Białego
+sr|kultura|Maroni to potomkowie ludzi, którzy uciekli z niewoli i założyli wsie w lasach Surinamu. Słyną z rzeźbienia w drewnie.
+sr|przyroda|Na plaże Galibi w Surinamie wychodzą nocą żółwie morskie. Samice zakopują jaja w piasku i wracają do oceanu.

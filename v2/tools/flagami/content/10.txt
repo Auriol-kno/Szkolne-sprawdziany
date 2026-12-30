@@ -1,0 +1,45 @@
+eg|miejsce|W okolicy dawnej stolicy Memfis ciągną się pola piramid. Do tego obszaru należą słynne piramidy w Gizie.|Jakie budowle rozsławiły Gizę?|Piramidy|Pagody|Amfiteatry
+eg|przyroda|Nil płynie przez pustynię. W starożytności jego coroczne wylewy użyźniały pola egipskich rolników.|Wylewy której rzeki użyźniały pola w starożytnym Egipcie?|Nilu|Eufratu|Kongo
+eg|historia|W 1922 roku w Dolinie Królów odkryto grobowiec Tutanchamona. Krył złotą maskę i tysiące innych skarbów.|Czyj grobowiec pełen skarbów odkryto w Egipcie w 1922 roku?|Tutanchamona|Kleopatry|Juliusza Cezara
+eg|miejsce|Kanał Sueski łączy Morze Śródziemne z Morzem Czerwonym. Dzięki niemu statki nie muszą opływać Afryki.
+eg|kultura|Starożytni Egipcjanie pisali na papirusie. Wyrabiali go z łodyg rośliny rosnącej nad Nilem.
+ma|historia|Miasto Fez powstało na przełomie VIII i IX wieku. Kilka stuleci później zastąpiło Marrakesz jako stolica kraju.|Które miasto zastąpiło dawniej Marrakesz jako stolica Maroka?|Fez|Kair|Tunis
+ma|przyroda|Najwyższy szczyt Maroka, Dżabal Tubkal, wznosi się w górach Atlas na 4167 metrów. Zimą leży tam śnieg.|W jakich górach leży Dżabal Tubkal, najwyższy szczyt Maroka?|W Atlasie|W Andach|W Himalajach
+ma|przyroda|Na południu Maroka kozy wspinają się na gałęzie drzew arganowych, żeby zjadać ich owoce.|Jakie zwierzęta wspinają się na drzewa arganowe w Maroku?|Kozy|Owce|Osły
+ma|kultura|Wieczorem plac Dżami al-Fana w Marrakeszu zapełniają muzycy, opowiadacze historii i stoiska z jedzeniem.
+ma|miejsce|Szafszawan to miasteczko w górach Rif. Słynie z domów i uliczek pomalowanych na różne odcienie błękitu.
+tn|historia|Miasto Kairuan założono w 670 roku. Jego rozkwit przypadł na IX wiek.|W którym wieku założono miasto Kairuan w Tunezji?|W VII wieku|W VI wieku|W IX wieku
+tn|historia|Na ziemiach Tunezji leżała potężna Kartagina. Jej wódz Hannibal przeprowadził przez Alpy słonie.|Jakie zwierzęta przeprowadził przez Alpy Hannibal z Kartaginy?|Słonie|Lwy|Żyrafy
+tn|miejsce|W miasteczku Al-Dżamm stoi ogromny rzymski amfiteatr. Na jego widowni mieściły się tysiące osób.|Jaka wielka rzymska budowla stoi w Al-Dżamm w Tunezji?|Amfiteatr|Latarnia morska|Akwedukt
+tn|życie|W Matmacie domy wykopano w ziemi wokół głębokich dziedzińców. Latem jest w nich chłodno, a zimą ciepło.
+tn|przyroda|Szatt al-Dżarid to wielkie słone jezioro, które latem prawie całe wysycha. Nad solną skorupą widać czasem miraże.
+dz|przyroda|Ponad cztery piąte Algierii zajmuje Sahara. Są tam wydmy, ale też skaliste góry i kamieniste równiny.|Jaka pustynia zajmuje większą część Algierii?|Sahara|Gobi|Atakama
+dz|historia|W górach Tassili zachowały się tysiące pradawnych malowideł. Pokazują bydło i żyrafy z czasów zielonej Sahary.|Co widać na pradawnych malowidłach w górach Tassili w Algierii?|Bydło i żyrafy|Pingwiny i foki|Pandy i tygrysy
+dz|miejsce|Konstantyna leży nad głębokim wąwozem. Jej dzielnice łączą wysokie mosty, dlatego zwą ją miastem mostów.|Co łączy dzielnice Konstantyny, miasta nad wąwozem w Algierii?|Wysokie mosty|Morskie promy|Szklane tunele
+dz|przyroda|Fenek to mały pustynny lis i symbol Algierii. Wielkie uszy pomagają mu się chłodzić i nasłuchiwać zdobyczy.
+dz|miejsce|Timgad założyli Rzymianie około 100 roku. Ulice tego miasta przecinają się równo jak linie na szachownicy.
+ly|historia|Leptis Magna to wspaniałe rzymskie miasto nad morzem. Urodził się tu cesarz Septymiusz Sewer.|Który cesarz rzymski urodził się w Leptis Magna w dzisiejszej Libii?|Septymiusz Sewer|Oktawian August|Marek Aureliusz
+ly|przyroda|Wśród wydm pustyni Ubari błyszczą słone jeziora otoczone palmami. Woda dociera do nich spod ziemi.|Co kryje się wśród wydm pustyni Ubari w Libii?|Słone jeziora|Gorące gejzery|Wysokie wodospady
+ly|miejsce|W starym Ghadamisie uliczki biegną pod dachami i domami. Dzięki temu nawet w upał panuje w nich chłód.|Przed czym chronią zadaszone uliczki starego Ghadamisu w Libii?|Przed upałem|Przed śniegiem|Przed powodzią
+ly|życie|Wielka Sztuczna Rzeka to sieć ogromnych rur. Płynie nimi woda spod Sahary do miast na wybrzeżu Libii.
+ly|historia|Z Cyreny w dzisiejszej Libii pochodził Eratostenes. Ten starożytny uczony obliczył obwód Ziemi, porównując długość cieni.
+sd|historia|W Meroe stoją piramidy władców królestwa Kusz. Są mniejsze i bardziej strome niż te w Gizie.|Czym piramidy w Meroe w Sudanie różnią się od piramid w Gizie?|Są bardziej strome|Są znacznie wyższe|Są całe z drewna
+sd|przyroda|W Sudanie Nil Biały spotyka się z Nilem Błękitnym. Odtąd płyną dalej na północ jako jedna rzeka.|Z jaką rzeką łączy się w Sudanie Nil Biały?|Z Nilem Błękitnym|Z Nigrem|Z Zambezi
+sd|życie|Z akacji rosnących w Sudanie zbiera się gumę arabską. Ten zastygły sok trafia między innymi do cukierków.|Z jakich drzew zbiera się w Sudanie gumę arabską?|Z akacji|Z sosen|Z bananowców
+sd|przyroda|Na Morzu Czerwonym u brzegów Sudanu leży atol Sanganeb. Wśród jego koralowców pływają rekiny i delfiny.
+sd|kultura|Karkade to napój z suszonych kwiatów hibiskusa, lubiany w Sudanie. Ma ciemnoczerwony kolor i kwaskowaty smak.
+ae|miejsce|Wieżowiec Burdż Chalifa w Dubaju otwarto w 2010 roku. Ma 828 metrów wysokości.|W którym mieście Emiratów stoi wieżowiec Burdż Chalifa?|W Dubaju|W Szardży|W Al-Ajn
+ae|miejsce|U wybrzeży Dubaju usypano z piasku i skał wyspę Dżumajra. Z lotu ptaka wygląda jak wielka palma.|Co przypomina z lotu ptaka sztuczna wyspa Dżumajra w Emiratach?|Palmę|Muszlę|Delfina
+ae|kultura|W Emiratach popularne są wyścigi wielbłądów. Na grzbietach zwierząt jadą małe, zdalnie sterowane roboty.|Kto jeździ na wielbłądach podczas wyścigów w Emiratach?|Małe roboty|Tresowane małpy|Zawodowi akrobaci
+ae|historia|W 2021 roku na orbitę Marsa weszła sonda Al-Amal z Emiratów. Jej nazwa znaczy „nadzieja”.
+ae|przyroda|Na wybrzeżu Emiratów rosną lasy namorzynowe. Wśród ich korzeni kryją się młode ryby i kraby.
+om|życie|Oman słynie z kadzidła. To pachnąca żywica, która wypływa z nacięć w korze niewielkich drzew.|Z czego powstaje słynne kadzidło z Omanu?|Z żywicy drzew|Z płatków róż|Z morskiej soli
+om|przyroda|Na plażę Ras al-Dżinz nocą wychodzą z morza żółwie zielone. Składają jaja w dołkach wykopanych w piasku.|Jakie zwierzęta składają jaja na plaży Ras al-Dżinz w Omanie?|Żółwie zielone|Krokodyle nilowe|Strusie
+om|historia|Aflaj to dawne kanały Omanu. Woda płynie nimi z gór i źródeł do pól oraz wiosek dzięki pochyłości terenu.|Do czego służą dawne kanały aflaj w Omanie?|Do nawadniania pól|Do żeglugi statków|Do suszenia ryb
+om|przyroda|Latem nad okolice Salali napływają mgły i mżawki. Suche wzgórza szybko się wtedy zielenią.
+om|miejsce|Nad miastem Nizwa góruje twierdza z XVII wieku. Jej potężna okrągła wieża ma dziesiątki metrów średnicy.
+ye|przyroda|Na wyspie Sokotra rosną smocze drzewa o koronach jak parasole. Z ich kory wypływa czerwona żywica.|Jaki kolor ma żywica smoczych drzew z wyspy Sokotra w Jemenie?|Czerwony|Niebieski|Biały
+ye|miejsce|Szibam nazywa się Manhattanem pustyni. Jego ciasno stojące, wysokie domy zbudowano z suszonych cegieł z gliny.|Z czego zbudowano wysokie domy w Szibam w Jemenie?|Z glinianych cegieł|Z białego marmuru|Ze stali i szkła
+ye|historia|Z jemeńskiego portu Mokka statki wywoziły dawniej kawę. Od niego pochodzi nazwa kawy mokka.|Jaki towar rozsławił dawny port Mokka w Jemenie?|Kawa|Herbata|Bawełna
+ye|historia|W Maribie, mieście starożytnego królestwa Saby, zbudowano wielką tamę. Dzięki niej na suchej ziemi rosły ogrody.
+ye|życie|Dolina Dauan słynie z miodu. Pszczoły zbierają tam nektar między innymi z kwiatów drzewa sidr.

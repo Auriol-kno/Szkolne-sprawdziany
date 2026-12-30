@@ -1,0 +1,50 @@
+iq|historia|W starożytnej Mezopotamii, na ziemiach dzisiejszego Iraku, Sumerowie zapisywali słowa na glinianych tabliczkach.|Na czym pisali Sumerowie na ziemiach dzisiejszego Iraku?|Na glinianych tabliczkach|Na jedwabnych zwojach|Na liściach palmowych
+iq|przyroda|Przez Irak płyną Tygrys i Eufrat. Żyzną krainę między nimi nazwano Mezopotamią, czyli Międzyrzeczem.|Która wielka rzeka oprócz Eufratu płynie przez Irak?|Tygrys|Ganges|Dunaj
+iq|kultura|Masguf to słynna iracka potrawa. Rozciętego karpia piecze się powoli przy otwartym ogniu.|Z czego przyrządza się iracką potrawę masguf?|Z ryby|Z soczewicy|Z baraniny
+iq|miejsce|Nad Eufratem leżą ruiny Babilonu. Miasto słynęło z potężnych murów i Bramy Isztar z błękitnych cegieł.
+iq|życie|Na mokradłach południowego Iraku ludzie od tysięcy lat budują domy z trzciny i pływają między nimi łodziami.
+sy|miejsce|Palmyra wyrosła w oazie na pustyni. W starożytności odpoczywały tam karawany kupców wiozących cenne towary.|Gdzie powstało starożytne miasto Palmyra w Syrii?|W pustynnej oazie|Na morskiej wyspie|W kraterze wulkanu
+sy|historia|W ruinach miasta Ugarit znaleziono gliniane tabliczki z jednym z najstarszych alfabetów. Miał 30 znaków.|Co zapisano na glinianej tabliczce znalezionej w Ugarit w Syrii?|Bardzo stary alfabet|Plan egipskiej piramidy|Mapę Ameryki
+sy|miejsce|W mieście Hama nad rzeką Orontes stoją norie. To ogromne drewniane koła, które podnosiły wodę do kanałów.|Co podnosiły drewniane koła zwane noriami w mieście Hama w Syrii?|Wodę z rzeki|Worki ze zbożem|Kamienne bloki
+sy|życie|Miasto Aleppo słynie z mydła. Od wieków wyrabia się je z oliwy i oleju z wawrzynu, a potem długo suszy.
+sy|przyroda|Chomik syryjski, lubiane zwierzątko domowe, pochodzi z okolic Aleppo. Na wolności mieszka w głębokich norach.
+lb|przyroda|W górach Libanu rosną potężne cedry. Mogą żyć ponad tysiąc lat, a ich drewno ceniono już w starożytności.|Jakie długowieczne drzewa z gór Libanu ceniono już w starożytności?|Cedry|Brzozy|Eukaliptusy
+lb|historia|Na wybrzeżu Libanu mieszkali Fenicjanie, śmiali żeglarze i kupcy. Od ich alfabetu wywodzi się alfabet grecki.|Jaki lud żeglarzy mieszkał w starożytności na wybrzeżu Libanu?|Fenicjanie|Etruskowie|Celtowie
+lb|miejsce|W Baalbek przetrwały ruiny ogromnych rzymskich świątyń. Kolumny świątyni Jowisza mają około 20 metrów wysokości.|Kto zbudował świątynię Jowisza w Baalbek w Libanie?|Rzymianie|Persowie|Wikingowie
+lb|przyroda|W jaskini Dżajta podziwia się olbrzymie stalaktyty. Przez jej dolną część przepływa podziemna rzeka.
+lb|kultura|Tabbule to libańska sałatka z drobno siekanej natki pietruszki, mięty, pomidorów i kaszy bulgur.
+il|przyroda|Krater Ramon na pustyni Negew nie powstał ani od meteorytu, ani od wulkanu. Wyżłobiła go erozja.|Co wyżłobiło Krater Ramon na pustyni Negew w Izraelu?|Erozja|Meteoryt|Wulkan
+il|życie|W Izraelu rozwinięto nowoczesne nawadnianie kropelkowe. Cienkie rurki podają wodę powoli, prosto do korzeni.|Jak dociera woda do roślin w systemie nawadniania rozwiniętym w Izraelu?|Kroplami z rurek|Strumieniem z samolotu|Falami z morza
+il|miejsce|Ogrody bahaickie w Hajfie schodzą tarasami po zboczu góry Karmel. Z góry widać z nich morze.|Na zboczu jakiej góry leżą tarasowe ogrody bahaickie w Izraelu?|Karmel|Olimp|Synaj
+il|przyroda|Dolina Hula leży na trasie ptasich wędrówek. Co roku zatrzymują się tam wielkie stada żurawi.
+il|kultura|Białe Miasto w Tel Awiwie to tysiące jasnych domów o prostych kształtach, zbudowanych głównie w latach 30. XX wieku.
+ps|miejsce|W Betlejem stoi Bazylika Narodzenia, jeden z najstarszych kościołów, w których nadal odbywają się nabożeństwa.|W którym mieście Palestyny stoi Bazylika Narodzenia?|W Betlejem|W Hebronie|W Nablusie
+ps|historia|Jerycho należy do najstarszych miast świata. Ludzie osiedlili się przy tutejszym źródle ponad 10 tysięcy lat temu.|Jak dawno ludzie osiedlili się w Jerychu w Palestynie?|Ponad 10 tysięcy lat temu|Około 500 lat temu|Około 1000 lat temu
+ps|kultura|Tatriz to palestyński haft krzyżykowy. Zdobi suknie, a jego wzory zdradzały dawniej, skąd pochodzi właścicielka.|Co tradycyjnie zdobi palestyński haft tatriz?|Suknie|Żagle|Parasole
+ps|miejsce|Wieś Battir słynie z kamiennych tarasów. Wodę ze źródeł rozprowadzają po nich stare kanały.
+ps|życie|Nablus słynie z knafe. To ciepły deser z sera i chrupiącego ciasta, polany słodkim syropem.
+jo|miejsce|Petra to starożytne miasto, którego grobowce i świątynie wykuli w różowej skale Nabatejczycy.|Kto wykuł w skale budowle Petry w Jordanii?|Nabatejczycy|Majowie|Sumerowie
+jo|przyroda|Morze Martwe to bardzo słone jezioro. Gęsta, słona woda tak mocno wypycha ciało, że łatwo leżeć na jej powierzchni.|Dlaczego łatwo unosić się na Morzu Martwym w Jordanii?|Bo woda jest bardzo słona|Bo woda jest bardzo zimna|Bo fale są bardzo wysokie
+jo|historia|W kościele w Madabie zachowała się mapa z VI wieku. Ułożono ją z tysięcy kolorowych kamyków.|Z czego ułożono mapę z VI wieku w Madabie w Jordanii?|Z kolorowych kamyków|Z ptasich piór|Z morskich muszli
+jo|przyroda|Wadi Rum to pustynna dolina z czerwonym piaskiem i wysokimi skałami. W filmach często udaje planetę Mars.
+jo|życie|Mansaf to uroczyste danie Jordanii: jagnięcina w sosie z suszonego jogurtu, podawana z ryżem na wielkiej tacy.
+sa|kultura|Do Mekki co roku przybywają muzułmanie z całego świata. Ta wielka pielgrzymka nazywa się hadżdż.|Jak nazywa się pielgrzymka do Mekki w Arabii Saudyjskiej?|Hadżdż|Minaret|Karawana
+sa|przyroda|Rub al-Chali to ogromna pustynia pełna wysokich wydm. Jej arabska nazwa znaczy „pusta ćwiartka”.|Co znaczy nazwa pustyni Rub al-Chali w Arabii Saudyjskiej?|Pusta ćwiartka|Morze ognia|Dolina wiatrów
+sa|historia|W Hegrze stoją samotne skały z ozdobnymi fasadami. To grobowce wykute około 2000 lat temu.|Co wykuto w skałach Hegry w Arabii Saudyjskiej?|Grobowce|Spichlerze|Łaźnie
+sa|życie|W wielkiej oazie Al-Ahsa rosną rozległe gaje palm daktylowych. Rośliny zasila woda z podziemnych źródeł.
+sa|historia|W 1938 roku w okolicy Dammamu odkryto duże złoże ropy naftowej. To odkrycie bardzo zmieniło życie w kraju.
+kw|historia|Na wyspie Fajlaka odkryto ruiny starożytnej greckiej osady. Grecy nazywali tę wyspę Ikaros.|Jak starożytni Grecy nazywali wyspę Fajlaka w Kuwejcie?|Ikaros|Itaka|Atlantyda
+kw|miejsce|Kuwait Towers to trzy smukłe wieże nad zatoką. Dwie mają wielkie kule, w których przechowuje się wodę.|Co przechowuje się w kulach wież Kuwait Towers w Kuwejcie?|Wodę|Zboże|Ropę
+kw|życie|W Kuwejcie nie ma stałych rzek. Wodę do picia uzyskuje się głównie przez odsalanie wody z morza.|Skąd pochodzi większość wody pitnej w Kuwejcie?|Z odsalanej wody morskiej|Z górskich lodowców|Z wielkich rzek
+kw|kultura|Diwanija to kuwejcki zwyczaj spotkań w specjalnym pokoju. Goście rozmawiają tam przy herbacie i kawie.
+kw|historia|Kuwejccy szkutnicy słynęli z drewnianych żaglowców. Kupcy pływali nimi do Indii i wschodniej Afryki.
+bh|historia|Przez stulecia nurkowie z Bahrajnu wstrzymywali oddech i zbierali z dna morza muszle, szukając w nich pereł.|Czego szukali w muszlach dawni nurkowie z Bahrajnu?|Pereł|Bursztynów|Złotych monet
+bh|przyroda|Drzewo Życia rośnie w Bahrajnie samotnie na pustyni. Ma kilkaset lat, choć w pobliżu nie widać wody.|Gdzie rośnie słynne Drzewo Życia w Bahrajnie?|Samotnie na pustyni|Na dachu wieżowca|W gęstej dżungli
+bh|miejsce|Dwie wieże World Trade Center w Bahrajnie łączą pomosty z trzema wielkimi turbinami. Wiatr wytwarza tam prąd.|Co zamontowano między wieżami World Trade Center w Bahrajnie?|Turbiny wiatrowe|Wielkie dzwony|Teleskopy
+bh|historia|Około 4 tysięcy lat temu w Bahrajnie kwitła kraina Dilmun. Jej kupcy handlowali z Mezopotamią.
+bh|kultura|Nazwa Bahrajn znaczy po arabsku „dwa morza”. Kraj zajmuje archipelag w Zatoce Perskiej.
+qa|miejsce|Muzeum Sztuki Islamskiej w Katarze stoi na sztucznej wyspie. Zaprojektował je architekt Ieoh Ming Pei.|Na czym stoi Muzeum Sztuki Islamskiej w Katarze?|Na sztucznej wyspie|Na szczycie góry|Na dachu stadionu
+qa|życie|Sokolnictwo to w Katarze ceniona tradycja. Przy targu Souq Waqif działa nawet szpital dla sokołów.|Dla jakich zwierząt działa szpital przy targu Souq Waqif w Katarze?|Dla sokołów|Dla żółwi|Dla delfinów
+qa|przyroda|Zatoka Chaur al-Udajd wcina się głęboko w pustynię. Morska woda spotyka się tam z wysokimi wydmami.|Co otacza zatokę Chaur al-Udajd w Katarze?|Wysokie wydmy|Lasy deszczowe|Ośnieżone szczyty
+qa|historia|W 2022 roku Katar gościł piłkarskie mistrzostwa świata. Z powodu letnich upałów mecze grano w listopadzie i grudniu.
+qa|przyroda|Latem do wód Kataru przypływają rekiny wielorybie. To największe ryby świata, a żywią się głównie planktonem.

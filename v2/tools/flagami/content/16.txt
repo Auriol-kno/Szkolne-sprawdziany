@@ -1,0 +1,50 @@
+us|miejsce|Wielki Kanion w Arizonie wyrzeźbiła rzeka Kolorado. Miejscami ma ponad półtora kilometra głębokości.|Która rzeka wyrzeźbiła Wielki Kanion?|Kolorado|Missisipi|Jukon
+us|historia|W lipcu 1969 roku misja Apollo 11 dotarła na Księżyc. Neil Armstrong i Buzz Aldrin spacerowali po jego powierzchni.|Która amerykańska misja w 1969 roku wylądowała na Księżycu z ludźmi?|Apollo 11|Wostok 1|Sputnik 2
+us|przyroda|W parku Yellowstone działa gejzer Old Faithful. Regularnie wyrzuca wysoko w górę gorącą wodę i parę.|Czym jest Old Faithful w amerykańskim parku Yellowstone?|Gejzerem|Wodospadem|Jaskinią
+us|kultura|W Nowym Orleanie narodził się jazz. Muzycy często improwizują, czyli wymyślają melodię w trakcie grania.
+us|historia|Statua Wolności w Nowym Jorku to dar od Francji. Na miejsce przypłynęła statkiem w częściach, a odsłonięto ją w 1886 roku.
+ca|przyroda|W łupkach z Burgess w kanadyjskich Górach Skalistych odkryto skamieniałości zwierząt morskich o miękkich ciałach.|Czyje skamieniałości znaleziono w łupkach z Burgess?|Zwierząt morskich|Pustynnych wielbłądów|Ptaków polarnych
+ca|życie|Wczesną wiosną Kanadyjczycy zbierają sok z klonów. Po długim gotowaniu zmienia się on w słodki syrop.|Z soku jakiego drzewa powstaje słynny kanadyjski syrop?|Klonu|Dębu|Sosny
+ca|miejsce|W Zatoce Fundy woda podczas przypływu podnosi się nawet o kilkanaście metrów. Potem odsłania dno morza.|Z czego słynie Zatoka Fundy w Kanadzie?|Z wysokich pływów|Z raf koralowych|Z gorących źródeł
+ca|historia|W 1921 roku w Toronto Frederick Banting i Charles Best uzyskali insulinę. Lek ten ratuje życie osobom z cukrzycą.
+ca|przyroda|Jesienią koło miasteczka Churchill zbierają się niedźwiedzie polarne. Czekają, aż zamarznie Zatoka Hudsona.
+mx|historia|Na półwyspie Jukatan leży Chichén Itzá, jedno z najważniejszych dawnych miast Majów.|Na którym półwyspie leży Chichén Itzá?|Na Jukatanie|Na Apenińskim|Na Iberyjskim
+mx|kultura|W Dzień Zmarłych Meksykanie wspominają bliskich przy barwnych ołtarzach. Zdobią je pomarańczowymi aksamitkami.|Jakimi kwiatami zdobi się ołtarze na Dzień Zmarłych w Meksyku?|Aksamitkami|Tulipanami|Przebiśniegami
+mx|przyroda|Jesienią do lasów w górach Meksyku przylatują miliony motyli. To monarchy, które lecą aż z Kanady i USA.|Jakie owady z Kanady i USA zimują w górskich lasach Meksyku?|Motyle monarchy|Pszczoły miodne|Ważki
+mx|życie|W Meksyku tysiące lat temu ludzie zaczęli uprawiać kukurydzę. Do dziś robi się z niej tortille i tamales.
+mx|miejsce|W Teotihuacán wznosi się Piramida Słońca, wysoka na ponad 60 m. Zbudowano ją blisko dwa tysiące lat temu.
+gt|historia|Pośród dżungli stoją świątynie Tikal, dawnego miasta Majów. Najwyższe wystają ponad korony drzew.|Kto zbudował miasto Tikal w dżungli Gwatemali?|Majowie|Inkowie|Rzymianie
+gt|przyroda|Jezioro Atitlán wypełnia kalderę, czyli zagłębienie po wielkim wybuchu. Nad wodą stoją trzy wulkany.|W czym leży jezioro Atitlán w Gwatemali?|W kalderze wulkanu|W kraterze meteorytu|W dolinie lodowca
+gt|kultura|1 listopada w Sumpango pokazuje się olbrzymie latawce z bibuły i bambusa. Niektóre są większe niż dom.|Co pokazuje się 1 listopada w Sumpango w Gwatemali?|Olbrzymie latawce|Rzeźby z lodu|Papierowe łodzie
+gt|życie|Kobiety Majów tkają na ręcznych krosnach barwne bluzki huipil. Wzory często zdradzają, skąd pochodzi właścicielka.
+gt|miejsce|Semuc Champey to schodki turkusowych basenów na wapiennym moście. Pod nim z hukiem płynie rzeka Cahabón.
+bz|przyroda|Wielka Błękitna Dziura to okrągły lej krasowy zalany przez morze. Ma około 300 m średnicy i ponad 100 m głębokości.|Czym jest Wielka Błękitna Dziura w Belize?|Zalanym lejem krasowym|Kraterem wulkanu|Kopalnią szafirów
+bz|życie|W Belize działa rezerwat Cockscomb, utworzony dla ochrony jaguarów. Wędrowcy częściej widzą ślady łap niż same koty.|Jakie zwierzęta chroni rezerwat Cockscomb w Belize?|Jaguary|Tygrysy|Lwy
+bz|historia|Caracol to dawne miasto Majów ukryte w lesie. Jego piramida Caana ma ponad 40 m wysokości.|Czym jest Caracol w Belize?|Dawnym miastem Majów|Morską latarnią|Podwodną jaskinią
+bz|kultura|Garifuna z Belize słyną z gry na bębnach i tańców. Co roku 19 listopada świętują przybycie swoich przodków.
+bz|przyroda|Wzdłuż wybrzeża Belize ciągnie się wielka rafa barierowa. Żyją na niej żółwie, płaszczki i setki gatunków ryb.
+sv|historia|Wioskę Joya de Cerén przykrył kiedyś popiół wulkaniczny. Dzięki niemu zachowały się domy, naczynia i pola.|Co przykryło i ochroniło dawną wioskę Joya de Cerén w Salwadorze?|Popiół wulkaniczny|Pustynny piasek|Gruby lód
+sv|życie|Ulubione danie Salwadoru to pupusa. Ten placek z kukurydzy lub ryżu nadziewa się serem albo fasolą.|Czym jest pupusa, ulubione danie w Salwadorze?|Nadziewanym plackiem|Zupą z owoców morza|Deserem lodowym
+sv|przyroda|Wulkan Izalco dawniej tak często świecił lawą, że żeglarze nazwali go Latarnią Pacyfiku.|Jak żeglarze nazywali wulkan Izalco w Salwadorze?|Latarnią Pacyfiku|Perłą Karaibów|Bramą Północy
+sv|kultura|Z liści indygowca od stuleci uzyskuje się w Salwadorze niebieski barwnik. Rzemieślnicy farbują nim tkaniny.
+sv|miejsce|Plaże koło La Libertad mają długie, równe fale. Dlatego przyjeżdżają tu surferzy z wielu krajów.
+hn|historia|W Copán zachowały się schody pokryte znakami pisma Majów. Wyryto na nich dzieje władców miasta.|Co pokrywa słynne schody w Copán w Hondurasie?|Znaki pisma Majów|Złote płytki|Morskie muszle
+hn|przyroda|Narodowym ptakiem Hondurasu jest ara żółtoskrzydła. Ta duża papuga ma pióra czerwone, żółte i niebieskie.|Jaki ptak jest narodowym symbolem Hondurasu?|Ara żółtoskrzydła|Bielik|Kondor
+hn|miejsce|Wyspę Roatán na Morzu Karaibskim otacza rafa koralowa. Nurkowie oglądają tam gąbki, żółwie i barwne ryby.|Co otacza wyspę Roatán w Hondurasie?|Rafa koralowa|Kry lodowe|Słona pustynia
+hn|przyroda|Wzdłuż rzeki Plátano rośnie wielki las deszczowy. Kryją się w nim jaguary, tapiry i mrówkojady.
+hn|kultura|Na karaibskim wybrzeżu Hondurasu Garifuna tańczą puntę. Szybkim ruchom bioder towarzyszą bębny i śpiew.
+ni|miejsce|Wyspę Ometepe na jeziorze Nikaragua tworzą dwa wulkany. Łączy je wąski pas lądu.|Co tworzy wyspę Ometepe w Nikaragui?|Dwa wulkany|Dwie rafy|Dwa lodowce
+ni|przyroda|W jeziorze Nikaragua spotyka się żarłacze tępogłowe. Te rekiny wpływają do słodkiej wody rzeką z morza.|Jakie morskie ryby wpływają rzeką do jeziora Nikaragua?|Żarłacze tępogłowe|Tuńczyki błękitnopłetwe|Śledzie atlantyckie
+ni|kultura|Rubén Darío z Nikaragui odmienił poezję w języku hiszpańskim. Wiersze pisał już jako dziecko.|Kim był Rubén Darío z Nikaragui?|Poetą|Żeglarzem|Astronomem
+ni|życie|Z czarnego stoku wulkanu Cerro Negro zjeżdża się na deskach. Zamiast śniegu jest tam drobny żużel wulkaniczny.
+ni|historia|Wielka biała katedra w León powstała w czasach kolonialnych. Po jej jasnym dachu z kopułami można spacerować.
+cr|przyroda|Wyspa Kokosowa leży na Pacyfiku, aż 550 km od wybrzeża Kostaryki. Porasta ją las deszczowy.|Na którym oceanie leży kostarykańska Wyspa Kokosowa?|Spokojnym|Indyjskim|Atlantyckim
+cr|historia|W 1948 roku Kostaryka zrezygnowała z wojska. Dawne koszary w San José zamieniono w muzeum.|Z czego Kostaryka zrezygnowała w 1948 roku?|Z wojska|Z kolei|Z policji
+cr|przyroda|W koronach drzew Kostaryki żyją leniwce. Poruszają się tak wolno, że w ich futrze rosną glony.|Jakie powolne ssaki żyją na drzewach w Kostaryce?|Leniwce|Koale|Pandy małe
+cr|historia|W dolinie Diquís odnaleziono setki kamiennych kul. Największe mają ponad 2 m średnicy, a wyrzeźbili je dawni mieszkańcy.
+cr|kultura|W miasteczku Sarchí maluje się drewniane wozy w barwne wzory. Dawniej woły ciągnęły takie wozy z kawą do portów.
+pa|miejsce|Kanał Panamski otwarto w 1914 roku. Łączy Atlantyk z Pacyfikiem, a statki podnoszą i opuszczają śluzy.|Co łączy Kanał Panamski?|Atlantyk z Pacyfikiem|Bałtyk z Morzem Północnym|Morze Czarne z Kaspijskim
+pa|życie|Kapelusz panama wcale nie pochodzi z Panamy. Wyplata się go w Ekwadorze, a sławę zdobył przy budowie kanału.|Z jakiego kraju naprawdę pochodzi kapelusz panama?|Z Ekwadoru|Z Egiptu|Z Włoch
+pa|kultura|Kobiety z ludu Guna szyją mola. To obrazy z kilku warstw kolorowej tkaniny, które zdobią ich bluzki.|Czym są mola, które tworzą kobiety Guna z Panamy?|Obrazami z tkaniny|Rzeźbami z drewna|Naczyniami z gliny
+pa|przyroda|Wyspa Barro Colorado powstała, gdy przy budowie kanału zalano dolinę. Naukowcy badają na niej las tropikalny.
+pa|przyroda|Najwyższą górą Panamy jest wulkan Barú. W pogodny dzień widać z niego i Pacyfik, i Morze Karaibskie.

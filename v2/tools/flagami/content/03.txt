@@ -1,0 +1,50 @@
+lt|przyroda|Mierzeja Kurońska to wąski pas piasku długości 98 km. Tylko część mierzei leży na Litwie.|Jak długa jest cała Mierzeja Kurońska?|98 km|9 km|980 km
+lt|miejsce|Gotycki zamek w Trokach stoi na wyspie jeziora Galwe. Prowadzą do niego drewniane mosty.|Gdzie stoi zamek w litewskich Trokach?|Na wyspie jeziora|Na szczycie wydmy|Na morskim klifie
+lt|życie|Cepeliny to duże ziemniaczane kluski z nadzieniem. Nazwano je tak, bo kształtem przypominają sterowce.|Co przypominają kształtem litewskie cepeliny?|Sterowce|Gwiazdy|Podkowy
+lt|kultura|Na Górze Krzyży koło Szawli stoją tysiące krzyży. Od pokoleń przynoszą je tu ludzie z prośbami i podziękowaniami.
+lt|przyroda|Fale Bałtyku wyrzucają na plaże bursztyn, czyli skamieniałą żywicę. W Połądze ma on własne muzeum w pałacu.
+lv|przyroda|W Kuldydze rzeka Windawa tworzy niski, ale bardzo szeroki wodospad. Wiosną ryby próbują przez niego przeskoczyć.|Co wiosną przeskakuje przez wodospad w łotewskiej Kuldydze?|Ryby|Foki|Żaby
+lv|kultura|Dainy to krótkie łotewskie pieśni ludowe. Krišjānis Barons zapisywał je na karteczkach i układał w specjalnej szafie.|Czym są łotewskie dainy?|Pieśniami ludowymi|Glinianymi garnkami|Drewnianymi łodziami
+lv|miejsce|W Rydze zachowały się setki secesyjnych kamienic. Z ich fasad spoglądają kamienne twarze, lwy i kwiaty.|W jakim stylu zbudowano setki kamienic w Rydze?|Secesyjnym|Romańskim|Mauretańskim
+lv|życie|W noc świętojańską Łotysze plotą wianki z kwiatów i dębowych liści. Przy ogniskach śpiewają aż do świtu.
+lv|kultura|Co kilka lat w Rydze odbywa się wielkie Święto Pieśni i Tańca. W finale śpiewa chór złożony z tysięcy osób.
+ee|historia|Średniowieczny Tallinn bogacił się na handlu. Należał do związku miast kupieckich zwanego Hanzą.|Do jakiego związku należał Tallinn?|Do Hanzy|Do unii kalmarskiej|Do Związku Morskiego Aten
+ee|przyroda|Okrągłe jeziorko Kaali na wyspie Sarema wypełnia krater. Tysiące lat temu spadł tu meteoryt.|Co utworzyło krater Kaali na estońskiej wyspie Sarema?|Meteoryt|Wulkan|Lodowiec
+ee|życie|Kiiking to estoński sport na wielkiej huśtawce. Zawodnik rozbujuje się na stojąco, by wykonać pełny obrót.|Na czym ćwiczy się estoński sport kiiking?|Na huśtawce|Na łyżwach|Na trampolinie
+ee|przyroda|W Parku Narodowym Soomaa mówi się o piątej porze roku. Woda zalewa wtedy łąki i lasy, a ludzie pływają łodziami.
+ee|historia|Pod koniec lat 80. XX wieku Estończycy tłumnie śpiewali o wolności. Dlatego mówi się o „śpiewającej rewolucji”.
+ua|kultura|Muzeum Pisanki w Kołomyi ma budynek w kształcie ogromnego jajka. W środku są jajka zdobione woskiem i barwnikami.|Jaki kształt ma słynny budynek Muzeum Pisanki w ukraińskiej Kołomyi?|Jajka|Dzwonu|Statku
+ua|przyroda|Dużą część Ukrainy pokrywa czarnoziem, ciemna i bardzo żyzna gleba. Dobrze rosną na niej pszenica i słoneczniki.|Jaka żyzna gleba pokrywa dużą część Ukrainy?|Czarnoziem|Czerwony piasek|Glina polarna
+ua|przyroda|Jaskinia Optymistyczna na Podolu to labirynt wydrążony w gipsie. Zbadano w niej ponad 200 km korytarzy.|W jakiej skale powstała ukraińska Jaskinia Optymistyczna?|W gipsie|W granicie|W bazalcie
+ua|kultura|Bandura to ukraiński instrument o wielu strunach. Łączy cechy lutni i harfy, a gra się na niej, szarpiąc struny.
+ua|miejsce|Sobór Mądrości Bożej w Kijowie pochodzi z XI wieku. W środku lśnią złote mozaiki ułożone z drobnych kostek.
+by|miejsce|Biblioteka Narodowa w Mińsku wygląda jak oszlifowany diament. Wieczorem jej ściany świecą kolorami.|Co przypomina kształtem Biblioteka Narodowa w Mińsku?|Diament|Otwarty parasol|Muszlę ślimaka
+by|kultura|Malarz Marc Chagall pochodził z okolic Witebska. Na obrazach pokazywał swoje miasto i unoszących się nad nim ludzi.|Które białoruskie miasto często malował Marc Chagall?|Witebsk|Brześć|Grodno
+by|życie|Draniki to białoruskie placki z tartych ziemniaków. Smaży się je na złoto i często podaje ze śmietaną.|Z czego robi się białoruskie draniki?|Z ziemniaków|Z kukurydzy|Z ryżu
+by|przyroda|Nad Prypecią na Polesiu rozciągają się wielkie bagna i podmokłe łąki. Wiosną zatrzymują się tu stada wędrownych ptaków.
+by|historia|Zamek w Mirze ma pięć wież z czerwonej cegły. Rozbudowali go Radziwiłłowie, jeden z najbogatszych rodów w okolicy.
+md|miejsce|W Starym Orgiejowie mnisi wykuli klasztor w wapiennej skale. Z góry widać zakola rzeki Reut.|W czym wykuto klasztor w mołdawskim Starym Orgiejowie?|W wapiennej skale|W lodowcu|W złożu soli
+md|kultura|Pierwszego marca Mołdawianie przypinają mărțișor, czerwono-białą ozdobę ze sznurków. To znak nadchodzącej wiosny.|Jaką porę roku wita mołdawska ozdoba mărțișor?|Wiosnę|Jesień|Zimę
+md|historia|Kamienna twierdza w Sorokach nad Dniestrem ma plan koła i pięć wież. Strzegła przeprawy przez rzekę.|Jaki plan ma mołdawska twierdza w Sorokach?|Koła|Trójkąta|Gwiazdy
+md|życie|Mamałyga to gęsta potrawa z mąki kukurydzianej. Podaje się ją z serem i śmietaną, a tradycyjnie kroi się ją nitką.
+md|kultura|Mołdawskie dywany tkane na krosnach zdobią kwiaty, ptaki i drzewo życia. Dawniej dostawała je w posagu panna młoda.
+sk|historia|Bańska Szczawnica rozwinęła się dzięki kopalniom. Przyjeżdżali tu inżynierowie i naukowcy.|Co napędzało rozwój Bańskiej Szczawnicy?|Górnictwo|Połowy wielorybów|Budowa statków morskich
+sk|przyroda|Gerlach, najwyższy szczyt Tatr i całych Karpat, leży na Słowacji. Ma ponad 2650 metrów.|Który słowacki szczyt jest najwyższy w całych Tatrach?|Gerlach|Krywań|Sławkowski Szczyt
+sk|kultura|Fujara to pasterski flet, często dłuższy od dziecka. Słowaccy pasterze grali na niej przy owcach.|Czym jest słowacka fujara?|Długim fletem|Małym bębnem|Rodzajem skrzypiec
+sk|miejsce|Zamek Spiski to rozległe ruiny na wzgórzu, widoczne z daleka. Powstał w średniowieczu, a jego mury mają jasny kolor.
+sk|kultura|We wsi Czyczmany drewniane chaty pokrywają białe wzory. Przypominają hafty z ludowych strojów.
+ro|przyroda|Dunaj rozdziela się na wiele odnóg, zanim wpłynie do Morza Czarnego. Jego delta to raj dla ptaków.|Do którego morza uchodzi Dunaj?|Czarnego|Północnego|Czerwonego
+ro|miejsce|W dawnej kopalni soli w Turdzie urządzono podziemny park rozrywki. Jest tam diabelski młyn i jezioro z łódkami.|Co urządzono w dawnej kopalni soli w rumuńskiej Turdzie?|Park rozrywki|Lotnisko|Ogród botaniczny
+ro|historia|Rumuńska gimnastyczka Nadia Comăneci w 1976 roku dostała na igrzyskach idealną dziesiątkę. Miała wtedy 14 lat.|W jakim sporcie zasłynęła Rumunka Nadia Comăneci?|W gimnastyce|W tenisie|W pływaniu
+ro|kultura|Klasztory Bukowiny mają malowidła także na ścianach zewnętrznych. Ten w Voroneț słynie z pięknego błękitu.
+ro|miejsce|Zamek Bran stoi na skale w Karpatach. Turyści łączą go z Drakulą, choć książkowy hrabia to postać zmyślona.
+bg|miejsce|Nesebyr leży na skalistym półwyspie nad Morzem Czarnym. Ludzie mieszkali tam już ponad 3000 lat temu.|Na czym leży stary Nesebyr?|Na skalistym półwyspie|Na lodowcu|Na rafie koralowej
+bg|przyroda|W Dolinie Róż koło Kazanłyku o świcie zbiera się pachnące płatki. Powstaje z nich olejek do perfum.|Co powstaje z płatków zbieranych w bułgarskiej Dolinie Róż?|Olejek do perfum|Papier do książek|Farba do domów
+bg|historia|W Warnie odkryto złote ozdoby sprzed ponad 6000 lat. To jedne z najstarszych wyrobów ze złota, jakie znamy.|Z czego wykonano słynne pradawne ozdoby odkryte w bułgarskiej Warnie?|Ze złota|Z żelaza|Z porcelany
+bg|życie|Bułgarzy są dumni ze swojego jogurtu. Jedna z bakterii, które zamieniają mleko w jogurt, ma nazwę od Bułgarii.
+bg|kultura|Cyrylica ukształtowała się ponad 1000 lat temu w państwie bułgarskim. Dziś używa jej wiele narodów.
+ru|przyroda|Bajkał na Syberii to najgłębsze jezioro świata. Żyje w nim nerpa, słodkowodna foka.|Jakie zwierzę zwane nerpą żyje w rosyjskim jeziorze Bajkał?|Foka|Delfin|Żółw
+ru|historia|Jurij Gagarin 12 kwietnia 1961 roku okrążył Ziemię w statku Wostok 1. Był pierwszym człowiekiem w kosmosie.|Kto był pierwszym człowiekiem w kosmosie?|Jurij Gagarin|Neil Armstrong|Mirosław Hermaszewski
+ru|kultura|Matrioszka to drewniana lalka, w której kryją się coraz mniejsze lalki. Powstała w Rosji pod koniec XIX wieku.|Co kryje się w środku rosyjskiej matrioszki?|Mniejsze lalki|Pozytywka|Suszone zioła
+ru|miejsce|Kolej Transsyberyjska łączy Moskwę z Władywostokiem nad Pacyfikiem. Trasa ma ponad 9000 km, a podróż trwa około tygodnia.
+ru|kultura|Piotr Czajkowski skomponował muzykę do baletów „Jezioro łabędzie” i „Dziadek do orzechów”. Tańczy się je na całym świecie.

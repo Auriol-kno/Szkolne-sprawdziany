@@ -1,0 +1,50 @@
+et|historia|W Lalibeli stoi jedenaście kościołów wykutych w litej skale. Mają setki lat, a wierni modlą się w nich do dziś.|Z czego wykuto słynne kościoły w Lalibeli w Etiopii?|Z litej skały|Z bloków soli|Z pni baobabów
+et|kultura|Rok w kalendarzu etiopskim ma trzynaście miesięcy: dwanaście po 30 dni i jeden krótki, który trwa 5 lub 6 dni.|Ile miesięcy ma rok w kalendarzu etiopskim?|Trzynaście|Dziesięć|Piętnaście
+et|przyroda|W górach Etiopii żyją dżelady. Te małpy z nagą, czerwoną plamą na piersi żywią się głównie trawą.|Co jedzą przede wszystkim dżelady, małpy z gór Etiopii?|Trawę|Ryby|Owady
+et|życie|Z lasów Etiopii pochodzi kawa arabika. Wspólne palenie ziaren i parzenie kawy to tam uroczysty sposób witania gości.
+et|historia|W 1974 roku w Etiopii odkryto szkielet Lucy. Ta daleka krewna ludzi chodziła na dwóch nogach ponad 3 miliony lat temu.
+er|miejsce|Dawna stacja paliw Fiat Tagliero w Asmarze powstała w 1938 roku. Szerokie betonowe skrzydła upodabniają ją do samolotu.|Co przypomina dawna stacja paliw Fiat Tagliero w Asmarze?|Samolot|Żaglowiec|Zamek
+er|przyroda|Do Erytrei należy archipelag Dahlak na Morzu Czerwonym. Wokół ponad stu wysp rosną rafy koralowe.|Na którym morzu leży erytrejski archipelag Dahlak?|Na Czerwonym|Na Czarnym|Na Śródziemnym
+er|historia|Starożytne Adulis było portem handlowym królestwa Aksum. Statki wywoziły stąd między innymi kość słoniową.|Czym było starożytne Adulis na wybrzeżu Erytrei?|Portem handlowym|Kopalnią złota|Górską twierdzą
+er|życie|Kolarstwo to wielka pasja Erytrejczyków. W 2024 roku Biniam Girmay zdobył zieloną koszulkę w wyścigu Tour de France.
+er|miejsce|Zabytkowa linia kolejowa prowadzi z portu Massaua do Asmary. Tory wspinają się znad morza na ponad 2000 m wysokości.
+dj|przyroda|Słone jezioro Assal leży około 155 m poniżej poziomu morza. To najniżej położone miejsce w Afryce.|Jak położone jest jezioro Assal w Dżibuti?|Poniżej poziomu morza|Na szczycie góry|Na dnie kanionu z lodu
+dj|miejsce|Nad jeziorem Abbe sterczą wapienne kominy, wysokie jak domy. Z niektórych unosi się gorąca para.|Co unosi się z wapiennych kominów nad jeziorem Abbe w Dżibuti?|Gorąca para|Pył węglowy|Płynna lawa
+dj|przyroda|W chłodniejszych miesiącach do zatoki Tadżura przypływają rekiny wielorybie. Te olbrzymy żywią się planktonem.|Jakie wielkie ryby przypływają do zatoki Tadżura w Dżibuti?|Rekiny wielorybie|Rekiny polarne|Jesiotry
+dj|kultura|Pasterze z ludu Afar budują przenośne domy z gałęzi i plecionych mat. Podczas przeprowadzki wiozą je na wielbłądach.
+dj|życie|Elektryczna kolej o długości ponad 700 km łączy Dżibuti z Addis Abebą. Wozi towary z portu w głąb lądu.
+so|kultura|Somalię nazywa się krajem poetów. Wiersze przez stulecia przekazywano tam z pamięci, bez zapisywania.|Jak bywa nazywana Somalia?|Krajem poetów|Krajem wulkanów|Krajem jezior
+so|historia|W XIV wieku Mogadiszu odwiedził podróżnik Ibn Battuta. Opisał je jako wielkie miasto bogatych kupców.|Który podróżnik odwiedził Mogadiszu w XIV wieku?|Ibn Battuta|Krzysztof Kolumb|James Cook
+so|życie|Somalijscy pasterze od pokoleń hodują wielbłądy. Piją ich mleko, a zwierzęta dobrze znoszą upał i suszę.|Jakie mleko tradycyjnie piją pasterze w Somalii?|Wielbłądzie|Reniferowe|Bawole
+so|przyroda|Na północy Somalii rosną kadzidłowce. Z nacięć w ich korze wypływa pachnąca żywica, z której robi się kadzidło.
+so|miejsce|Somalia leży na Półwyspie Somalijskim. Jego kształt na mapie sprawił, że zwie się go Rogiem Afryki.
+ug|przyroda|W gęstym lesie Bwindi żyją goryle górskie. Przewodnicy prowadzą do nich małe grupy turystów.|Jakie małpy człekokształtne żyją w lesie Bwindi w Ugandzie?|Goryle górskie|Orangutany|Gibony
+ug|miejsce|Koło miasta Jinja z Jeziora Wiktorii wypływa Nil. Stąd jego wody płyną na północ, aż do Morza Śródziemnego.|Która rzeka wypływa z Jeziora Wiktorii koło Jinja w Ugandzie?|Nil|Kongo|Niger
+ug|życie|Ulubiona przekąska z ugandyjskich ulic to rolex: omlet z warzywami zawinięty w cienki placek czapati.|Czym jest rolex sprzedawany na ulicach Ugandy?|Omletem w placku|Lodami z mango|Zupą rybną
+ug|kultura|Rzemieślnicy z ludu Baganda wyrabiają tkaninę z kory figowca. Moczą ją i długo ubijają drewnianymi młotkami.
+ug|przyroda|Pasmo Ruwenzori nazywa się Górami Księżycowymi. Na jego zboczach rosną lobelie i starce wysokie jak drzewa.
+ss|przyroda|Nil Biały rozlewa się tu w ogromne bagna Sudd. Pływają po nich wyspy splątanych papirusów i traw.|Czym jest Sudd w Sudanie Południowym?|Rozległymi bagnami|Piaszczystą pustynią|Łańcuchem górskim
+ss|historia|Sudan Południowy ogłosił niepodległość 9 lipca 2011 roku. Wcześniej był częścią Sudanu.|W którym roku Sudan Południowy ogłosił niepodległość?|2011|1960|1989
+ss|przyroda|Przez parki Boma i Bandingilo wędrują setki tysięcy antylop. Idą za deszczem i świeżą trawą.|Jakie zwierzęta wędrują stadami przez park Boma w Sudanie Południowym?|Antylopy|Renifery|Bizony
+ss|kultura|Dla ludu Dinka bydło jest bardzo ważne. Młodzi ludzie dostają przydomki od barwy i wzoru sierści ulubionego byka.
+ss|życie|Ulubionym sportem wielu mieszkańców są tradycyjne zapasy. Zawodnikom kibicują widzowie ze śpiewem i bębnami.
+cd|przyroda|W lasach kraju żyje okapi. Pasy na nogach ma jak zebra, ale jest bliskim krewnym żyrafy.|Z jakim zwierzęciem blisko spokrewnione jest okapi z lasów nad Kongiem?|Z żyrafą|Z zebrą|Z koniem
+cd|miejsce|Rzeka Kongo płynie wielkim łukiem i dwa razy przecina równik. Miejscami ma ponad 200 m głębokości.|Ile razy rzeka Kongo przecina równik?|Dwa razy|Ani razu|Pięć razy
+cd|przyroda|Bonobo to małpy podobne do szympansów. Na wolności żyją tylko w tym kraju, na południe od rzeki Kongo.|Które małpy żyją na wolności tylko w Demokratycznej Republice Konga?|Bonobo|Gibony|Orangutany
+cd|miejsce|W kraterze wulkanu Nyiragongo pojawia się jezioro płynnej lawy. Nocą jego czerwona łuna rozświetla chmury.
+cd|kultura|Kinszasa rozbrzmiewa rumbą kongijską, taneczną muzyką z gitarami. Rumba trafiła na listę dziedzictwa UNESCO.
+cg|przyroda|Na podmokłe polany w parku Odzala-Kokoua wychodzą z lasu goryle i słonie leśne. Szukają tam roślin i soli.|Jakie zwierzęta wychodzą na polany parku Odzala-Kokoua w Kongu?|Goryle i słonie leśne|Tygrysy i pandy|Kangury i koale
+cg|kultura|Sapeurzy z Brazzaville słyną z eleganckich strojów. Barwny garnitur łączą z dobrymi manierami.|Z czego słyną sapeurzy z Brazzaville?|Z eleganckich strojów|Z wyścigów konnych|Z rzeźb w lodzie
+cg|historia|Brazzaville nosi nazwisko Pierre’a de Brazzy. Ten podróżnik badał okolice rzeki Kongo w XIX wieku.|Kim był Pierre de Brazza, od którego nazwano miasto Brazzaville?|Podróżnikiem|Kompozytorem|Astronomem
+cg|miejsce|Dwie stolice patrzą na siebie przez rzekę Kongo: Brazzaville i Kinszasa. Między brzegami kursują promy i łodzie.
+cg|miejsce|Bazylika Świętej Anny w Brazzaville ma stromy dach z lśniących zielonych dachówek. Zaprojektował ją architekt Roger Erell.
+cf|przyroda|Na polanę Dzanga przychodzą dziesiątki słoni leśnych. Trąbami wydobywają z mokrej ziemi wodę z solami mineralnymi.|Po co słonie przychodzą na polanę Dzanga w Republice Środkowoafrykańskiej?|Po sole mineralne|Po orzechy kokosowe|Po miód pszczół
+cf|kultura|Lud Aka śpiewa bez nut: każdy prowadzi własną melodię, a razem brzmi to jak chór. Ten śpiew docenia UNESCO.|Z jakiej sztuki słynie lud Aka z Republiki Środkowoafrykańskiej?|Ze śpiewu na wiele głosów|Z układania witraży|Z rzeźb w marmurze
+cf|historia|W okolicach Bouar stoją wielkie kamienie ustawione pionowo przez ludzi. To pamiątka po dawnych mieszkańcach kraju.|Co ustawiono przed wiekami koło Bouar w Republice Środkowoafrykańskiej?|Wielkie kamienie|Posągi z brązu|Drewniane wiatraki
+cf|życie|Miejscowi artyści układają obrazy ze skrzydeł motyli. Naturalne barwy zastępują im farby.
+cf|miejsce|Bangi wyrosło nad rzeką Ubangi, przy skalnych progach. Duże statki płynące z południa zwykle kończą tu podróż.
+td|przyroda|W Ounianga pośrodku Sahary leży osiemnaście jezior. Nie wysychają, bo zasilają je wody podziemne.|Co można zobaczyć w Ounianga, w sercu Sahary w Czadzie?|Jeziora|Lodowce|Gejzery
+td|miejsce|Jezioro Czad jest bardzo płytkie. Jego powierzchnia rośnie i maleje zależnie od opadów deszczu.|Od czego zależy wielkość jeziora Czad?|Od opadów deszczu|Od faz Księżyca|Od przypływów morza
+td|historia|W 2001 roku na pustyni w Czadzie znaleziono czaszkę sprzed około 7 milionów lat. Nazwano ją Toumaï.|Czym jest słynne znalezisko Toumaï z pustyni w Czadzie?|Prastarą czaszką|Złotą koroną|Glinianą wazą
+td|przyroda|Na płaskowyżu Ennedi woda i wiatr wyrzeźbiły w piaskowcu wieże i łuki. Jeden z nich, Aloba, ma ponad 100 m wysokości.
+td|przyroda|Najwyższą górą Sahary jest Emi Koussi w masywie Tibesti. To wulkan, który wznosi się na ponad 3400 m.

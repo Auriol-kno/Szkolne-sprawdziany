@@ -1,0 +1,50 @@
+sb|przyroda|Marovo na Wyspach Salomona to rozległa laguna pełna małych wysepek. Od oceanu osłania ją podwójna rafa koralowa.|Co osłania od oceanu lagunę Marovo na Wyspach Salomona?|Rafa koralowa|Betonowa tama|Lodowa ściana
+sb|miejsce|Na wyspie Rennell leży jezioro Tegano. Dawniej było laguną, lecz atol się wypiętrzył i odciął ją od morza.|Czym było dawniej jezioro Tegano na wyspie Rennell?|Laguną|Lodowcem|Kopalnią
+sb|życie|Na wyspie Malaita wyrabia się sznury krążków z muszli. To tradycyjne pieniądze, używane do dziś podczas ważnych uroczystości.|Z czego robi się tradycyjne pieniądze na wyspie Malaita?|Z muszli|Z bursztynu|Z porcelany
+sb|kultura|Na Wyspach Salomona działają całe orkiestry fletni Pana. Bambusowe rurki mają od kilku centymetrów do wysokości człowieka.
+sb|przyroda|Tetepare to duża wyspa, na której od dawna nikt nie mieszka na stałe. Chroni się tam las i żółwie składające jaja na plażach.
+vu|kultura|Mężczyźni z wyspy Pentecost w Vanuatu skaczą z drewnianych wież z lianami u nóg. Ten obrzęd zainspirował skoki na bungee.|Co skoczkowie z wyspy Pentecost w Vanuatu mają przywiązane do nóg?|Liany|Łańcuchy|Sprężyny
+vu|przyroda|Na wyspie Tanna w Vanuatu stale pomrukuje czynny wulkan Yasur. Nocą jego żar widać z daleka.|Jak nazywa się czynny wulkan na wyspie Tanna w Vanuatu?|Yasur|Etna|Wezuwiusz
+vu|miejsce|Przy wyspie Hideaway w Vanuatu działa poczta pod wodą. Nurkowie wrzucają tam wodoodporne pocztówki.|Gdzie działa niezwykła poczta przy wyspie Hideaway w Vanuatu?|Pod wodą|Na drzewie|W kraterze
+vu|kultura|Mieszkańcy Vanuatu rysują palcem na piasku zawiłe wzory jedną ciągłą linią. Rysunki pomagają opowiadać dawne historie.
+vu|historia|Do 1980 roku wyspy Vanuatu nazywały się Nowe Hebrydy. Rządziły nimi wspólnie Wielka Brytania i Francja.
+to|historia|Haʻamonga ʻa Maui to dawna brama w Tonga. Składa się z trzech ogromnych bloków wapienia koralowego.|Z ilu wielkich bloków składa się brama Haʻamonga ʻa Maui w Tonga?|Z trzech|Z dwunastu|Ze stu
+to|życie|Tonga to wyspiarskie królestwo z własnym królem. Dawni władcy tych wysp mieli wpływy w dużej części Pacyfiku.|Kto stoi na czele państwa w Tonga?|Król|Cesarz|Prezydent
+to|przyroda|Od lipca do października do Tonga przypływają humbaki. W ciepłej wodzie rodzą młode i śpiewają podwodne pieśni.|Jakie walenie przypływają co roku do ciepłych wód Tonga?|Humbaki|Narwale|Białuchy
+to|kultura|Kobiety w Tonga wspólnie wyrabiają ngatu, czyli tkaninę z kory. Ubijają włókna morwy papierowej, a potem malują na nich wzory.
+to|przyroda|Na wybrzeżu Mapu’a ’a Vaea fale wciskają się w szczeliny skał. Woda tryska wtedy w górę jak dziesiątki fontann.
+ws|kultura|Szkocki pisarz Robert Louis Stevenson, autor „Wyspy skarbów”, spędził ostatnie lata życia na Samoa. Jego dom to dziś muzeum.|Który pisarz, autor „Wyspy skarbów”, zamieszkał na Samoa?|Robert Louis Stevenson|Hans Christian Andersen|Henryk Sienkiewicz
+ws|historia|W 2011 roku Samoa przeszła na drugą stronę linii zmiany daty. Po 29 grudnia od razu nastał tam 31 grudnia.|Co Samoa pominęła w kalendarzu w 2011 roku?|Jeden dzień|Jeden miesiąc|Całą zimę
+ws|miejsce|To Sua na Samoa to głęboki naturalny basen z morską wodą, otoczony ogrodem. Schodzi się do niego po wysokiej drabinie.|Jak schodzi się do naturalnego basenu To Sua na Samoa?|Po drabinie|Windą|Po linie
+ws|życie|Tradycyjny samoański dom, fale, ma dach na słupach i nie ma ścian. Przed deszczem chronią opuszczane maty.
+ws|kultura|Tatuaż to na Samoa ważna tradycja przekazywana w rodzinach mistrzów. Wzory wykonuje się ręcznymi narzędziami.
+ki|miejsce|Wyspy Kiribati są rozrzucone po obu stronach równika i południka 180°. Kraj leży więc na wszystkich czterech półkulach.|Na ilu półkulach Ziemi leży Kiribati?|Na czterech|Na dwóch|Na jednej
+ki|przyroda|Prawie wszystkie wyspy Kiribati to atole. Przez tysiące lat budowały je maleńkie morskie zwierzęta, koralowce.|Jakie zwierzęta zbudowały atole Kiribati?|Koralowce|Ośmiornice|Rozgwiazdy
+ki|historia|Kiribati witało rok 2000 jako jeden z pierwszych krajów. Z tej okazji Wyspę Karoliny nazwano Wyspą Millennium.|Jak nazwano Wyspę Karoliny w Kiribati z okazji roku 2000?|Wyspa Millennium|Wyspa Wielkanocna|Wyspa Skarbów
+ki|kultura|Tancerze z Kiribati rozkładają ramiona i szybko poruszają głową. Naśladują w ten sposób ruchy fregaty, morskiego ptaka.
+ki|życie|W języku Kiribati „ti” czyta się podobnie do „s”. Dlatego nazwa wyspy Kiritimati brzmi jak angielskie Christmas.
+tv|życie|Samoloty lądują w Funafuti rzadko, więc wieczorami pas startowy zmienia się w boisko. Dzieci i dorośli grają tam w piłkę.|Do czego wieczorami służy pas startowy w Funafuti w Tuvalu?|Do gry w piłkę|Do suszenia ryb|Do jazdy na łyżwach
+tv|życie|Adresy internetowe Tuvalu kończą się na .tv. Chętnie używają ich telewizje, a kraj zarabia na tym pieniądze.|Jaką końcówkę mają adresy internetowe Tuvalu?|.tv|.pl|.com
+tv|historia|Nazwa Tuvalu mówi o ośmiu wyspach trzymających się razem. Dziewiąta, najmniejsza, długo była niezamieszkana.|Jaka liczba kryje się w nazwie Tuvalu?|Osiem|Dwa|Sto
+tv|przyroda|Tuvalu to niskie wyspy koralowe. Nawet najwyższe miejsca wznoszą się tylko kilka metrów ponad ocean.
+tv|kultura|Fatele to taniec i śpiew z Tuvalu. Zaczyna się spokojnie, a potem muzyka staje się coraz szybsza i głośniejsza.
+nr|miejsce|Nauru jest tak małe, że droga wokół całej wyspy ma około 19 kilometrów. Rowerem objedziesz kraj w jedno popołudnie.|Jak długa jest droga wokół całej wyspy Nauru?|Około 19 km|Około 190 km|Około 1900 km
+nr|historia|W XX wieku na Nauru wydobywano fosforyty. Z tych skał robi się nawozy, które pomagają rosnąć roślinom.|Jakie skały wydobywano na Nauru w XX wieku?|Fosforyty|Marmury|Granity
+nr|przyroda|W głębi wyspy Nauru leży Buada, jezioro bez połączenia z morzem na powierzchni. Otaczają je palmy i ogrody.|Czym jest Buada na Nauru?|Jeziorem w głębi wyspy|Wulkanem na wybrzeżu|Jaskinią pod dnem morza
+nr|życie|Mieszkańcy Nauru lubią podnoszenie ciężarów. Reprezentanci małej wyspy zdobywali w nim medale na międzynarodowych zawodach.
+nr|historia|W 1798 roku kapitan John Fearn nazwał Nauru Przyjemną Wyspą. Zachwycił go wygląd tej zielonej wyspy.
+mh|kultura|Żeglarze z Wysp Marshalla robili mapy z patyczków i muszelek. Pokazywały one wyspy oraz kierunki fal.|Z czego żeglarze z Wysp Marshalla robili mapy fal?|Z patyczków i muszelek|Z gliny i wełny|Z miedzi i szkła
+mh|miejsce|Wyspy Marshalla tworzą dwa długie łańcuchy: Ratak i Ralik. Nazwy te oznaczają wschód i zachód słońca.|Co oznaczają nazwy Ratak i Ralik, łańcuchów Wysp Marshalla?|Wschód i zachód słońca|Lato i zimę|Przypływ i odpływ
+mh|przyroda|Kwajalein na Wyspach Marshalla to jeden z największych atoli świata. Wieniec wysepek otacza rozległą lagunę.|Co znajduje się w środku atolu Kwajalein na Wyspach Marshalla?|Laguna|Wulkan|Pustynia
+mh|historia|Od atolu Bikini na Wyspach Marshalla wzięła się nazwa dwuczęściowego stroju kąpielowego. Wymyślono ją w 1946 roku.
+mh|przyroda|W 2011 roku Wyspy Marshalla utworzyły na swoich wodach ogromny rezerwat rekinów. Nie wolno ich tam łowić na handel.
+fm|historia|Nan Madol na wyspie Pohnpei to dawne miasto z bazaltowych bloków. Zbudowano je na około stu sztucznych wysepkach.|Na czym zbudowano miasto Nan Madol w Mikronezji?|Na sztucznych wysepkach|Na szczycie wulkanu|Na zboczach kanionu
+fm|życie|Na wyspie Yap używano kamiennych pieniędzy w kształcie krążka z dziurą. Największe są wyższe od człowieka.|Jaki kształt mają kamienne pieniądze z wyspy Yap w Mikronezji?|Krążka z dziurą|Małej piramidy|Gładkiej kostki
+fm|miejsce|Na dnie laguny Chuuk w Mikronezji spoczywają dziesiątki zatopionych statków. Porastają je kolorowe koralowce.|Co oglądają nurkowie na dnie laguny Chuuk w Mikronezji?|Zatopione statki|Rzymskie świątynie|Lodowe jaskinie
+fm|kultura|Mau Piailug z wyspy Satawal żeglował bez przyrządów, według gwiazd i fal. W 1976 roku poprowadził tak łódź z Hawajów na Tahiti.
+fm|przyroda|W kanałach między rafami wyspy Yap krążą manty, wielkie płaszczki. Drobne rybki zjadają pasożyty z ich skóry.
+pw|przyroda|W słonym jeziorze na wyspie Eil Malk w Palau pływa mnóstwo złocistych meduz. Codziennie wędrują one za słońcem.|Jakie zwierzęta wędrują za słońcem w jeziorze na wyspie Eil Malk w Palau?|Meduzy|Foki|Krewetki
+pw|miejsce|Wyspy Skaliste w Palau to setki zielonych, wapiennych wysepek. Morze podcięło je u dołu, więc przypominają grzyby.|Co przypominają kształtem Wyspy Skaliste w Palau?|Grzyby|Piramidy|Mosty
+pw|życie|Goście przyjeżdżający do Palau podpisują w paszporcie obietnicę złożoną dzieciom: będą chronić przyrodę wysp.|Co obiecują goście, składając podpis w paszporcie w Palau?|Chronić przyrodę|Uczyć się tańca|Zbierać muszle
+pw|kultura|Bai to tradycyjny dom zebrań w Palau. Ma wysoki, stromy dach, a malowidła na belkach opowiadają dawne legendy.
+pw|przyroda|Przy brzegach Palau żyją diugonie, spokojne morskie ssaki. Pasą się na podwodnych łąkach jak krowy na pastwisku.

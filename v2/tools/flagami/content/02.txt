@@ -1,0 +1,50 @@
+no|miejsce|Drewniane nabrzeże Bryggen w Bergen wiele razy płonęło. Domy odbudowywano według dawnych wzorów.|Z czego zbudowano domy na nabrzeżu Bryggen?|Z drewna|Z marmuru|Z lodu
+no|przyroda|Norweskie fiordy to doliny wyrzeźbione przez lodowce i zalane morzem. Sognefjord wcina się w ląd na ponad 200 km.|Czym są norweskie fiordy?|Dolinami zalanymi przez morze|Kraterami dawnych wulkanów|Wyspami z raf koralowych
+no|historia|Norweg Roald Amundsen dotarł ze swoją wyprawą na biegun południowy w 1911 roku. Sanie ciągnęły psy.|Dokąd w 1911 roku dotarła wyprawa Norwega Roalda Amundsena?|Na biegun południowy|Na szczyt Mount Everestu|Do źródeł Nilu
+no|przyroda|Na północy Norwegii latem Słońce świeci nawet o północy. Zimą przez wiele tygodni nie wschodzi wcale.
+no|życie|Słowo „slalom” pochodzi z norweskiego. Narty mają w Norwegii bardzo długą historię, bo ułatwiały życie śnieżną zimą.
+dk|historia|W Jelling stoją dwa kamienie z napisami wykonanymi runami, dawnym pismem ludów północy.|Jak nazywają się znaki na kamieniach w Jelling?|Runy|Hieroglify|Nuty
+dk|kultura|Hans Christian Andersen urodził się w Odense. Napisał „Brzydkie kaczątko”, „Calineczkę” i „Królową Śniegu”.|Kto z Duńczyków napisał „Brzydkie kaczątko”?|Hans Christian Andersen|Niels Bohr|Tycho Brahe
+dk|życie|Klocki LEGO pochodzą z miasteczka Billund. Nazwa to skrót duńskich słów „leg godt”, czyli „baw się dobrze”.|Jaka zabawka pochodzi z duńskiego miasteczka Billund?|Klocki LEGO|Kostka Rubika|Pluszowy miś
+dk|przyroda|Na wyspie Møn białe klify z kredy opadają prosto do Bałtyku. W skałach można znaleźć skamieniałości.
+dk|miejsce|Ogrody Tivoli w Kopenhadze bawią gości od 1843 roku. To jeden z najstarszych działających parków rozrywki.
+fi|miejsce|U wejścia do portu w Helsinkach leży twierdza Suomenlinna. Jej budowniczowie wykorzystali kilka wysp.|Gdzie zbudowano twierdzę Suomenlinna?|Na kilku wyspach|W kraterze wulkanu|Pod lodowcem
+fi|życie|Sauna to dla Finów miejsce odpoczynku i spotkań z bliskimi. Po gorącej kąpieli niektórzy skaczą do zimnego jeziora.|Jak nazywa się gorąca łaźnia, bez której trudno wyobrazić sobie Finlandię?|Sauna|Jurta|Igloo
+fi|kultura|Muminki wymyśliła i narysowała Tove Jansson z Finlandii. Dziś mają nawet swój park w Naantali.|Jakie postacie stworzyła Tove Jansson z Finlandii?|Muminki|Smerfy|Gumisie
+fi|przyroda|W jeziorze Saimaa żyje rzadka foka. Jej przodkowie zostali odcięci od morza po epoce lodowej.
+fi|przyroda|Finlandię nazywa się krainą tysiąca jezior, choć jest ich o wiele więcej. Większość wyżłobił dawny lądolód.
+is|historia|Już w 930 roku w Thingvellir zbierało się islandzkie zgromadzenie. Obrady odbywały się pod gołym niebem.|Gdzie obradowali uczestnicy zgromadzenia w Thingvellir?|Na świeżym powietrzu|W pałacu|W kopalni
+is|przyroda|Słowo „gejzer” pochodzi od islandzkiego źródła Geysir. Takie źródła wyrzucają w górę słupy gorącej wody.|Co wyrzuca w górę islandzki gejzer?|Gorącą wodę|Płynną lawę|Suchy piasek
+is|przyroda|Wyspa Surtsey wyłoniła się z oceanu w latach 60. XX wieku. Utworzył ją podmorski wulkan.|Co utworzyło islandzką wyspę Surtsey?|Podmorski wulkan|Rafa koralowa|Topniejący lodowiec
+is|życie|Woda ogrzana we wnętrzu Ziemi ociepla islandzkie domy. Napełnia też baseny, w których pływa się nawet zimą.
+is|przyroda|Konie islandzkie są nieduże, ale silne. Oprócz stępa, kłusa i galopu potrafią biec miękkim chodem zwanym tölt.
+ie|historia|W dolinie rzeki Boyne zachowały się trzy wielkie prehistoryczne stanowiska. Jedno z nich to Newgrange.|Nad którą rzeką leży Newgrange?|Boyne|Dunaj|Nil
+ie|kultura|Halloween wyrosło ze święta Samhain. Dawni Celtowie w Irlandii żegnali wtedy lato i witali ciemną część roku.|Która zabawa wyrosła z celtyckiego święta Samhain w Irlandii?|Halloween|Walentynki|Prima aprilis
+ie|przyroda|Klify Moher wyrastają z Atlantyku na ponad 200 metrów. Gniazdują na nich tysiące morskich ptaków, w tym maskonury.|Nad jakim oceanem wznoszą się irlandzkie klify Moher?|Nad Atlantyckim|Nad Spokojnym|Nad Indyjskim
+ie|kultura|Księga z Kells ma około 1200 lat. Mnisi ozdobili jej stronice barwnymi splotami, zwierzętami i literami.
+ie|miejsce|Na stromej wyspie Skellig Michael mnisi zbudowali kamienne chatki w kształcie uli. Przetrwały ponad tysiąc lat.
+nl|miejsce|W Kinderdijk stoi 19 zabytkowych wiatraków. Pompowały wodę, aby nisko położone pola nie zostały zalane.|Do czego służyły wiatraki w holenderskim Kinderdijk?|Do pompowania wody|Do kucia żelaza|Do nadawania sygnałów
+nl|kultura|Vincent van Gogh malował grubymi, wyraźnymi pociągnięciami pędzla. Jego „Słoneczniki” zna dziś cały świat.|Który holenderski malarz jest autorem „Słoneczników”?|Vincent van Gogh|Rembrandt|Jan Vermeer
+nl|historia|Kupiec Antoni van Leeuwenhoek z Delft sam robił mikroskopy. W XVII wieku zobaczył przez nie bakterie.|Co zobaczył przez swój mikroskop Antoni van Leeuwenhoek z Delft?|Bakterie|Pierścienie Saturna|Atomy żelaza
+nl|przyroda|Wiosną holenderskie pola mienią się barwami tulipanów. Te kwiaty przywędrowały do Europy z Azji.
+nl|miejsce|Grobla Afsluitdijk ma 32 km długości. Odcięła dawną zatokę od morza, a zatoka zmieniła się w słodkie jezioro.
+be|miejsce|Atomium w Brukseli wygląda jak kryształ żelaza powiększony 165 miliardów razy. W jego kulach są sale wystaw.|Co przedstawia Atomium w Brukseli?|Kryształ żelaza|Układ Słoneczny|Płatek śniegu
+be|historia|Saksofon wynalazł w latach 40. XIX wieku Belg Adolphe Sax. Instrument nosi jego nazwisko.|Jaki instrument wynalazł Belg Adolphe Sax?|Saksofon|Akordeon|Fortepian
+be|kultura|Smerfy narysował belgijski twórca komiksów Peyo. Zadebiutowały w 1958 roku w historii o innych bohaterach.|Jakich bohaterów wymyślił belgijski rysownik Peyo?|Smerfy|Muminki|Minionki
+be|życie|Czekoladową pralinkę z nadzieniem stworzył w 1912 roku Jean Neuhaus z Brukseli. Belgia słynie z niej do dziś.
+be|przyroda|W Ardenach rzeka Lesse wpływa pod ziemię i drąży groty Han. Zwiedza się tam sale pełne stalaktytów.
+ch|przyroda|W Alpach Berneńskich leży Aletsch, największy lodowiec Alp. Jego lód bardzo powoli spływa doliną.|Czym jest Aletsch?|Lodowcem|Wodospadem|Wulkanem
+ch|historia|Czerwony Krzyż powstał w Genewie w 1863 roku. Do jego założenia przyczynił się Henri Dunant.|Jaka organizacja pomocy powstała w 1863 roku w szwajcarskiej Genewie?|Czerwony Krzyż|UNICEF|Greenpeace
+ch|miejsce|Kolejowy Tunel Bazowy Świętego Gotarda ma 57 km. Pociągi przejeżdżają nim głęboko pod Alpami.|Pod jakimi górami biegnie szwajcarski Tunel Bazowy Świętego Gotarda?|Pod Alpami|Pod Pirenejami|Pod Karpatami
+ch|życie|Fondue to roztopiony ser w garnku na środku stołu. Wszyscy maczają w nim kawałki chleba na długich widelcach.
+ch|historia|W ośrodku CERN pod Genewą Tim Berners-Lee wymyślił w 1989 roku sieć WWW, czyli strony internetowe.
+at|miejsce|Pałac Schönbrunn z rozległymi ogrodami do 1918 roku był rezydencją cesarskiej rodziny Habsburgów.|Który ród mieszkał w Schönbrunnie?|Habsburgowie|Piastowie|Jagiellonowie
+at|kultura|Wolfgang Amadeusz Mozart urodził się w Salzburgu. Komponował już jako pięciolatek i koncertował po Europie.|Który kompozytor urodził się w austriackim Salzburgu?|Wolfgang Amadeusz Mozart|Jan Sebastian Bach|Fryderyk Chopin
+at|przyroda|Jaskinia Eisriesenwelt koło Werfen ma ponad 40 km korytarzy. Przy wejściu zdobią ją ogromne lodowe rzeźby natury.|Co zdobi początek austriackiej jaskini Eisriesenwelt?|Lodowe formy|Rafy koralowe|Złote żyły
+at|historia|W Hallstatt wydobywano sól już ponad 3000 lat temu. W kopalni przetrwały nawet dawne drewniane schody.
+at|kultura|W wiedeńskiej Hiszpańskiej Szkole Jazdy białe lipicany wykonują skoki i kroki do muzyki. Młode są zwykle ciemne.
+hu|historia|W Budapeszcie widać ślady starożytnego rzymskiego miasta Aquincum i zamek w Budzie z późniejszych czasów.|Kto zbudował starożytne Aquincum?|Rzymianie|Wikingowie|Majowie
+hu|historia|Kostkę Rubika wymyślił w 1974 roku Ernő Rubik z Budapesztu. Uczył projektowania i lubił przestrzenne zagadki.|Jaką łamigłówkę wymyślił Węgier Ernő Rubik?|Kolorową kostkę|Tangram|Sudoku
+hu|przyroda|Balaton jest duży, ale płytki: ma średnio około 3 metrów głębokości. Latem jego woda szybko się nagrzewa.|Dlaczego woda w węgierskim Balatonie szybko się nagrzewa?|Bo jezioro jest płytkie|Bo leży w kraterze|Bo jest bardzo słona
+hu|życie|Papryka nadaje kolor i smak węgierskiemu gulaszowi. Szczególnie znane są jej uprawy wokół Segedyna i Kalocsy.
+hu|przyroda|Na trawiastej równinie Hortobágy pasą się siwe bydło i owce o spiralnych rogach. Jesienią lądują tu tysiące żurawi.

@@ -1,0 +1,45 @@
+ke|przyroda|Przy jeziorze Turkana zatrzymują się wędrowne ptaki wodne. To także miejsce rozrodu krokodyli nilowych.|Które gady rozmnażają się nad jeziorem Turkana?|Krokodyle nilowe|Legwany morskie|Warany z Komodo
+ke|życie|W 2007 roku w Kenii ruszyła usługa M-Pesa. Pozwala płacić zwykłym telefonem, nawet bez konta w banku.|Do czego służy M-Pesa, usługa uruchomiona w Kenii w 2007 roku?|Do płacenia telefonem|Do nauki języków|Do prognozy pogody
+ke|przyroda|Co roku do rezerwatu Masai Mara przybywają ogromne stada antylop gnu. Po drodze pokonują rzekę Mara.|Jakie zwierzęta co roku masowo wędrują do Masai Mara w Kenii?|Antylopy gnu|Dzikie renifery|Wielbłądy
+ke|historia|Wangari Maathai zachęcała kobiety w Kenii do sadzenia drzew. W 2004 roku dostała Pokojową Nagrodę Nobla.
+ke|miejsce|Góra Kenia to wygasły wulkan o wysokości 5199 m. Choć stoi blisko równika, na jej szczytach pada śnieg.
+tz|miejsce|Kilimandżaro ma 5895 m wysokości. Ten masyw wulkaniczny jest najwyższym punktem Afryki.|Jak wysoko sięga Kilimandżaro?|5895 m|3776 m|8849 m
+tz|przyroda|Ngorongoro to kaldera, czyli olbrzymie zagłębienie po zapadniętym wulkanie. Na jej dnie żyją lwy, zebry i nosorożce.|Czym jest Ngorongoro w Tanzanii?|Kalderą wulkanu|Rafą koralową|Deltą rzeki
+tz|życie|Zanzibar zwany jest Wyspą Przypraw. Najbardziej znane są stamtąd goździki, czyli suszone pąki kwiatów.|Jaka przyprawa rozsławiła tanzańską wyspę Zanzibar?|Goździki|Szafran|Kminek
+tz|historia|W 1960 roku Jane Goodall zaczęła badać szympansy w Gombe. Zauważyła, że robią i wykorzystują proste narzędzia.
+tz|przyroda|Tanzanit to niebieskofioletowy kamień szlachetny. Wydobywa się go niedaleko Kilimandżaro, a nazwę ma od kraju.
+rw|kultura|Podczas uroczystości Kwita Izina w Rwandzie nadaje się imiona małym gorylom górskim. Zwyczaj wspiera ich ochronę.|Komu nadaje się imiona podczas święta Kwita Izina w Rwandzie?|Małym gorylom|Nowym łodziom|Młodym słoniom
+rw|życie|W ostatnią sobotę miesiąca Rwandyjczycy biorą udział w umugandzie. Sąsiedzi razem sprzątają, budują i sadzą drzewa.|Co robią Rwandyjczycy podczas umugandy?|Pracują dla okolicy|Biegną w maratonie|Puszczają latawce
+rw|miejsce|Rwandę nazywa się krajem tysiąca wzgórz. Na wielu zboczach widać tarasy z polami uprawnymi.|Jak nazywa się Rwandę ze względu na jej krajobraz?|Krajem tysiąca wzgórz|Krajem tysiąca wysp|Krajem tysiąca wydm
+rw|kultura|Imigongo to geometryczne obrazy z Rwandy. Wypukłe wzory lepi się z krowiego nawozu, a potem maluje.
+rw|przyroda|W górskim lesie Nyungwe żyją szympansy i gerezy. Las można oglądać z wiszącego mostu wysoko nad ziemią.
+bi|kultura|Bębniarze z Burundi grają na wielkich bębnach z wydrążonych pni. Wchodzą na występ, niosąc je na głowach.|Na jakich instrumentach grają słynni muzycy z Burundi, niosący je na głowach?|Na bębnach|Na harfach|Na dudach
+bi|miejsce|W górach Burundi bije jedno z najdalszych źródeł Nilu. Miejsce to oznaczono małą kamienną piramidą.|Jaką budowlą oznaczono źródło Nilu w Burundi?|Piramidą|Latarnią|Wiatrakiem
+bi|przyroda|Burundi leży nad Tanganiką, najgłębszym jeziorem Afryki. Jego dno sięga ponad 1400 m pod powierzchnię.|Jaką głębokość ma Tanganika, jezioro na granicy Burundi?|Ponad 1400 m|Około 40 m|Około 200 m
+bi|przyroda|W parku Rusizi, niedaleko Bużumbury, żyją hipopotamy i krokodyle. Można je oglądać z łodzi.
+bi|życie|Na wzgórzach Burundi uprawia się kawę. Rolnicy ręcznie zbierają czerwone owoce, w których kryją się ziarna.
+zm|miejsce|Wodospady Wiktorii mają też miejscową nazwę Mosi-oa-Tunya. Znaczy ona „dym, który grzmi”.|Co znaczy Mosi-oa-Tunya, miejscowa nazwa wodospadów w Zambii?|Dym, który grzmi|Woda, która śpi|Skała, która świeci
+zm|przyroda|Pod koniec roku do parku Kasanka zlatują miliony nietoperzy. O zmierzchu całe niebo wypełnia się skrzydłami.|Jakie zwierzęta zlatują się milionami do parku Kasanka w Zambii?|Nietoperze|Pingwiny|Kolibry
+zm|kultura|Gdy Zambezi wylewa, król ludu Lozi przenosi się na wyżej położone tereny. Płynie wielką łodzią z wieloma wioślarzami.|Czym podróżuje król ludu Lozi podczas święta Kuomboka w Zambii?|Wielką łodzią|Złotą karetą|Balonem
+zm|życie|Zambia słynie z pieszych safari. W parku South Luangwa turyści tropią zwierzęta razem z przewodnikiem.
+zm|historia|Zambia od dawna słynie z miedzi. Region kopalń na północy nazwano Pasem Miedzionośnym.
+mw|przyroda|W jeziorze Malawi żyją setki gatunków pielęgnic. Te barwne ryby są ozdobą wielu akwariów na świecie.|Z jakich barwnych ryb słynie jezioro Malawi?|Z pielęgnic|Z łososi|Ze śledzi
+mw|historia|Nastoletni William Kamkwamba zbudował wiatrak ze złomu i części roweru. Dał on prąd jego domowi w Malawi.|Co zbudował ze złomu nastoletni William Kamkwamba z Malawi?|Wiatrak|Samolot|Teleskop
+mw|kultura|Gule Wamkulu to widowiskowy taniec ludu Czewa. Tancerze w maskach wcielają się w duchy i zwierzęta.|Co zakładają tancerze Gule Wamkulu w Malawi?|Maski|Zbroje|Łyżwy
+mw|miejsce|Z zielonych równin wyrasta granitowy masyw Mulanje. Jego szczyt Sapitwa ma około 3000 m wysokości.
+mw|historia|W rejonie Chongoni skały zdobią dawne malowidła. Tworzyli je i łowcy-zbieracze, i późniejsi rolnicy.
+mz|miejsce|Kraj wziął nazwę od niewielkiej wyspy Mozambik. Stoi na niej dawny fort i kamienne miasto portowe.|Od czego wziął nazwę kraj Mozambik?|Od wyspy|Od pustyni|Od wulkanu
+mz|przyroda|Przy archipelagu Bazaruto pasą się diugonie. Te spokojne ssaki morskie jedzą trawę rosnącą na dnie.|Jakie ssaki morskie żyją przy archipelagu Bazaruto w Mozambiku?|Diugonie|Morsy|Narwale
+mz|kultura|Lud Chopi gra na timbilach, czyli drewnianych ksylofonach. Całe orkiestry grają na nich do tańca.|Jakim instrumentem jest timbila z Mozambiku?|Ksylofonem|Trąbką|Skrzypcami
+mz|przyroda|W parku Gorongosa żyją słonie, lwy i hipopotamy. Dzikie zwierzęta wróciły tam dzięki pracy przyrodników i mieszkańców.
+mz|życie|Na północy Mozambiku kobiety nakładają na twarz białą maseczkę mussiro. Robi się ją ze startego drewna i wody.
+zw|historia|Wielkie Zimbabwe to ruiny dawnego miasta. Jego grube mury z granitowych bloków ułożono bez zaprawy.|Czego nie użyto przy budowie murów Wielkiego Zimbabwe?|Zaprawy|Granitu|Kamieni
+zw|miejsce|Na rzece Zambezi stoi zapora Kariba. Powstało za nią sztuczne jezioro długie na ponad 200 km.|Na której rzece zbudowano zaporę Kariba w Zimbabwe?|Na Zambezi|Na Nilu|Na Nigrze
+zw|przyroda|Na wzgórzach Matobo leżą granitowe głazy ułożone jeden na drugim. Wyglądają, jakby zaraz miały spaść.|Z czego słyną wzgórza Matobo w Zimbabwe?|Z balansujących głazów|Z gorących gejzerów|Z lodowych jaskiń
+zw|przyroda|Wodospady Wiktorii tworzą kurtynę wody szeroką na około 1700 m. Mgłę z kropel widać z wielu kilometrów.
+zw|kultura|Mbira to instrument ludu Szona. Gra się na nim palcami, głównie kciukami, trącając metalowe blaszki na drewnianej deseczce.
+km|przyroda|W głębinach u wybrzeży Komorów żyje latimeria. Uczeni długo sądzili, że ta ryba wymarła razem z dinozaurami.|Jaka ryba, uważana kiedyś za wymarłą, żyje w morzu koło Komorów?|Latimeria|Pirania|Barakuda
+km|miejsce|Na wyspie Wielki Komor wznosi się Karthala. To czynny wulkan z rozległym kraterem na szczycie.|Czym jest Karthala na Komorach?|Czynnym wulkanem|Rafą koralową|Słonym jeziorem
+km|życie|Na Komorach uprawia się ylang-ylang. Z jego żółtych kwiatów powstaje pachnący olejek do perfum.|Do czego służy olejek z kwiatów ylang-ylang z Komorów?|Do wyrobu perfum|Do barwienia szkła|Do smażenia ryb
+km|przyroda|Na plaże wyspy Mohéli wychodzą nocą żółwie zielone. Zakopują jaja w piasku i wracają do oceanu.
+km|kultura|Przy porcie w Moroni stoi stary biały meczet z arkadami. Za nim zaczyna się labirynt wąskich uliczek.

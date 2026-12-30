@@ -1,12 +1,16 @@
 import {useLayoutEffect, useRef} from 'react'
 import {kv} from '../infra/storage'
+import {FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES} from '../core/flagami'
+import {mergeValue} from '../core/sync'
+import {syncOn} from '../syncUI'
 import {flagamiHTML} from './payload'
 
-export const FLAGAMI_KEY = 'flagami.web.v2'
+const KEYS = [FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES]
 
 type Bridge = {
-  read: () => string | null
-  write: (raw: string) => void
+  read: (key: string) => string | null
+  write: (key: string, raw: string) => void
+  family: () => boolean
   exit: () => void
   onLeave?: () => void
 }
@@ -22,8 +26,14 @@ export function FlagamiFrame({onBack}: {onBack: () => void}) {
     if (!frame) return
     const html = flagamiHTML()
     const bridge: Bridge = {
-      read: () => kv.getItem(FLAGAMI_KEY),
-      write: raw => kv.setItem(FLAGAMI_KEY, raw),
+      read: key => KEYS.includes(key) ? kv.getItem(key) : null,
+      write: (key, raw) => {
+        if (!KEYS.includes(key)) return
+        // synchronizacja mogła w trakcie gry dopisać postęp z drugiego urządzenia: łączymy, nie nadpisujemy
+        const now = key === FLAGAMI_DRAFT ? null : kv.getItem(key)
+        kv.setItem(key, now && now !== raw ? mergeValue(key, raw, now) : raw)
+      },
+      family: () => syncOn(),
       exit: () => back.current()
     }
     // Koniec dziennego czasu web: okno blokady przykrywa grę, a React jej nie odmontowuje.

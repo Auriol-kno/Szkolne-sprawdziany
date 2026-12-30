@@ -1,0 +1,50 @@
+pe|miejsce|Machu Picchu leży w górskim lesie na wysokości około 2430 m. Miasto zbudowali Inkowie.|Kto zbudował Machu Picchu?|Inkowie|Majowie|Rzymianie
+pe|historia|Na pustyni Nazca w Peru dawni mieszkańcy wykonali ogromne rysunki, między innymi kolibra i małpy. Najlepiej widać je z powietrza.|Skąd najlepiej widać wielkie rysunki z Nazca w Peru?|Z powietrza|Z dna morza|Z wnętrza jaskini
+pe|życie|Ziemniaki uprawiano w Andach już tysiące lat temu. W Peru rosną ich odmiany żółte, czerwone, a nawet fioletowe.|Jakie warzywo z peruwiańskich Andów trafiło na stoły całego świata?|Ziemniak|Burak|Ogórek
+pe|przyroda|Nad kanionem Colca w Peru szybują kondory wielkie. Rozpiętość ich skrzydeł sięga trzech metrów.
+pe|kultura|Lud Uros na jeziorze Titicaca mieszka na pływających wyspach. Buduje je z trzciny, z której robi też łodzie.
+bo|przyroda|Salar de Uyuni w Boliwii to ogromna równina pokryta solą. Po deszczu zamienia się w wielkie lustro.|Co pokrywa boliwijską równinę Salar de Uyuni?|Sól|Śnieg|Kreda
+bo|życie|Mieszkańcy La Paz jeżdżą do szkoły i pracy kolejką linową. Wagoniki łączą dzielnice położone na różnych wysokościach.|Czym mieszkańcy La Paz w Boliwii podróżują nad dachami domów?|Kolejką linową|Balonem|Sterowcem
+bo|historia|Przed Inkami w Boliwii istniało wielkie miasto Tiwanaku. Zachowała się tam Brama Słońca wykuta z jednego bloku skały.|Jak nazywa się kamienna brama w Tiwanaku w Boliwii?|Brama Słońca|Brama Floriańska|Złota Brama
+bo|przyroda|Laguna Colorada w Boliwii ma czerwoną wodę. Barwią ją drobne glony, a po płyciznach brodzą flamingi.
+bo|kultura|Podczas karnawału w Oruro tysiące tancerzy idzie ulicami w barwnych maskach. Najsłynniejszy taniec to diablada.
+cl|miejsce|Rapa Nui to miejscowa nazwa Wyspy Wielkanocnej. Jej mieszkańcy wyrzeźbili wielkie kamienne posągi moai.|Jak nazywają się kamienne posągi na Rapa Nui?|Moai|Runy|Pagody
+cl|przyroda|Atakama w Chile to jedna z najsuchszych pustyń świata. Niebo jest tam tak czyste, że astronomowie budują wielkie teleskopy.|Dlaczego na pustyni Atakama w Chile buduje się teleskopy?|Bo niebo jest bardzo czyste|Bo często pada tam śnieg|Bo leży tuż przy biegunie
+cl|życie|Chilijskie Valparaíso leży na stromych wzgórzach. Mieszkańcy wjeżdżają na nie starymi windami na szynach.|Czym wjeżdża się na strome wzgórza Valparaíso w Chile?|Windami na szynach|Wyciągami narciarskimi|Psimi zaprzęgami
+cl|przyroda|W parku Torres del Paine w Patagonii granitowe wieże wznoszą się nad turkusowymi jeziorami. Żyją tam pumy i gwanako.
+cl|kultura|Gabriela Mistral była nauczycielką i poetką z Chile. W 1945 roku jako pierwsza osoba z Ameryki Łacińskiej dostała literackiego Nobla.
+ar|przyroda|Wodospady Iguazú leżą na granicy Argentyny i Brazylii. Woda spada tam z wysokości około 80 metrów.|Z jakim krajem Argentyna dzieli wodospady Iguazú?|Z Brazylią|Z Chile|Z Peru
+ar|kultura|Pod koniec XIX wieku w portowych dzielnicach Buenos Aires tańczono tango. Towarzyszy mu bandoneon, krewny akordeonu.|Jaki taniec rozwinął się w portowych dzielnicach Buenos Aires?|Tango|Polonez|Kankan
+ar|przyroda|Lodowiec Perito Moreno w Argentynie kończy się w jeziorze. Od jego wysokiej ściany z hukiem odrywają się bryły lodu.|Co odrywa się od ściany Perito Moreno w Argentynie?|Bryły lodu|Kawałki soli|Krople lawy
+ar|miejsce|Aconcagua w argentyńskich Andach to najwyższa góra obu Ameryk. Ma ponad 6900 metrów wysokości.
+ar|życie|Gauczowie to jeźdźcy, którzy pilnują stad na trawiastych równinach zwanych pampą. Są bohaterami wielu argentyńskich opowieści.
+uy|historia|W 1930 roku Urugwaj zorganizował pierwsze piłkarskie mistrzostwa świata. Gospodarze sami zdobyli puchar.|W którym roku Urugwaj gościł pierwsze piłkarskie mistrzostwa świata?|W 1930 roku|W 1830 roku|W 1990 roku
+uy|miejsce|Colonia del Sacramento w Urugwaju ma stare brukowane uliczki. Miasto założyli w 1680 roku Portugalczycy.|Kto założył miasto Colonia del Sacramento w Urugwaju?|Portugalczycy|Fenicjanie|Wikingowie
+uy|kultura|Na plaży w Punta del Este z piasku wystają wielkie palce dłoni. To rzeźba chilijskiego artysty Mario Irarrázabala.|Co wystaje z piasku na plaży w Punta del Este w Urugwaju?|Palce wielkiej dłoni|Głowa wielkiego lwa|Ogon wielkiej ryby
+uy|życie|Wielu Urugwajczyków nosi przy sobie termos z gorącą wodą. Dolewają jej do naczynia z yerba mate i częstują przyjaciół.
+uy|kultura|Candombe to urugwajska muzyka bębnów o afrykańskich korzeniach. Grają ją grupy idące ulicami Montevideo.
+py|miejsce|Zapora Itaipu to wspólne dzieło Paragwaju i Brazylii na rzece Paranie. Płynąca woda wytwarza tu ogromne ilości prądu.|Na jakiej rzece stoi zapora Itaipu, wspólna dla Paragwaju i Brazylii?|Na Paranie|Na Amazonce|Na Orinoko
+py|historia|W Trinidad w Paragwaju stoją ruiny osady z XVIII wieku. Założyli ją jezuici, a mieszkali w niej ludzie z ludu Guarani.|Kto założył osadę Trinidad, której ruiny stoją w Paragwaju?|Jezuici|Krzyżacy|Templariusze
+py|kultura|Harfa to narodowy instrument Paragwaju. Jest lekka, a muzycy potrafią naśladować na niej śpiew ptaków.|Jaki instrument jest narodowym symbolem muzyki Paragwaju?|Harfa|Bałałajka|Ksylofon
+py|kultura|Paragwajska koronka nazywa się ñandutí, czyli „pajęczyna” w języku guarani. Jej wzory przypominają kwiaty i gwiazdy.
+py|życie|W upalne dni Paragwajczycy piją tereré, czyli yerba mate zalaną lodowatą wodą. Często dodają do niej świeże zioła.
+au|przyroda|Wielka Rafa Koralowa ciągnie się wzdłuż północno-wschodniego wybrzeża Australii.|Przy którym wybrzeżu Australii leży Wielka Rafa Koralowa?|Północno-wschodnim|Południowo-zachodnim|Południowym
+au|miejsce|Uluru to ogromna czerwona skała na pustkowiu Australii. Dla ludu Anangu jest miejscem świętym.|Jak nazywa się ogromna czerwona skała, święta dla ludu Anangu w Australii?|Uluru|Gibraltar|Giewont
+au|przyroda|Australia to kraina torbaczy. Mały kangur rodzi się wielkości fasolki i dorasta w torbie na brzuchu mamy.|Gdzie dorasta nowo narodzony kangur z Australii?|W torbie na brzuchu mamy|W norze pod korzeniami|W gnieździe na drzewie
+au|kultura|Didgeridoo to długa drewniana trąba Aborygenów z północy Australii. Często robi się ją z pni wydrążonych przez termity.
+au|miejsce|Dach Opery w Sydney przypomina białe żagle. Zaprojektował ją duński architekt Jørn Utzon, a otwarto ją w 1973 roku.
+nz|przyroda|W południowo-zachodniej części Nowej Zelandii lodowce wyrzeźbiły doliny, które po zalaniu przez morze stały się fiordami.|Co wyrzeźbiło doliny dzisiejszych fiordów Nowej Zelandii?|Lodowce|Wiatr na pustyni|Rafy koralowe
+nz|przyroda|Kiwi z Nowej Zelandii to ptak, który nie umie latać. Nocą szuka jedzenia węchem, bo nozdrza ma na końcu dzioba.|Czego nie potrafi ptak kiwi z Nowej Zelandii?|Latać|Biegać|Wąchać
+nz|kultura|Haka to maoryski taniec z tupaniem, okrzykami i groźnymi minami. Wykonują go też rugbyści Nowej Zelandii przed meczem.|Jaki maoryski taniec wykonują przed meczem rugbyści Nowej Zelandii?|Hakę|Sambę|Polkę
+nz|historia|W 1893 roku Nowa Zelandia jako pierwszy kraj na świecie przyznała kobietom prawo głosu w wyborach do parlamentu.
+nz|miejsce|Koło miasteczka Matamata można odwiedzić Hobbiton. To wioska hobbitów zbudowana do filmów według książek Tolkiena.
+pg|życie|W Papui-Nowej Gwinei używa się ponad 800 języków. Sąsiednie doliny często mają własną mowę i zwyczaje.|Ile języków używa się w Papui-Nowej Gwinei?|Ponad 800|Około 80|Mniej niż 20
+pg|przyroda|Lasy Papui-Nowej Gwinei to dom ptaków rajskich, zwanych cudowronkami. Samce tańczą, prezentując ozdobne pióra.|Jak inaczej nazywa się ptaki rajskie z Papui-Nowej Gwinei?|Cudowronki|Albatrosy|Kolibry
+pg|historia|Na mokradłach Kuk w Papui-Nowej Gwinei ludzie uprawiali rośliny już tysiące lat temu. Świadczą o tym ślady starych rowów.|Co tysiące lat temu robili ludzie w Kuk w Papui-Nowej Gwinei?|Uprawiali rośliny|Budowali piramidy|Wytapiali szkło
+pg|przyroda|W Papui-Nowej Gwinei żyje największy motyl dzienny świata. Skrzydła samicy mogą mieć ponad 25 centymetrów rozpiętości.
+pg|kultura|Na spotkania zwane sing-sing przybywają grupy z wielu wiosek. Każda ma własne tańce, malunki na twarzach i nakrycia głowy z piór.
+fj|historia|W 2016 roku rugbyści Fidżi wygrali olimpijski turniej drużyn siedmioosobowych. To pierwszy medal olimpijski tego kraju.|W jakim sporcie Fidżi zdobyło swój pierwszy medal olimpijski?|W rugby|W hokeju|W szermierce
+fj|miejsce|Przez wyspę Taveuni na Fidżi biegnie południk 180°. Leży on dokładnie po drugiej stronie globu niż południk zerowy.|Który południk przecina wyspę Taveuni na Fidżi?|180°|0°|90°
+fj|kultura|Lud Sawau z wyspy Beqa na Fidżi zna dawny obrzęd: przygotowani uczestnicy przechodzą boso po rozgrzanych kamieniach.|Po czym przechodzą boso uczestnicy obrzędu z wyspy Beqa na Fidżi?|Po rozgrzanych kamieniach|Po bryłach lodu|Po igłach sosnowych
+fj|przyroda|Na kilku wyspach Fidżi żyje jaskrawozielony legwan z grzebieniem kolców na grzbiecie. Zaniepokojony ciemnieje.
+fj|życie|Na święta Fidżyjczycy przygotowują lovo. Mięso, ryby i warzywa zawinięte w liście pieką się w ziemi na gorących kamieniach.

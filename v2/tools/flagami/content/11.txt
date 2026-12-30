@@ -1,0 +1,50 @@
+sn|przyroda|Jezioro Retba potrafi zabarwić się na różowo. To sprawka drobnych glonów, które lubią bardzo słoną wodę.|Jaki kolor potrafi przybrać słone jezioro Retba w Senegalu?|Różowy|Czarny|Srebrny
+sn|kultura|Teranga to senegalska gościnność. Gościa wita się serdecznie i zaprasza do wspólnego posiłku.|Co oznacza w Senegalu słowo „teranga”?|Gościnność|Oszczędność|Szybkość
+sn|życie|Ceebu jën to słynne danie Senegalu. Ryż, rybę i warzywa podaje się w jednej dużej misie dla wszystkich.|Co oprócz ryżu i warzyw zawiera senegalskie danie ceebu jën?|Rybę|Ser|Orzechy laskowe
+sn|przyroda|Park Narodowy Dżudż w delcie rzeki Senegal to raj dla ptaków. Spotkasz tam tysiące pelikanów i flamingów.
+sn|kultura|Laamb to senegalskie zapasy. Walkom towarzyszą bębny, taniec i barwne stroje, a najlepsi zawodnicy są gwiazdami.
+gm|przyroda|Gambia to wąski pas ziemi po obu stronach rzeki o tej samej nazwie. Rzeka przepływa przez cały kraj.|Wzdłuż czego ciągnie się wąskie terytorium Gambii?|Wzdłuż rzeki|Wzdłuż pasma gór|Wzdłuż jeziora
+gm|historia|W Wassu stoją kręgi z wysokich kamiennych słupów. Ustawiono je wiele stuleci temu, a w pobliżu odkryto dawne groby.|Jaki kształt tworzą dawne kamienne słupy w Wassu w Gambii?|Kręgi|Gwiazdy|Spirale
+gm|kultura|Kora ma 21 strun, a jej pudło robi się z połowy wielkiej tykwy. Grają na niej grioci, muzycy i opowiadacze.|Z czego robi się pudło kory, instrumentu znanego w Gambii?|Z tykwy|Z muszli|Z metalu
+gm|miejsce|W Bakau jest święty staw Kachikally, w którym żyją krokodyle. Ludzie przychodzą tam prosić o pomyślność.
+gm|przyroda|W niewielkiej Gambii zaobserwowano ponad 500 gatunków ptaków. Przyjeżdżają je podglądać miłośnicy przyrody.
+gn|przyroda|W górach Gwinei swoje źródła ma Niger. Zanim dotrze do oceanu, zatacza wielki łuk przez zachodnią Afrykę.|Która wielka rzeka ma źródła w górach Gwinei?|Niger|Kongo|Limpopo
+gn|przyroda|W górach Nimba żyje niezwykła ropucha. Nie składa jaj, tylko rodzi maleńkie, w pełni ukształtowane ropuszki.|Co niezwykłego robi ropucha z gór Nimba w Gwinei?|Rodzi żywe młode|Buduje gniazda z gałęzi|Świeci w ciemności
+gn|życie|Gwinea ma ogromne złoża boksytu. Z tej czerwonawej skały otrzymuje się aluminium, na przykład na puszki.|Jaki metal otrzymuje się z boksytu wydobywanego w Gwinei?|Aluminium|Złoto|Miedź
+gn|kultura|W Gwinei gra się na dżembe, bębnie w kształcie kielicha. Uderza się w niego dłońmi, a nie pałkami.
+gn|miejsce|Wyżyna Futa Dżalon słynie z wodospadów i zielonych dolin. Biorą tu początek ważne rzeki zachodniej Afryki.
+gw|przyroda|Na wyspie Orango w archipelagu Bijagós mieszkają hipopotamy, które potrafią wchodzić także do słonej wody.|Jakie duże zwierzęta z wyspy Orango w Gwinei Bissau pływają w morzu?|Hipopotamy|Wielbłądy|Nosorożce
+gw|życie|W Gwinei Bissau uprawia się bardzo dużo nerkowców. Orzech wyrasta pod soczystym, kolorowym jabłkiem nerkowca.|Jakie orzechy są ważną uprawą w Gwinei Bissau?|Nerkowce|Pistacje|Kasztany
+gw|kultura|Podczas karnawału w Gwinei Bissau ulicami idą tancerze w wielkich maskach, często w kształcie głów zwierząt.|Co przedstawia wiele karnawałowych masek w Gwinei Bissau?|Głowy zwierząt|Statki kosmiczne|Średniowieczne zamki
+gw|przyroda|Mała wyspa Poilão to ważne miejsce lęgowe żółwi zielonych. Co roku samice składają tam w piasku tysiące jaj.
+gw|przyroda|Na błotnistych brzegach wysp Bijagós zimują ogromne stada ptaków. Część z nich przylatuje aż z Arktyki.
+sl|historia|Portugalscy żeglarze nazwali tutejsze góry „Serra Leoa”, czyli Lwie Góry. Stąd wzięła się nazwa kraju.|Od jakich zwierząt pochodzi nazwa Sierra Leone?|Od lwów|Od słoni|Od orłów
+sl|przyroda|Na rzecznej wyspie Tiwai żyje hipopotam karłowaty. Jest nieśmiały i dużo mniejszy od zwykłego hipopotama.|Jakie rzadkie zwierzę żyje na wyspie Tiwai w Sierra Leone?|Hipopotam karłowaty|Panda wielka|Lemur katta
+sl|historia|W 1972 roku znaleziono tu ogromny diament. Ważył prawie 970 karatów i nazwano go Gwiazdą Sierra Leone.|Czym jest „Gwiazda Sierra Leone”, znaleziona w 1972 roku?|Wielkim diamentem|Złotą koroną|Rzadką perłą
+sl|historia|W 1827 roku założono tu Fourah Bay College. Uczyli się w nim studenci z wielu stron zachodniej Afryki.
+sl|życie|W rezerwacie Tacugama opiekunowie pomagają osieroconym szympansom. Uczą je życia w grupie i w lesie.
+lr|historia|Liberię założyli w XIX wieku czarnoskórzy osadnicy z Ameryki. Niepodległość ogłosiła już w 1847 roku.|W którym roku Liberia ogłosiła niepodległość?|W 1847 roku|W 1647 roku|W 1960 roku
+lr|przyroda|Park Narodowy Sapo chroni gęsty las deszczowy. Kryją się w nim słonie leśne i szympansy.|Co chroni Park Narodowy Sapo w Liberii?|Las deszczowy|Rafę koralową|Piaszczystą pustynię
+lr|kultura|W XIX wieku Momolu Duwalu Bukele opracował pismo dla języka wai. Każdy znak oznacza w nim całą sylabę.|Co opracował Momolu Duwalu Bukele z dzisiejszej Liberii?|Pismo języka wai|Mapę Afryki|Kalendarz księżycowy
+lr|historia|Ellen Johnson Sirleaf została w 2006 roku prezydentką Liberii. W 2011 roku dostała Pokojową Nagrodę Nobla.
+lr|życie|Na plantacjach w Liberii nacina się korę kauczukowców. Z białego soku powstaje guma, na przykład na opony.
+ml|miejsce|Wielki Meczet w Dżenne zbudowano z gliny. Co roku mieszkańcy wspólnie pokrywają jego ściany świeżą warstwą.|Czym mieszkańcy Dżenne w Mali pokrywają co roku ściany meczetu?|Świeżą gliną|Złotą farbą|Liśćmi palmowymi
+ml|historia|Timbuktu było dawniej miastem uczonych. Do dziś słynie z tysięcy starych rękopisów o gwiazdach, prawie i medycynie.|Z jakich skarbów słynie Timbuktu w Mali?|Ze starych rękopisów|Ze szklanych rzeźb|Z zegarów słonecznych
+ml|historia|Mansa Musa był bardzo bogatym władcą dawnego Mali. W 1324 roku, w drodze do Mekki, hojnie rozdawał złoto.|Co hojnie rozdawał w podróży mansa Musa, władca dawnego Mali?|Złoto|Jedwab|Porcelanę
+ml|kultura|Dogonowie zbudowali wioski na skalnym urwisku Bandiagara. Znani są też z tańców w wysokich, rzeźbionych maskach.
+ml|przyroda|W suchym regionie Gourma żyją słonie, które stale wędrują. Pokonują setki kilometrów w poszukiwaniu wody.
+mr|przyroda|Oko Sahary to skalne kręgi o średnicy około 40 kilometrów. Cały ich kształt widać dopiero z kosmosu.|Skąd widać cały kształt Oka Sahary w Mauretanii?|Z kosmosu|Z dna doliny|Z pokładu łodzi
+mr|życie|Przez pustynię Mauretanii jeździ pociąg długi nawet na ponad 2 kilometry. Wozi rudę żelaza do portu.|Co wozi do portu bardzo długi pociąg przez pustynię Mauretanii?|Rudę żelaza|Banany|Drewno
+mr|kultura|Rybacy z ludu Imraguen łowili ryby z pomocą delfinów. Zwierzęta zaganiały ławice w stronę sieci.|Jakie zwierzęta pomagały w połowach rybakom Imraguen w Mauretanii?|Delfiny|Foki|Pelikany
+mr|miejsce|Szinkit to dawny przystanek karawan na Saharze. W jego rodzinnych bibliotekach przetrwały bardzo stare księgi.
+mr|życie|W Mauretanii gościom podaje się zieloną herbatę z miętą. Zwyczaj każe wypić kolejno trzy małe szklaneczki.
+ne|przyroda|W okolicach Kouré żyją na wolności żyrafy zachodnioafrykańskie. Rozpoznasz je po bardzo jasnych łatach.|Jakie zwierzęta o jasnych łatach żyją w okolicach Kouré w Nigrze?|Żyrafy|Gepardy|Jaguary
+ne|historia|W Nigrze odkryto szczątki nigerzaura. Ten roślinożerny dinozaur miał szeroki pysk i około 500 zębów.|Ile zębów miał nigerzaur, dinozaur odkryty w Nigrze?|Około 500|Około 20|Tylko 2
+ne|miejsce|Nad Agadezem góruje minaret z gliny. Z jego ścian wystają drewniane belki, po których wspinają się budowniczowie.|Co wystaje ze ścian glinianego minaretu w Agadezie w Nigrze?|Drewniane belki|Kamienne rzeźby|Żelazne dzwony
+ne|kultura|Podczas święta Gerewol mężczyźni z ludu Wodaabe malują twarze, stroją się i tańczą, by zachwycić publiczność.
+ne|historia|Samotna akacja Ténéré przez lata wskazywała drogę karawanom na Saharze. Dziś w jej miejscu stoi metalowa rzeźba.
+cv|przyroda|Na wyspie Fogo ludzie mieszkają i uprawiają ziemię w ogromnej kalderze, tuż obok stożka czynnego wulkanu.|Obok czego leżą pola w kalderze na wyspie Fogo?|Obok czynnego wulkanu|Obok lodowca|Obok wielkiej rzeki
+cv|kultura|Morna to nastrojowa, tęskna muzyka z tych wysp. Na cały świat rozsławiła ją śpiewaczka Cesária Évora.|Jaką muzykę z Republiki Zielonego Przylądka rozsławiła Cesária Évora?|Mornę|Flamenco|Polkę
+cv|historia|Wyspy były bezludne, gdy w XV wieku dotarli tu Portugalczycy. Założyli miasto Ribeira Grande, dziś Cidade Velha.|Kto w XV wieku założył miasto na Wyspach Zielonego Przylądka?|Portugalczycy|Holendrzy|Duńczycy
+cv|przyroda|Na plażach wysp Boa Vista i Sal składają jaja żółwie karetta. Wolontariusze strzegą ich gniazd.
+cv|miejsce|Na wyspie Sal, w kraterze wygasłego wulkanu, leżą saliny Pedra de Lume. Dawniej wydobywano tam dużo soli.

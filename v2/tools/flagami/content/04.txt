@@ -1,0 +1,50 @@
+hr|miejsce|Dubrownik nazywa się perłą Adriatyku. Już w XIII wieku był ważnym ośrodkiem morskim.|Nad którym morzem leży Dubrownik?|Adriatyckim|Bałtyckim|Czarnym
+hr|przyroda|Jeziora Plitwickie to 16 zbiorników połączonych wodospadami. Woda spływa z jednego do drugiego jak po schodach.|Co łączy ze sobą chorwackie Jeziora Plitwickie?|Wodospady|Tunele kolejowe|Wydmy
+hr|historia|Krawat zawdzięcza nazwę Chorwatom. W XVII wieku ich żołnierze nosili chusty pod szyją, co spodobało się w Paryżu.|Jaka część stroju zawdzięcza nazwę Chorwatom?|Krawat|Beret|Kapelusz
+hr|historia|Około 1700 lat temu cesarz Dioklecjan zbudował pałac nad morzem. W jego murach wyrosło stare miasto w Splicie.
+hr|przyroda|Biały pies w ciemne łaty to dalmatyńczyk. Nazwę ma od Dalmacji, krainy nad Adriatykiem.
+si|przyroda|W jaskini Postojna żyje odmieniec jaskiniowy. Ten blady płaz jest ślepy, ale świetnie wyczuwa zapachy.|Jakie niezwykłe zwierzę żyje w słoweńskiej jaskini Postojna?|Odmieniec jaskiniowy|Niedźwiedź polarny|Krokodyl nilowy
+si|kultura|Słoweńcy od dawna malują przody uli. Na deseczkach można zobaczyć zwierzęta, świętych i zabawne scenki.|Co tradycyjnie ozdabia się malunkami w Słowenii?|Przody uli|Dna łodzi|Końskie siodła
+si|życie|Stadnina w Lipicy działa od 1580 roku. Od nazwy tej wsi pochodzi nazwa białych koni, lipicanów.|Jakie zwierzęta hoduje się w słynnej stadninie w słoweńskiej Lipicy?|Konie|Renifery|Wielbłądy
+si|historia|Na bagnach koło Lublany znaleziono drewniane koło sprzed około 5000 lat. To jedno z najstarszych znanych kół.
+si|miejsce|Na jeziorze Bled jest wyspa z kościołem. Według tradycji, kto zadzwoni tam dzwonem, może pomyśleć życzenie.
+rs|przyroda|Żelazna Brama to wielki przełom Dunaju między górami. Rzeka płynie tu wśród wysokich, stromych skał.|Która rzeka tworzy przełom Żelazna Brama w Serbii?|Dunaj|Ren|Wołga
+rs|historia|W Lepenskim Virze ludzie mieszkali ponad 8000 lat temu. Rzeźbili w kamieniu głowy o rybich rysach.|Jakie stworzenia przypominają rzeźby z serbskiego Lepenskiego Viru?|Ryby|Słonie|Orły
+rs|historia|W Niszu, na terenie dzisiejszej Serbii, urodził się rzymski cesarz Konstantyn Wielki.|Który rzymski cesarz urodził się w Niszu w dzisiejszej Serbii?|Konstantyn Wielki|Juliusz Cezar|Neron
+rs|kultura|Kolo to serbski taniec, w którym wszyscy trzymają się za ręce. Tańczy się go na weselach i festynach.
+rs|przyroda|Rzeka Uvac wije się w głębokim kanionie jak wstążka. Nad skałami krążą sępy płowe o ogromnych skrzydłach.
+ba|miejsce|Kamienny Stary Most w Mostarze wznosi się wysoko nad Neretwą. Śmiałkowie od wieków skaczą z niego do wody.|Nad którą rzeką stoi Stary Most w Mostarze?|Nad Neretwą|Nad Dunajem|Nad Tybrem
+ba|historia|W 1984 roku Sarajewo gościło zimowe igrzyska olimpijskie. Ich maskotką był wesoły wilk Vučko.|Jakim zwierzęciem był Vučko, maskotka igrzysk w Sarajewie?|Wilkiem|Niedźwiedziem|Zającem
+ba|przyroda|W Parku Narodowym Sutjeska rośnie Perućica, jeden z ostatnich pierwotnych lasów Europy.|Czym jest Perućica w Bośni i Hercegowinie?|Pierwotnym lasem|Podziemnym jeziorem|Czynnym wulkanem
+ba|historia|Stećci to wielkie średniowieczne nagrobki z kamienia. Wykuto na nich tancerzy, jeźdźców, zwierzęta i spirale.
+ba|życie|Bośniacką kawę parzy się w małym miedzianym tygielku. Podaje się ją na tacy, często z kostką słodkiego rachatłukum.
+me|przyroda|Rzeka Tara wyżłobiła kanion głęboki miejscami na 1300 metrów. Latem spływa się nią na pontonach.|Która rzeka wyżłobiła słynny głęboki kanion w Czarnogórze?|Tara|Loara|Wisła
+me|miejsce|Biały klasztor Ostrog wygląda, jakby przykleił się do pionowej skały. Część pomieszczeń mieści się w jaskiniach.|Gdzie zbudowano klasztor Ostrog w Czarnogórze?|W skalnej ścianie|Na dnie kanionu|Na morskiej plaży
+me|historia|Wyspę Matki Boskiej na Skale w Boce Kotorskiej usypali ludzie. Zatapiali w tym celu kamienie i stare statki.|Jak powstała wyspa Matki Boskiej na Skale w Czarnogórze?|Usypali ją ludzie|Utworzył ją wulkan|Zbudowały ją koralowce
+me|przyroda|Jezioro Szkoderskie jest pełne lilii wodnych i ptaków. Gniazdują tu między innymi wielkie pelikany kędzierzawe.
+me|przyroda|Koło Starego Baru rośnie drzewo oliwne, które ma ponad 2000 lat. Pamięta czasy starożytnego Rzymu.
+mk|przyroda|Jezioro Ochrydzkie istnieje od ponad miliona lat. Żyją w nim gatunki, których nie ma nigdzie indziej.|Które bardzo stare jezioro leży w Macedonii Północnej?|Ochrydzkie|Bodeńskie|Wiktorii
+mk|historia|Na wzgórzu Kokino w epoce brązu obserwowano niebo. Skalne nacięcia wskazują miejsca wschodu Słońca.|Co obserwowano dawno temu na wzgórzu Kokino w Macedonii Północnej?|Niebo|Statki|Wędrówki słoni
+mk|życie|Ajwar to pasta z pieczonej czerwonej papryki. Jesienią całe rodziny przygotowują ją na zimę.|Z jakiego warzywa robi się macedoński ajwar?|Z papryki|Z kapusty|Z buraków
+mk|historia|Matka Teresa urodziła się w Skopju w 1910 roku. Za pomoc najuboższym otrzymała Pokojową Nagrodę Nobla.
+mk|miejsce|W ruinach starożytnego miasta Stobi zachowały się mozaiki. Na jednej z nich widać pięknego pawia.
+al|miejsce|Berat nazywa się miastem tysiąca okien. Białe domy stoją na zboczu jeden nad drugim, a ich okna patrzą na dolinę.|Jaki przydomek ma albańskie miasto Berat?|Miasto tysiąca okien|Miasto stu mostów|Miasto siedmiu wież
+al|przyroda|Niebieskie Oko to źródło na południu Albanii. Lodowata woda wypływa z głębi, a jego środek jest ciemnoniebieski.|Czym jest Niebieskie Oko w Albanii?|Źródłem|Wulkanem|Latarnią morską
+al|kultura|Izopolifonia to albański śpiew na kilka głosów. Część grupy trzyma jeden długi dźwięk, a inni prowadzą melodię.|Czym jest albańska izopolifonia?|Śpiewem na kilka głosów|Tańcem z szablami|Malowaniem na szkle
+al|historia|W Butrincie widać obok siebie ślady Greków, Rzymian i Wenecjan. Zachował się tam starożytny teatr.
+al|historia|Skanderbeg to albański bohater narodowy z XV wieku. Jego hełm zdobiła głowa kozła.
+xk|przyroda|Rzeka Mirusza płynie przez wąski wąwóz w Kosowie. Tworzy w nim ciąg jeziorek połączonych wodospadami.|Co łączy jeziorka na rzece Mirusza w Kosowie?|Wodospady|Mosty zwodzone|Lodowce
+xk|kultura|Prizren słynie z filigranu. Rzemieślnicy zwijają cienkie srebrne druciki w ozdoby delikatne jak koronka.|Z czego powstają filigranowe ozdoby z Prizrenu w Kosowie?|Ze srebrnych drucików|Z kawałków bursztynu|Z morskich muszli
+xk|życie|Flija to danie z wielu cienkich warstw ciasta. Piecze się je powoli, jedną po drugiej, pod gorącą pokrywą.|Z czego składa się flija, tradycyjne danie z Kosowa?|Z warstw ciasta|Z liści winogron|Z kulek ryżu
+xk|historia|Judoczka Majlinda Kelmendi zdobyła złoto na igrzyskach w Rio w 2016 roku. Był to pierwszy olimpijski medal Kosowa.
+xk|miejsce|Biblioteka Narodowa w Prisztinie ma dziesiątki białych kopuł. Całą budowlę otacza metalowa siatka.
+gr|miejsce|Na ateńskim Akropolu stoi Partenon. Wzniesiono go ponad dwa tysiące lat temu.|Która budowla stoi na ateńskim Akropolu?|Partenon|Koloseum|Tadź Mahal
+gr|historia|Starożytne igrzyska w Olimpii odbywały się co cztery lata na cześć Zeusa. Zwycięzcy dostawali wieńce z oliwnych gałązek.|Na cześć którego boga odbywały się igrzyska w greckiej Olimpii?|Zeusa|Posejdona|Hermesa
+gr|miejsce|Klasztory Meteory stoją na szczytach wysokich skał. Dawniej mnichów i zapasy wciągano na górę w sieciach.|Na czym zbudowano greckie klasztory Meteory?|Na wysokich skałach|Na małych wyspach|Na piaszczystych wydmach
+gr|przyroda|Olimp to najwyższa góra Grecji, sięga ponad 2900 metrów. Według mitów na szczycie mieszkali bogowie.
+gr|przyroda|Na plażach wyspy Zakintos żółwie karetta składają jaja w piasku. Po wykluciu maluchy same ruszają do morza.
+cy|kultura|Według mitu bogini miłości Afrodyta wyłoniła się z morskiej piany u brzegów Cypru.|Która bogini według mitu wyszła z morskiej piany koło Cypru?|Afrodyta|Atena|Artemida
+cy|historia|Na Cyprze już w starożytności kopano miedź. Łacińska nazwa tego metalu, cuprum, pochodzi od nazwy wyspy.|Który metal ma łacińską nazwę od Cypru?|Miedź|Srebro|Ołów
+cy|życie|Cypryjski ser halloumi można grillować, bo prawie się nie topi. Jedzony na ciepło lekko skrzypi w zębach.|Co wyróżnia cypryjski ser halloumi na grillu?|Prawie się nie topi|Zmienia się w płyn|Robi się niebieski
+cy|przyroda|W górskich lasach Cypru żyje muflon, dzika owca. Samce mają potężne, zakręcone rogi.
+cy|historia|W Chirokitii ludzie mieszkali około 9000 lat temu. Budowali okrągłe domy z kamienia i gliny.

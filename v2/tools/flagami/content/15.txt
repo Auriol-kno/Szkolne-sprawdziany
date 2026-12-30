@@ -1,0 +1,45 @@
+za|przyroda|W Parku Krugera żyje wielka piątka: lew, lampart, słoń, bawół i nosorożec. Park założono, by chronić dzikie zwierzęta.|Które zwierzę z Parku Krugera w RPA należy do wielkiej piątki?|Nosorożec|Żyrafa|Zebra
+za|historia|W 1994 roku w RPA po raz pierwszy mogli głosować wszyscy dorośli. Prezydentem został Nelson Mandela.|Kto został prezydentem RPA po wyborach w 1994 roku?|Nelson Mandela|Kofi Annan|Desmond Tutu
+za|miejsce|Nad Kapsztadem wznosi się Góra Stołowa o płaskim szczycie. Gdy okryje ją chmura, mówi się, że ma obrus.|Jak nazywa się chmurę okrywającą Górę Stołową w Kapsztadzie?|Obrusem|Kapeluszem|Poduszką
+za|przyroda|Na plaży Boulders koło Kapsztadu mieszkają pingwiny przylądkowe. Ich głos przypomina ryk osła.
+za|historia|W 1967 roku w Kapsztadzie chirurg Christiaan Barnard po raz pierwszy przeszczepił człowiekowi serce innego człowieka.
+na|przyroda|Przy Sossusvlei na pustyni Namib wznoszą się czerwone wydmy. Niektóre mają ponad 300 m wysokości.|Co wznosi się wokół Sossusvlei w Namibii?|Czerwone wydmy|Czarne wulkany|Białe lodowce
+na|przyroda|Na pustyni Namib rośnie welwiczja. Przez całe życie, czasem ponad tysiąc lat, ma tylko dwa długie liście.|Ile długich liści ma welwiczja z pustyni Namib?|Dwa|Dwanaście|Sto
+na|miejsce|Na farmie Hoba leży żelazny meteoryt ważący około 60 ton. Nikt go nie ruszył z miejsca, w którym spadł.|Czym jest Hoba, którą można obejrzeć w Namibii?|Wielkim meteorytem|Wygasłym wulkanem|Słonym jeziorem
+na|historia|Kolmanskop był kiedyś bogatym miasteczkiem poszukiwaczy diamentów. Dziś jego puste domy zasypuje piasek pustyni.
+na|kultura|Kobiety z ludu Himba nacierają skórę i włosy mieszanką masła i czerwonej ochry. Chroni ona przed słońcem.
+bw|przyroda|Rzeka Okawango nie dopływa do morza. Rozlewa się w wielką deltę i ginie w piaskach pustyni Kalahari.|Gdzie kończy bieg rzeka Okawango w Botswanie?|Na pustyni|W oceanie|W Jeziorze Wiktorii
+bw|życie|Do Parku Chobe przyjeżdża się, by oglądać słonie. Całe stada przychodzą nad rzekę pić i się kąpać.|Jakie zwierzęta najbardziej rozsławiły Park Chobe w Botswanie?|Słonie|Tygrysy|Pandy
+bw|miejsce|Makgadikgadi to dno ogromnego dawnego jeziora. Gdy woda zniknęła, została biała skorupa soli.|Co pokrywa dno dawnego jeziora Makgadikgadi w Botswanie?|Sól|Lód|Węgiel
+bw|historia|Na skałach wzgórz Tsodilo zachowały się tysiące malowideł. Widać na nich między innymi zwierzęta i ludzi.
+bw|kultura|W Botswanie plecie się kosze z włókien palmy. Barwne wzory mają nazwy, na przykład „łzy żyrafy”.
+ao|przyroda|Dumą Angoli jest palanca negra. To rzadka antylopa z długimi, łukowato wygiętymi rogami.|Jakim zwierzęciem jest palanca negra, symbol Angoli?|Antylopą|Orłem|Krokodylem
+ao|miejsce|Na rzece Lucala huczy wodospad Kalandula. Woda spada szeroką podkową z wysokości około 100 m.|Czym jest Kalandula w Angoli?|Wodospadem|Jaskinią|Wulkanem
+ao|kultura|W Angoli narodziła się kizomba, spokojny taniec w parach. Dziś uczą się jej ludzie w wielu krajach.|Jaki taniec narodził się w Angoli?|Kizomba|Flamenco|Polka
+ao|historia|Miasto Mbanza Kongo było stolicą potężnego Królestwa Konga. Jego zabytki wpisano na listę UNESCO.
+ao|miejsce|Przez góry Serra da Leba prowadzi słynna droga pełna ostrych zakrętów. Z góry wygląda jak rozwinięta wstążka.
+ls|miejsce|Całe Lesotho leży wyżej niż 1000 m nad poziomem morza. Dlatego bywa nazywane Podniebnym Królestwem.|Na jakiej wysokości nad poziomem morza leży całe Lesotho?|Powyżej 1000 m|Poniżej 100 m|Poniżej 500 m
+ls|życie|W górach Lesotho wielu pasterzy jeździ na kucach Basuto. Te silne konie świetnie radzą sobie na stromych ścieżkach.|Na jakich zwierzętach jeżdżą pasterze w górach Lesotho?|Na kucach|Na wielbłądach|Na reniferach
+ls|przyroda|Wodospad Maletsunyane spada jednym skokiem z wysokości 192 m. W mroźne zimy tworzy się przy nim lód.|Z jakiej wysokości spada wodospad Maletsunyane w Lesotho?|192 m|12 m|979 m
+ls|kultura|Mieszkańcy gór Lesotho noszą grube wełniane koce jak płaszcze. Ich wzory mają swoje znaczenie.
+ls|miejsce|Wysoka zapora Katse tworzy w górach wielkie jezioro. Tunelami płynie stąd woda aż do Republiki Południowej Afryki.
+sz|kultura|Na święto Umhlanga tysiące dziewcząt ścinają wysokie trzciny. Zanoszą je królowej matce, a potem tańczą.|Co niosą uczestniczki święta Umhlanga w Eswatini?|Wysokie trzciny|Kosze ryb|Bryły soli
+sz|historia|W Ngwenya ludzie wydobywali ochrę już ponad 40 tysięcy lat temu. Ten czerwony barwnik służył do malowania.|Co wydobywano w pradawnej kopalni Ngwenya w Eswatini?|Ochrę|Bursztyn|Węgiel
+sz|historia|Do 2018 roku kraj ten nazywano po polsku Suazi. Nowa nazwa Eswatini znaczy „ziemia ludu Suazi”.|Jak po polsku nazywano Eswatini do 2018 roku?|Suazi|Birma|Cejlon
+sz|przyroda|Sibebe to olbrzymia granitowa kopuła niedaleko Mbabane. Na jej szczyt można wejść stromym szlakiem.
+sz|życie|W parku Hlane można spotkać nosorożce, słonie i lwy. Strażnicy pilnują, by zwierzęta były bezpieczne.
+mg|przyroda|Madagaskar to ojczyzna lemurów. Należą do nich katta z pasiastym ogonem i nocny palczak.|Jakie zwierzęta, na przykład katta i palczak, pochodzą z Madagaskaru?|Lemury|Kangury|Leniwce
+mg|miejsce|Koło Morondavy biegnie droga wśród potężnych baobabów. Ich grube pnie magazynują wodę na porę suchą.|Jakie drzewa rosną przy słynnej alei koło Morondavy na Madagaskarze?|Baobaby|Brzozy|Cyprysy
+mg|przyroda|Tsingy de Bemaraha to las ostrych skalnych iglic. Deszcz wyrzeźbił je w wapieniu.|Z jakiej skały powstały iglice Tsingy na Madagaskarze?|Z wapienia|Z granitu|Z bazaltu
+mg|życie|Madagaskar słynie z wanilii. Kwiaty tej orchidei rolnicy zapylają ręcznie, jeden po drugim.
+mg|kultura|Tradycyjny instrument Madagaskaru to valiha. Struny rozpina się wzdłuż rury z bambusa i szarpie palcami.
+mu|przyroda|Na Mauritiusie żył dodo, duży ptak, który nie umiał latać. Wymarł w XVII wieku, po przybyciu ludzi.|Jaki wymarły ptak nielot żył na Mauritiusie?|Dodo|Kiwi|Struś
+mu|miejsce|W Chamarel można zobaczyć ziemię siedmiu kolorów. Pagórki są czerwone, brązowe, fioletowe, a nawet żółte.|Z czego słynie Chamarel na Mauritiusie?|Z kolorowej ziemi|Z gorących gejzerów|Z lodowych jaskiń
+mu|kultura|Tradycyjny taniec Mauritiusa to sega. Rytm wybija się na ravanne, płaskim bębnie z koziej skóry.|Jak nazywa się tradycyjny taniec Mauritiusa?|Sega|Tango|Polonez
+mu|historia|W 1847 roku na Mauritiusie wydano znaczki pocztowe, które dziś są bezcenne. Najsłynniejszy to Błękitny Mauritius.
+mu|historia|Na stromej górze Le Morne kryli się ludzie, którzy uciekli z niewoli. Dziś góra jest symbolem wolności.
+sc|przyroda|Na Seszelach rośnie lodoicja, palma o największych nasionach świata. Jedno może ważyć kilkanaście kilogramów.|Czym wyróżnia się lodoicja, palma z Seszeli?|Ogromnymi nasionami|Niebieskimi liśćmi|Kwadratowym pniem
+sc|miejsce|Atol Aldabra to królestwo żółwi olbrzymich. Żyją tam na wolności dziesiątki tysięcy tych gadów.|Z jakich zwierząt słynie atol Aldabra na Seszelach?|Z żółwi olbrzymich|Z legwanów morskich|Z fok szarych
+sc|przyroda|Plaże wyspy La Digue zdobią wielkie, gładkie głazy z granitu. Wiatr i woda szlifowały je miliony lat.|Z jakiej skały są głazy na plażach wyspy La Digue na Seszelach?|Z granitu|Z kredy|Z piaskowca
+sc|kultura|W październiku na Seszelach trwa Festiwal Kreolski. Są na nim muzyka, taniec, opowieści i miejscowe potrawy.
+sc|przyroda|Żabka Gardinera z Seszeli ma około 1 cm długości. Nie ma ucha środkowego, a w słyszeniu pomaga jej jama ustna.

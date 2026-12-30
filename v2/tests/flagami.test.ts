@@ -14,7 +14,7 @@ test('gra nie ładuje niczego z sieci', () => {
 });
 test('kafel ma podpis, a limit 0 blokuje grę', () => {
   expect(flagamiEntry.act).toBe('flagami');
-  expect(flagamiEntry.html).toContain('50 krajów · Memory i quiz');
+  expect(flagamiEntry.html).toContain('196 krajów · Sam lub we dwoje');
   const kv = new MemoryKV({'flagami-minutes': '0'});
   expect(dailyTime('flagami', 0, kv).remaining).toBe(0);
 });

@@ -9,7 +9,6 @@ function SignalReport(){
 }
 import {SUBJECTS} from '../content/index';
 import {dailyTime,limitKey,gameClock} from './core/playTime';
-import {flagamiOn} from './flagami/web';
 import {openChrono} from './chronoFrame';
 import { useRef, useState } from 'react';
 import { cloud, isViewer, syncOn } from './syncUI';
@@ -76,7 +75,7 @@ export function OtherGames() {
 
 const choices=[
   ['chrono','CHRONO'],['signal','SIGNAL'],['gramma','GRAMMA · zadania'],['kurier','Kurier · rzeczownik'],
-  ['lab','Math Lab'],['adventure','Math Adventure'],['stars','Konstelacja wiedzy'],...(flagamiOn?[['flagami','Flagami']]:[]),
+  ['lab','Math Lab'],['adventure','Math Adventure'],['stars','Konstelacja wiedzy'],['flagami','Flagami'],
   ...SUBJECTS.flatMap(s=>s.dzialy.flatMap(d=>(d.games||[]).map(g=>[gameClock(s.id,d.id,g.id),s.name+' · '+d.name+' · '+g.name])))
 ]
 export function ChronoParent(){

@@ -27,7 +27,6 @@ import { Obwod, obwBack, obwOpen } from './obwod';
 import { Konst } from './konstelacja';
 import {FlagamiFrame} from './flagami/FlagamiFrame';
 import {flagamiEntry} from './flagami/entry';
-import {flagamiOn} from './flagami/web';
 import { Gramma } from './gramma';
 import { R_KINDS, R_BLANK, R_MAX, REPORT_TO, rLoad, rStore, rCheck, rBody, rSubject, rMailto, type RDraft, type RKind } from './core/report';
 import { load as obwLoad, type Circ } from './core/obwod';
@@ -494,7 +493,7 @@ const gameEntries = [
   { act:'gramma', cls:'gr-entry', label:grEntryLabel, html:grEntryArt },
   { act:'konst', cls:'kst-entry', label:'Konstelacja wiedzy – mapa 1000 gwiazd, gwiazdozbiory i Księżyc',
     html:`${constellation}<span><b>Konstelacja wiedzy</b><small>1000 gwiazd · Niebo i Księżyc</small></span><i class="planet" aria-hidden="true"></i>` },
-  ...(flagamiOn ? [flagamiEntry] : []),
+  flagamiEntry,
   { act:'obw', cls:'obw-entry', label:'Math Lab – tabliczka mnożenia, potęgi, bramki logiczne i systemy 0/1',
     html:`<i aria-hidden="true">${OBW_CHIP}</i><span><b>Math Lab</b><small>Mnożenie, potęgi i logika</small></span><i aria-hidden="true">${circuit}</i><strong class="obw-new">NOWOŚĆ</strong>` },
   { act:'adv', cls:'adv-entry', label:'Math Adventure – misje z matematyki w KlasaUp 4',
@@ -2046,7 +2045,7 @@ function act(a: string, el: HTMLElement, confirmed = false) {
     case 'scopy': { const t = summaryText(); const done = (ok: boolean) => { SEND.copied = ok; SEND.show = !ok; renderSettings(); }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); } break; }
     case 'resetok': if (syncOn() && !confirmed) break; CONFIRM = false; reset(); location.reload(); break;
     case 'obw': OBWK++; go('obw'); break;
-    case 'flagami': if (flagamiOn) { SETTINGS=false; go('flagami'); } break;
+    case 'flagami': SETTINGS=false; go('flagami'); break;
     case 'konst': KSTK++; go('konst'); break;
     case 'signal': openSignal(); break;
     case 'chrono': openChrono(); break;
