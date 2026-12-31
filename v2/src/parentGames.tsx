@@ -16,6 +16,7 @@ import { kv } from './infra/storage';
 import { archiveGame, games, previewGame, type Other } from './core/parentGames';
 import { STORE_KEY } from './core/sync';
 import { S } from './core/store';
+import { FLAGAMI_CONFIG, FLAGAMI_DEFAULT, type FlagamiConfig } from './core/flagami';
 
 export function ParentConfirm({ commit, label, cancel }: { commit: () => void; label: string; cancel: () => void }) {
   const [msg, setMsg] = useState('');
@@ -109,6 +110,40 @@ export function ChronoParent(){
       }
       ask(null)
     }}/>}
+    <span role="status">{msg}</span>
+  </section>
+}
+
+const AERO=['Początkujący','Spokojny','Uważny','Bystry','Mistrz']
+const AERO_INFO=['Prawie nic nie pamięta i często się myli.','Pamięta pojedyncze karty, zostawia dużo szans.','Pamięta kilka kart, odpowiada raz dobrze, raz źle.','Pamięta wiele kart i zwykle zna odpowiedzi.','Pamięta prawie wszystko. Wyzwanie dla dorosłych.']
+const PACE=['Bardzo wolno','Wolno','Średnio','Szybko','Bardzo szybko']
+const PACE_INFO=['Trudność nie rośnie. Następny etap po 3 zaliczonych rundach.','Trudność rośnie powoli. Następny etap po 2 zaliczonych rundach, czyli po poznaniu wszystkich krajów.','Trudność rośnie umiarkowanie. Następny etap po 2 zaliczonych rundach.','Trudność rośnie szybko. Następny etap po 1 zaliczonej rundzie.','Pełna trudność na końcu trasy. Następny etap po 1 zaliczonej rundzie.']
+const readFlagami=():FlagamiConfig=>{try{const c=JSON.parse(kv.getItem(FLAGAMI_CONFIG)||'null');return c?.v===1?{...FLAGAMI_DEFAULT,...c}:FLAGAMI_DEFAULT}catch{return FLAGAMI_DEFAULT}}
+export function FlagamiParent(){
+  const [c,set]=useState(readFlagami)
+  const [action,ask]=useState<'save'|Other|null>(null)
+  const [reset,prepare]=useState<{preview:NonNullable<ReturnType<typeof previewGame>>;op:string}|null>(null)
+  const [msg,report]=useState('')
+  const now=readFlagami(),changed=(['ai','pace','time'] as const).some(k=>c[k]!==now[k])
+  const slide=(k:'ai'|'pace'|'time',label:string,value:string,info:string)=><label className="fl-slide"><span>{label}<b>{value}</b></span>
+    <input type="range" min="1" max="5" step="1" value={c[k]} disabled={!!action} aria-valuetext={value} onChange={(e:{target:HTMLInputElement})=>{set({...c,[k]:Number(e.target.value)});report('')}}/><small>{info}</small></label>
+  function open(game:'flagami'|'flagamiRank'){
+    report('')
+    try{const preview=previewGame(kv,game);if(!preview){report(game==='flagami'?'Gra jest już na początku.':'Ranking jest pusty.');return}prepare({preview,op:crypto.randomUUID()});ask(game)}
+    catch{report('Nie można odczytać zapisu gry. Niczego nie zmieniono.')}
+  }
+  return <section className="gr-card parent-confirm fl-parent">
+    <h3>Flagami · poziom gry</h3>
+    <p>Zmiany działają od następnej rundy na wszystkich urządzeniach rodziny. Limit czasu gry ustawisz powyżej.</p>
+    {slide('ai','Przeciwnik Aero',AERO[c.ai-1],AERO_INFO[c.ai-1])}
+    {slide('pace','Tempo postępu',PACE[c.pace-1],PACE_INFO[c.pace-1])}
+    {slide('time','Czas na odpowiedź',[20,30,40,50,60][c.time-1]+' s','Na pierwszym etapie. Przy szybszym tempie na dalszych etapach jest go trochę mniej.')}
+    {!action&&<><button className="primary" disabled={!changed} onClick={()=>ask('save')}>Zapisz ustawienia</button>
+      <div className="fl-resets"><button className="soft" onClick={()=>open('flagami')}>Zacznij grę od nowa</button><button className="soft" onClick={()=>open('flagamiRank')}>Wyczyść ranking</button></div></>}
+    {action==='save'&&<ParentConfirm label="Zapisz ustawienia" cancel={()=>ask(null)} commit={()=>{kv.setItem(FLAGAMI_CONFIG,JSON.stringify({...c,t:Date.now()}));ask(null);report('Zapisano. Nowe ustawienia zadziałają od następnej rundy.')}}/>}
+    {action&&action!=='save'&&reset&&<><p>{reset.preview.text}</p><ParentConfirm key={reset.op} label={action==='flagami'?'Zacznij od nowa':'Wyczyść ranking'} cancel={()=>ask(null)} commit={()=>{
+      if(!archiveGame(kv,action,reset.preview,reset.op))throw Error()
+      ask(null);report(action==='flagami'?'Gra zaczyna się od nowa. Poprzedni zapis jest w archiwum.':'Ranking wyczyszczony. Kopia jest w archiwum.')}}/></>}
     <span role="status">{msg}</span>
   </section>
 }

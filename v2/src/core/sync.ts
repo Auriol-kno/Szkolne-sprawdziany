@@ -1,5 +1,5 @@
 import { MemoryKV } from '../infra/storage';
-import { FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES, mergeFlagami, mergeScores } from './flagami';
+import { FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES, FLAGAMI_CONFIG, mergeFlagami, mergeScores, mergeConfig } from './flagami';
 /* Opcjonalna synchronizacja przez Supabase (web + iPhone, rodzina).
    Dane dalej żyją w localStorage – baza to tylko wspólna kopia jednej rodziny (wiersz app_state).
    Łączenie: klucz zmieniony tylko po jednej stronie → ta strona wygrywa; po obu → fiszki i wyniki łączone
@@ -72,11 +72,12 @@ export function mergeStore(a: any, b: any): any {
   }
   return { ...b, ...a, ...(Object.keys(gameResets).length ? { gameResets } : {}), sessions, skills, school, games, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort() };
 }
-export const mergeable = (k: string) => k === MEM_KEY || k === STORE_KEY || k === FLAGAMI_KEY || k === FLAGAMI_SCORES;
+export const mergeable = (k: string) => k === MEM_KEY || k === STORE_KEY || k === FLAGAMI_KEY || k === FLAGAMI_SCORES || k === FLAGAMI_CONFIG;
 export function mergeValue(k: string, local: string, remote: string): string {
   try {
     if (k === MEM_KEY) return JSON.stringify(mergeMem(JSON.parse(local), JSON.parse(remote)));
     if (k === FLAGAMI_KEY) return JSON.stringify(mergeFlagami(JSON.parse(local), JSON.parse(remote)));
+    if (k === FLAGAMI_CONFIG) return JSON.stringify(mergeConfig(JSON.parse(local), JSON.parse(remote)));
     if (k === FLAGAMI_SCORES) return JSON.stringify(mergeScores(JSON.parse(local), JSON.parse(remote)));
     if (k === STORE_KEY) return JSON.stringify(mergeStore(JSON.parse(local), JSON.parse(remote)));
   } catch { /* uszkodzone dane – wygrywa to urządzenie */ }

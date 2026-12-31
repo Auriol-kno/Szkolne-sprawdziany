@@ -14,12 +14,15 @@ const list = (dir: string, ext: string) => readdirSync(join(root, dir)).filter(f
 export function flagamiSource(): string {
   const art = Object.fromEntries([...['assets', 'assets/flags'].flatMap(d => list(d, '.svg')).map(f => [basename(f, '.svg'), 'data:image/svg+xml;base64,' + b64(f)]),
     ...list('assets/flags', '.webp').map(f => [basename(f, '.webp'), 'data:image/webp;base64,' + b64(f)])]);
-  const db = ['levels', 'countries', 'atlas', 'questions'].map(k => `const ${k === 'levels' ? 'levelNames' : k}=${JSON.stringify(JSON.parse(read(`src/${k}.json`)))};\n`).join('') + `const art=${JSON.stringify(art)};`;
+  // ilustracje krajów: wspólny zestaw trafia raz do dokumentu, sceny są wstawiane na żądanie
+  const scenes = Object.fromEntries(list('scenes', '.svg').map(f => [basename(f, '.svg').replace(/^_/, '$'), read(f).trim().replace(/>\s+</g, '><')]));
+  const kit = scenes.$kit; delete scenes.$kit;
+  const db = ['levels', 'countries', 'atlas', 'questions'].map(k => `const ${k === 'levels' ? 'levelNames' : k}=${JSON.stringify(JSON.parse(read(`src/${k}.json`)))};\n`).join('') + `const art=${JSON.stringify(art)};\nconst scenes=${JSON.stringify(scenes)};`;
   const css = `/* ${read('assets/Fonts/LICENSE')} */`
     + list('assets/Fonts', '.woff2').map(f => `@font-face{font-family:${f.includes('ext') ? 'NExt' : 'Nunito'};font-weight:200 1000;src:url(data:font/woff2;base64,${b64(f)}) format('woff2')}`).join('')
     + read('src/style.css').replace('system-ui,sans-serif', 'Nunito,NExt,system-ui,sans-serif');
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff7e9"><title>Flagami · 196 krajów</title><style>${css}</style></head>
-<body><main id="root"></main><dialog id="modal"></dialog><div id="warning" role="status"></div><script>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${kit}</defs></svg><main id="root"></main><dialog id="modal"></dialog><div id="warning" role="status"></div><script>
 'use strict';
 ${db}
 ${read('src/engine.js')}

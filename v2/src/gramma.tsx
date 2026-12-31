@@ -3,7 +3,7 @@ import {PlayGate} from './playGate';
 import {assets} from './courierArt'
 import {areas,district,receipts,delivered,stages} from './core/courier'
 import {Courier,nounSummary} from './kurier';
-import { ParentConfirm, OtherGames, ChronoParent } from './parentGames';
+import { ParentConfirm, OtherGames, ChronoParent, FlagamiParent } from './parentGames';
 import { reviewGroups } from './core/parentGames';
 import { kv } from './infra/storage';
 import { G_KEY } from './core/gramma';
@@ -126,7 +126,7 @@ export function Gramma({ onBack, parent, cityStart }: { cityStart?:boolean; pare
 function Stats({ save, bank, onBack, onReset, rs, cancel, confirm }: { save: GSave; bank: GTask[]; onBack: () => void; onReset: (s: ResetScope, label: string) => void; rs: { sc: ResetScope; label: string; snapshot: string | null; op: string } | null; cancel: () => void; confirm: () => void }) {
   const due = reviewGroups(save);
   const pv = rs ? resetPreview(save, rs.sc, bank) : null; const acc = (n: number, ok: number) => n ? Math.round(100 * ok / n) + '%' : '–';
-  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica</b></div><div className="gr-stack"><WebParent/><ChronoParent />
+  return <div className="gr"><div className="gr-bar"><button className="soft gr-back" onClick={onBack} aria-label="Wróć">←</button><b>Panel rodzica</b></div><div className="gr-stack"><WebParent/><ChronoParent/><FlagamiParent/>
     <div className="gr-card"><h3>Ogółem</h3><p>{`Sesji: ${save.sessions.length} · czas: ${minsOf(timeTotal(save))} · cykl nauki: ${save.cycle}`}</p></div>
     <section className="gr-card"><h3>Do powtórki</h3>
       <p>Zadania z błędem lub z terminem powtórki na dziś i wcześniej. Każde liczy się raz.</p>

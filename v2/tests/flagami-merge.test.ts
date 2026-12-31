@@ -1,5 +1,6 @@
+import {previewGame, archiveGame} from '../src/core/parentGames';
 import {test, expect} from 'bun:test';
-import {mergeFlagami, mergeScores, FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES} from '../src/core/flagami';
+import {mergeFlagami, mergeScores, FLAGAMI_KEY, FLAGAMI_DRAFT, FLAGAMI_SCORES, freshFlagami, freshBook, mergeConfig, FLAGAMI_CONFIG} from '../src/core/flagami';
 import {tracked, reconcile, hash, mergeable} from '../src/core/sync';
 import {MemoryKV} from '../src/infra/storage';
 
@@ -67,4 +68,27 @@ test('wyniki: limit 500 najnowszych i 500 usunięć niezależnie od strony', () 
   expect(m.del).toContain('x1699');
   expect(mergeScores(b, a)).toEqual(m);
   expect(mergeScores(m, a)).toEqual(m);
+});
+
+test('reset rodzica nie cofa się po synchronizacji, a nowe wyniki zostają', () => {
+  const zero = freshFlagami(A, 100);
+  expect(mergeFlagami(A, zero)).toEqual(zero);
+  expect(mergeFlagami(zero, B)).toEqual(zero);
+  const old = {...score('a', 5), at: 50}, later = {...score('b', 9), at: 150};
+  expect(mergeScores(book([old, later]), freshBook(100)).list.map((x: any) => x.id)).toEqual(['b']);
+  expect(mergeScores(freshBook(100), book([old])).list).toEqual([]);
+});
+test('ustawienia rodzica: wygrywa nowsza zmiana', () => {
+  const a = {v: 1, ai: 1, pace: 2, time: 3, t: 5}, b = {...a, ai: 5, t: 9};
+  expect(mergeConfig(a, b)).toEqual(b); expect(mergeConfig(b, a)).toEqual(b); expect(mergeConfig(null, b)).toEqual(b);
+  expect(tracked(FLAGAMI_CONFIG) && mergeable(FLAGAMI_CONFIG)).toBe(true);
+});
+test('panel rodzica: podgląd, archiwum i reset postępu oraz rankingu', () => {
+  const kv = new MemoryKV({[FLAGAMI_KEY]: JSON.stringify(A), [FLAGAMI_SCORES]: JSON.stringify(book([score('a', 5)]))});
+  for (const game of ['flagami', 'flagamiRank'] as const) {
+    const p = previewGame(kv, game)!; expect(p.text.length).toBeGreaterThan(20);
+    expect(archiveGame(kv, game, p, game)).toBe(true); expect(previewGame(kv, game)).toBe(null);
+  }
+  expect(JSON.parse(kv.getItem(FLAGAMI_KEY)!).names).toEqual(A.names);
+  expect(JSON.parse(kv.getItem('sprawdziany-game-archive')!).length).toBe(2);
 });

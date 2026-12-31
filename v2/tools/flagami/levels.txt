@@ -1,5 +1,5 @@
 # nazwa etapu
-#   kod|kraj|stolica (nazwy według wykazu KSNG)
+#   kod|kraj|stolica|druga znana nazwa, pokazywana w nawiasie (nazwy według wykazu KSNG)
 = Pierwszy lot
 pl|Polska|Warszawa
 jp|Japonia|Tokio
@@ -17,7 +17,7 @@ dk|Dania|Kopenhaga
 fi|Finlandia|Helsinki
 is|Islandia|Reykjavík
 ie|Irlandia|Dublin
-nl|Holandia|Amsterdam
+nl|Holandia|Amsterdam|Niderlandy
 be|Belgia|Bruksela
 ch|Szwajcaria|Berno
 at|Austria|Wiedeń
@@ -28,7 +28,7 @@ lv|Łotwa|Ryga
 ee|Estonia|Tallinn
 ua|Ukraina|Kijów
 by|Białoruś|Mińsk
-md|Mołdawia|Kiszyniów
+md|Mołdawia|Kiszyniów|Mołdowa
 sk|Słowacja|Bratysława
 ro|Rumunia|Bukareszt
 bg|Bułgaria|Sofia
@@ -64,16 +64,16 @@ vn|Wietnam|Hanoi
 la|Laos|Wientian
 kh|Kambodża|Phnom Penh
 th|Tajlandia|Bangkok
-mm|Mjanma|Naypyidaw
+mm|Mjanma|Naypyidaw|Birma
 ph|Filipiny|Manila
 = Dżungle i Himalaje
 id|Indonezja|Dżakarta
 my|Malezja|Kuala Lumpur
 sg|Singapur|Singapur
 bn|Brunei|Bandar Seri Begawan
-tl|Timor Wschodni|Dili
+tl|Timor Wschodni|Dili|Timor Leste
 in|Indie|Nowe Delhi
-lk|Sri Lanka|Sri Dźajawardanapura Kotte
+lk|Sri Lanka|Sri Dźajawardanapura Kotte|Cejlon
 bd|Bangladesz|Dhaka
 np|Nepal|Katmandu
 bt|Bhutan|Thimphu
@@ -85,7 +85,7 @@ pk|Pakistan|Islamabad
 kz|Kazachstan|Astana
 uz|Uzbekistan|Taszkent
 tm|Turkmenistan|Aszchabad
-kg|Kirgistan|Biszkek
+kg|Kirgistan|Biszkek|Kirgizja
 tj|Tadżykistan|Duszanbe
 mv|Malediwy|Male
 = Między morzami a pustynią
@@ -106,7 +106,7 @@ tn|Tunezja|Tunis
 dz|Algieria|Algier
 ly|Libia|Trypolis
 sd|Sudan|Chartum
-ae|Zjednoczone Emiraty Arabskie|Abu Zabi
+ae|Zjednoczone Emiraty Arabskie|Abu Zabi|ZEA
 om|Oman|Maskat
 ye|Jemen|Sana
 = Zachód Afryki
@@ -119,11 +119,11 @@ lr|Liberia|Monrovia
 ml|Mali|Bamako
 mr|Mauretania|Nawakszut
 ne|Niger|Niamey
-cv|Republika Zielonego Przylądka|Praia
+cv|Republika Zielonego Przylądka|Praia|Cabo Verde
 = Zatoka Gwinejska
 ng|Nigeria|Abudża
 gh|Ghana|Akra
-ci|Wybrzeże Kości Słoniowej|Jamusukro
+ci|Wybrzeże Kości Słoniowej|Jamusukro|Côte d’Ivoire
 bf|Burkina Faso|Wagadugu
 tg|Togo|Lomé
 bj|Benin|Porto Novo
@@ -153,17 +153,17 @@ mz|Mozambik|Maputo
 zw|Zimbabwe|Harare
 km|Komory|Moroni
 = Południe Afryki
-za|Republika Południowej Afryki|Pretoria
+za|Republika Południowej Afryki|Pretoria|RPA
 na|Namibia|Windhuk
 bw|Botswana|Gaborone
 ao|Angola|Luanda
 ls|Lesotho|Maseru
-sz|Eswatini|Mbabane
+sz|Eswatini|Mbabane|Suazi
 mg|Madagaskar|Antananarywa
 mu|Mauritius|Port Louis
 sc|Seszele|Victoria
 = Za Atlantykiem
-us|Stany Zjednoczone|Waszyngton
+us|Stany Zjednoczone|Waszyngton|USA
 ca|Kanada|Ottawa
 mx|Meksyk|Meksyk
 gt|Gwatemala|Gwatemala

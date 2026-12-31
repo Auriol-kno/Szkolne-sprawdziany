@@ -1,14 +1,24 @@
 // Silnik Flagami: czyste reguły, bez DOM i localStorage. Przed nim muszą być levelNames, countries, questions.
 // Nazwy pomocnicze kończą się na „_”, żeby nie kolidowały z game.js (wspólny zakres skryptu).
 const has_=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const levels=levelNames.map((name,i)=>{
- const f=i/19,keys=countries.filter(c=>c.level===i+1).map(c=>c.id);
- return {
-  id:i+1,name,keys,
-  pairs:Math.min(i<4?6:i<12?8:10,countries.filter(c=>c.level<=i+1).length),
-  sec:Math.round(30-18*f),memory:Math.round(2+8*f),accuracy:Math.round((.28+.5*f)*100)/100
+const levels=levelNames.map((name,i)=>({id:i+1,name,keys:countries.filter(c=>c.level===i+1).map(c=>c.id)}));
+/* Ustawienia rodzica, każde 1–5: ai = siła Aero na starcie, pace = tempo wzrostu trudności, time = czas na odpowiedź.
+   need = ile zaliczonych rund otwiera następny etap (dwie rundy pokazują cały etap). */
+const CONFIG={v:1,ai:2,pace:2,time:3,t:0};
+const AI_NAMES=['początkujący','spokojny','uważny','bystry','mistrz'];
+const validConfig=c=>!!c&&typeof c==='object'&&c.v===1&&['ai','pace','time'].every(k=>Number.isInteger(c[k])&&c[k]>=1&&c[k]<=5);
+function tune(config){
+ const c=validConfig(config)?config:CONFIG,grow=[0,.35,.6,.8,1][c.pace-1],base=[0,.15,.35,.6,.85][c.ai-1];
+ for(const l of levels){
+  const d=(l.id-1)/19*grow,power=Math.min(1,base+.6*d);
+  l.pairs=d<.22?6:d<.55?8:10;
+  l.sec=Math.round([20,30,40,50,60][c.time-1]*(1-.4*d));
+  l.memory=Math.round(1+9*power);l.accuracy=Math.round((.2+.65*power)*100)/100;
+  l.need=[3,2,2,1,1][c.pace-1]
  }
-});
+ return c
+}
+tune(CONFIG);
 const byId=Object.fromEntries(countries.map(c=>[c.id,c]));
 const byQ=Object.fromEntries(questions.map(q=>[q.id,q]));
 const ofCountry_=Object.fromEntries(countries.map(c=>[c.id,questions.filter(q=>q.country===c.id)]));
@@ -16,7 +26,7 @@ function shuffle(arr){
  const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a
 }
 function newProgress(){
- return {version:3,unlocked:1,runs:{},best:{},album:[],stats:{},review:{},names:['','']}
+ return {version:3,unlocked:1,runs:{},best:{},passes:{},album:[],stats:{},review:{},names:['',''],reset:0}
 }
 
 /* ---------- runda ---------- */
@@ -60,7 +70,8 @@ function startRound(n,progress,mode='cpu',now=Date.now()){
  const keys=[];
  for(const k of [...focus,...[...new Set(due)].slice(0,2),...rest,...earlier])
   if(keys.length<l.pairs&&!keys.includes(k)&&!TWINS_.some(t=>t.includes(k)&&t.some(x=>keys.includes(x))))keys.push(k);
- return {n,mode,deck:shuffle(keys.concat(keys)),focus,turn:0,opened:[],known:[],taken:{},last:[null,null],moves:0,stage:'board',quiz:pickQuiz_(n,focus,progress,now),answers:[],reading:0,pending:null}
+ // rule: zasady z chwili rozdania, więc zmiana suwaków nie psuje trwającej rundy
+ return {n,mode,rule:{sec:l.sec,memory:l.memory,accuracy:l.accuracy},reset:progress.reset||0,deck:shuffle(keys.concat(keys)),focus,turn:0,opened:[],known:[],taken:{},last:[null,null],moves:0,stage:'board',quiz:pickQuiz_(n,focus,progress,now),answers:[],reading:0,pending:null}
 }
 // Only observations from visible cards enter memory. No hidden values are passed to chooseBot.
 function chooseBot(size,blocked,known,first){
@@ -75,7 +86,7 @@ function chooseBot(size,blocked,known,first){
 function openCard(g,i){
  if(g.stage!=='board'||g.opened.length>=2||g.opened.includes(i)||!g.deck[i]||g.deck[i] in g.taken)return false;
  g.opened.push(i);
- if(g.mode==='cpu')g.known=g.known.filter(o=>o.i!==i).concat({i,k:g.deck[i]}).slice(-levels[g.n-1].memory);
+ if(g.mode==='cpu')g.known=g.known.filter(o=>o.i!==i).concat({i,k:g.deck[i]}).slice(-rule_(g).memory);
  return true
 }
 function settle(g){
@@ -89,6 +100,7 @@ function settle(g){
  if(Object.keys(g.taken).length*2===g.deck.length)g.stage='review';
  return hit
 }
+const rule_=g=>g.rule||levels[g.n-1];
 const pairs_=(g,p)=>Object.values(g.taken).filter(t=>t===p).length;
 function correct(g,p=0){return g.answers.filter(a=>a[p]===byQ[a.id].answer).length}
 function points(g,p){return pairs_(g,p)+2*correct(g,p)}
@@ -98,7 +110,7 @@ function winningCard(g){
 }
 function prepare(g){
  if(!['review','feedback'].includes(g.stage)||g.answers.length>=5)return;
- const q=byQ[g.quiz[g.answers.length]],l=levels[g.n-1];
+ const q=byQ[g.quiz[g.answers.length]],l=rule_(g);
  g.pending={id:q.id,choices:shuffle(q.wrong.concat(q.answer)),ms:l.sec*1000,who:0,
   bot:g.mode==='cpu'?Math.random()<l.accuracy?q.answer:shuffle(q.wrong)[0]:null,first:null};
  g.stage='ask'
@@ -107,7 +119,7 @@ function answer(g,choice){
  const a=g.pending;
  if(g.stage!=='ask'||(choice!==null&&!a.choices.includes(choice)))return;
  if(g.mode==='human'&&a.who===0){
-  a.first=choice;a.who=1;a.ms=levels[g.n-1].sec*1000;a.choices=shuffle(a.choices);g.stage='pass';return
+  a.first=choice;a.who=1;a.ms=rule_(g).sec*1000;a.choices=shuffle(a.choices);g.stage='pass';return
  }
  g.answers.push(g.mode==='human'?{id:a.id,0:a.first,1:choice}:{id:a.id,0:choice,1:a.bot});
  g.pending=null;g.stage='feedback'
@@ -118,7 +130,10 @@ function complete(progress,g,now=Date.now()){
  g.stage='result';const n=g.n,ok=correct(g);
  progress.runs[n]=(progress.runs[n]||0)+1;
  progress.best[n]=Math.max(progress.best[n]||0,ok);
- if(ok>=3)progress.unlocked=Math.min(20,Math.max(progress.unlocked,n+1));
+ if(ok>=3){
+  const p=progress.passes||(progress.passes={});p[n]=(p[n]||0)+1;
+  if(p[n]>=levels[n-1].need)progress.unlocked=Math.min(20,Math.max(progress.unlocked,n+1))
+ }
  for(const a of g.answers)record(progress,a.id,a[0]===byQ[a.id].answer,now)
 }
 
@@ -214,7 +229,7 @@ const name_=v=>typeof v==='string'&&[...v].length<=16&&!/[<>&"'`\\\p{Cc}]/u.test
 const safe_=f=>(...a)=>{try{return f(...a)===true}catch{return false}};
 const validProgress=safe_(p=>{
  const map=(m,hi)=>obj_(m)&&Object.entries(m).every(([k,v])=>levels.some(l=>String(l.id)===k)&&int_(v,0,hi));
- return obj_(p)&&p.version===3&&int_(p.unlocked,1,20)&&map(p.runs,1e9)&&map(p.best,5)
+ return obj_(p)&&p.version===3&&int_(p.unlocked,1,20)&&map(p.runs,1e9)&&map(p.best,5)&&(p.passes===undefined||map(p.passes,1e9))&&(p.reset===undefined||time_(p.reset))
   &&Array.isArray(p.album)&&p.album.every(id_)&&uniq_(p.album)
   &&obj_(p.stats)&&Object.entries(p.stats).every(([k,s])=>id_(k)&&Array.isArray(s)&&s.length===3&&int_(s[0],0,1e9)&&int_(s[1],0,1e9)&&time_(s[2]))
   &&obj_(p.review)&&Object.entries(p.review).every(([k,r])=>id_(k)&&obj_(r)&&int_(r.b,0,4)&&time_(r.due)&&time_(r.t))
@@ -224,27 +239,29 @@ const validRound=safe_((r,progress)=>{
  const country=k=>typeof k==='string'&&has_(byId,k);
  if(!obj_(r)||!int_(progress.unlocked,1,20)||!int_(r.n,1,progress.unlocked)||!['cpu','human'].includes(r.mode)||!['board','review','ask','pass','feedback','result'].includes(r.stage)||!int_(r.turn,0,1)||!int_(r.reading,0,4)||!int_(r.moves,0,1e9))return false;
  const l=levels[r.n-1],d=r.deck,t=r.taken,f=r.focus,cpu=r.mode==='cpu';
- if(!Array.isArray(d)||d.length!==l.pairs*2||!d.every(k=>country(k)&&d.filter(v=>v===k).length===2))return false;
+ if((r.reset||0)!==(progress.reset||0))return false; // rozdanie sprzed resetu
+ if(r.rule!==undefined&&!(obj_(r.rule)&&int_(r.rule.sec,5,120)&&int_(r.rule.memory,0,20)&&r.rule.accuracy>=0&&r.rule.accuracy<=1))return false;
+ if(!Array.isArray(d)||![12,16,20].includes(d.length)||!d.every(k=>country(k)&&d.filter(v=>v===k).length===2))return false;
  if(!Array.isArray(f)||f.length!==5||!uniq_(f)||!f.every(k=>l.keys.includes(k)&&d.includes(k)))return false;
  if(!obj_(t)||!Object.entries(t).every(([k,v])=>d.includes(k)&&int_(v,0,1))||!Array.isArray(r.last)||r.last.length!==2||!r.last.every((k,i)=>k===null?!Object.values(t).includes(i):country(k)&&has_(t,k)&&t[k]===i))return false;
- if((r.stage==='board')!==(Object.keys(t).length<l.pairs))return false;
+ if((r.stage==='board')!==(Object.keys(t).length*2<d.length))return false;
  const free=i=>int_(i,0,d.length-1)&&!has_(t,d[i]);
  if(!Array.isArray(r.opened)||r.opened.length>2||!r.opened.every(free)||!uniq_(r.opened))return false;
- if(!Array.isArray(r.known)||r.known.length>(cpu?l.memory:0)||!r.known.every(o=>obj_(o)&&free(o.i)&&o.k===d[o.i])||!uniq_(r.known.map(o=>o.i)))return false;
+ if(!Array.isArray(r.known)||r.known.length>(cpu?rule_(r).memory:0)||!r.known.every(o=>obj_(o)&&free(o.i)&&o.k===d[o.i])||!uniq_(r.known.map(o=>o.i)))return false;
  const q=r.quiz,a=r.answers,x=r.pending;
  if(!Array.isArray(q)||q.length!==5||!q.every(id=>typeof id==='string'&&has_(byQ,id))||!f.every(k=>q.some(id=>byQ[id].country===k))||!Array.isArray(a)||a.length>5)return false;
  const option=(id,v)=>byQ[id].answer===v||byQ[id].wrong.includes(v),reply=(id,v)=>v===null||option(id,v);
  if(!a.every((v,i)=>obj_(v)&&v.id===q[i]&&reply(v.id,v[0])&&(cpu?option(v.id,v[1]):reply(v.id,v[1]))))return false;
  if(r.stage==='ask'||r.stage==='pass'){
   return a.length<5&&obj_(x)&&x.id===q[a.length]&&Array.isArray(x.choices)&&x.choices.length===3&&uniq_(x.choices)&&x.choices.every(v=>option(x.id,v))
-   &&Number.isFinite(x.ms)&&x.ms>=0&&x.ms<=l.sec*1000&&int_(x.who,r.stage==='pass'?1:0,cpu?0:1)
+   &&Number.isFinite(x.ms)&&x.ms>=0&&x.ms<=rule_(r).sec*1000&&int_(x.who,r.stage==='pass'?1:0,cpu?0:1)
    &&(cpu?option(x.id,x.bot):x.bot===null)&&(x.who===1?reply(x.id,x.first):x.first===null)
  }
  return x===null&&(r.stage==='result'?a.length===5:r.stage==='feedback'?a.length>0:a.length===0)
 });
 const validBook=safe_(b=>{
  const player=x=>obj_(x)&&name_(x.name)&&x.name!==''&&int_(x.pairs,0,10)&&int_(x.quiz,0,5)&&x.pts===x.pairs+2*x.quiz;
- return obj_(b)&&b.v===1&&Array.isArray(b.list)&&b.list.length<=500&&Array.isArray(b.del)&&b.del.length<=500&&b.del.every(id_)&&uniq_(b.del)
+ return obj_(b)&&b.v===1&&(b.reset===undefined||time_(b.reset))&&Array.isArray(b.list)&&b.list.length<=500&&Array.isArray(b.del)&&b.del.length<=500&&b.del.every(id_)&&uniq_(b.del)
   &&b.list.every(s=>obj_(s)&&id_(s.id)&&time_(s.at)&&int_(s.n,1,20)&&['cpu','human'].includes(s.mode)&&Array.isArray(s.p)&&s.p.length===2&&s.p.every(player))
   &&uniq_(b.list.map(s=>s.id).concat(b.del))
 });

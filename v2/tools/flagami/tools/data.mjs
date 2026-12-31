@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(f, 'utf8'), out = (f, x, s) => fs.writeFileSyn
 const levels = [], list = [];
 for (const l of read('levels.txt').split('\n')) {
   if (l.startsWith('= ')) levels.push(l.slice(2));
-  else if (/^[a-z]{2}\|/.test(l)) { const [id, name, capital] = l.split('|'); list.push({id, name, capital, level: levels.length}); }
+  else if (/^[a-z]{2}\|/.test(l)) { const [id, short, capital, alias] = l.split('|'); list.push({id, short, name: alias ? `${short} (${alias})` : short, capital, level: levels.length}); }
 }
 const by = Object.fromEntries(list.map(c => [c.id, c]));
 const src = Object.fromEntries(world.map(c => [c.cca2.toLowerCase(), c]));
@@ -86,8 +86,8 @@ for (let n = 1; n <= 20; n++) {
   for (const l of read(f).split('\n').filter(Boolean)) { const [id, k, t, ...q] = l.split('|').map(s => s.trim()); (content[id] ||= []).push({k, t, q}); }
 }
 const CAP2 = {il: 'Jerozolima (status sporny)', ps: 'Ramallah (siedziba władz)', nr: 'bez oficjalnej; władze: Yaren', za: 'Pretoria, Kapsztad, Bloemfontein', bo: 'Sucre (rząd: La Paz)', nl: 'Amsterdam (rząd: Haga)'};
-const land = c => c.id === 'lk' ? [] : (src[c.id].borders || []).map(a => world.find(w => w.cca3 === a)?.cca2.toLowerCase()).filter(k => by[k]).map(k => by[k].name).sort((a, b) => a.localeCompare(b, 'pl'));
-const countries = list.map(c => ({id: c.id, name: c.name, capital: c.capital, region: region(c), level: c.level, view: view(c.id), small: mark[c.id], flagAlt: alts[c.id] || 'Flaga do rozpoznania.',
+const land = c => c.id === 'lk' ? [] : (src[c.id].borders || []).map(a => world.find(w => w.cca3 === a)?.cca2.toLowerCase()).filter(k => by[k]).map(k => by[k].short).sort((a, b) => a.localeCompare(b, 'pl'));
+const countries = list.map(c => ({id: c.id, name: c.name, short: c.short, capital: c.capital, region: region(c), level: c.level, view: view(c.id), small: mark[c.id], flagAlt: alts[c.id] || 'Flaga do rozpoznania.',
   lang: LANG[c.id] || Object.keys(src[c.id].languages).map(k => langName.of(k)),
   cur: (CUR[c.id] || Object.keys(src[c.id].currencies)).map(k => CNAME[k] || curName.of(k)), near: land(c), cap2: CAP2[c.id],
   facts: (content[c.id] || []).map(({k, t}) => ({k, t})), unesco: old[c.id]?.[2]}));

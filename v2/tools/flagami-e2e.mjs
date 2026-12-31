@@ -16,7 +16,7 @@ const server = http.createServer(async (q, r) => {
   try { const b = await readFile(join(ROOT, p)); r.writeHead(200, {'content-type': T[extname(p)] || 'application/octet-stream'}); r.end(b); } catch { r.writeHead(404); r.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const URL0 = `http://127.0.0.1:${server.address().port}/`, KEY = 'sprawdziany-flagami', DRAFT = KEY + '-draft', SCORES = KEY + '-wyniki';
+const URL0 = `http://127.0.0.1:${server.address().port}/`, KEY = 'sprawdziany-flagami', DRAFT = KEY + '-draft', SCORES = KEY + '-wyniki', CONFIG = KEY + '-rodzic';
 const browser = await pw[NAME].launch({executablePath: NAME === 'chromium' ? process.env.CHROMIUM_PATH : undefined});
 const errors = [];
 const progressOf = x => JSON.stringify({version: 3, unlocked: 1, runs: {}, best: {}, album: [], stats: {}, review: {}, names: ['', ''], ...x});
@@ -97,7 +97,7 @@ await step('limit rodzica: 0 blokuje, koniec czasu w pytaniu zapisuje, odpowied�
   await p.waitForTimeout(700); await shot(p, 'pytanie'); const before = await f.evaluate('JSON.stringify([g.pending.id,g.pending.choices,g.pending.bot])');
   await p.evaluate(d => localStorage.setItem('flagami-spent', JSON.stringify({day: eval(d), used: 299900})), day);
   await p.locator('.play-closed').waitFor();
-  const s = await saved(p, DRAFT); assert.equal(s.stage, 'ask'); assert.ok(s.pending.ms < 30000 && s.pending.ms > 20000);
+  const s = await saved(p, DRAFT); assert.equal(s.stage, 'ask'); assert.ok(s.pending.ms < 40000 && s.pending.ms > 30000);
   await p.evaluate(() => localStorage.setItem('flagami-minutes', '60'));
   await p.locator('.play-closed button').click(); f = await game(p); await tap(f, 'start');
   assert.equal(await f.evaluate('JSON.stringify([g.pending.id,g.pending.choices,g.pending.bot])'), before);
@@ -119,7 +119,8 @@ await step('z Aero: przegrana 2/5, remis, 3/5 mimo przegranej, zapis wyniku, alb
   const p = await open(); const f = await game(p); await tap(f, 'start');
   let r = await finish(f, 1, 2, 5); assert.match(r.head, /Wygrywa Aero/); assert.equal(r.adv, false); assert.equal(r.unlocked, 1); assert.equal(r.card, r.last[1]);
   await tap(f, 'repeat'); r = await finish(f, 2, 2, 2); assert.equal(r.me, r.aero); assert.match(r.head, /Remis/); assert.equal(r.card, r.last[0]);
-  await tap(f, 'repeat'); r = await finish(f, 1, 3, 5); assert.match(r.head, /Wygrywa Aero/); assert.equal(r.unlocked, 2, 'zaliczenie quizu niezależne od pojedynku'); assert.equal(r.adv, true);
+  await tap(f, 'repeat'); r = await finish(f, 1, 3, 5); assert.match(r.head, /Wygrywa Aero/); assert.equal(r.unlocked, 1); assert.equal(r.adv, false); assert.match(await f.locator('.final').innerText(), /RUNDA ZALICZONA · 1 Z 2/);
+  await tap(f, 'repeat'); r = await finish(f, 1, 3, 5); assert.equal(r.unlocked, 2, 'zaliczenie quizu niezależne od pojedynku'); assert.equal(r.adv, true);
   await shot(p, 'wynik'); await tap(f, 'savescore'); assert.match(await f.locator('#formMsg').innerText(), /Wpisz pseudonim/);
   await f.locator('#name0').fill('<b>Ola</b>'); await f.locator('#name0').press('Enter'); await f.locator('.saved').waitFor();
   assert.equal((await saved(p, SCORES)).list.length, 1); assert.equal(await f.locator('.big b b').count(), 0);
@@ -153,10 +154,30 @@ await step('powtórki: błąd wraca od razu, potem po dniu', async () => {
   await p.context().close();
 });
 await step('20 etapów do końca wyprawy i trwały zapis', async () => {
-  const p = await open(); let f = await game(p); await tap(f, 'start');
+  const p = await open({seed: {[CONFIG]: JSON.stringify({v: 1, ai: 5, pace: 5, time: 1, t: 1})}}); let f = await game(p); await tap(f, 'start');
   for (let n = 1; n <= 20; n++) { const r = await finish(f, 0, 5, 1); assert.equal(await f.evaluate('g.n'), n); if (n < 20) await tap(f, 'advance'); else assert.equal(r.adv, false); }
   assert.match(await f.evaluate('root.innerText'), /WYPRAWA UKOŃCZONA/); await tap(f, 'repeat'); assert.equal(await f.evaluate('g.n'), 20);
   await p.reload(); await p.locator('.home').waitFor(); f = await game(p); assert.deepEqual(await f.evaluate('[progress.unlocked,progress.best[20]]'), [20, 5]); assert.ok(await f.evaluate('progress.album.length') >= 100); await shot(p, 'trasa20');
+  await p.context().close();
+});
+await step('plansza: rozsuwanie palców, przesuwanie, lupa; dolny pasek zawsze widoczny; jedno przewijanie', async () => {
+  const p = await open({fast: false}); const f = await game(p); await tap(f, 'start');
+  const touch = (type, pts) => f.evaluate(([type, pts]) => { const z = $('zoom'), r = z.getBoundingClientRect(); for (const [id, x, y] of pts) z.dispatchEvent(new PointerEvent(type, {pointerId: id, pointerType: 'touch', clientX: r.left + x, clientY: r.top + y, bubbles: true})); }, [type, pts]);
+  await touch('pointerdown', [[1, 100, 100], [2, 160, 100]]); await touch('pointermove', [[1, 60, 100], [2, 200, 100]]); await touch('pointerup', [[1, 60, 100], [2, 200, 100]]);
+  assert.ok(await f.evaluate('zoom.s') > 2); const x = await f.evaluate('zoom.x'); await touch('pointerdown', [[3, 200, 100]]); await touch('pointermove', [[3, 150, 90]]); await touch('pointerup', [[3, 150, 90]]);
+  assert.ok(await f.evaluate('zoom.x') < x); await f.evaluate(() => document.querySelector('.card').click()); assert.equal(await f.evaluate('g.opened.length'), 0, 'przesunięcie odkrywa kartę');
+  await shot(p, 'lupa'); await tap(f, 'zoom'); assert.equal(await f.evaluate('zoom.s'), 1); await p.waitForTimeout(400); await tap(f, 'flip-0'); assert.equal(await f.evaluate('g.opened.length'), 1);
+  await p.waitForTimeout(300); await f.evaluate(() => { clearTimeout(job); g.opened = []; g.turn = 0; const k = g.deck[0]; openCard(g, g.deck.indexOf(k)); openCard(g, g.deck.lastIndexOf(k)); settle(g); g.recent = k; updateBoard(); }); assert.equal(await f.locator('#last canvas').count(), 1); assert.ok(await f.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); return [...document.querySelectorAll('.card')].every(c => { const o = c.classList.contains('open'); return getComputedStyle(c.querySelector('.face')).visibility === (o ? 'visible' : 'hidden') && getComputedStyle(c.querySelector('.back')).visibility === (o ? 'hidden' : 'visible'); }); }), 'zakryta karta pokazuje flagę'); await shot(p, 'para');
+  await pairs(f, 0); await p.waitForTimeout(200);
+  const m = await f.evaluate(() => { const b = root.querySelector('.body'), d = root.querySelector('.dock').getBoundingClientRect(); return [b.scrollHeight > b.clientHeight, d.bottom <= innerHeight + 1 && d.top > innerHeight - 160, root.querySelector('.more').classList.contains('on')]; }); assert.deepEqual(m, [true, true, true]);
+  const box = await p.locator('.flagami-frame').boundingBox(); assert.ok(Math.abs(box.y + box.height - 844) < 2, 'ramka do dołu ekranu'); assert.equal(await p.evaluate(() => { scrollTo(0, 500); return scrollY; }), 0);
+  await f.evaluate(() => { const b = root.querySelector('.body'); b.scrollTop = 1e5; }); await p.waitForTimeout(200); await shot(p, 'karta-dol'); assert.equal(await f.evaluate("root.querySelector('.more').classList.contains('on')"), false);
+  await p.context().close();
+});
+await step('ustawienia i reset rodzica działają od następnej rundy', async () => {
+  const p = await open({seed: {[KEY]: progressOf({unlocked: 9, album: ['pl'], names: ['Ola', '']})}}); let f = await game(p); await tap(f, 'select-9'); await tap(f, 'start'); await p.locator('#back').click();
+  await p.evaluate(([c, k]) => { localStorage.setItem(c, JSON.stringify({v: 1, ai: 5, pace: 5, time: 1, t: 9})); const o = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({...o, unlocked: 1, best: {}, album: [], stats: {}, review: {}, reset: 77})); }, [CONFIG, KEY]);
+  f = await game(p); assert.match(await f.locator('.modes').innerText(), /mistrz/); assert.deepEqual(await f.evaluate('[progress.unlocked,progress.album.length,g,progress.names[0],levels[0].sec]'), [1, 0, null, 'Ola', 20]);
   await p.context().close();
 });
 await step('dopisany w trakcie gry postęp z drugiego urządzenia nie ginie', async () => {
@@ -179,15 +200,15 @@ await step('klawiatura i naturalne tempo: tura gracza, ruch Aero', async () => {
   const p = await open({w: 1280, h: 800, fast: false}); const f = await game(p); await shot(p, 'komputer');
   await f.locator('[data-a=start]').focus(); await p.keyboard.press('Enter'); await f.locator('[data-a=flip-0]').focus(); await p.keyboard.press('Space');
   const i = await f.evaluate('g.deck.findIndex(k=>k!==g.deck[0])'); await f.locator(`[data-a=flip-${i}]`).focus(); await p.keyboard.press('Enter');
-  await f.waitForFunction('g.turn===1'); await f.waitForFunction('g.moves>=2'); await pairs(f, 0); await shot(p, 'komputer-karta');
+  await f.waitForFunction('g.turn===1'); await f.waitForFunction('g.moves>=2'); await f.evaluate(() => { clearTimeout(job); g.opened = []; g.turn = 0; const k = 'jp'; if (!g.deck.includes(k)) { const x = g.deck.find(d => !g.focus.includes(d)) || g.deck[0]; g.focus = g.focus.map(d => d === x ? k : d); g.deck = g.deck.map(d => d === x ? k : d); } openCard(g, g.deck.indexOf(k)); openCard(g, g.deck.lastIndexOf(k)); settle(g); g.recent = k; board(); clearTimeout(job); }); await shot(p, 'komputer-para'); 
   await p.context().close();
 });
 await step('szerokości 320–1024: każdy kraj i pytanie bez przewijania w bok', async () => {
   for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1024, 768]]) {
     const p = await open({w, h, seed: {[KEY]: progressOf({unlocked: 20, names: ['WWWWWWWWWWWWWWWW', 'MMMMMMMMMMMMMMMM']})}}); const f = await game(p);
     const over = await f.evaluate(() => {
-      const bad = [], check = k => { if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(k); };
-      for (const l of levels) { selected = l.id; home(); check('trasa ' + l.id); for (const m of ['cpu', 'human']) { g = startRound(l.id, progress, m, Date.now()); board(); check('plansza ' + l.id + m); stop(); } }
+      const bad = [], check = k => { const b = root.querySelector('.body'); if (document.documentElement.scrollWidth > innerWidth + 1 || b.scrollWidth > b.clientWidth + 1 || document.documentElement.scrollHeight > innerHeight + 1) bad.push(k); };
+      for (const l of levels) { selected = l.id; home(); check('trasa ' + l.id); for (const m of ['cpu', 'human']) { g = startRound(l.id, progress, m, Date.now()); board(); check('plansza ' + l.id + m); const z = $('zoom').getBoundingClientRect(); if ([...root.querySelectorAll('.card')].some(c => { const r = c.getBoundingClientRect(); return r.left < z.left - 1 || r.right > z.right + 1 || r.top < z.top - 1 || r.bottom > z.bottom + 1 || r.bottom > innerHeight || r.width < 40 || r.height < 30; })) bad.push('karty poza ekranem ' + l.id + m); stop(); } }
       for (const c of countries) { setPage('study', topbar(btn('home', 'Wróć')) + country(c.id)); check(c.name); }
       for (const q of questions) { setPage('x', questionView(q) + answers([q.answer, ...q.wrong], 'answer')); check(q.id); }
       for (const l of levels) { bookPage = l.id - 1; progress.album = countries.map(c => c.id); album(); check('album ' + l.id); }
@@ -200,7 +221,7 @@ await step('szerokości 320–1024: każdy kraj i pytanie bez przewijania w bok'
   }
 });
 await step('aplikacja natywna: kafel i gra działają', async () => {
-  const p = await open({native: true}); const f = await game(p); await tap(f, 'start'); await finish(f, 0, 5, 0); assert.equal((await saved(p)).unlocked, 2); await p.context().close();
+  const p = await open({native: true}); const f = await game(p); await tap(f, 'start'); await finish(f, 0, 5, 0); assert.equal((await saved(p)).best[1], 5); await p.context().close();
 });
 assert.deepEqual(errors, []);
 const p = await open(); await games(p); const t0 = Date.now(); await game(p); console.log('otwarcie gry:', Date.now() - t0, 'ms');

@@ -733,7 +733,7 @@
   "answer": "Dania",
   "wrong": [
    "Finlandia",
-   "Holandia"
+   "Holandia (Niderlandy)"
   ]
  },
  {
@@ -820,7 +820,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Finlandia",
   "wrong": [
-   "Holandia",
+   "Holandia (Niderlandy)",
    "Austria"
   ]
  },
@@ -930,7 +930,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Irlandia",
   "wrong": [
-   "Holandia",
+   "Holandia (Niderlandy)",
    "Austria"
   ]
  },
@@ -994,7 +994,7 @@
   "country": "nl",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Holandia",
+  "answer": "Holandia (Niderlandy)",
   "wrong": [
    "Belgia",
    "Węgry"
@@ -1016,7 +1016,7 @@
   "country": "nl",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Holandia",
+  "answer": "Holandia (Niderlandy)",
   "wrong": [
    "Austria",
    "Dania"
@@ -1283,7 +1283,7 @@
   "answer": "Węgry",
   "wrong": [
    "Finlandia",
-   "Holandia"
+   "Holandia (Niderlandy)"
   ]
  },
  {
@@ -1393,7 +1393,7 @@
   "answer": "Łotwa",
   "wrong": [
    "Estonia",
-   "Mołdawia"
+   "Mołdawia (Mołdowa)"
   ]
  },
  {
@@ -1480,7 +1480,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Estonia",
   "wrong": [
-   "Mołdawia",
+   "Mołdawia (Mołdowa)",
    "Bułgaria"
   ]
  },
@@ -1590,7 +1590,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Białoruś",
   "wrong": [
-   "Mołdawia",
+   "Mołdawia (Mołdowa)",
    "Bułgaria"
   ]
  },
@@ -1654,7 +1654,7 @@
   "country": "md",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Mołdawia",
+  "answer": "Mołdawia (Mołdowa)",
   "wrong": [
    "Słowacja",
    "Rosja"
@@ -1676,7 +1676,7 @@
   "country": "md",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Mołdawia",
+  "answer": "Mołdawia (Mołdowa)",
   "wrong": [
    "Bułgaria",
    "Łotwa"
@@ -1943,7 +1943,7 @@
   "answer": "Rosja",
   "wrong": [
    "Estonia",
-   "Mołdawia"
+   "Mołdawia (Mołdowa)"
   ]
  },
  {
@@ -3351,7 +3351,7 @@
   "answer": "Korea Południowa",
   "wrong": [
    "Laos",
-   "Mjanma"
+   "Mjanma (Birma)"
   ]
  },
  {
@@ -3461,7 +3461,7 @@
   "answer": "Wietnam",
   "wrong": [
    "Laos",
-   "Mjanma"
+   "Mjanma (Birma)"
   ]
  },
  {
@@ -3548,7 +3548,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Laos",
   "wrong": [
-   "Mjanma",
+   "Mjanma (Birma)",
    "Mongolia"
   ]
  },
@@ -3658,7 +3658,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Tajlandia",
   "wrong": [
-   "Mjanma",
+   "Mjanma (Birma)",
    "Mongolia"
   ]
  },
@@ -3722,7 +3722,7 @@
   "country": "mm",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Mjanma",
+  "answer": "Mjanma (Birma)",
   "wrong": [
    "Filipiny",
    "Korea Południowa"
@@ -3744,7 +3744,7 @@
   "country": "mm",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Mjanma",
+  "answer": "Mjanma (Birma)",
   "wrong": [
    "Mongolia",
    "Wietnam"
@@ -3857,7 +3857,7 @@
   "answer": "Indonezja",
   "wrong": [
    "Malezja",
-   "Timor Wschodni"
+   "Timor Wschodni (Timor Leste)"
   ]
  },
  {
@@ -3879,7 +3879,7 @@
   "answer": "Indonezja",
   "wrong": [
    "Brunei",
-   "Sri Lanka"
+   "Sri Lanka (Cejlon)"
   ]
  },
  {
@@ -3944,7 +3944,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Malezja",
   "wrong": [
-   "Timor Wschodni",
+   "Timor Wschodni (Timor Leste)",
    "Bangladesz"
   ]
  },
@@ -3989,7 +3989,7 @@
   "answer": "Singapur",
   "wrong": [
    "Brunei",
-   "Sri Lanka"
+   "Sri Lanka (Cejlon)"
   ]
  },
  {
@@ -4032,7 +4032,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Brunei",
   "wrong": [
-   "Timor Wschodni",
+   "Timor Wschodni (Timor Leste)",
    "Bangladesz"
   ]
  },
@@ -4054,7 +4054,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Brunei",
   "wrong": [
-   "Sri Lanka",
+   "Sri Lanka (Cejlon)",
    "Bhutan"
   ]
  },
@@ -4096,7 +4096,7 @@
   "country": "tl",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Timor Wschodni",
+  "answer": "Timor Wschodni (Timor Leste)",
   "wrong": [
    "Indie",
    "Nepal"
@@ -4118,7 +4118,7 @@
   "country": "tl",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Timor Wschodni",
+  "answer": "Timor Wschodni (Timor Leste)",
   "wrong": [
    "Bangladesz",
    "Indonezja"
@@ -4164,7 +4164,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Indie",
   "wrong": [
-   "Sri Lanka",
+   "Sri Lanka (Cejlon)",
    "Bhutan"
   ]
  },
@@ -4228,7 +4228,7 @@
   "country": "lk",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Sri Lanka",
+  "answer": "Sri Lanka (Cejlon)",
   "wrong": [
    "Bangladesz",
    "Indonezja"
@@ -4250,7 +4250,7 @@
   "country": "lk",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Sri Lanka",
+  "answer": "Sri Lanka (Cejlon)",
   "wrong": [
    "Bhutan",
    "Singapur"
@@ -4385,7 +4385,7 @@
   "answer": "Nepal",
   "wrong": [
    "Malezja",
-   "Timor Wschodni"
+   "Timor Wschodni (Timor Leste)"
   ]
  },
  {
@@ -4583,7 +4583,7 @@
   "answer": "Iran",
   "wrong": [
    "Kazachstan",
-   "Kirgistan"
+   "Kirgistan (Kirgizja)"
   ]
  },
  {
@@ -4693,7 +4693,7 @@
   "answer": "Pakistan",
   "wrong": [
    "Kazachstan",
-   "Kirgistan"
+   "Kirgistan (Kirgizja)"
   ]
  },
  {
@@ -4780,7 +4780,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Kazachstan",
   "wrong": [
-   "Kirgistan",
+   "Kirgistan (Kirgizja)",
    "Turcja"
   ]
  },
@@ -4890,7 +4890,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Turkmenistan",
   "wrong": [
-   "Kirgistan",
+   "Kirgistan (Kirgizja)",
    "Turcja"
   ]
  },
@@ -4954,7 +4954,7 @@
   "country": "kg",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Kirgistan",
+  "answer": "Kirgistan (Kirgizja)",
   "wrong": [
    "Tadżykistan",
    "Iran"
@@ -4976,7 +4976,7 @@
   "country": "kg",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Kirgistan",
+  "answer": "Kirgistan (Kirgizja)",
   "wrong": [
    "Turcja",
    "Pakistan"
@@ -5749,7 +5749,7 @@
   "answer": "Egipt",
   "wrong": [
    "Algieria",
-   "Zjednoczone Emiraty Arabskie"
+   "Zjednoczone Emiraty Arabskie (ZEA)"
   ]
  },
  {
@@ -5815,7 +5815,7 @@
   "answer": "Maroko",
   "wrong": [
    "Libia",
-   "Zjednoczone Emiraty Arabskie"
+   "Zjednoczone Emiraty Arabskie (ZEA)"
   ]
  },
  {
@@ -5881,7 +5881,7 @@
   "answer": "Tunezja",
   "wrong": [
    "Sudan",
-   "Zjednoczone Emiraty Arabskie"
+   "Zjednoczone Emiraty Arabskie (ZEA)"
   ]
  },
  {
@@ -5991,7 +5991,7 @@
   "answer": "Libia",
   "wrong": [
    "Maroko",
-   "Zjednoczone Emiraty Arabskie"
+   "Zjednoczone Emiraty Arabskie (ZEA)"
   ]
  },
  {
@@ -6057,7 +6057,7 @@
   "answer": "Sudan",
   "wrong": [
    "Tunezja",
-   "Zjednoczone Emiraty Arabskie"
+   "Zjednoczone Emiraty Arabskie (ZEA)"
   ]
  },
  {
@@ -6098,7 +6098,7 @@
   "country": "ae",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Zjednoczone Emiraty Arabskie",
+  "answer": "Zjednoczone Emiraty Arabskie (ZEA)",
   "wrong": [
    "Oman",
    "Maroko"
@@ -6120,7 +6120,7 @@
   "country": "ae",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Zjednoczone Emiraty Arabskie",
+  "answer": "Zjednoczone Emiraty Arabskie (ZEA)",
   "wrong": [
    "Egipt",
    "Algieria"
@@ -6232,7 +6232,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Jemen",
   "wrong": [
-   "Zjednoczone Emiraty Arabskie",
+   "Zjednoczone Emiraty Arabskie (ZEA)",
    "Maroko"
   ]
  },
@@ -6519,7 +6519,7 @@
   "answer": "Gwinea Bissau",
   "wrong": [
    "Mali",
-   "Republika Zielonego Przylądka"
+   "Republika Zielonego Przylądka (Cabo Verde)"
   ]
  },
  {
@@ -6629,7 +6629,7 @@
   "answer": "Liberia",
   "wrong": [
    "Mali",
-   "Republika Zielonego Przylądka"
+   "Republika Zielonego Przylądka (Cabo Verde)"
   ]
  },
  {
@@ -6716,7 +6716,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Mali",
   "wrong": [
-   "Republika Zielonego Przylądka",
+   "Republika Zielonego Przylądka (Cabo Verde)",
    "Gwinea"
   ]
  },
@@ -6826,7 +6826,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Niger",
   "wrong": [
-   "Republika Zielonego Przylądka",
+   "Republika Zielonego Przylądka (Cabo Verde)",
    "Gwinea"
   ]
  },
@@ -6890,7 +6890,7 @@
   "country": "cv",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Republika Zielonego Przylądka",
+  "answer": "Republika Zielonego Przylądka (Cabo Verde)",
   "wrong": [
    "Senegal",
    "Gwinea Bissau"
@@ -6912,7 +6912,7 @@
   "country": "cv",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Republika Zielonego Przylądka",
+  "answer": "Republika Zielonego Przylądka (Cabo Verde)",
   "wrong": [
    "Gwinea",
    "Liberia"
@@ -7024,7 +7024,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Ghana",
   "wrong": [
-   "Wybrzeże Kości Słoniowej",
+   "Wybrzeże Kości Słoniowej (Côte d’Ivoire)",
    "Benin"
   ]
  },
@@ -7088,7 +7088,7 @@
   "country": "ci",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Wybrzeże Kości Słoniowej",
+  "answer": "Wybrzeże Kości Słoniowej (Côte d’Ivoire)",
   "wrong": [
    "Burkina Faso",
    "Kamerun"
@@ -7110,7 +7110,7 @@
   "country": "ci",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Wybrzeże Kości Słoniowej",
+  "answer": "Wybrzeże Kości Słoniowej (Côte d’Ivoire)",
   "wrong": [
    "Benin",
    "Gabon"
@@ -7377,7 +7377,7 @@
   "answer": "Kamerun",
   "wrong": [
    "Wyspy Świętego Tomasza i Książęca",
-   "Wybrzeże Kości Słoniowej"
+   "Wybrzeże Kości Słoniowej (Côte d’Ivoire)"
   ]
  },
  {
@@ -7487,7 +7487,7 @@
   "answer": "Gabon",
   "wrong": [
    "Wyspy Świętego Tomasza i Książęca",
-   "Wybrzeże Kości Słoniowej"
+   "Wybrzeże Kości Słoniowej (Côte d’Ivoire)"
   ]
  },
  {
@@ -7574,7 +7574,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Wyspy Świętego Tomasza i Książęca",
   "wrong": [
-   "Wybrzeże Kości Słoniowej",
+   "Wybrzeże Kości Słoniowej (Côte d’Ivoire)",
    "Benin"
   ]
  },
@@ -8848,7 +8848,7 @@
   "country": "za",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Republika Południowej Afryki",
+  "answer": "Republika Południowej Afryki (RPA)",
   "wrong": [
    "Namibia",
    "Lesotho"
@@ -8870,7 +8870,7 @@
   "country": "za",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Republika Południowej Afryki",
+  "answer": "Republika Południowej Afryki (RPA)",
   "wrong": [
    "Angola",
    "Madagaskar"
@@ -8917,7 +8917,7 @@
   "answer": "Namibia",
   "wrong": [
    "Botswana",
-   "Eswatini"
+   "Eswatini (Suazi)"
   ]
  },
  {
@@ -9004,7 +9004,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Botswana",
   "wrong": [
-   "Eswatini",
+   "Eswatini (Suazi)",
    "Seszele"
   ]
  },
@@ -9071,7 +9071,7 @@
   "answer": "Angola",
   "wrong": [
    "Madagaskar",
-   "Republika Południowej Afryki"
+   "Republika Południowej Afryki (RPA)"
   ]
  },
  {
@@ -9114,7 +9114,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Lesotho",
   "wrong": [
-   "Eswatini",
+   "Eswatini (Suazi)",
    "Seszele"
   ]
  },
@@ -9178,10 +9178,10 @@
   "country": "sz",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Eswatini",
+  "answer": "Eswatini (Suazi)",
   "wrong": [
    "Madagaskar",
-   "Republika Południowej Afryki"
+   "Republika Południowej Afryki (RPA)"
   ]
  },
  {
@@ -9200,7 +9200,7 @@
   "country": "sz",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Eswatini",
+  "answer": "Eswatini (Suazi)",
   "wrong": [
    "Seszele",
    "Botswana"
@@ -9268,7 +9268,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Madagaskar",
   "wrong": [
-   "Republika Południowej Afryki",
+   "Republika Południowej Afryki (RPA)",
    "Angola"
   ]
  },
@@ -9378,7 +9378,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Seszele",
   "wrong": [
-   "Republika Południowej Afryki",
+   "Republika Południowej Afryki (RPA)",
    "Angola"
   ]
  },
@@ -9401,7 +9401,7 @@
   "answer": "Seszele",
   "wrong": [
    "Botswana",
-   "Eswatini"
+   "Eswatini (Suazi)"
   ]
  },
  {
@@ -9442,7 +9442,7 @@
   "country": "us",
   "kind": "flag",
   "prompt": "Do którego kraju należy ta flaga?",
-  "answer": "Stany Zjednoczone",
+  "answer": "Stany Zjednoczone (USA)",
   "wrong": [
    "Kanada",
    "Belize"
@@ -9464,7 +9464,7 @@
   "country": "us",
   "kind": "reverse",
   "prompt": "Który kraj ma tę stolicę?",
-  "answer": "Stany Zjednoczone",
+  "answer": "Stany Zjednoczone (USA)",
   "wrong": [
    "Gwatemala",
    "Honduras"
@@ -9687,7 +9687,7 @@
   "answer": "Belize",
   "wrong": [
    "Nikaragua",
-   "Stany Zjednoczone"
+   "Stany Zjednoczone (USA)"
   ]
  },
  {
@@ -9797,7 +9797,7 @@
   "answer": "Honduras",
   "wrong": [
    "Nikaragua",
-   "Stany Zjednoczone"
+   "Stany Zjednoczone (USA)"
   ]
  },
  {
@@ -9884,7 +9884,7 @@
   "prompt": "Który kraj ma tę stolicę?",
   "answer": "Nikaragua",
   "wrong": [
-   "Stany Zjednoczone",
+   "Stany Zjednoczone (USA)",
    "Gwatemala"
   ]
  },
@@ -9994,7 +9994,7 @@
   "prompt": "Do którego kraju należy ta flaga?",
   "answer": "Panama",
   "wrong": [
-   "Stany Zjednoczone",
+   "Stany Zjednoczone (USA)",
    "Gwatemala"
   ]
  },
