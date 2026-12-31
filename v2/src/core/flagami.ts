@@ -4,6 +4,14 @@
 export const FLAGAMI_KEY = 'sprawdziany-flagami';
 export const FLAGAMI_DRAFT = 'sprawdziany-flagami-draft';
 export const FLAGAMI_SCORES = 'sprawdziany-flagami-wyniki';
+/** ustawienia rodzica: siła Aero, tempo, czas na odpowiedź (1–5); wygrywa nowsza zmiana */
+export const FLAGAMI_CONFIG = 'sprawdziany-flagami-rodzic';
+export interface FlagamiConfig { v: 1; ai: number; pace: number; time: number; t: number }
+export const FLAGAMI_DEFAULT: FlagamiConfig = { v: 1, ai: 2, pace: 2, time: 3, t: 0 };
+export const mergeConfig = (a: any, b: any): any => (b?.t || 0) > (a?.t || 0) ? b : a;
+/** nowy początek: znacznik resetu nie pozwala starym wynikom wrócić z drugiego urządzenia */
+export const freshFlagami = (old: any, at: number) => ({ version: 3, unlocked: 1, runs: {}, best: {}, passes: {}, album: [], stats: {}, review: {}, names: old?.names || ['', ''], reset: at });
+export const freshBook = (at: number) => ({ v: 1, list: [], del: [], reset: at });
 const LIMIT = 500;
 
 type Dict<T> = Record<string, T>;
@@ -26,8 +34,9 @@ const later = (x: FlagamiReview, y: FlagamiReview) => (y.t - x.t || x.b - y.b ||
 
 export function mergeFlagami(a: any, b: any): any {
   if (!isObj(a)) return b; if (!isObj(b)) return a;
+  if ((a.reset || 0) !== (b.reset || 0)) return (a.reset || 0) > (b.reset || 0) ? a : b;
   return {
-    ...b, ...a,
+    ...b, ...a, ...(a.passes || b.passes ? { passes: join(a.passes, b.passes, max) } : {}),
     version: max(a.version, b.version), unlocked: Math.max(1, max(a.unlocked, b.unlocked)),
     runs: join(a.runs, b.runs, max), best: join(a.best, b.best, max),
     album: [...new Set([...arr(a.album), ...arr(b.album)])],
@@ -42,14 +51,15 @@ export function mergeScores(a: any, b: any): any {
   if (!isObj(a)) return b; if (!isObj(b)) return a;
   // Identyfikator zaczyna się od czasu, więc po sortowaniu zostają najnowsze usunięcia niezależnie od kolejności argumentów.
   const gone = new Set<string>([...arr(a.del), ...arr(b.del)]);
+  const reset = max(a.reset, b.reset);
   const all = new Map<string, FlagamiScore>();
   for (const s of [...arr(a.list), ...arr(b.list)] as FlagamiScore[]) {
-    if (!isObj(s) || gone.has(s.id)) continue;
+    if (!isObj(s) || gone.has(s.id) || s.at <= reset) continue;
     const o = all.get(s.id);
     if (!o || s.at > o.at || (s.at === o.at && text(s) > text(o))) all.set(s.id, s);
   }
   return {
-    ...b, ...a, v: max(a.v, b.v),
+    ...b, ...a, v: max(a.v, b.v), ...(reset ? { reset } : {}),
     list: [...all.values()].sort((x, y) => y.at - x.at || (x.id < y.id ? 1 : -1)).slice(0, LIMIT),
     del: [...gone].sort().slice(-LIMIT),
   };

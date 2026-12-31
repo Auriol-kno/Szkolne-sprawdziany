@@ -1,5 +1,5 @@
 name: LEVEL 4 TestFlight
-run-name: "LEVEL 4 · 1.3.0 · Flagami · TestFlight #${{ github.run_number }} · ${{ github.ref_name }}"
+run-name: "LEVEL 4 · 1.4.0 · Flagami z ilustracjami · TestFlight #${{ github.run_number }} · ${{ github.ref_name }}"
 on:
   workflow_dispatch:
   # Only the explicitly approved merge of 1.2.1. Future versions stay manual.

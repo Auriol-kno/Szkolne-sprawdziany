@@ -2211,4 +2211,13 @@ html body .my-subj .ms.ms-c b{overflow-wrap:anywhere}
 .ent-row>button.flagami-entry b{color:#132864;letter-spacing:-.04em}
 .ent-row>button.flagami-entry small{color:#24304d}
 .ent-row>button.flagami-entry svg{max-width:50px}
-.flagami-frame{display:block;width:100%;height:max(320px,calc(100dvh - 130px));border:0;border-radius:18px;background:#fff7e9}
+.flagami-frame{position:fixed;left:0;right:0;top:120px;bottom:0;width:100%;height:auto;z-index:1;border:0;background:#fff7e9;scroll-margin-bottom:var(--safe-area-inset-bottom, env(safe-area-inset-bottom,0px))}
+@supports (height:100dvh){.flagami-frame{bottom:auto;height:calc(100dvh - var(--ft,0px))}}
+html.ku-flagami,html.ku-flagami body{overflow:hidden;overscroll-behavior:none}
+html.ku-flagami .top .brand-w{display:none}
+html.ku-flagami .top .back{grid-row:1;grid-column:1;align-self:center}
+html.ku-flagami .play-clock{margin:4px 0}
+
+/* Flagami w panelu rodzica */
+.fl-parent .fl-slide{display:grid;gap:6px;margin:14px 0}.fl-slide span{display:flex;justify-content:space-between;gap:10px;font-weight:800}.fl-slide input{width:100%;min-height:44px;margin:0;accent-color:var(--gr-ac,#5b12d6)}.fl-slide small{font-weight:600}
+.fl-resets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

@@ -39,10 +39,25 @@ const check=(label)=>{
  }
  for(const q of questions){assert.ok(byId[q.country],q.id);assert.equal(q.wrong.length,2);assert.equal(new Set(q.wrong.concat(q.answer)).size,3,q.id)}
  levels.forEach((l,i)=>{
-  assert.ok([9,10].includes(l.keys.length));assert.equal(l.pairs,i<4?6:i<12?8:10)
-  if(i)assert.ok(l.sec<=levels[i-1].sec&&l.memory>=levels[i-1].memory&&l.accuracy>levels[i-1].accuracy)
+  assert.ok([9,10].includes(l.keys.length))})
+ // Suwaki rodzica: trudność nigdy nie maleje wzdłuż trasy, rośnie z każdym suwakiem, domyślnie jest łagodna
+ const at20=(c)=>{tune({...CONFIG,...c});return levels.map(l=>({...l}))}
+ for(let ai=1;ai<=5;ai++)for(let pace=1;pace<=5;pace++)for(let time=1;time<=5;time++)at20({ai,pace,time}).forEach((l,i,a)=>{
+  assert.ok([6,8,10].includes(l.pairs)&&l.memory>=1&&l.memory<=10&&l.accuracy>=.2&&l.accuracy<=.85&&l.sec>=12&&l.sec<=60&&l.need>=1&&l.need<=3)
+  if(i)assert.ok(l.pairs>=a[i-1].pairs&&l.sec<=a[i-1].sec&&l.memory>=a[i-1].memory&&l.accuracy>=a[i-1].accuracy)
  })
- assert.deepEqual([0,19].map(i=>[levels[i].sec,levels[i].memory,levels[i].accuracy]),[[30,2,.28],[12,10,.78]])
+ for(const n of [0,10,19]){for(let v=2;v<=5;v++){assert.ok(at20({ai:v})[n].accuracy>at20({ai:v-1})[n].accuracy);assert.ok(at20({pace:v})[n].pairs>=at20({pace:v-1})[n].pairs);assert.ok(at20({time:v})[n].sec>at20({time:v-1})[n].sec)}}
+ assert.deepEqual(at20({pace:1}).map(l=>l.pairs),Array(20).fill(6))
+ {const l=at20({});assert.deepEqual([0,19].map(i=>[l[i].pairs,l[i].sec,l[i].memory,l[i].accuracy,l[i].need]),[[6,40,2,.3,2],[8,34,4,.43,2]])}
+ for(const bad of [null,{},{v:1,ai:9,pace:1,time:1},{v:2,ai:1,pace:1,time:1},'x'])assert.equal(tune(bad),CONFIG)
+ { // dwie zaliczone rundy otwierają etap; zmiana suwaków w trakcie nie psuje rozdania; reset unieważnia rozdanie
+  tune(CONFIG);const p=newProgress(),win=()=>{const g=startRound(1,p);g.stage='feedback';g.answers=g.quiz.map(id=>({id,0:byQ[id].answer,1:byQ[id].answer}));complete(p,g);return g}
+  win();assert.equal(p.unlocked,1);win();assert.equal(p.unlocked,2);assert.equal(p.passes[1],2)
+  const g=startRound(2,p),sec=g.rule.sec;tune({v:1,ai:5,pace:5,time:1});assert.ok(validRound(copy(g),p));g.stage='review';prepare(g);assert.equal(g.pending.ms,sec*1000)
+  assert.equal(validRound(copy(g),{...p,reset:5}),false)
+  const old=copy(startRound(1,p));delete old.rule;delete old.reset;assert.ok(validRound(old,p)) // zapis z wersji 1.3.0
+ }
+ tune({v:1,ai:3,pace:5,time:3})
 
  // Aero
  assert.equal(chooseBot(6,[3],[{i:0,k:'a'},{i:2,k:'a'}]),0)
@@ -117,7 +132,7 @@ const check=(label)=>{
   complete(p,g,now);const once=copy(p);complete(p,g,now+1);assert.deepEqual(copy(p),once)
   assert.equal(g.stage,'result');live();assert.ok(validProgress(once))
   assert.equal(p.runs[l.id],1);assert.equal(p.best[l.id],good[0])
-  assert.equal(p.unlocked,Math.min(20,l.id+(good[0]>=3?1:0)))
+  assert.equal(p.unlocked,Math.min(20,l.id+(good[0]>=3&&l.need===1?1:0)))
   for(const a of g.answers){
    const right=a[0]===byQ[a.id].answer,was=ok.stats[a.id]||[0,0]
    assert.deepEqual(p.stats[a.id],[was[0]+right,was[1]+!right,now])

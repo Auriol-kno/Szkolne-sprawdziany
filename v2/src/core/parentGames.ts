@@ -5,15 +5,26 @@ import { KEY, load } from './obwod';
 import { K_KEY } from './konst';
 import { STORE_KEY } from './sync';
 import type { GSave } from './gramma';
+import { FLAGAMI_KEY, FLAGAMI_SCORES, freshFlagami, freshBook } from './flagami';
 
-export const games = { chrono: 'CHRONO / Impuls', signal:'SIGNAL', lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure' };
+export const games = { chrono: 'CHRONO / Impuls', signal:'SIGNAL', lab: 'Math Lab', stars: 'Konstelacja', adventure: 'Math Adventure', flagami: 'Flagami · postęp', flagamiRank: 'Flagami · ranking' };
 export type Other = keyof typeof games;
-const keys = { chrono: 'impuls-campaign-v1', signal:signalKey, lab: KEY, stars: K_KEY, adventure: STORE_KEY };
+const keys = { chrono: 'impuls-campaign-v1', signal:signalKey, lab: KEY, stars: K_KEY, adventure: STORE_KEY, flagami: FLAGAMI_KEY, flagamiRank: FLAGAMI_SCORES };
 const archive = 'sprawdziany-game-archive';
 export function previewGame(store: KV, game: Other) {
   const key = keys[game], raw = store.getItem(key);
   if (!raw) return null;
   const old = JSON.parse(raw);
+  if (game === 'flagami') {
+    if (old?.version !== 3) throw Error('Nieznana wersja zapisu.');
+    const runs = Object.values(old.runs as Record<string, number>).reduce((a, b) => a + b, 0);
+    if (!runs && !old.album.length && old.unlocked === 1) return null;
+    return { key, raw, data: old, next: freshFlagami(old, Date.now()), text: `Otwarte etapy: ${old.unlocked}/20. Kraje w albumie: ${old.album.length}/196. Rozegrane rundy: ${runs}. Wyzerujesz trasę, album i powtórki na wszystkich połączonych urządzeniach. Ranking, pseudonimy, limit czasu i ustawienia zostaną.` };
+  }
+  if (game === 'flagamiRank') {
+    if (old?.v !== 1) throw Error('Nieznana wersja zapisu.');
+    return old.list.length ? { key, raw, data: old, next: freshBook(Date.now()), text: `Zapisane gry w rankingu: ${old.list.length}. Usuniesz je na wszystkich połączonych urządzeniach. Postęp w grze zostanie.` } : null;
+  }
   if (game === 'chrono') {
     if (!old || (old.v !== undefined && old.v !== 1)) throw Error('Nieznana wersja zapisu.');
     const n = old.rank?.length || 0;
